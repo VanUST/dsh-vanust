@@ -109,7 +109,9 @@ async function violations() {
   ]
   check('Relevance tie-break: steps done, then updatedAt desc, then id', titles(api.sortTasks(ties, 'relevance')), ['T-01', 'T-02', 'T-04', 'T-03'])
   check('Updated sort is newest first', titles(api.sortTasks(ties, 'updated')), ['T-02', 'T-04', 'T-03', 'T-01'])
-  check('Status sort is alphabetical', titles(api.sortTasks(rows, 'status')), ['T-01', 'T-02', 'T-30', 'T-21', 'T-11', 'T-05'])
+  const aged = [task('T-02', 'open', { createdAt: '2026-11-18T11:00:00Z' }), task('T-01', 'open', { createdAt: '2026-11-18T06:00:00Z' }), task('T-03', 'open', { createdAt: '2026-11-18T09:00:00Z' })]
+  check('Oldest sort follows createdAt', titles(api.sortTasks(aged, 'oldest')), ['T-01', 'T-03', 'T-02'])
+  check('Newest sort follows createdAt', titles(api.sortTasks(aged, 'newest')), ['T-02', 'T-03', 'T-01'])
   const named = [task('T-02', 'open', { title: 'beta' }), task('T-01', 'open', { title: 'Alpha' }), task('T-03', 'open', { title: 'alpha' })]
   check('Title sort is case-insensitive with id tie-break', titles(api.sortTasks(named, 'title')), ['T-01', 'T-03', 'T-02'])
 
@@ -155,16 +157,26 @@ async function violations() {
   check('parseEntityText keeps a list of maps (sessions)', concrete.frontmatter.sessions, [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', status: 'sleeping' }])
   check('parseEntityText reads a bare number', concrete.frontmatter.stepsDone, 1)
   check('parseEntityText keeps a comma inside one inline item', concrete.frontmatter.steps, ['one, two', 'three'])
-  check('taskSessions folds the live running flag', api.taskSessions(concrete.frontmatter, { 'sess-1': { running: true } }), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', status: 'running', recorded: 'sleeping', running: true }])
-  check('taskSessions reports a non-live child as idle, not its ledger word', api.taskSessions(concrete.frontmatter, {}), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', status: 'idle', recorded: 'sleeping', running: false }])
+  // THE MODEL ROUTE IS THE SESSION'S, and the row carries it so the list and the card can show
+  // which model runs the work (REQ-358). lastUsed wins; a session that has not stepped yet
+  // reports the route it will use.
+  const withModel = { 'sess-1': { running: true, projectionValues: { modelSelection: { lastUsed: { provider: 'deepseek-official', model: 'deepseek-flash', reasoningEffort: 'high' }, next: null, } } } }
+  const modelled = api.taskRow(task('TASK-9', 'active'), new Map([['TASK-9', { frontmatter: { sessions: [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND' }] } }]]), withModel)
+  check('taskRow carries the model route of its session', { model: modelled.model, provider: modelled.provider, effort: modelled.reasoningEffort, count: modelled.modelCount }, { model: 'deepseek-flash', provider: 'deepseek-official', effort: 'high', count: 1 })
+  const nextOnly = api.taskSessions({ status: 'active', sessions: [{ sessionId: 'sess-2', role: 'BACKEND' }] }, { 'sess-2': { running: false, projectionValues: { modelSelection: { lastUsed: null, next: { provider: 'openai', model: 'gpt-5' } } } } })
+  check('a session without a step reports the route it will use', { model: nextOnly[0].model, provider: nextOnly[0].provider }, { model: 'gpt-5', provider: 'openai' })
+  check('a session with no projection reports no model', api.taskSessions({ sessions: [{ sessionId: 'sess-3', role: 'X' }] }, {})[0].model, '')
+
+  check('taskSessions folds the live running flag', api.taskSessions(concrete.frontmatter, { 'sess-1': { running: true } }), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', model: '', provider: '', status: 'running', recorded: 'sleeping', running: true }])
+  check('taskSessions reports a non-live child as idle, not its ledger word', api.taskSessions(concrete.frontmatter, {}), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', model: '', provider: '', status: 'idle', recorded: 'sleeping', running: false }])
   check('taskSessions on a TASK without sessions', api.taskSessions({}, {}), [])
-  check('taskSessions never reports a closed task as running', api.taskSessions({ ...concrete.frontmatter, status: 'done' }, { 'sess-1': { running: true } }), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', status: 'idle', recorded: 'sleeping', running: false }])
+  check('taskSessions never reports a closed task as running', api.taskSessions({ ...concrete.frontmatter, status: 'done' }, { 'sess-1': { running: true } }), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', model: '', provider: '', status: 'idle', recorded: 'sleeping', running: false }])
 
   if (!/aria-pressed':\s*view === 'board'/.test(source)) found.push('the Board/List toggle does not reflect its state through aria-pressed')
   if (!/'aria-label': 'Task view'/.test(source)) found.push('the Board/List toggle has no named group')
   if (!/'aria-label': 'Sort tasks'/.test(source)) found.push('the sort tags have no named group')
   if (!/'aria-pressed':\s*sort === tag\.id/.test(source)) found.push('the sort tags do not reflect the chosen sort through aria-pressed')
-  for (const label of ['Relevance', 'Updated', 'Status', 'Title']) {
+  for (const label of ['Priority', 'Updated', 'Title', 'Oldest first', 'Newest first']) {
     if (!source.includes(`label: '${label}'`)) found.push(`the ${label} sort tag is missing`)
   }
   if (!/className: 'ps-table ps-tasklist'/.test(source)) found.push('the list table (ps-table ps-tasklist) is missing')
@@ -265,8 +277,14 @@ async function violations() {
   // writer, the REQ mirror is not edited by hand). The design map is still not one of them: v2
   // P2 mounts the designmap PAGE EDITOR, which speaks to the host through its own bridge
   // (@cc/dsh-designmap client). A fourth call site means a new write path appeared.
+  // FIVE COMMAND CALL SITES: the four owner writes plus the Documents screen's one dispatch,
+  // which sends register to the panel /docs-register and clipboard/overview to the core /docs.
+  // A sixth means a new write path appeared.
   const commandCalls = source.match(/commands\.execute\(/g) ?? []
-  if (commandCalls.length !== 3) found.push(`the panel has ${commandCalls.length} command call sites; only taskboard owner-status, the state edit and the analysis requirement write are allowed`)
+  if (commandCalls.length !== 5) found.push(`the panel has ${commandCalls.length} command call sites; only taskboard owner-status, the state edit, the analysis requirement write, the case library write and the document registry write are allowed`)
+  if (!/\/docs-register /.test(source)) found.push('the panel document registry command is missing')
+  if (!/\/docs /.test(source)) found.push('the state core /docs command is missing')
+  if (!/\/test-cases /.test(source)) found.push('the case library command is missing')
   if (/\/designmap /.test(source)) found.push('the panel still sends designmap commands itself; the page editor owns that transport')
   if (!/\/taskboard /.test(source)) found.push('the taskboard owner-status command is missing')
   if (!/\/state /.test(source)) found.push('the state edit command is missing')
@@ -274,13 +292,26 @@ async function violations() {
   if (!/buildEditPatch/.test(source)) found.push('the Edit tab builds no patch')
   if (!/'owner-status'/.test(source)) found.push('the owner-status op is never sent')
   if (!/onChangeStatus/.test(source)) found.push('the board card has no status control')
+  // THE PROGRESS CELL IS ONE LINE OF MEASURED PARTS (owner, 2026-12-07): a step count that
+  // exists, a dot, the live agents that exist. The label is the same sentence for a screen reader.
+  check('progressLabelOf names the steps when they exist', api.progressLabelOf({ steps: 6, stepsDone: 3, sessions: [], running: 0 }), '3 of 6 steps done')
+  check('progressLabelOf names idle agents when no step is recorded', api.progressLabelOf({ steps: 0, stepsDone: 0, sessions: [{ running: false }], running: 0 }), '1 subagent session idle')
+  check('progressLabelOf says both when both are measured', api.progressLabelOf({ steps: 6, stepsDone: 3, sessions: [{ running: true }], running: 1 }), '3 of 6 steps done, 1 of 1 subagent sessions running')
+  check('progressLabelOf says nothing was measured rather than zero', api.progressLabelOf({ steps: 0, stepsDone: 0, sessions: [], running: 0 }), 'No steps and no subagent session are recorded on this task')
+  if (!/className: 'ps-progress'/.test(source)) found.push('the progress cell is not one line')
+  if (!/className: 'ps-tag'/.test(source)) found.push('the chore tag beside the title is gone')
+
   // THE BADGE IS THE CONTROL, not a second plaque repeating the state.
   if (!/function StatusSelect\(/.test(source)) found.push('the status badge is not a control')
   if (!/ps-status ps-statusselect/.test(source)) found.push('the status control does not wear the status chip')
   if (/TaskStatusEditor/.test(source) || /ps-statusform/.test(source)) found.push('a second status control duplicates the badge')
   if (!/function TaskStatusBadge\(/.test(source)) found.push('the drawer badge carries no optional reason field')
   if (!/function TaskListTable\(\{ rows, onOpenTask, onChangeStatus/.test(source)) found.push('the task list has no owner status control (the list is the default view)')
-  if (!/owner edits through the services/.test(source)) found.push('the header badge does not say the owner edits through the services')
+  // THE HEADER CARRIES WHAT THE OWNER ACTS ON: the way back and the refresh. The "lens" plaque
+  // and the projection version were removed with the rest of the corner (2026-12-07).
+  if (/owner edits through the services/.test(source)) found.push('the header plaque the owner asked to remove came back')
+  if (!/className: 'ps-btn icon ps-back'/.test(source)) found.push('the header lost its way back to the chat')
+  if (!/'Refresh'/.test(source)) found.push('the header lost its refresh control')
   if (!/Hide chores \(\$\{choreCount\}\)/.test(source)) found.push('the board subbar has no hide-chores toggle')
   if (!/'aria-pressed': hideChores === true/.test(source)) found.push('the hide-chores toggle does not reflect its state through aria-pressed')
   if (!/const visible = hideChores === true/.test(source)) found.push('the board/list does not filter chore tasks from the view')
@@ -289,6 +320,17 @@ async function violations() {
   if (!/const reqIds = requirementIdsOf\(/.test(source)) found.push('the board card does not read reqId and reqIds through requirementIdsOf')
   return found
 }
+
+test('architect switch is one keyboard button resolved from both feeds', () => {
+  const source = readFileSync(join(ROOT, 'plugins/project-state-panel/src/page.mjs'), 'utf8')
+  assert.match(source, /export function architectSwitchPair\(sessionId, agents\)/)
+  assert.match(source, /agent\.sessionId === sessionId/, 'architect feed resolves the pair through its own sessionId')
+  assert.match(source, /agent\.chatSessionId === sessionId/, 'orchestrator feed resolves the pair through the chat sessionId')
+  assert.match(source, /return h\('button', \{/, 'the switch renders one button')
+  assert.match(source, /'aria-label': pair\.label/)
+  assert.match(source, /title: pair\.title/)
+  assert.match(source, /onClick: \(\) => \{ uiWorkspace\.openSession\(pair\.target\) \}/)
+})
 
 test('state counters and task list sort invariants', async () => {
   const found = await violations()

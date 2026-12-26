@@ -13,19 +13,15 @@ Production path: plugins/orchestrator/orchestrator.mjs — the delegate_task `pa
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { apply } from '../orchestrator.mjs'
-
-const SOURCE = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
+import { apply, ROOT_POLICY } from '../orchestrator.mjs'
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 
-test('negative control expect-pre-fix keeps the pre-fix delegation shape', () => {
+test('negative control expect-pre-fix keeps the pre-fix delegation shape', async () => {
   if (control !== 'expect-pre-fix') return
-  // The pre-fix shape this change removes: the tool forwards no basis, and the refusal advice
-  // is unconditional. Both assertions must fail on the fixed source - that is the red.
-  assert.doesNotMatch(SOURCE, /reqIds: Array\.isArray\(args\.reqIds\)/)
-  assert.match(SOURCE, /no child was started\. Free a row \(task_remove \/ task_close\)/)
+  const { delegate } = harness()
+  const created = await delegate(base({ reqIds: ['REQ-1'] }))
+  assert.notEqual(created?.ok, false)
+  assert.equal(harness().tools.get('delegate_task').parameters.properties.reqIds, undefined)
 })
 
 /**
@@ -48,13 +44,16 @@ function harness(boardReply) {
     agents: () => [],
     list: () => [],
     // The attach path reads the row and claims it before a child exists.
-    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'REVIEWER', status: 'open', scope: [], nonScope: [], acceptance: ['the result is measured'] }),
-    update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2, title: 'attached row', role: 'REVIEWER', status: 'active', scope: [], nonScope: [], acceptance: [] } }),
+    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'BACKEND', status: 'open', scope: [], nonScope: [], acceptance: ['the result is measured'] }),
+    update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2, title: 'attached row', role: 'BACKEND', status: 'active', scope: [], nonScope: [], acceptance: [] } }),
     note: () => ({ ok: true }),
     registerAgent: () => ({ ok: true }),
     linkChild: (cwd, input) => ({ ok: true, task: { id: input.id } }),
   }
-  const services = new Map([['taskboard', taskboard]])
+  const services = new Map([
+    ['taskboard', taskboard],
+    ['roleModel', { primaryRouteFor: (role) => (role === 'architect' ? { provider: 'codex', model: 'architect-route' } : undefined) }],
+  ])
   const created = []
   const ctx = {
     logger: { warn() {}, info() {} },
@@ -98,7 +97,21 @@ function harness(boardReply) {
   return { calls, delegate, tools }
 }
 
-const base = (overrides = {}) => ({ acceptance: ['the result is measured by a command'], title: 'proof task', role: 'REVIEWER', objective: 'prove the basis reaches the board', ...overrides })
+const base = (overrides = {}) => ({ acceptance: ['the result is measured by a command'], title: 'proof task', role: 'BACKEND', objective: 'prove the basis reaches the board', ...overrides })
+
+test('ARCHITECT resolves to preset architect for a review task', async () => {
+  const { calls, delegate } = harness()
+  const result = await delegate(base({ role: 'ARCHITECT' }))
+  assert.notEqual(result?.ok, false, JSON.stringify(result))
+  assert.equal(calls.create[0].role, 'ARCHITECT')
+  assert.equal(calls.create[0].preset, 'architect')
+})
+
+test('the REVIEWER role is refused and points at ARCHITECT', async () => {
+  const { calls, delegate } = harness()
+  await assert.rejects(() => delegate(base({ role: 'REVIEWER' })), /review is the architect's job - use ARCHITECT/)
+  assert.equal(calls.create.length, 0, 'a refused role creates no task row')
+})
 
 test('delegate_task declares reqIds, reqId, chore and choreReason', () => {
   const { tools } = harness()
@@ -154,6 +167,6 @@ test('a board_full refusal keeps the advice to free a row', async () => {
 })
 
 test('the root policy asks for the basis of every created task', () => {
-  assert.match(SOURCE, /A created task must carry its basis/)
-  assert.match(SOURCE, /req_required/)
+  assert.match(ROOT_POLICY, /A created task must carry its basis/)
+  assert.match(ROOT_POLICY, /req_required/)
 })

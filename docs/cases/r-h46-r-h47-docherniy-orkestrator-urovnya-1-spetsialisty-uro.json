@@ -1,0 +1,649 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro",
+  "title": "R-H46/R-H47: дочерний оркестратор уровня 1, специалисты уровня 2, корневой архитектор и новый режим",
+  "requirement": "R-H46/R-H47: на уровне 1 дочерний оркестратор получает delegate_task/task_wait/delegate_review, специалист и посторонний — нет; архитектор (0) запускает только назначенного оркестратора (1), оркестратор — только специалистов (2), глубина 3 отклоняется; общий чат корня; школьный оркестратор не говорит с человеком и не запускает архитектора/оркестратора; новый режим по умолчанию architect для новых чатов, откат на orchestrator.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h30-h12/check.mjs",
+  "runCommand": "H12_CASE_REQ=R-H46 node docs/cases/h30-h12/check.mjs",
+  "human": {
+    "what": "Дочерний оркестратор и корневой архитектор",
+    "why": "Драйвер обновлён и перепривязан",
+    "status": "кейс перепривязан к текущему драйверу",
+    "fromYou": "Проверить новый режим и живой цикл."
+  },
+  "steps": [
+    "Применить orchestrator к агентам root/childOrch/specialist/oldRoot/stranger и проверить выданные инструменты и isRoot.",
+    "Проверить политики, root chat, назначенного дочернего оркестратора и запреты ask/delegate.",
+    "Проверить activationSpec maxDepth 2.",
+    "Загрузить эффективный рабочий профиль через prepareProfile и проверить default: architect и откат default: orchestrator в временной копии."
+  ],
+  "expected": "exit 0 и ok true: childTools delegate_task/task_wait/delegate_review, guards 0/1/2, maxDepth 2, default architect, rollback orchestrator.",
+  "tags": [
+    "H30",
+    "R-H46",
+    "R-H47",
+    "H12"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "a7a262532c99c236b7d717cb3193c5f5a70b5b958ccbb68403749e7abcfd4b9f"
+    }
+  ],
+  "linkedTaskId": "task-my0atumu-km74k5",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5"
+  ],
+  "reqId": "R-H46",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "4a645a60eb2fca7bfcc4eedef87ab9b54c6563742e29a73a408911a18b31b023",
+  "failsWhen": "Уровень 1 не получает инструменты, специалист/посторонний получают, нарушена цепочка 0/1/2 или глубина, дочерний оркестратор говорит с человеком/запускает архитектора, новый режим не включается только для новых чатов или откат не работает.",
+  "trigger": "node docs/cases/h30-h12/check.mjs: реальный apply() оркестратора на изолированных агентах, delegatePhaseA, activationSpec и prepareProfile на временном DSH_HOME.",
+  "oracle": "R-H46/R-H47 acceptance: инструменты уровня 1, запреты специалисту/постороннему, guards, maxDepth 2, root chat, policy split, default architect, rollback orchestrator.",
+  "realism": "Задача task-my0atumu-km74k5; реальные функции оркестратора и эффективный профиль; production state, профиль и :3080 не меняются. Живой цикл с моделью не запускался.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T15:30:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 12,
+  "createdAt": "2026-12-23T15:56:34.482Z",
+  "updatedAt": "2026-12-24T10:36:42.919Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T15:56:47.625Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T15:56:49.898Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T15:56:59.150Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Изолированная проверка реальных функций оркестратора и эффективного профиля; живой цикл с моделью не запускался."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-24T09:51:08.244Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-24T09:51:16.536Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Изолированная часть H12 на текущем дереве; живой цикл проверен отдельно на кандидате с установленными пакетами и не входит в этот прогон."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-24T10:06:22.783Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Изолированная часть H12; живой цикл проверен отдельно на кандидате с установленными пакетами и не входит в этот прогон."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-24T10:06:22.783Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H46/R-H47: дочерний оркестратор уровня 1, специалисты уровня 2, корневой архитектор и новый режим",
+        "requirement": "R-H46/R-H47: на уровне 1 дочерний оркестратор получает delegate_task/task_wait/delegate_review, специалист и посторонний — нет; архитектор (0) запускает только назначенного оркестратора (1), оркестратор — только специалистов (2), глубина 3 отклоняется; общий чат корня; школьный оркестратор не говорит с человеком и не запускает архитектора/оркестратора; новый режим по умолчанию architect для новых чатов, откат на orchestrator.",
+        "expected": "exit 0 и ok true: childTools delegate_task/task_wait/delegate_review, guards 0/1/2, maxDepth 2, default architect, rollback orchestrator.",
+        "steps": [
+          "Применить orchestrator к агентам root/childOrch/specialist/oldRoot/stranger и проверить выданные инструменты и isRoot.",
+          "Проверить политики, root chat, назначенного дочернего оркестратора и запреты ask/delegate.",
+          "Проверить activationSpec maxDepth 2.",
+          "Загрузить эффективный рабочий профиль через prepareProfile и проверить default: architect и откат default: orchestrator в временной копии."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h30-h12/check.mjs",
+        "runCommand": "node docs/cases/h30-h12/check.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my0atumu-km74k5"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-24T10:35:19.593Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H46/R-H47: дочерний оркестратор уровня 1, специалисты уровня 2, корневой архитектор и новый режим",
+        "requirement": "R-H46/R-H47: на уровне 1 дочерний оркестратор получает delegate_task/task_wait/delegate_review, специалист и посторонний — нет; архитектор (0) запускает только назначенного оркестратора (1), оркестратор — только специалистов (2), глубина 3 отклоняется; общий чат корня; школьный оркестратор не говорит с человеком и не запускает архитектора/оркестратора; новый режим по умолчанию architect для новых чатов, откат на orchestrator.",
+        "expected": "exit 0 и ok true: childTools delegate_task/task_wait/delegate_review, guards 0/1/2, maxDepth 2, default architect, rollback orchestrator.",
+        "steps": [
+          "Применить orchestrator к агентам root/childOrch/specialist/oldRoot/stranger и проверить выданные инструменты и isRoot.",
+          "Проверить политики, root chat, назначенного дочернего оркестратора и запреты ask/delegate.",
+          "Проверить activationSpec maxDepth 2.",
+          "Загрузить эффективный рабочий профиль через prepareProfile и проверить default: architect и откат default: orchestrator в временной копии."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h30-h12/check.mjs",
+        "runCommand": "H12_CASE_REQ=R-H46 node docs/cases/h30-h12/check.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my0atumu-km74k5"
+      }
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-24T10:36:23.789Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-24T10:36:30.184Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-24T10:36:42.919Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Текущий драйвер проверяет инструменты/цепочку/человеческие инструменты/старые чаты и записанное ручное живое наблюдение; всех пяти критериев R-H46."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "H12_CASE_REQ=R-H46 node docs/cases/h30-h12/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h30-h12\",\"childTools\":[\"delegate_task\",\"delegate_review\",\"task_wait\"],\"guards\":[\"orchestrator_assignment_required\",\"architect_assigns_orchestrator_only\",\"child_architect_forbidden\"],\"maxDepth\":2,\"default\":\"architect\",\"rollback\":\"orchestrator\",\"humanTools\":true,\"oldChats\":true,\"live\":\"recorded-manual-observation\"}",
+      "exitCode": 0,
+      "at": "2026-12-24T10:36:42.912Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "d523f1317f4a581e4162f055cb3cb2ce7fb4b2b75c7273cba64ffd0162b9e1dc",
+  "runs": [
+    {
+      "runId": "my0bfh6i-6yazj-1",
+      "at": "2026-12-23T15:56:47.619Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 152,
+      "commandSha256": "806ab7757150ca6f874a10d11921e176d6391efcd49c082794f85decb1a9b856",
+      "testHash": "a06652e70f56f84017788d7069f96b7dfad91722cb47285f6794a0580352fdcb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my0bfh6i-6yazj-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my0bfh6i-6yazj-1/stderr.log",
+      "summary": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my0bfh6i-6yazj-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "4586519c3159641dc50816f7e928b63be26498ff539fe677bb48932e78513333",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my0bfita-fbh0y-1",
+      "at": "2026-12-23T15:56:49.893Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 307,
+      "commandSha256": "806ab7757150ca6f874a10d11921e176d6391efcd49c082794f85decb1a9b856",
+      "testHash": "a06652e70f56f84017788d7069f96b7dfad91722cb47285f6794a0580352fdcb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "754e0badc00b1d172dda7ab07bc287f413ebe73a280415a9c97a05e6ae535771"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my0bfita-fbh0y-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my0bfita-fbh0y-1/stderr.log",
+      "summary": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my0bfita-fbh0y-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "4586519c3159641dc50816f7e928b63be26498ff539fe677bb48932e78513333",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my1dt352-mz6f4-1",
+      "at": "2026-12-24T09:51:08.237Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 352,
+      "commandSha256": "806ab7757150ca6f874a10d11921e176d6391efcd49c082794f85decb1a9b856",
+      "testHash": "a06652e70f56f84017788d7069f96b7dfad91722cb47285f6794a0580352fdcb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "a7a262532c99c236b7d717cb3193c5f5a70b5b958ccbb68403749e7abcfd4b9f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1dt352-mz6f4-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1dt352-mz6f4-1/stderr.log",
+      "summary": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1dt352-mz6f4-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "4586519c3159641dc50816f7e928b63be26498ff539fe677bb48932e78513333",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my1ffam0-f8fvj-1",
+      "at": "2026-12-24T10:36:23.784Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 168,
+      "commandSha256": "b13dddf94a3d4f5443af22d78c84d363bd9609e6c5730137a309f4e9f0af24a5",
+      "testHash": "4a645a60eb2fca7bfcc4eedef87ab9b54c6563742e29a73a408911a18b31b023",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1ffam0-f8fvj-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1ffam0-f8fvj-1/stderr.log",
+      "summary": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1ffam0-f8fvj-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "d523f1317f4a581e4162f055cb3cb2ce7fb4b2b75c7273cba64ffd0162b9e1dc",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my1fffgd-m72yz-1",
+      "at": "2026-12-24T10:36:30.181Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 304,
+      "commandSha256": "b13dddf94a3d4f5443af22d78c84d363bd9609e6c5730137a309f4e9f0af24a5",
+      "testHash": "4a645a60eb2fca7bfcc4eedef87ab9b54c6563742e29a73a408911a18b31b023",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "a7a262532c99c236b7d717cb3193c5f5a70b5b958ccbb68403749e7abcfd4b9f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1fffgd-m72yz-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1fffgd-m72yz-1/stderr.log",
+      "summary": "docs/cases/runs/r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro/my1fffgd-m72yz-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "d523f1317f4a581e4162f055cb3cb2ce7fb4b2b75c7273cba64ffd0162b9e1dc",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-24T10:36:30.184Z",
+    "command": "H12_CASE_REQ=R-H46 node docs/cases/h30-h12/check.mjs",
+    "exitCode": 0,
+    "runId": "my1fffgd-m72yz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my0atumu-km74k5"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H46",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro",
+      "runId": "my0bfita-fbh0y-1",
+      "passed": true,
+      "checked": "R-H46 AC-1/AC-2/AC-3 (изолированно): уровень 1 получает delegate_task/task_wait/delegate_review, специалист и посторонний — нет; isRoot не ослаблен; цепочка 0/1/2 и guards; maxDepth 2; общий root chat; дочерний оркестратор не говорит с человеком и не запускает архитектора; политики разделены.",
+      "untested": "Живой цикл с реальной моделью и чатом не выполнялся (AC-4); передача версии утверждённого плана и спор через родителя не проверялись отдельно; задача task-замысел не запускалась.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T15:56:59.146Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H47",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro",
+      "runId": "my0bfita-fbh0y-1",
+      "passed": true,
+      "checked": "R-H47 AC-1/AC-2/AC-3/AC-6 (изолированно): root архитектор — единственный голос к человеку, child orchestration не задаёт вопрос человеку; root/child/specialist policy разделены; новый режим по умолчанию architect, откат на orchestrator проверен в временной копии профиля.",
+      "untested": "Перенос человеческих навыков и языковых правил в профиль архитектора проверен только по политикам, не по всем файлам навыков; живой чат с моделью не запускался.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T15:56:59.146Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H46",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro",
+      "runId": "my1dt352-mz6f4-1",
+      "passed": true,
+      "checked": "R-H46 AC-1/AC-2/AC-3 (изолированно): уровень 1 получает delegate_task/task_wait/delegate_review, специалист и посторонний — нет; isRoot не ослаблен; цепочка 0/1/2, guards, maxDepth 2, общий root chat; дочерний оркестратор не говорит с человеком и не запускает архитектора; политики разделены. Живой цикл архитектор→оркестратор→BACKEND выполнен отдельно, но не в этом прогоне.",
+      "untested": "Живой цикл в этом прогоне не проверялся; AC-4/AC-5 живого пути не входят в этот вердикт.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T09:51:16.533Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H47",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro",
+      "runId": "my1dt352-mz6f4-1",
+      "passed": true,
+      "checked": "R-H47 AC-1/AC-2/AC-3/AC-6 (изолированно): root архитектор — единственный голос к человеку, child orchestration не задаёт вопрос человеку; root/child/specialist policy разделены; новый режим по умолчанию architect, откат на orchestrator в временной копии профиля.",
+      "untested": "Перенос всех человеческих навыков, живой чат и старые чаты в этом прогоне не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T09:51:16.533Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H46",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro",
+      "runId": "my1dt352-mz6f4-1",
+      "passed": true,
+      "checked": "R-H46 AC-1/AC-2/AC-3 (изолированно): уровень 1 получает delegate_task/task_wait/delegate_review, специалист и посторонний — нет; isRoot не ослаблен; цепочка 0/1/2, guards, maxDepth 2, общий root chat; дочерний оркестратор не говорит с человеком и не запускает архитектора; политики разделены. Живой цикл архитектор→ORCHESTRATOR→BACKEND наблюдался отдельно, но не входит в этот прогон.",
+      "untested": "Независимая проверка живого цикла выполнена оркестратором read-only, а не отдельным TESTER; AC-4/AC-5 живого пути не входят в этот вердикт.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T10:06:22.777Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H47",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro",
+      "runId": "my1dt352-mz6f4-1",
+      "passed": true,
+      "checked": "R-H47 AC-1/AC-2/AC-3/AC-6 (изолированно): root архитектор — единственный голос к человеку, child orchestration не задаёт вопрос человеку; root/child/specialist policy разделены; новый режим по умолчанию architect, откат на orchestrator в временной копии профиля.",
+      "untested": "Перенос всех человеческих навыков, живой чат и старые чаты в этом прогоне не проверялись; новый живой чат на кандидате стартовал с Architect, но эти AC не приписываются этому прогону.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T10:06:22.777Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H46",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h46-r-h47-docherniy-orkestrator-urovnya-1-spetsialisty-uro",
+      "runId": "my1fffgd-m72yz-1",
+      "passed": true,
+      "checked": "R-H46 AC-1..AC-5: уровень 1 получает delegate_task/task_wait/delegate_review, специалист и посторонний — нет; isRoot не ослаблен; цепочка 0/1/2, guards, maxDepth 2, общий root chat; новые чаты по умолчанию architect, старые чаты сохраняют пресет, откат orchestrator; записанное живое наблюдение с независимым TESTER подтверждает задачу, выполнение, проверку, возврат и приёмку.",
+      "untested": "Живой путь остаётся ручным наблюдением, не автоматическим; production :3080 не перезапускался.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T10:36:42.913Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-24T10:36:23.789Z",
+    "runId": "my1ffam0-f8fvj-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "H12_CASE_REQ=R-H46 node docs/cases/h30-h12/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "fee0cb3959678cda2b508fc153c8010fc8ffd74213aa7a71af2b9e311e953fd5",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my0atumu-km74k5"
+    }
+  }
+}

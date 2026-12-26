@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "id": "legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso",
+  "title": "Легаси не осталось: привязка не понижает класс, списки классов совпадают, проверки orchestrator и analysis проходят",
+  "requirement": "После ревью легаси не остаётся обходов и расхождений: attach не понижает класс задачи, класс и требования берутся из строки, более лёгкий явный класс — отказ; списки классов в схеме, проверках, сообщениях и документации совпадают (L0, L1, L2, ops), старые исключения для CRITIC убраны, мёртвые ссылки (confirmSpec и подобные) удалены; проверки orchestrator и analysis проходят, новые случаи покрыты пробами. Критерии R-LEGACYFIX AC-1..AC-3.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/debt-legacyfix.test.mjs",
+  "runCommand": "node --test tests/cases/debt-legacyfix.test.mjs",
+  "human": {
+    "what": "Старых обходов и расхождений в списках классов не осталось; проверки оркестратора и анализа проходят одним прогоном",
+    "why": "Владелец не получает обход проверки через старую привязку и расхождение правил",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "легаси-обходов не осталось, проверки проходят"
+  },
+  "steps": [
+    "node --test tests/cases/debt-legacyfix.test.mjs в корне репозитория.",
+    "Драйвер в одном прогоне запускает все 45 файлов plugins/orchestrator/test/*.test.mjs и plugins/analysis/test/*.test.mjs с очищенным NODE_TEST_CONTEXT и требует exit 0.",
+    "В наборе есть проба attach-inherit.test.mjs (наследование класса и требований, отказ более лёгкому явному классу и legacyAttach для классной строки) и ops-class.test.mjs (список классов L0, L1, L2, ops); весь набор проверок orchestrator и analysis зелёный."
+  ],
+  "expected": "exit 0: metrics suites_ok=1, suite_files=45, spec_missing=1; все проверки orchestrator и analysis проходят одним прогоном; на неверном продукте с переименованным кодом отказа legacy_attach_refused набор падает (suite exit 1) с exit 1.",
+  "tags": [
+    "acceptance",
+    "R-LEGACYFIX"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+    },
+    {
+      "path": "plugins/analysis",
+      "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+    }
+  ],
+  "linkedTaskId": "task-mxn3zfvh-8727oq",
+  "criterionId": "AC-1",
+  "reqId": "R-LEGACYFIX",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "2ad475ca8db9a2a11a47e207b1df78443abf1b45ff4a973571e69bda0dd6f419",
+  "failsWhen": "Привязка понижает класс задачи или принимает более лёгкий явный класс, список классов расходится между схемой, проверками, сообщениями и документацией, остаётся исключение для CRITIC или мёртвая ссылка, либо любая проверка наборов orchestrator и analysis падает.",
+  "trigger": "node --test tests/cases/debt-legacyfix.test.mjs: один прогон всех 45 тестов plugins/orchestrator/test и plugins/analysis/test, включая attach-inherit и ops-class; на неверном продукте код legacy_attach_refused переименован.",
+  "oracle": "Критерии R-LEGACYFIX AC-1..AC-3 в docs/analysis/harness-workflow.json: attach не понижает класс, списки классов совпадают (L0, L1, L2, ops), исключения CRITIC убраны, мёртвые ссылки удалены, проверки orchestrator и analysis проходят.",
+  "realism": "Реальные наборы проверок оркестратора и анализа в рабочем дереве, пробы attach-inherit и ops-class, сценарий владельца: попытка обойти проверку через старую привязку и ревизия расхождений.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T11:00:00.000Z",
+  "checks": [
+    {
+      "name": "наборы orchestrator и analysis exit 0",
+      "metric": "suites_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "пробы attach-inherit и ops-class на месте",
+      "metric": "spec_missing",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 6,
+  "createdAt": "2026-12-16T10:55:22.200Z",
+  "updatedAt": "2026-12-16T11:26:55.753Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T10:55:32.583Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T10:55:38.705Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T10:56:16.937Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T11:26:38.968Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T11:26:55.753Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/debt-legacyfix.test.mjs",
+      "output": "green run mxq1p2jh-kutf9-1 exit 0; suites_ok=1, suite_files=46, spec_missing=1",
+      "exitCode": 0,
+      "at": "2026-12-16T11:26:55.741Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq0l2ff-0rfrw-1",
+      "at": "2026-12-16T10:55:32.573Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn3zfvh-8727oq"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1780,
+      "commandSha256": "b9b9312d44d60eb0eeb7ca4181d0172c5173d9174239b29d1fc51a5a0b468360",
+      "testHash": "2ad475ca8db9a2a11a47e207b1df78443abf1b45ff4a973571e69bda0dd6f419",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "f06eea0fb3d85f81d377aae2ffda0bbce8ffd87691c3912bbb15e80f5e5f076f"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/tmp/wrong-debt",
+      "cwdRelative": "../../../tmp/wrong-debt",
+      "head": "1b015198ae97b04f407559f84072f41f08bae954",
+      "dirty": true,
+      "stdout": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq0l2ff-0rfrw-1/stdout.log",
+      "stderr": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq0l2ff-0rfrw-1/stderr.log",
+      "summary": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq0l2ff-0rfrw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "suites_ok": 0,
+        "suite_files": 45,
+        "spec_missing": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "наборы orchestrator и analysis exit 0",
+          "metric": "suites_ok",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "пробы attach-inherit и ops-class на месте",
+          "metric": "spec_missing",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0l74h-roslq-1",
+      "at": "2026-12-16T10:55:38.692Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn3zfvh-8727oq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1799,
+      "commandSha256": "b9b9312d44d60eb0eeb7ca4181d0172c5173d9174239b29d1fc51a5a0b468360",
+      "testHash": "2ad475ca8db9a2a11a47e207b1df78443abf1b45ff4a973571e69bda0dd6f419",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq0l74h-roslq-1/stdout.log",
+      "stderr": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq0l74h-roslq-1/stderr.log",
+      "summary": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq0l74h-roslq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "suites_ok": 1,
+        "suite_files": 45,
+        "spec_missing": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "наборы orchestrator и analysis exit 0",
+          "metric": "suites_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "пробы attach-inherit и ops-class на месте",
+          "metric": "spec_missing",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1p2jh-kutf9-1",
+      "at": "2026-12-16T11:26:38.957Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn3zfvh-8727oq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1790,
+      "commandSha256": "b9b9312d44d60eb0eeb7ca4181d0172c5173d9174239b29d1fc51a5a0b468360",
+      "testHash": "2ad475ca8db9a2a11a47e207b1df78443abf1b45ff4a973571e69bda0dd6f419",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq1p2jh-kutf9-1/stdout.log",
+      "stderr": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq1p2jh-kutf9-1/stderr.log",
+      "summary": "docs/cases/runs/legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso/mxq1p2jh-kutf9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "suites_ok": 1,
+        "suite_files": 46,
+        "spec_missing": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "наборы orchestrator и analysis exit 0",
+          "metric": "suites_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "пробы attach-inherit и ops-class на месте",
+          "metric": "spec_missing",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T10:55:32.583Z",
+    "runId": "mxq0l2ff-0rfrw-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/debt-legacyfix.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-debt",
+    "head": "1b015198ae97b04f407559f84072f41f08bae954",
+    "dirty": true,
+    "fingerprint": "a912fd53971427121b52d3ecf4d81376958fdb2bda456b2824a5b2069bb3dd74",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn3zfvh-8727oq"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T11:26:38.968Z",
+    "command": "node --test tests/cases/debt-legacyfix.test.mjs",
+    "exitCode": 0,
+    "runId": "mxq1p2jh-kutf9-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn3zfvh-8727oq"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-LEGACYFIX",
+      "taskId": "task-mxn3zfvh-8727oq",
+      "caseId": "legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso",
+      "runId": "mxq0l74h-roslq-1",
+      "passed": true,
+      "checked": "One run of all 45 tests in plugins/orchestrator/test and plugins/analysis/test (including attach-inherit.test.mjs and ops-class.test.mjs) exits 0: attach does not lower the class, explicit lighter class and legacyAttach on a classed row are refused, class lists and legacy references are checked by the suites. Wrong-product red on /tmp/wrong-debt where the legacy refusal code is renamed: suite exit 1, exit 1 (mxq0l2ff-0rfrw-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T10:56:16.927Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-LEGACYFIX",
+      "taskId": "task-mxn3zfvh-8727oq",
+      "caseId": "legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso",
+      "runId": "mxq1p2jh-kutf9-1",
+      "passed": true,
+      "checked": "Fresh run on the final tree: all 46 tests in plugins/orchestrator/test and plugins/analysis/test pass in one run (attach-inherit and ops-class probes included); exit 0. Earlier wrong-product red /tmp/wrong-debt exit 1 (mxq0l2ff-0rfrw-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:26:55.742Z",
+      "source": "case_verify"
+    }
+  ]
+}

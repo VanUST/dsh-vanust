@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "id": "zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i",
+  "title": "Завершение плана отклоняется при устаревшем документе и принимается после одного прохода архитектора",
+  "requirement": "Завершение плана отклоняется, пока зарегистрированный документ устарел, и принимается после одного прохода архитектора: вердикт архитектора с отпечатками свежего плана и реестра открывает завершение. Критерий R-CLOSE AC-2.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/analysis/test/r-close.test.mjs",
+  "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+  "human": {
+    "what": "Завершение плана отклоняется при устаревшем документе и без свежего вердикта архитектора, а после одного прохода архитектора принимается",
+    "why": "Владелец закрывает план только после прохода архитектора по свежим документам",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "план закрывается после прохода архитектора по свежим документам"
+  },
+  "steps": [
+    "node --test plugins/analysis/test/r-close.test.mjs в корне репозитория.",
+    "Драйвер прогоняет завершение через реальные правила analysis completion и контекст project-state: устаревший зарегистрированный docs/GUIDE.md даёт completion_blocked с путём, причиной и исправлением; завершение без вердикта архитектора и с вердиктом, чьи отпечатки расходятся, отклоняется.",
+    "С вердиктом архитектора approved на свежих отпечатках плана и реестра завершение проходит: completed.completion.ok true и registry.current true."
+  ],
+  "expected": "exit 0: устаревший документ реестра отклоняет завершение плана с путём, причиной и исправлением; отсутствующий или устаревший вердикт архитектора отклоняет; после одного одобренного прохода архитектора по свежему реестру и плану завершение принято (completion.ok true, registry.current true).",
+  "tags": [
+    "acceptance",
+    "R-CLOSE",
+    "AC-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+    }
+  ],
+  "linkedTaskId": "task-mxnfqme6-nd2mt9",
+  "criterionId": "AC-2",
+  "reqId": "R-CLOSE",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+  "failsWhen": "Завершение плана принимается при устаревшем зарегистрированном документе или при отсутствующем/устаревшем вердикте архитектора, либо отклоняется после одного одобренного прохода архитектора по свежему реестру.",
+  "trigger": "node --test plugins/analysis/test/r-close.test.mjs: upsert записи анализа со status completed при устаревшем docs/GUIDE.md, без architectVerdict, с вердиктом на старых отпечатках и с approved на свежих отпечатках плана и реестра.",
+  "oracle": "Критерий R-CLOSE AC-2 в docs/analysis/harness-workflow.json: план завершается одним проходом архитектора по плану и реестру документации, отказ при устаревшем зарегистрированном документе, приём после прохода.",
+  "realism": "Реальные правила завершения в plugins/analysis/lib (analysis-completion-context.mjs, analysis-service-evidence.mjs) и project-state/lib/docs-registry.mjs; сценарий владельца: попытка закрыть план до прохода архитектора и после него.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T10:00:00.000Z",
+  "checks": [],
+  "revision": 7,
+  "createdAt": "2026-12-16T09:47:38.257Z",
+  "updatedAt": "2026-12-16T09:48:10.550Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T09:47:49.046Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T09:47:54.779Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:47:54.779Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Завершение плана отклоняется при устаревшем документе и принимается после одного прохода архитектора",
+        "requirement": "Завершение плана отклоняется, пока зарегистрированный документ устарел, и принимается после одного прохода архитектора: вердикт архитектора с отпечатками свежего плана и реестра открывает завершение. Критерий R-CLOSE AC-2.",
+        "expected": "exit 0: устаревший документ реестра отклоняет завершение плана с путём, причиной и исправлением; отсутствующий или устаревший вердикт архитектора отклоняет; после одного одобренного прохода архитектора по свежему реестру и плану завершение принято (completion.ok true, registry.current true).",
+        "steps": [
+          "node --test plugins/analysis/test/r-close.test.mjs в корне репозитория.",
+          "Драйвер прогоняет завершение через реальные правила analysis completion и контекст project-state: устаревший зарегистрированный docs/GUIDE.md даёт completion_blocked с путём, причиной и исправлением; завершение без вердикта архитектора и с вердиктом, чьи отпечатки расходятся, отклоняется.",
+          "С вердиктом архитектора approved на свежих отпечатках плана и реестра завершение проходит: completed.completion.ok true и registry.current true."
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/r-close.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "exit code",
+            "metric": "exitCode",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxnfqme6-nd2mt9"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:48:03.634Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:48:06.408Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:48:10.550Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/analysis/test/r-close.test.mjs",
+      "output": "green run mxpy6dg0-s4lq9-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:48:10.535Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxpy605m-j9xaw-1",
+      "at": "2026-12-16T09:47:49.029Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 266,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e65a83fc9f7ad840ebcd8f4c734332dbc7bdbf462e6d549a7a0d2a1520971b52"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "afca51a7405bd1d261dd567097b4c8c3241c512820d11fde7541005330b488e8"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy605m-j9xaw-1/stdout.log",
+      "stderr": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy605m-j9xaw-1/stderr.log",
+      "summary": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy605m-j9xaw-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"exitCode\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpy64fh-0s7xt-1",
+      "at": "2026-12-16T09:47:54.758Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 452,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy64fh-0s7xt-1/stdout.log",
+      "stderr": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy64fh-0s7xt-1/stderr.log",
+      "summary": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy64fh-0s7xt-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"exitCode\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpy6beb-926zu-1",
+      "at": "2026-12-16T09:48:03.621Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 274,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e65a83fc9f7ad840ebcd8f4c734332dbc7bdbf462e6d549a7a0d2a1520971b52"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "afca51a7405bd1d261dd567097b4c8c3241c512820d11fde7541005330b488e8"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy6beb-926zu-1/stdout.log",
+      "stderr": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy6beb-926zu-1/stderr.log",
+      "summary": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy6beb-926zu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpy6dg0-s4lq9-1",
+      "at": "2026-12-16T09:48:06.397Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 413,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy6dg0-s4lq9-1/stdout.log",
+      "stderr": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy6dg0-s4lq9-1/stderr.log",
+      "summary": "docs/cases/runs/zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i/mxpy6dg0-s4lq9-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T09:48:03.634Z",
+    "runId": "mxpy6beb-926zu-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/analysis/test/r-close.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+    "dirty": true,
+    "fingerprint": "5dda70aed0e64ceab3a6d9925ef8a02ce2f59b78c493a25fa7568e9c7a3d5e51",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T09:48:06.408Z",
+    "command": "node --test plugins/analysis/test/r-close.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpy6dg0-s4lq9-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CLOSE",
+      "taskId": "task-mxnfqme6-nd2mt9",
+      "caseId": "zavershenie-plana-otklonyaetsya-pri-ustarevshem-dokumente-i",
+      "runId": "mxpy6dg0-s4lq9-1",
+      "passed": true,
+      "checked": "Fresh green run after a wrong-product red on /tmp/wrong-old (exit 1, run mxpy6beb-926zu-1): plan completion is refused on a stale registered document (completion_blocked with path, reason and fix) and on a missing or stale architect verdict, and accepted after one approved architect pass whose verdict fingerprints match the fresh plan and registry (completed.completion.ok true, registry.current true).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:48:10.535Z",
+      "source": "case_verify"
+    }
+  ]
+}

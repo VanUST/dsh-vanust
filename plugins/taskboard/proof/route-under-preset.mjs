@@ -11,13 +11,13 @@
  *   A temporary workspace, a real taskboard service, a real orchestrator `session/event`
  *   listener and the real `client.js` component rendered by a headless React shim. No real
  *   board, session or browser is read or written.
- *
  * OUTPUTS
  *   One line per check, then `route-under-preset proof: PASS|FAIL (n checks)`.
  *   Exit code 0 only when every check passed.
- *
  * KEYWORDS
  *   taskboard, orchestrator, request/header, model route, reasoning effort, rows projection, proof
+ * ACCEPTS: R-MODEL
+ * PROOF: node plugins/taskboard/proof/route-under-preset.mjs
  */
 
 import assert from 'node:assert/strict'

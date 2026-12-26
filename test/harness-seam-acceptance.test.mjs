@@ -7,12 +7,12 @@ Behavior: REQ-296 AC-2 - one input yields both the nested request (spec.request.
   form 'flat' each carry one shape only, and an unknown form throws instead of falling back.
   AC-1 - plugins/orchestrator/orchestrator.mjs does not build the spec: it carries none of the
   shape markers (spec.request, maxDepth, outputSchema, ...request) and calls the seam instead.
-  AC-3 - docs/HARNESS-CONTRACT.md names startActivation, the seam module as the owner and the check.
+  AC-3 - docs/ARCHITECTURE.md names startActivation, the seam module as the owner and the check.
 Fails when: one reader cannot see its parent on the default input; a named form carries both
   shapes (or the other shape); an unknown form silently returns a spec; the orchestrator contains
   the shape fields; or the contract stops naming the call and its owner.
 Production path: plugins/orchestrator/harness-seam.mjs (ACTIVATION_FORMS, activationSpec) and
-  docs/HARNESS-CONTRACT.md; the orchestrator is only a caller.
+  docs/ARCHITECTURE.md; the orchestrator is only a caller.
 */
 
 import { test } from 'node:test'
@@ -32,7 +32,7 @@ const readText = (path) => {
   }
 }
 const ORCHESTRATOR = readText(resolve(KIT, 'plugins', 'orchestrator', 'orchestrator.mjs'))
-const CONTRACT = readText(resolve(KIT, 'docs', 'HARNESS-CONTRACT.md'))
+const CONTRACT = readText(resolve(KIT, 'docs', 'ARCHITECTURE.md'))
 const parent = { id: 'parent-session-1', session: { header: { cwd: 'C:/workspace' } } }
 const delegation = { role: 'BACKEND', preset: 'backend', prompt: 'do the work', parent, cwd: 'C:/workspace' }
 

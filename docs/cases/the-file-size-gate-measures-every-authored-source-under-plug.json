@@ -1,0 +1,1132 @@
+{
+  "schemaVersion": 1,
+  "id": "the-file-size-gate-measures-every-authored-source-under-plug",
+  "title": "The file-size gate measures every authored source under plugins, scripts and tests",
+  "requirement": "The file-size check in make verify covers tracked sources under plugins, scripts and tests, not only product sources, and exits 0 when every file is at or under 500 lines (R-NAV3 AC-1/AC-2).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/acceptance-nav-gate-scope.test.mjs",
+  "runCommand": "node --test tests/acceptance-nav-gate-scope.test.mjs",
+  "human": {
+    "what": "Проверка размера файлов в make verify считает исходники плагинов, скриптов и тестов и не молча пропускает группу",
+    "why": "Владелец требует, чтобы потолок в 500 строк держался на весь репозиторий",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "проверка потолка покрывает скрипты, доказательства и тесты"
+  },
+  "steps": [
+    "node --test tests/acceptance-nav-gate-scope.test.mjs in the repository root",
+    "runs node scripts/check-file-size.mjs, takes its measured file count, independently counts tracked authored sources under plugins/, scripts/, tests/ with the same generated-bundle exclusions, and compares"
+  ],
+  "expected": "exit 0: check-file-size exits 0, the three roots all have measured files, and its measured count equals the authored sources of the three roots (tracked and untracked)",
+  "tags": [
+    "rnav3",
+    "file-size",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-NAV3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "8f3055f5aa6684df3be8be8ace05d65562b9fd97487b62f13b0c91499a551824",
+  "failsWhen": "The gate is missing or fails, or it measures fewer files than the authored tracked sources of plugins, scripts and tests.",
+  "trigger": "node --test tests/acceptance-nav-gate-scope.test.mjs at the repository root: runs scripts/check-file-size.mjs and compares its measured count with the tracked authored sources of the three roots.",
+  "oracle": "R-NAV3 AC-1/AC-2: every tracked source file of the kit (plugin sources, scripts, proofs, tests) is at or under 500 lines and a check in make verify fails past the ceiling.",
+  "realism": "The owner's 500-line ceiling across the whole repository (R-NAV3) and the real gate make verify runs; on HEAD 0d7efad the check script does not exist.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T15:10:00Z",
+  "checks": [
+    {
+      "name": "file-size gate exit 0",
+      "metric": "gate_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "gate measured files > 0",
+      "metric": "gate_measured_files",
+      "op": ">=",
+      "threshold": 1
+    },
+    {
+      "name": "three roots have sources",
+      "metric": "roots_with_sources",
+      "op": "==",
+      "threshold": 3
+    }
+  ],
+  "revision": 16,
+  "createdAt": "2026-12-14T14:57:09.932Z",
+  "updatedAt": "2026-12-16T09:42:52.727Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T14:57:09.932Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "The file-size gate measures every authored source under plugins, scripts and tests",
+        "requirement": "The file-size check in make verify covers tracked sources under plugins, scripts and tests, not only product sources, and exits 0 when every file is at or under 500 lines (R-NAV3 AC-1/AC-2).",
+        "expected": "exit 0: check-file-size exits 0, the three roots all have measured files, and its measured count equals the authored tracked sources of the three roots",
+        "steps": [
+          "node --test tests/acceptance-nav-gate-scope.test.mjs in the repository root",
+          "runs node scripts/check-file-size.mjs, takes its measured file count, independently counts tracked authored sources under plugins/, scripts/, tests/ with the same generated-bundle exclusions, and compares"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-nav-gate-scope.test.mjs",
+        "runCommand": "node --test tests/acceptance-nav-gate-scope.test.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "file-size gate exit 0",
+            "metric": "gate_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "gate measures all authored sources",
+            "metric": "gate_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "three roots have sources",
+            "metric": "roots_with_sources",
+            "op": "==",
+            "threshold": 3
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T14:57:41.991Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-14T14:58:10.018Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-14T14:58:10.018Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "The file-size gate measures every authored source under plugins, scripts and tests",
+        "requirement": "The file-size check in make verify covers tracked sources under plugins, scripts and tests, not only product sources, and exits 0 when every file is at or under 500 lines (R-NAV3 AC-1/AC-2).",
+        "expected": "exit 0: check-file-size exits 0, the three roots all have measured files, and its measured count equals the authored tracked sources of the three roots",
+        "steps": [
+          "node --test tests/acceptance-nav-gate-scope.test.mjs in the repository root",
+          "runs node scripts/check-file-size.mjs, takes its measured file count, independently counts tracked authored sources under plugins/, scripts/, tests/ with the same generated-bundle exclusions, and compares"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-nav-gate-scope.test.mjs",
+        "runCommand": "node --test tests/acceptance-nav-gate-scope.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "file-size gate exit 0",
+            "metric": "gate_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "gate measured files > 0",
+            "metric": "gate_measured_files",
+            "op": ">=",
+            "threshold": 1
+          },
+          {
+            "name": "three roots have sources",
+            "metric": "roots_with_sources",
+            "op": "==",
+            "threshold": 3
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-14T15:19:56.507Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-14T15:20:05.989Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-14T15:20:12.303Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:00:21.692Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:02:38.605Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:02:38.605Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "The file-size gate measures every authored source under plugins, scripts and tests",
+        "requirement": "The file-size check in make verify covers tracked sources under plugins, scripts and tests, not only product sources, and exits 0 when every file is at or under 500 lines (R-NAV3 AC-1/AC-2).",
+        "expected": "exit 0: check-file-size exits 0, the three roots all have measured files, and its measured count equals the authored sources of the three roots (tracked and untracked)",
+        "steps": [
+          "node --test tests/acceptance-nav-gate-scope.test.mjs in the repository root",
+          "runs node scripts/check-file-size.mjs, takes its measured file count, independently counts tracked authored sources under plugins/, scripts/, tests/ with the same generated-bundle exclusions, and compares"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-nav-gate-scope.test.mjs",
+        "runCommand": "node --test tests/acceptance-nav-gate-scope.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "file-size gate exit 0",
+            "metric": "gate_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "gate measured files > 0",
+            "metric": "gate_measured_files",
+            "op": ">=",
+            "threshold": 1
+          },
+          {
+            "name": "three roots have sources",
+            "metric": "roots_with_sources",
+            "op": "==",
+            "threshold": 3
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:26:57.851Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:29:01.590Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:34:52.568Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-16T09:39:01.751Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-16T09:42:52.727Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/acceptance-nav-gate-scope.test.mjs",
+      "output": "green run mxpxup55-8qxk3-1 exit 0; gate_exit=0, gate_measured_files=635, roots_with_sources=3",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:52.703Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "lastVerified": {
+    "at": "2026-12-16T09:39:01.751Z",
+    "command": "node --test tests/acceptance-nav-gate-scope.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxup55-8qxk3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn97pwa-kj24mz"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "runs": [
+    {
+      "runId": "mxnect72-5v3op-1",
+      "at": "2026-12-14T14:57:41.979Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 357,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "d500792b040eb5e7247f51d9a5589a97b9be060c0d00b264617c1fa9ad7f3829",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "625427ae4620db5a27f11f745417b085b2fd875eddf5693d58eec8e6051c1db2"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "45c7bb15b4a2f697c7ad24a49bf6be867c6cb029",
+      "dirty": false,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnect72-5v3op-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnect72-5v3op-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnect72-5v3op-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 1,
+        "gate_measured_files": -1,
+        "expected_files": 411,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": -1,
+          "threshold": 1,
+          "pass": false,
+          "reason": "-1 is not >= 1"
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxnedeq6-ecboz-1",
+      "at": "2026-12-14T14:58:09.983Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 441,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "d500792b040eb5e7247f51d9a5589a97b9be060c0d00b264617c1fa9ad7f3829",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "4f3370be77080da9e8cdc9954e5903dc0430a48b0b52bc17558d5c6d14937a74"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnedeq6-ecboz-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnedeq6-ecboz-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnedeq6-ecboz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 0,
+        "gate_measured_files": 394,
+        "expected_files": 394,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": 394,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxnf5ets-dyb1c-1",
+      "at": "2026-12-14T15:19:56.487Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 452,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "e167796bca37dafa6bad281333eee28018582735ef19f677304e0253bec67e51",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "526eff3778e8736346b9cd25ee362f92ef5dc64adacae0488e24b6f35ee6257f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5ets-dyb1c-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5ets-dyb1c-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5ets-dyb1c-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 0,
+        "gate_measured_files": 564,
+        "expected_files": 564,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": 564,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxnf5m70-ebgt2-1",
+      "at": "2026-12-14T15:20:05.974Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 371,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "e167796bca37dafa6bad281333eee28018582735ef19f677304e0253bec67e51",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "625427ae4620db5a27f11f745417b085b2fd875eddf5693d58eec8e6051c1db2"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "76157956102f63d5c95ec8ebe14b269adf018297",
+      "dirty": false,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5m70-ebgt2-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5m70-ebgt2-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5m70-ebgt2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 1,
+        "gate_measured_files": -1,
+        "expected_files": 411,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": -1,
+          "threshold": 1,
+          "pass": false,
+          "reason": "-1 is not >= 1"
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxnf5r1e-ldhxx-1",
+      "at": "2026-12-14T15:20:12.277Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 415,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "e167796bca37dafa6bad281333eee28018582735ef19f677304e0253bec67e51",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "526eff3778e8736346b9cd25ee362f92ef5dc64adacae0488e24b6f35ee6257f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5r1e-ldhxx-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5r1e-ldhxx-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxnf5r1e-ldhxx-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 0,
+        "gate_measured_files": 564,
+        "expected_files": 564,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": 564,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwjwm3-0ii4a-1",
+      "at": "2026-12-16T09:02:38.566Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 460,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "e167796bca37dafa6bad281333eee28018582735ef19f677304e0253bec67e51",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "4ecaa5b2ff2fc7bf4b8f084c0c11a89b2ca7e08186dcbf9a6a5a750689502c0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpwjwm3-0ii4a-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpwjwm3-0ii4a-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpwjwm3-0ii4a-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 0,
+        "gate_measured_files": 635,
+        "expected_files": 635,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": 635,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxf6k9-cqrsb-1",
+      "at": "2026-12-16T09:26:57.811Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn97pwa-kj24mz"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 466,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "8f3055f5aa6684df3be8be8ace05d65562b9fd97487b62f13b0c91499a551824",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxf6k9-cqrsb-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxf6k9-cqrsb-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxf6k9-cqrsb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 1,
+        "gate_measured_files": -1,
+        "expected_files": 635,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": -1,
+          "threshold": 1,
+          "pass": false,
+          "reason": "-1 is not >= 1"
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhu09-ihni3-1",
+      "at": "2026-12-16T09:29:01.570Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn97pwa-kj24mz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 517,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "8f3055f5aa6684df3be8be8ace05d65562b9fd97487b62f13b0c91499a551824",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxhu09-ihni3-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxhu09-ihni3-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxhu09-ihni3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 0,
+        "gate_measured_files": 635,
+        "expected_files": 635,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": 635,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpcv9-gc5i0-1",
+      "at": "2026-12-16T09:34:52.551Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn97pwa-kj24mz"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 482,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "8f3055f5aa6684df3be8be8ace05d65562b9fd97487b62f13b0c91499a551824",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "90649ed3b3ac74fb1d9f95171a321a45d4ec36c63da948ec03ea43135d29bf2c"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxpcv9-gc5i0-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxpcv9-gc5i0-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxpcv9-gc5i0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 1,
+        "gate_measured_files": -1,
+        "expected_files": 643,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": -1,
+          "threshold": 1,
+          "pass": false,
+          "reason": "-1 is not >= 1"
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxup55-8qxk3-1",
+      "at": "2026-12-16T09:39:01.731Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn97pwa-kj24mz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 473,
+      "commandSha256": "562f076afee97829dca9e15af944ac0f36e0d9eed2803384b8b8cbc824c8a887",
+      "testHash": "8f3055f5aa6684df3be8be8ace05d65562b9fd97487b62f13b0c91499a551824",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxup55-8qxk3-1/stdout.log",
+      "stderr": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxup55-8qxk3-1/stderr.log",
+      "summary": "docs/cases/runs/the-file-size-gate-measures-every-authored-source-under-plug/mxpxup55-8qxk3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "gate_exit": 0,
+        "gate_measured_files": 635,
+        "expected_files": 635,
+        "roots_with_sources": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "gate_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "gate measured files > 0",
+          "metric": "gate_measured_files",
+          "op": ">=",
+          "measured": 635,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "three roots have sources",
+          "metric": "roots_with_sources",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "degraded": false,
+  "linkedTaskId": "task-mxn97pwa-kj24mz",
+  "redFirst": {
+    "at": "2026-12-16T09:34:52.568Z",
+    "runId": "mxpxpcv9-gc5i0-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/acceptance-nav-gate-scope.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "bcce6103e4631a309f8226675821ff90455cd23114e309beca77f30c7003c981",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn97pwa-kj24mz"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-NAV3",
+      "taskId": "task-mxn97pwa-kj24mz",
+      "caseId": "the-file-size-gate-measures-every-authored-source-under-plug",
+      "runId": "mxpxup55-8qxk3-1",
+      "passed": true,
+      "checked": "Fresh green run of case the-file-size-gate-measures-every-authored-source-under-plug: the file-size gate in make verify measures sources under plugins, scripts and tests and never silently skips a root.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:52.703Z",
+      "source": "case_verify"
+    }
+  ]
+}

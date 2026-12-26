@@ -7,33 +7,37 @@
  *   through the analysis plugin, the case library through the case library, the project ledger
  *   through the project-state core. This check turns both into findings, with a named exception
  *   list where a deliberate reach is recorded together with its owner and its reason.
+ * INPUTS
+ *   Kit source tree, docs/ARCHITECTURE.md rules and the seam and declared-surface lists.
+ * OUTPUTS
+ *   Boundary findings for forbidden imports and multiple state writers; exit 1 on a finding.
+ * KEYWORDS
+ *   boundaries, imports, harness seam, state writer, verify gate
  *
  * WHAT IT CHECKS
  *   I-SEAM-ONLY    an import statement in kit code whose specifier is a harness package that is
- *                  not part of the plugin API the kit declares in every plugin's package.json
- *                  (@deepseek-ai/cordis, @deepseek-ai/dsh-tools), reaches inside a harness
- *                  package (@deepseek-ai/<pkg>/<subpath>), or resolves into the installed
- *                  harness directory (node_modules/@deepseek-ai/). The seam,
- *                  plugins/orchestrator/harness-seam.mjs (docs/ARCHITECTURE.md §3), is where
- *                  such a reach is allowed.
+ *   not part of the plugin API the kit declares in every plugin's package.json
+ *   (@deepseek-ai/cordis, @deepseek-ai/dsh-tools), reaches inside a harness
+ *   package (@deepseek-ai/<pkg>/<subpath>), or resolves into the installed
+ *   harness directory (node_modules/@deepseek-ai/). The seam,
+ *   plugins/orchestrator/harness-seam.mjs (docs/ARCHITECTURE.md §3), is where
+ *   such a reach is allowed.
  *   I-ONE-WRITER   a write call (writeFile*, appendFile*, createWriteStream, copyFile*, rename*,
- *                  rmSync, unlinkSync, truncateSync, writeSync) whose arguments name a state's
- *                  file or directory, in a file outside the state's owning component — plus a
- *                  module outside the owner that imports the owner's store module.
+ *   rmSync, unlinkSync, truncateSync, writeSync) whose arguments name a state's
+ *   file or directory, in a file outside the state's owning component — plus a
+ *   module outside the owner that imports the owner's store module.
  *
  * WHAT IT DOES NOT CHECK
  *   Reads: reading a state is not a write. Comments are stripped, so a package named in prose is
  *   not a finding. A package name passed as a string to a resolver (the godot-mcp bridge's
  *   @deepseek-ai/dsh-mcp-client) is wiring, not an import, and is not covered. The check reads
  *   source; it does not run the kit.
- *
- * ARCHITECTURE DRIFT (a report, never a finding)
+ *   ARCHITECTURE DRIFT (a report, never a finding)
  *   docs/ARCHITECTURE.md §2 names each component with its path. Both modes also print how that
  *   table compares with the tree: a declared path the tree does not have, and a scanned code file
  *   no declared path claims; a missing page says "архитектуры нет". The section never enters
  *   `open` or `stale` and never changes the exit code — a stale architecture page is a fact for
  *   the orchestrator and the architect, not a build failure.
- *
  *   A drift line is ONE line of counts (declared paths, paths the tree lacks, code files no
  *   component claims) followed by at most DRIFT_EXAMPLES examples: a list of eighty files stops
  *   being read, and an unread report names nothing. The complete lists stay in --json and behind
@@ -46,10 +50,10 @@
  *
  * USAGE
  *   node scripts/check-boundaries.mjs                 report: print findings and the architecture
- *                                                     drift, always exit 0
+ *   drift, always exit 0
  *   node scripts/check-boundaries.mjs --check         gate: exit 1 on an unexcepted finding
  *   node scripts/check-boundaries.mjs --json          machine-readable result, the complete
- *                                                     architecture drift included
+ *   architecture drift included
  *   node scripts/check-boundaries.mjs --drift-all     print every drifting path, not the examples
  *   node scripts/check-boundaries.mjs --list          the component inventory only
  *   node scripts/check-boundaries.mjs --root <dir>    scan <dir> (a pilot tree or a fixture)
@@ -313,7 +317,6 @@ export function architecturePaths(markdown) {
   }
   return paths
 }
-
 /**
  * How docs/ARCHITECTURE.md's component table compares with the tree. A REPORT, never a finding:
  * `scan()` keeps it out of `open` and `stale`, so the gate's verdict and exit codes do not move.
@@ -346,7 +349,6 @@ export function architectureDrift(root = KIT, files = codeFiles(root)) {
     unowned: files.filter((rel) => !claimed(rel)),
   }
 }
-
 /** Scan one root: the findings, the findings an exception waived, and the stale exceptions. */
 export function scan(root = KIT) {
   const findings = []
@@ -411,7 +413,6 @@ export function scan(root = KIT) {
   const open = findings.filter((finding) => !waived.some((entry) => entry.finding === finding))
   return { root, scanned: files.length, findings, open, waived, stale, architecture: architectureDrift(root, files) }
 }
-
 export function main(argv = process.argv.slice(2), root = KIT) {
   const at = argv.indexOf('--root')
   const scanRoot = at >= 0 && argv[at + 1] !== undefined ? resolve(argv[at + 1]) : root
@@ -479,7 +480,6 @@ export function main(argv = process.argv.slice(2), root = KIT) {
   )
   return red === 0 ? 0 : 1
 }
-
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   if (process.argv.includes('--list')) {
     for (const state of STATES) console.log('state\t' + state.id + '\t' + state.owner + '\t' + state.name + '\t' + state.paths.join(', '))

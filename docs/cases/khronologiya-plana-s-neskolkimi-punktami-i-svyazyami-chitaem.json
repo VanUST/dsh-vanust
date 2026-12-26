@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "id": "khronologiya-plana-s-neskolkimi-punktami-i-svyazyami-chitaem",
+  "title": "Хронология плана с несколькими пунктами и связями читаема в окне на длинной сессии",
+  "requirement": "Экран плана показывает хронологию и несколько пунктов плана, связи требований, кейсов и задач с пунктами, включая запланированные пункты; экран адаптируется к изменениям тестов и требований и к новому плану без ручной перенастройки и остаётся читаемым на длинных сессиях (окно, узкий список). Критерии R-PLANVIEW AC-1 и AC-2 в одном прогоне.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/plan-chronology.test.mjs",
+  "runCommand": "node --test tests/cases/plan-chronology.test.mjs",
+  "human": {
+    "what": "Экран плана показывает хронологию, несколько пунктов и их связи; окно и узкий список держат длинную сессию, новый план не требует настройки",
+    "why": "Владелец видит план целиком и во времени и не теряется в длинной сессии",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "план целиком и во времени, читаемый на длинной сессии"
+  },
+  "steps": [
+    "Драйвер загружает plugins/project-state-panel/client.js как панель и берёт публичную поверхность __test.",
+    "AC-1: planWindow и PlanChronology на проекции из 12 пунктов — несколько пунктов по порядку, запланированный пункт proposed, общее требование R-SHARED одним узлом с itemIds ≥ 2 и одной связью на каждую пару, задачи и кейсы пункта на месте; широкий экран рисует SVG с пунктами окна и заголовком batch-a.",
+    "AC-2: на плане из 2000 пунктов окно вокруг PLAN-1000 не шире 8 пунктов, 12 требований, 80 связей, скрытые стороны посчитаны, среднее время меньше 16 мс; узкий экран — список с aria-label «Plan chronology as a list» без SVG и только с окном; план с изменёнными требованиями и новый план проходят validatePlan и рисуются без дополнительных настроек."
+  ],
+  "expected": "exit 0: метрики chronology_ok, links_ok, window_ok, perf_ok, narrow_ok, adapt_ok равны 1; на неверном продукте, где окно показывает все 2000 пунктов, драйвер падает «the window shows 2000 items» с exit 1.",
+  "tags": [
+    "acceptance",
+    "R-PLANVIEW",
+    "combined"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+    }
+  ],
+  "linkedTaskId": "task-mxpvrb8m-89cvqf",
+  "criterionId": "AC-1",
+  "reqId": "R-PLANVIEW",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "eafccaf2e2f67d83a6dda76f74fc99498f48af3de6047b53150e84dd046d0042",
+  "failsWhen": "Хронология теряет пункты, порядок или запланированный пункт, общее требование разбито на узлы или связей не по одной на пару, задачи/кейсы пункта не переданы; либо окно растёт сверх бюджетов или теряет фокус, расчёт занимает 16 мс и больше, узкий экран рисует SVG или весь длинный план, либо изменённый план не рисуется без ручной настройки.",
+  "trigger": "node --test tests/cases/plan-chronology.test.mjs: planWindow/PlanChronology/validatePlan на проекциях плана schemaVersion 2 из 12 пунктов (общее требование R-SHARED, запланированный пункт) и из 2000 пунктов (фокус PLAN-1000), широкий и узкий экран, план с изменёнными требованиями и новый план.",
+  "oracle": "Критерии R-PLANVIEW AC-1 и AC-2 в docs/analysis/harness-workflow.json; бюджеты PLAN_WINDOW_LIMITS в plugins/project-state-panel/client.js (8 пунктов, 12 требований, 80 связей, до 2 до фокуса); существующие проверки plugins/project-state-panel/test/plan-window.test.mjs и plan-screen.test.mjs.",
+  "realism": "Публичная поверхность __test панели plugins/project-state-panel/client.js, которой пользуется сама панель; проекция плана schemaVersion 2, форма renderPlanJson; сценарий владельца: длинная сессия и новый план.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T10:15:00.000Z",
+  "checks": [
+    {
+      "name": "хронология: несколько пунктов, batch, SVG",
+      "metric": "chronology_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "связи many-to-many, задачи и кейсы",
+      "metric": "links_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "окно на длинном плане держит бюджеты",
+      "metric": "window_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "расчёт окна быстрее 16 мс",
+      "metric": "perf_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "узкий список только с окном",
+      "metric": "narrow_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "новый план и требования без ручной настройки",
+      "metric": "adapt_ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-16T09:50:32.023Z",
+  "updatedAt": "2026-12-16T09:51:57.665Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T09:50:46.481Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T09:51:00.044Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:51:57.665Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/plan-chronology.test.mjs",
+      "output": "green run mxpya3i1-utmv9-1 exit 0; chronology_ok=1, links_ok=1, window_ok=1, perf_ok=1, narrow_ok=1, adapt_ok=1",
+      "exitCode": 0,
+      "at": "2026-12-16T09:51:57.657Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxpy9srt-3w8v8-1",
+      "at": "2026-12-16T09:50:46.464Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvrb8m-89cvqf"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 665,
+      "commandSha256": "f6df5cebd01ecf2d265edee9acba2fa578c37a733962d892c0cac7bc0f7da8b1",
+      "testHash": "eafccaf2e2f67d83a6dda76f74fc99498f48af3de6047b53150e84dd046d0042",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "9946a07aa9a984cc574e65f72f9a2d7c98b6ed2e3a6a38c47b311c1f826766eb"
+        }
+      ],
+      "cwd": "/tmp/wrong-window",
+      "cwdRelative": "../../../tmp/wrong-window",
+      "head": "ac81ff910efd6d94aef277a0dea29c0e726e7b1f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/khronologiya-plana-s-neskolkimi-punktami-i-svyazyami-chitaem/mxpy9srt-3w8v8-1/stdout.log",
+      "stderr": "docs/cases/runs/khronologiya-plana-s-neskolkimi-punktami-i-svyazyami-chitaem/mxpy9srt-3w8v8-1/stderr.log",
+      "summary": "docs/cases/runs/khronologiya-plana-s-neskolkimi-punktami-i-svyazyami-chitaem/mxpy9srt-3w8v8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "хронология: несколько пунктов, batch, SVG",
+          "metric": "chronology_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"chronology_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "связи many-to-many, задачи и кейсы",
+          "metric": "links_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"links_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "окно на длинном плане держит бюджеты",
+          "metric": "window_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"window_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "расчёт окна быстрее 16 мс",
+          "metric": "perf_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"perf_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "узкий список только с окном",
+          "metric": "narrow_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"narrow_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "новый план и требования без ручной настройки",
+          "metric": "adapt_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"adapt_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpya3i1-utmv9-1",
+      "at": "2026-12-16T09:51:00.033Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvrb8m-89cvqf"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 311,
+      "commandSha256": "f6df5cebd01ecf2d265edee9acba2fa578c37a733962d892c0cac7bc0f7da8b1",
+      "testHash": "eafccaf2e2f67d83a6dda76f74fc99498f48af3de6047b53150e84dd046d0042",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/khronologiya-plana-s-neskolkimi-punktami-i-svyazyami-chitaem/mxpya3i1-utmv9-1/stdout.log",
+      "stderr": "docs/cases/runs/khronologiya-plana-s-neskolkimi-punktami-i-svyazyami-chitaem/mxpya3i1-utmv9-1/stderr.log",
+      "summary": "docs/cases/runs/khronologiya-plana-s-neskolkimi-punktami-i-svyazyami-chitaem/mxpya3i1-utmv9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "chronology_ok": 1,
+        "links_ok": 1,
+        "window_ok": 1,
+        "perf_ok": 1,
+        "narrow_ok": 1,
+        "adapt_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "хронология: несколько пунктов, batch, SVG",
+          "metric": "chronology_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "связи many-to-many, задачи и кейсы",
+          "metric": "links_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "окно на длинном плане держит бюджеты",
+          "metric": "window_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "расчёт окна быстрее 16 мс",
+          "metric": "perf_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "узкий список только с окном",
+          "metric": "narrow_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый план и требования без ручной настройки",
+          "metric": "adapt_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T09:50:46.481Z",
+    "runId": "mxpy9srt-3w8v8-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/plan-chronology.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-window",
+    "head": "ac81ff910efd6d94aef277a0dea29c0e726e7b1f",
+    "dirty": true,
+    "fingerprint": "fa124a82af5bb38820cecd436bcd625f93524b18d1b00cd0672785c90eb4a97e",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxpvrb8m-89cvqf"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:51:00.044Z",
+    "command": "node --test tests/cases/plan-chronology.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpya3i1-utmv9-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxpvrb8m-89cvqf"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PLANVIEW",
+      "taskId": "task-mxpvrb8m-89cvqf",
+      "caseId": "khronologiya-plana-s-neskolkimi-punktami-i-svyazyami-chitaem",
+      "runId": "mxpya3i1-utmv9-1",
+      "passed": true,
+      "checked": "One run covers both criteria: the chronology draws several plan items in order with a planned proposed item, the shared requirement R-SHARED as one node with one edge per (item, requirement) link, tasks and cases carried, wide SVG with batch header (AC-1); on a 2000-item plan the window keeps at most 8 items around PLAN-1000, 12 requirements, 80 edges, earlier/later reported, under 16 ms, the narrow screen is a list with aria-label 'Plan chronology as a list' showing only the window, and a changed plan and changed requirements load without manual setup (AC-2). Wrong-product red on /tmp/wrong-window exit 1 'the window shows 2000 items' (mxpy9srt-3w8v8-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:51:57.657Z",
+      "source": "case_verify"
+    }
+  ]
+}

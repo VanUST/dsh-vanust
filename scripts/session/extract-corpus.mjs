@@ -17,7 +17,7 @@
  *
  * OUTPUTS
  *   Writes a JSON object `{ generatedAt, home, files, parseErrors, sessions: [...] }`.
- *   Each session entry carries identity (id, origin, cwd, depth, model, timestamps),
+ *   Each session entry carries identity (id, origin, cwd, depth, model, timestamps including startedAt/finishedAt/durationMs from its first and last timed event),
  *   per-turn records (wall time, prompt character length, tool calls, steps, and a
  *   160-character preview of the ask), per-tool-call records (name, error flag,
  *   result bytes, call-argument bytes), per-step usage (prompt/billed/cached/output/
@@ -129,14 +129,12 @@ for (const file of files) {
     const compactionTurnById = new Map()
     const agentPresets = []
     const childSessions = []
-    let records = 0
-    let userMessages = 0
-    let stepStarts = 0
+    let records = 0, userMessages = 0, userMessageChars = 0
+    let stepStarts = 0, firstEventTime = null, lastEventTime = null
     let assistantChars = 0
     let reasoningChars = 0
     let textChars = 0
-    let todoWrites = 0
-    let compactions = 0
+    let todoWrites = 0, compactions = 0
     let compactionSummaries = 0
     let compactionBilled = 0
     let compactionCached = 0
@@ -154,6 +152,7 @@ for (const file of files) {
         continue
       }
       records += 1
+      if (Number.isFinite(r.time)) { firstEventTime = firstEventTime === null ? r.time : Math.min(firstEventTime, r.time); lastEventTime = lastEventTime === null ? r.time : Math.max(lastEventTime, r.time) }
       const type = r.type ?? '(none)'
       kindCounts[type] = (kindCounts[type] ?? 0) + 1
       const d = r.data ?? r
@@ -177,6 +176,7 @@ for (const file of files) {
         userMessages += 1
         const content = d.content ?? d.message?.content
         const full = contentText(content)
+        userMessageChars += full.length
         pendingAsk = {
           time: r.time ?? null,
           chars: full.length,
@@ -347,7 +347,7 @@ for (const file of files) {
       agentPresets: agentPresets.filter(Boolean),
       toolListSize: firstRequestTools ? firstRequestTools.length : null,
       toolList: firstRequestTools,
-      records,
+      records, startedAt: firstEventTime, finishedAt: lastEventTime, durationMs: firstEventTime !== null && lastEventTime !== null ? lastEventTime - firstEventTime : null,
       brokenLines: broken,
       userMessages,
       stepStarts,
@@ -376,7 +376,7 @@ for (const file of files) {
       compactionCached,
       compactionOutput,
       compactionEvents,
-      textChars,
+      textChars, userMessageChars,
       reasoningChars,
       assistantMessages: kindCounts['assistant/message'] ?? 0,
       toolCalls: calls.length,

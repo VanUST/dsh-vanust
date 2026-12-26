@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h63-veb-poisk-i-poisk-statey-idut-cherez-vpn-ostalnye-khos",
+  "title": "R-H63: веб-поиск и поиск статей идут через VPN, остальные хосты напрямую, wildcard запрещён",
+  "requirement": "R-H63 AC-1/AC-2/AC-3: инструменты веб-поиска и поиска научных статей, а также маршрут Codex используют VPN-прокси; остальные интернет-запросы не переводятся на VPN; прокси остаётся выборным, откат возвращает прежний список; wildcard * не установлен.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h25-r63/check.mjs",
+  "runCommand": "node docs/cases/h25-r63/check.mjs",
+  "human": {
+    "what": "Только веб-поиск и поиск статей, плюс Codex, ходят через VPN",
+    "why": "Раньше wildcard ломал сеть, теперь список хостов явный и выборный",
+    "status": "кейс написан в ходе проверки сетевого маршрута",
+    "fromYou": "Направить через VPN только поисковые инструменты и Codex."
+  },
+  "steps": [
+    "Прочитать установленный REDSHIELD_VPN_HOSTS из unit и проверить отсутствие *.",
+    "Поднять временный host-proxy на свободном порту с mock VPN-сокетом и локальным обычным HTTP-сервером.",
+    "Проверить, что api.deepseek.com, arxiv.org, export.arxiv.org, huggingface.co и openai.com идут через VPN, а 127.0.0.1 — напрямую; в логе прокси маршруты via vpn/direct."
+  ],
+  "expected": "exit 0 и ok true, hosts 9, viaVpn содержит поисковые хосты и openai.com, direct 127.0.0.1; wildcard не установлен.",
+  "tags": [
+    "H25",
+    "R-H63",
+    "VPN",
+    "proxy",
+    "web-search"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile",
+      "sha256": "8591cc734d71922dcaf7565db34245e0b6af72969d55bd7682fc716d9c1d2df3"
+    }
+  ],
+  "linkedTaskId": "task-my01lzxh-dfvxm6",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H63",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "d568af643f201eecda8ae13a664a4c214b3a1bd44fc4b60dd304b76e096f551c",
+  "failsWhen": "Поисковый хост не идёт через VPN, обычный хост идёт через VPN или wildcard * установлен.",
+  "trigger": "node docs/cases/h25-r63/check.mjs: установленный unit, временный host-proxy на 127.0.0.1:18180, mock VPN Unix-сокет и локальный прямой HTTP-сервер.",
+  "oracle": "R-H63 и установленный список хостов; в логе прокси api.deepseek.com/arxiv.org/export.arxiv.org/huggingface.co/openai.com — via vpn, 127.0.0.1 — via direct; wildcard отсутствует.",
+  "realism": "Задача task-my01lzxh-dfvxm6; реальный host-proxy и временный mock VPN-сокет/локальный сервер в /tmp, установленный unit не меняется.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T13:20:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-23T13:18:50.136Z",
+  "updatedAt": "2026-12-23T13:19:12.689Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T13:19:04.562Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T13:19:06.903Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T13:19:12.689Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на текущем unit: поисковые хосты и Codex via vpn, 127.0.0.1 direct, wildcard не установлен. Red на копии с прежним списком хостов."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h25-r63/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h25-r63\",\"hosts\":9,\"viaVpn\":[\"openai.com\",\"api.deepseek.com\",\"arxiv.org\",\"export.arxiv.org\",\"huggingface.co\"],\"direct\":\"127.0.0.1\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T13:19:12.687Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "aca793397d2db507ccad3a0c01c0d49af4723be6eb53b766fecdfa3ae6fe403e",
+  "runs": [
+    {
+      "runId": "my05snbn-ocvk2-1",
+      "at": "2026-12-23T13:19:04.558Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my01lzxh-dfvxm6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 289,
+      "commandSha256": "620270b4f43e12ee5fcfdd908527ae628a24f9d803b0328c49cd34ca756c799e",
+      "testHash": "d568af643f201eecda8ae13a664a4c214b3a1bd44fc4b60dd304b76e096f551c",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h63-veb-poisk-i-poisk-statey-idut-cherez-vpn-ostalnye-khos/my05snbn-ocvk2-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h63-veb-poisk-i-poisk-statey-idut-cherez-vpn-ostalnye-khos/my05snbn-ocvk2-1/stderr.log",
+      "summary": "docs/cases/runs/r-h63-veb-poisk-i-poisk-statey-idut-cherez-vpn-ostalnye-khos/my05snbn-ocvk2-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "aca793397d2db507ccad3a0c01c0d49af4723be6eb53b766fecdfa3ae6fe403e",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my05sp1y-83n5s-1",
+      "at": "2026-12-23T13:19:06.899Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my01lzxh-dfvxm6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 379,
+      "commandSha256": "620270b4f43e12ee5fcfdd908527ae628a24f9d803b0328c49cd34ca756c799e",
+      "testHash": "d568af643f201eecda8ae13a664a4c214b3a1bd44fc4b60dd304b76e096f551c",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "8591cc734d71922dcaf7565db34245e0b6af72969d55bd7682fc716d9c1d2df3"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h63-veb-poisk-i-poisk-statey-idut-cherez-vpn-ostalnye-khos/my05sp1y-83n5s-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h63-veb-poisk-i-poisk-statey-idut-cherez-vpn-ostalnye-khos/my05sp1y-83n5s-1/stderr.log",
+      "summary": "docs/cases/runs/r-h63-veb-poisk-i-poisk-statey-idut-cherez-vpn-ostalnye-khos/my05sp1y-83n5s-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "aca793397d2db507ccad3a0c01c0d49af4723be6eb53b766fecdfa3ae6fe403e",
+      "metrics": {
+        "ok": 1,
+        "hosts": 9
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T13:19:04.562Z",
+    "runId": "my05snbn-ocvk2-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h25-r63/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "d8ad053a6757238d8bd4ae7935310f8a847435372af0f490e290e1d1d504fe87",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my01lzxh-dfvxm6"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T13:19:06.903Z",
+    "command": "node docs/cases/h25-r63/check.mjs",
+    "exitCode": 0,
+    "runId": "my05sp1y-83n5s-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my01lzxh-dfvxm6"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H63",
+      "taskId": "task-my01lzxh-dfvxm6",
+      "caseId": "r-h63-veb-poisk-i-poisk-statey-idut-cherez-vpn-ostalnye-khos",
+      "runId": "my05sp1y-83n5s-1",
+      "passed": true,
+      "checked": "AC-1/AC-2/AC-3: установленный REDSHIELD_VPN_HOSTS без wildcard; api.deepseek.com, arxiv.org, export.arxiv.org, huggingface.co и openai.com идут через VPN по логу host-proxy, 127.0.0.1 напрямую, VPN-сокет для обычного хоста не открывается.",
+      "untested": "Реальные внешние веб-поисковые инструменты в сессии не запускались; проверен реальный host-proxy с mock VPN-сокетом и локальным прямым сервером на временном порту; :3080 не тронут.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T13:19:12.688Z",
+      "source": "case_verify"
+    }
+  ]
+}

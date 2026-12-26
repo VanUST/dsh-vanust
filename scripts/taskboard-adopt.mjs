@@ -38,7 +38,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, statSync }
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 
 import { createStore } from '../plugins/taskboard/lib/store.mjs'
-import { parse } from '../plugins/project-state/lib/format.mjs'
+import { parse } from '../plugins/host-kit/lib/format.mjs'
 
 /** The same wait and stale window the board uses for its lock (plugins/taskboard/taskboard.mjs). */
 const LOCK_WAIT_MS = 10000

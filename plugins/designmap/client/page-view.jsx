@@ -21,34 +21,9 @@
  * the same `/designmap` command the canvas saves through.
  */
 import React from 'react'
-import { loadFrameText, frameDocument, FRAME_SOURCE, PANEL_SOURCE } from './frame.js'
-
-const SAVE_DEBOUNCE_MS = 500
-/**
- * How long after a page is posted into the frame a change is treated as the frame's own load
- * echo, not as a human edit.
- *
- * MEASURED: the vendored frame emits `change` shortly after `loaded` even for a scene nobody
- * touched (Excalidraw normalizes the elements while loading them, so its own JSON comparison
- * fails), and the panel saved that echo. Harmless while it writes the same geometry - and
- * destructive when a Fix or Tidy command has just written a repaired file: the queued echo
- * save lands afterwards and puts the old scene back (measured 2026-11-27: n2 280 -> 60 -> 280
- * after one Fix click). The frame suppresses its own changes for 700 ms; this window also
- * covers the 450 ms change debounce.
- */
-const LOAD_SETTLE_MS = 1500
-const LOOK = { surface: '#ffffff' }
-const MAX_SHOWN_FINDINGS = 30
-
-function blankScene(page) {
-  return { type: 'excalidraw', version: 2, elements: [], appState: { gridSize: null, viewBackgroundColor: '#ffffff' }, files: {}, page }
-}
-
-function repairIsReady(repair) {
-  if (repair === null || typeof repair !== 'object' || typeof repair.op !== 'string') return false
-  return !Object.values(repair).some((value) => typeof value === 'string' && value.includes('<'))
-}
-
+import { loadFrameText, frameDocument, FOCUS_MESSAGE, FRAME_SOURCE, PANEL_SOURCE, VIEWPORT_MESSAGE } from './frame.js'
+import { contentBounds, fitAppState } from './viewport.js'
+import { SAVE_DEBOUNCE_MS, LOAD_SETTLE_MS, LOOK, MAX_SHOWN_FINDINGS, blankScene, repairIsReady } from './page-view-helpers.js'
 export function PageEditor({ host }) {
   const [pages, setPages] = React.useState([])
   const [slug, setSlug] = React.useState(null)
@@ -62,7 +37,11 @@ export function PageEditor({ host }) {
   const [expanded, setExpanded] = React.useState(false)
 
   const rootRef = React.useRef(null)
+  const stageRef = React.useRef(null)
   const iframeRef = React.useRef(null)
+  // The next scene posted into the frame is framed to the page's own bounds; set on a page
+  // switch and on a reflow, cleared once that scene is posted.
+  const fitOnLoadRef = React.useRef(true)
   const frameTextRef = React.useRef(null)
   const readyRef = React.useRef(false)
   const loadedRef = React.useRef(false)
@@ -89,6 +68,10 @@ export function PageEditor({ host }) {
    */
   const focusFrame = React.useCallback(() => {
     try { iframeRef.current?.focus() } catch { /* a frame that is not mounted cannot take focus */ }
+    // Focusing the ELEMENT is not enough: the frame document's activeElement stays BODY, where
+    // a Space keydown pans nothing. The frame focuses Excalidraw's own container (tabindex 0)
+    // when it receives this message - measured with the same Space+drag before and after.
+    iframeRef.current?.contentWindow?.postMessage({ source: PANEL_SOURCE, type: FOCUS_MESSAGE }, '*')
   }, [])
 
   const loadPages = React.useCallback(async () => {
@@ -152,16 +135,22 @@ export function PageEditor({ host }) {
       return
     }
     const loaded = result.value?.scene ?? blankScene(name)
+    // The page opens framed to its own bounds, not to the window that last saved it.
+    fitOnLoadRef.current = true
     setSlug(name)
     setScene(loaded)
     setRevision(value => value + 1)
     setLint(null)
     say('info', `designmap/pages/${name}.excalidraw`)
+    // THE CANVAS OWNS THE KEYBOARD AFTER A PAGE SWITCH. Space is Excalidraw's pan key; left on
+    // the page select it opens that select instead (measured: the owner's "space switches the
+    // page" report), and the same is true after Reload moves focus to its button.
+    focusFrame()
     if (typeof host.lintPage === 'function') {
       const report = await host.lintPage(name)
       if (report?.ok === true) setLint({ ...report.value, page: name })
     }
-  }, [host, flush])
+  }, [host, flush, focusFrame])
 
   React.useEffect(() => {
     let alive = true
@@ -202,8 +191,17 @@ export function PageEditor({ host }) {
     pendingRef.current = null
     const current = sceneRef.current
     if (current === null) return
-    const appState = { gridSize: null, viewBackgroundColor: '#ffffff', ...(current.appState ?? {}) }
     const elements = Array.isArray(current.elements) ? current.elements : []
+    const appState = { gridSize: null, viewBackgroundColor: '#ffffff', ...(current.appState ?? {}) }
+    // THE FILE'S VIEWPORT BELONGS TO ANOTHER WINDOW. A scene carries the scroll and zoom of
+    // the window that last edited it; restored into this stage it opens clipped. A page
+    // switch (and a reflow) frames the page's own bounds instead.
+    const stage = stageRef.current
+    if (fitOnLoadRef.current && stage !== null) {
+      const fitted = fitAppState(elements, stage.clientWidth, stage.clientHeight)
+      if (fitted !== null) Object.assign(appState, fitted)
+    }
+    fitOnLoadRef.current = false
     signatureRef.current = JSON.stringify(elements)
     iframeRef.current?.contentWindow?.postMessage({
       source: PANEL_SOURCE,
@@ -211,6 +209,31 @@ export function PageEditor({ host }) {
       scene: { elements, appState },
     }, '*')
   }, [])
+
+  /**
+   * Frame the page in the canvas.
+   *
+   * A viewport-only message: the frame calls Excalidraw's updateScene with appState alone, so
+   * the scene, the selection and the undo history stay as they are. The file's own scroll and
+   * zoom are not touched either - they are written back only when the drawing changes.
+   */
+  const fitView = React.useCallback(() => {
+    const stage = stageRef.current
+    const current = sceneRef.current
+    if (stage === null || current === null) return
+    const elements = pendingRef.current?.elements ?? (Array.isArray(current.elements) ? current.elements : [])
+    if (contentBounds(elements) === null) {
+      setStatus({ kind: 'info', message: 'The page is empty: there is nothing to fit.' })
+      return
+    }
+    const fitted = fitAppState(elements, stage.clientWidth, stage.clientHeight)
+    if (fitted === null) {
+      setStatus({ kind: 'info', message: 'The canvas is too small to frame the page.' })
+      return
+    }
+    iframeRef.current?.contentWindow?.postMessage({ source: PANEL_SOURCE, type: VIEWPORT_MESSAGE, appState: fitted }, '*')
+    focusFrame()
+  }, [focusFrame])
 
   // A page switch, a fix or a reload replaces the scene: re-frame it once the frame is ready.
   React.useEffect(() => {
@@ -307,6 +330,9 @@ export function PageEditor({ host }) {
       return
     }
     const notes = Array.isArray(result.value?.notes) ? result.value.notes.join('; ') : 'tidied'
+    // Tidy reflows the whole page: frame the new layout instead of leaving the old viewport
+    // pointing at empty canvas.
+    fitOnLoadRef.current = true
     await reloadScene(slug)
     const report = await checkPage(slug)
     say('ok', `Tidy: ${notes}${report === null ? '' : ` · readability ${report.score}/100 ${report.verdict}`}`)
@@ -340,6 +366,8 @@ export function PageEditor({ host }) {
       say('error', result?.error?.message ?? 'The repair could not be applied.')
       return
     }
+    // A layout repair reflows the page; a moved or resized element leaves the view usable.
+    if (finding.repair.op === 'layout') fitOnLoadRef.current = true
     await reloadScene(slug)
     const report = await checkPage(slug)
     const notes = Array.isArray(result.value?.notes) ? result.value.notes.join('; ') : ''
@@ -358,7 +386,13 @@ export function PageEditor({ host }) {
           <select
             className="dmv-select"
             value={slug ?? ''}
-            onChange={event => { openPage(event.target.value) }}
+            onChange={event => {
+              // The choice is made: hand the keyboard back to the canvas before the page
+              // loads, so the next Space pans instead of reopening this list.
+              const select = event.currentTarget
+              select.blur()
+              openPage(select.value)
+            }}
             disabled={pages.length === 0}
           >
             {pages.length === 0 ? <option value="">no pages</option> : null}
@@ -371,10 +405,18 @@ export function PageEditor({ host }) {
         </label>
         <button type="button" className="dmv-btn" onClick={() => {
           loadPages().then(list => { if (slug !== null && !list.some(entry => entry.page === slug)) openPage(list[0]?.page) })
+          focusFrame()
         }}>Reload</button>
         <button type="button" className="dmv-btn" onClick={() => checkPage()} disabled={slug === null || typeof host.lintPage !== 'function'}>Check</button>
         <button type="button" className="dmv-btn" onClick={tidy} disabled={slug === null}>Tidy</button>
         <button type="button" className="dmv-btn" onClick={render} disabled={slug === null}>Render</button>
+        <button
+          type="button"
+          className="dmv-btn"
+          onClick={fitView}
+          disabled={slug === null}
+          title="Frame the whole page in the canvas"
+        >Fit</button>
         {lint === null ? null : (
           <button
             type="button"
@@ -392,14 +434,14 @@ export function PageEditor({ host }) {
         </button>
         <span className="dmv-status" role="status" data-kind={status.kind}>{saving ? 'Saving…' : status.message}</span>
       </header>
-      <div className="dmv-stage">
+      <div className="dmv-stage" ref={stageRef}>
         {srcDoc === null
           ? <div className="dmv-loading" role="status"><span className="pulse" aria-hidden="true" />Loading the canvas…</div>
           : (
             <iframe
               ref={iframeRef}
               className="dmv-frame"
-              title="Design map page"
+              title={slug === null ? 'Design map page' : `Design map: ${slug}`}
               srcDoc={srcDoc}
               sandbox="allow-scripts"
               style={{ background: LOOK.surface }}

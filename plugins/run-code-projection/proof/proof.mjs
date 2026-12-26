@@ -20,13 +20,13 @@
  *   (`zstd -dc`, call id `call_00_N2I4YMAgAKyOuSQJsXDo0908`, 27 200 chars). The proof creates
  *   a temporary directory as the SESSION WORKSPACE, so the spill file is written inside a
  *   workspace exactly as it would be in a real session.
- *
  * OUTPUTS
  *   One table row per check, then `run-code-projection proof: PASS|FAIL (n checks)`.
  *   Exit code 0 only when every row passed.
- *
  * KEYWORDS
  *   run_code, projection, spill, proof, head, tail, banner, idempotency, tools/post-execute
+ * ACCEPTS: NONE
+ * PROOF: node plugins/run-code-projection/proof/proof.mjs
  */
 
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

@@ -1,0 +1,708 @@
+{
+  "schemaVersion": 1,
+  "id": "any-explicit-complete-route-is-accepted-for-any-preset-omitt",
+  "title": "Any explicit complete route is accepted for any preset; omitted uses the role route",
+  "requirement": "The orchestrator chooses any provider/model for any delegated preset, an omitted choice falls back to the role's route, the architect route is gpt-6.3-astra, and a half route is refused (R-MODEL AC-1/AC-2/AC-3).",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "scripts/role-route-proof.mjs",
+  "runCommand": "node scripts/role-route-proof.mjs",
+  "human": {
+    "what": "Оркестратор задаёт любую модель и провайдера любому пресету; без выбора работает маршрут роли; половина маршрута отвергается",
+    "why": "Владелец хочет запускать задачу на любой доступной модели",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "выбор модели оркестратором на каждую делегацию"
+  },
+  "steps": [
+    "node scripts/role-route-proof.mjs in the repository root",
+    "the proof mounts the role-model plugin, drives delegationRoute and the agent/created route selection, and checks the explicit arbitrary route, the role fallback and the refusal of a half route"
+  ],
+  "expected": "exit 0: 12/12 checks passed, including \"an explicit complete route is accepted for any preset\" and \"a half route (provider without model) is refused\"",
+  "tags": [
+    "rmodel",
+    "route",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+    },
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-MODEL",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "ef1d4eb4174c46c1f75d8d1876e161878dd98372cee31478dab954317ee1646c",
+  "failsWhen": "An explicit complete route is refused or throttled for some preset, an omitted route does not use the role route, the architect primary is not gpt-6.3-astra, or a half route is accepted.",
+  "trigger": "node scripts/role-route-proof.mjs at the repository root: delegationRoute with an explicit complete route for a non-architect preset, an empty choice, and a provider-only choice.",
+  "oracle": "R-MODEL AC-1..AC-3 (the owner's 2026-12-14 decision: any provider/model for any preset, default stays the configured route, half route refused).",
+  "realism": "The owner's R-MODEL decision and the kit's own route proof run by make test; the driver runs the real proof against the real profile.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T14:49:29Z",
+  "revision": 15,
+  "createdAt": "2026-12-14T14:50:51.343Z",
+  "updatedAt": "2026-12-16T09:42:44.564Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T14:52:38.537Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T14:52:47.973Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:20.123Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator, profile/cordis.patch.yml"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:00:20.123Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Any explicit complete route is accepted for any preset; omitted uses the role route",
+        "requirement": "The orchestrator chooses any provider/model for any delegated preset, an omitted choice falls back to the role's route, the architect route is gpt-6.3-astra, and a half route is refused (R-MODEL AC-1/AC-2/AC-3).",
+        "expected": "exit 0: 12/12 checks passed, including \"an explicit complete route is accepted for any preset\" and \"a half route (provider without model) is refused\"",
+        "steps": [
+          "node scripts/role-route-proof.mjs in the repository root",
+          "the proof mounts the role-model plugin, drives delegationRoute and the agent/created route selection, and checks the explicit arbitrary route, the role fallback and the refusal of a half route"
+        ],
+        "automated": true,
+        "testPath": "scripts/role-route-proof.mjs",
+        "runCommand": "node scripts/role-route-proof.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:03:10.580Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:03:10.580Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Any explicit complete route is accepted for any preset; omitted uses the role route",
+        "requirement": "The orchestrator chooses any provider/model for any delegated preset, an omitted choice falls back to the role's route, the architect route is gpt-6.3-astra, and a half route is refused (R-MODEL AC-1/AC-2/AC-3).",
+        "expected": "exit 0: 12/12 checks passed, including \"an explicit complete route is accepted for any preset\" and \"a half route (provider without model) is refused\"",
+        "steps": [
+          "node scripts/role-route-proof.mjs in the repository root",
+          "the proof mounts the role-model plugin, drives delegationRoute and the agent/created route selection, and checks the explicit arbitrary route, the role fallback and the refusal of a half route"
+        ],
+        "automated": true,
+        "testPath": "scripts/role-route-proof.mjs",
+        "runCommand": "node scripts/role-route-proof.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:04:57.189Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:05:39.059Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:05:39.059Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Any explicit complete route is accepted for any preset; omitted uses the role route",
+        "requirement": "The orchestrator chooses any provider/model for any delegated preset, an omitted choice falls back to the role's route, the architect route is gpt-6.3-astra, and a half route is refused (R-MODEL AC-1/AC-2/AC-3).",
+        "expected": "exit 0: 12/12 checks passed, including \"an explicit complete route is accepted for any preset\" and \"a half route (provider without model) is refused\"",
+        "steps": [
+          "node scripts/role-route-proof.mjs in the repository root",
+          "the proof mounts the role-model plugin, drives delegationRoute and the agent/created route selection, and checks the explicit arbitrary route, the role fallback and the refusal of a half route"
+        ],
+        "automated": true,
+        "testPath": "scripts/role-route-proof.mjs",
+        "runCommand": "node scripts/role-route-proof.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:26:29.293Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:28:50.758Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:37:19.891Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:38:57.611Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-16T09:42:44.564Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node scripts/role-route-proof.mjs",
+      "output": "green run mxpxum4z-e91lk-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:44.559Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxne6b6g-u2udw-1",
+      "at": "2026-12-14T14:52:38.533Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 189,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "83c16aab1c063a8c594c6118bc382b70b19676113a0a9b147678c6d46c0c7e4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "338958facfe24bb85db4e098f2db1484207a810a17c3c4f5c428bcb50aa0fb40"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "3baa3d22798996c8606944dd35293b377923e998612dda2d80a91aa6682e39cb"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "30970c116eb61be97baa1d9427c6bb3da3d15758",
+      "dirty": false,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxne6b6g-u2udw-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxne6b6g-u2udw-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxne6b6g-u2udw-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxne6ifx-gh7sl-1",
+      "at": "2026-12-14T14:52:47.964Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 199,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "83c16aab1c063a8c594c6118bc382b70b19676113a0a9b147678c6d46c0c7e4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "98e22f508f6d6570f7c80f00c9b4a0a9163b0aef75bb30abf061740167cfad6f"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bbeb80e0ca50c743d086e726322ceb9098e32e0f4f22e974ee5905f82387affb"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxne6ifx-gh7sl-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxne6ifx-gh7sl-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxne6ifx-gh7sl-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwklgy-t8zp8-1",
+      "at": "2026-12-16T09:03:10.574Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 245,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "aa198679c10788a6ed69c0dc5283c5fb133107bb524ee980e50339e2172531f7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwklgy-t8zp8-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwklgy-t8zp8-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwklgy-t8zp8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwmvra-vepga-1",
+      "at": "2026-12-16T09:04:57.184Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 212,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "ef1d4eb4174c46c1f75d8d1876e161878dd98372cee31478dab954317ee1646c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwmvra-vepga-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwmvra-vepga-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwmvra-vepga-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwnrj0-0mbtq-1",
+      "at": "2026-12-16T09:05:39.048Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 897,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "ef1d4eb4174c46c1f75d8d1876e161878dd98372cee31478dab954317ee1646c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwnrj0-0mbtq-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwnrj0-0mbtq-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpwnrj0-0mbtq-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxekoa-003ge-1",
+      "at": "2026-12-16T09:26:29.287Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn9cbmu-wta3ki"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 300,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "ef1d4eb4174c46c1f75d8d1876e161878dd98372cee31478dab954317ee1646c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxekoa-003ge-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxekoa-003ge-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxekoa-003ge-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhlwx-3gq9h-1",
+      "at": "2026-12-16T09:28:50.753Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn9cbmu-wta3ki"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 206,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "ef1d4eb4174c46c1f75d8d1876e161878dd98372cee31478dab954317ee1646c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxhlwx-3gq9h-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxhlwx-3gq9h-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxhlwx-3gq9h-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxsisq-v4q10-1",
+      "at": "2026-12-16T09:37:19.886Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn9cbmu-wta3ki"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 166,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "ef1d4eb4174c46c1f75d8d1876e161878dd98372cee31478dab954317ee1646c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "0675512d061f80726c717dc62b378f9da61344c9ac266fa5b8dae4366828bb13"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "a7aa36b55f9c2209154403401d1e63777309a1e4e3d2bf236af1102dd6c0f73b"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxsisq-v4q10-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxsisq-v4q10-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxsisq-v4q10-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxum4z-e91lk-1",
+      "at": "2026-12-16T09:38:57.604Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn9cbmu-wta3ki"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 243,
+      "commandSha256": "086ce4e5fbc400e476f7efdcecbf85abee50b0f5570e652f3820d76d1ee6b93a",
+      "testHash": "ef1d4eb4174c46c1f75d8d1876e161878dd98372cee31478dab954317ee1646c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxum4z-e91lk-1/stdout.log",
+      "stderr": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxum4z-e91lk-1/stderr.log",
+      "summary": "docs/cases/runs/any-explicit-complete-route-is-accepted-for-any-preset-omitt/mxpxum4z-e91lk-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:57.611Z",
+    "command": "node scripts/role-route-proof.mjs",
+    "exitCode": 0,
+    "runId": "mxpxum4z-e91lk-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn9cbmu-wta3ki"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:37:19.891Z",
+    "runId": "mxpxsisq-v4q10-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node scripts/role-route-proof.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+    "dirty": true,
+    "fingerprint": "4464fbac77987abd610e38228d00f44f79df4e81bcbaf58c84316cfdaf68a083",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn9cbmu-wta3ki"
+    }
+  },
+  "linkedTaskId": "task-mxn9cbmu-wta3ki",
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-MODEL",
+      "taskId": "task-mxn9cbmu-wta3ki",
+      "caseId": "any-explicit-complete-route-is-accepted-for-any-preset-omitt",
+      "runId": "mxpxum4z-e91lk-1",
+      "passed": true,
+      "checked": "Fresh green run of case any-explicit-complete-route-is-accepted-for-any-preset-omitt: the orchestrator may choose any provider and model for any preset, an omitted choice uses the role route, a half route is refused.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:44.559Z",
+      "source": "case_verify"
+    }
+  ]
+}

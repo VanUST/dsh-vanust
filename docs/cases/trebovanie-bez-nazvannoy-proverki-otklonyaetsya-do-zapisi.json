@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "id": "trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi",
+  "title": "Требование без названной проверки отклоняется до записи",
+  "requirement": "Требование создаётся хотя бы с одним критерием, называющим его проверку; требование без такого критерия отклоняется до записи и ничего не пишется. Критерий R-CHECK AC-1.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b13/intake.test.mjs",
+  "runCommand": "node --test tests/b13/intake.test.mjs",
+  "human": {
+    "what": "Требование без названной проверки отклоняется до записи",
+    "why": "Владелец не получает требование, у которого нечем подтвердить выполнение",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "требование без проверки не сохраняется"
+  },
+  "steps": [
+    "node --test tests/b13/intake.test.mjs в корне репозитория.",
+    "Драйвер создаёт черновик требования из одного сообщения владельца через запись анализа: без возможности (intake_capability_required) или без критериев приёмки (intake_acceptance_required) ввод отклоняется и файл записи не пишется.",
+    "Черновик с цитатой, возможностью и критериями сохраняется с draft:true, подтверждение снимает черновик и хранит цитату."
+  ],
+  "expected": "exit 0: ввод без критериев приёмки отклонён intake_acceptance_required и ничего не записано; ввод без возможности отклонён intake_capability_required; корректный черновик сохраняет цитату, возможность и критерии.",
+  "tags": [
+    "acceptance",
+    "R-CHECK"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+    }
+  ],
+  "linkedTaskId": "task-mxn769sb-xejoq9",
+  "reqId": "R-CHECK",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+  "failsWhen": "Ввод требования без критериев приёмки или без возможности сохраняется в запись вместо отказа до записи, или отказ меняет файл записи.",
+  "trigger": "node --test tests/b13/intake.test.mjs: draftRequirement через запись анализа с пустыми критериями/возможностью и с полными полями; подтверждение черновика.",
+  "oracle": "Критерий R-CHECK AC-1 в docs/analysis/harness-workflow.json: требование без критерия, называющего проверку, отклоняется до записи и ничего не пишется; коды intake_acceptance_required и intake_capability_required в plugins/analysis/lib/analysis-service-actions.mjs.",
+  "realism": "Реальная запись анализа и приём документа/сообщения владельца; сценарий: владелец присылает строку без критериев проверки.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T11:15:00.000Z",
+  "revision": 7,
+  "createdAt": "2026-12-16T10:56:06.923Z",
+  "updatedAt": "2026-12-16T11:26:55.520Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T10:56:15.640Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T10:56:21.811Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T10:56:25.804Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T10:56:25.804Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Требование без названной проверки отклоняется до записи",
+        "requirement": "Требование создаётся хотя бы с одним критерием, называющим его проверку; требование без такого критерия отклоняется до записи и ничего не пишется. Критерий R-CHECK AC-1.",
+        "expected": "exit 0: ввод без критериев приёмки отклонён intake_acceptance_required и ничего не записано; ввод без возможности отклонён intake_capability_required; корректный черновик сохраняет цитату, возможность и критерии.",
+        "steps": [
+          "node --test tests/b13/intake.test.mjs в корне репозитория.",
+          "Драйвер создаёт черновик требования из одного сообщения владельца через запись анализа: без возможности (intake_capability_required) или без критериев приёмки (intake_acceptance_required) ввод отклоняется и файл записи не пишется.",
+          "Черновик с цитатой, возможностью и критериями сохраняется с draft:true, подтверждение снимает черновик и хранит цитату."
+        ],
+        "automated": true,
+        "testPath": "tests/b13/intake.test.mjs",
+        "runCommand": "node --test tests/b13/intake.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxn769sb-xejoq9"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T11:25:18.872Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T11:26:55.520Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/b13/intake.test.mjs",
+      "output": "green run mxq1n5ww-rdf5c-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T11:26:55.513Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq0m0rz-a86io-1",
+      "at": "2026-12-16T10:56:15.622Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn769sb-xejoq9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 320,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e65a83fc9f7ad840ebcd8f4c734332dbc7bdbf462e6d549a7a0d2a1520971b52"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq0m0rz-a86io-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq0m0rz-a86io-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq0m0rz-a86io-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0m5gv-18w4m-1",
+      "at": "2026-12-16T10:56:21.804Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn769sb-xejoq9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 422,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq0m5gv-18w4m-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq0m5gv-18w4m-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq0m5gv-18w4m-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1n5ww-rdf5c-1",
+      "at": "2026-12-16T11:25:18.866Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn769sb-xejoq9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10641,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq1n5ww-rdf5c-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq1n5ww-rdf5c-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi/mxq1n5ww-rdf5c-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T10:56:15.640Z",
+    "runId": "mxq0m0rz-a86io-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b13/intake.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+    "dirty": true,
+    "fingerprint": "aad22bdf601c0e6621bbb10a856072e4f3d2f169397f7e5199e6b9cbc3108223",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn769sb-xejoq9"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T11:25:18.872Z",
+    "command": "node --test tests/b13/intake.test.mjs",
+    "exitCode": 0,
+    "runId": "mxq1n5ww-rdf5c-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn769sb-xejoq9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CHECK",
+      "taskId": "task-mxn769sb-xejoq9",
+      "caseId": "trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi",
+      "runId": "mxq0m5gv-18w4m-1",
+      "passed": true,
+      "checked": "One run of tests/b13/intake.test.mjs: an input without acceptance criteria is refused intake_acceptance_required and nothing is written, an input without capability is refused intake_capability_required, a complete draft keeps the quote, capability and criteria. Wrong-product red on /tmp/wrong-old exit 1 (mxq0m0rz-a86io-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T10:56:25.796Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CHECK",
+      "taskId": "task-mxn769sb-xejoq9",
+      "caseId": "trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi",
+      "runId": "mxq1n5ww-rdf5c-1",
+      "passed": true,
+      "checked": "Fresh run on the final tree (analysis 0.1.94 etc.): input without acceptance criteria refused intake_acceptance_required and nothing written, without capability refused intake_capability_required, complete draft keeps quote/capability/criteria. exit 0. Earlier wrong-product red /tmp/wrong-old exit 1 (mxq0m0rz-a86io-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:26:55.513Z",
+      "source": "case_verify"
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1"
+  ]
+}

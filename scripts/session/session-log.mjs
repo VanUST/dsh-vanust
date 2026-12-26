@@ -9,7 +9,7 @@
  *
  * INPUTS
  *   Sessions are located under `<home>/sessions/<workspace>/<session-id>/`, where
- *   `<home>` is `$DSH_HOME`, `~/.dsh`, or `~/.npm/dsh` in that order.
+ *   `<home>` is `$DSH_HOME`; else `~/.dsh`, or the legacy `~/.npm/dsh` when `~/.dsh` has no profiles.
  *
  * OUTPUTS
  *   `resolveHome()` → absolute harness home.
@@ -54,16 +54,17 @@ import { zstdDecompressSync } from 'node:zlib'
 const MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd])
 
 /**
- * Resolve the harness home.
- *
- * @returns Absolute path: `$DSH_HOME`, else `~/.dsh` when it exists, else the
- *   legacy `~/.npm/dsh`. Never throws and never consults the working directory.
+ * Resolve the harness home: `$DSH_HOME`; else `~/.dsh` (canonical); else the legacy
+ * `~/.npm/dsh` only when `~/.dsh` has no profiles directory and the legacy home does.
+ * The legacy alias keeps installed machines with profiles under `~/.npm/dsh` working.
+ * Never throws and never consults the working directory.
  */
 export function resolveHome() {
-  if (process.env.DSH_HOME) return process.env.DSH_HOME
-  const conventional = join(homedir(), '.dsh')
-  if (existsSync(conventional)) return conventional
-  return join(homedir(), '.npm', 'dsh')
+  if (typeof process.env.DSH_HOME === 'string' && process.env.DSH_HOME !== '') return process.env.DSH_HOME
+  const canonical = join(homedir(), '.dsh')
+  const legacy = join(homedir(), '.npm', 'dsh')
+  if (!existsSync(join(canonical, 'profiles')) && existsSync(join(legacy, 'profiles'))) return legacy
+  return canonical
 }
 
 /**

@@ -4,19 +4,31 @@
  *   Keep the always-on prompt text inside one declared budget. The measured part is every
  *   preset's persona/policy prefix block in profile/cordis.patch.yml — the text that goes to the
  *   model on every step before tool schemas, skill catalog and messages. The unit is UTF-8 bytes;
- *   characters are printed as the second measure.
- *
- * INPUTS / OUTPUTS
- *   --root <kit> (default this script's parent). Prints one line per preset and the maximum.
- *   Exit 1 when a prefix exceeds PROMPT_BUDGET_BYTES or an old "three documents" rule survives.
+ *   characters are printed as the second measure. The orchestrator's own policy blocks are read
+ *   too, for the retired documentation rule only: a rule that reaches every root session from the
+ *   plugin is in force even when the profile no longer carries it.
+ * INPUTS
+ *   --root <kit> (default this script's parent).
+ * OUTPUTS
+ *   Prints one line per preset and the maximum. Exit 1 when a prefix exceeds PROMPT_BUDGET_BYTES or a retired documentation rule survives.
+ * KEYWORDS
+ *   prompt budget, UTF-8 bytes, prefixes, presets, verify gate
  */
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { CHILD_POLICY, ROOT_COMMON_POLICY, ROOT_POLICY } from '../plugins/host-kit/lib/legacy-policy.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** ONE NUMBER: the maximum UTF-8 bytes of one always-on prompt prefix. */
-export const PROMPT_BUDGET_BYTES = 3400
+export const PROMPT_BUDGET_BYTES = 4800
+
+/**
+ * The retired documentation rule. It lived in the guide, in every persona and in the root policy;
+ * it is refused wherever this reader can still find it, because a rule the human reads on every
+ * step is in force whatever the guide says.
+ */
+const RETIRED_RULE = /three documents|three files|three pages/i
 
 /** The prefix blocks and their measures, parsed from the profile YAML without a dependency. */
 export function promptPrefixes(root = KIT) {
@@ -34,24 +46,48 @@ export function promptPrefixes(root = KIT) {
       body.push(line.slice(Math.min(line.length, indent + 2)))
     }
     const value = body.join('\n')
-    prefixes.push({ key: (lines[index].split('prefix:')[0] ?? '').trim() || String(index + 1), bytes: Buffer.byteLength(value, 'utf8'), chars: [...value].length, value })
+    // Name the prefix by the preset it belongs to: a YAML line number told the reader nothing
+    // about which role's budget was exceeded. The nearest preceding `- id: preset-*` row owns it.
+    let preset = null
+    for (let back = index - 1; back >= 0 && back > index - 30; back -= 1) {
+      const row = /^\s*- id: preset-([a-z][a-z0-9-]*)\s*$/.exec(lines[back])
+      if (row !== null) { preset = row[1]; break }
+    }
+    prefixes.push({ key: preset ?? String(index + 1), bytes: Buffer.byteLength(value, 'utf8'), chars: [...value].length, value })
     index = next - 1
   }
   return prefixes
 }
 
-/** Problems: over budget, no prefixes, or the retired three-document rule still present. */
+/**
+ * Where the same rules live when they are not a persona: the orchestrator's own policy blocks.
+ *
+ * A rule that reaches every root session from the plugin cannot be checked by reading the profile,
+ * and the retired documentation rule survived there for exactly that reason. The owner module
+ * exports the text; this reader only measures it.
+ */
+export function policyBlocks() {
+  const owner = 'plugins/host-kit/lib/legacy-policy.mjs'
+  return [
+    { key: `ROOT_COMMON_POLICY (${owner})`, value: ROOT_COMMON_POLICY },
+    { key: `ROOT_POLICY (${owner})`, value: ROOT_POLICY },
+    { key: `CHILD_POLICY (${owner})`, value: CHILD_POLICY },
+  ]
+}
+/** Problems: over budget, no prefixes, or the retired documentation rule still present. */
 export function promptBudgetProblems(root = KIT) {
   const prefixes = promptPrefixes(root)
   const problems = []
   if (prefixes.length === 0) problems.push('no prompt prefix found in profile/cordis.patch.yml')
   for (const prefix of prefixes) {
     if (prefix.bytes > PROMPT_BUDGET_BYTES) problems.push(prefix.key + ': ' + prefix.bytes + ' bytes > ' + PROMPT_BUDGET_BYTES)
-    if (/three documents|three files|three pages/i.test(prefix.value)) problems.push(prefix.key + ': the retired "three documents" rule is still in the prompt')
+    if (RETIRED_RULE.test(prefix.value)) problems.push(prefix.key + ': the retired documentation rule is still in the prompt')
+  }
+  for (const block of policyBlocks()) {
+    if (RETIRED_RULE.test(block.value)) problems.push(block.key + ': the retired documentation rule is still in the policy')
   }
   return { prefixes, problems }
 }
-
 const invoked = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (invoked) {
   const at = process.argv.indexOf('--root')

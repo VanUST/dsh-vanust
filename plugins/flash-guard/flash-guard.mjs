@@ -1,9 +1,6 @@
 /**
  * PURPOSE
- *   Keep delegated work on the cheap flash route. The harness default is already
- *   deepseek-flash, and the Subagent settings page can offer an allowlist, but
- *   neither refuses a workflow script that asks for deepseek-v4-pro: the request
- *   reaches the loop with whatever route the script named. This plugin sits on
+ *   Keep delegated work on the cheap flash route. The harness default is already *   deepseek-flash, and the Subagent settings page can offer an allowlist, but *   neither refuses a workflow script that asks for deepseek-v4-pro: the request *   reaches the loop with whatever route the script named. This plugin sits on
  *   the `agent/request` waterfall, the last place the frozen LlmCallConfig can
  *   be replaced before dispatch, and REFUSES a child's disallowed route.
  *
@@ -58,6 +55,8 @@
  *     a guard that kills the work it was meant to make cheaper. The key is still accepted so an
  *     older profile boots, and its presence is reported once; a role that must not think that
  *     hard is routed with `agent.model.select()` (see `@cc/dsh-role-model`).
+ * ACCEPTS: R-MODEL
+ * PROOF: none
  */
 
 /** Compile one deny pattern: `*` is the only metacharacter, matching is case-insensitive. */

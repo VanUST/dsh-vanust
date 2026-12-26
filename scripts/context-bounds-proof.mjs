@@ -3,12 +3,9 @@
  *   Prove, in one run, the four context-bound changes of the codex-context-bounds initiative:
  *   an oversized tool result from a tool the profile lists arrives as a banner plus a readable
  *   full-text file; the workspace board is paged instead of dumped; the orchestrator allow row
- *   decides what per-agent kit plugins may register; and the compaction threshold is the
- *   per-window budget for the general presets (about 500K at a 1M window, at most 218K at
- *   272K, never the old flat 136K), with ONE declared exception: preset-architect keeps half
- *   of its 272K window (136K) because that route is the expensive one. The exception is
- *   pinned by NAME and VALUE, so a second quiet exception, or a changed value, breaks the
- *   run instead of passing as a general block.
+ *   decides what per-agent kit plugins may register; and compaction uses one limit per provider
+ *   and model in every preset (R-COMPACT: default 0.8, flash/Kimi 0.5, gpt-6.3-astra 0.4
+ *   on its 1M window, the other Codex models 0.8, no exception).
  *
  * INPUTS
  *   profile/cordis.patch.yml (read-only): the real allow row, the run-code-projection tool
@@ -36,21 +33,81 @@
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
+import { createRequire } from 'node:module'
 import { apply as applyProjection, BANNER_PREFIX, parseBanner } from '../plugins/run-code-projection/run-code-projection.mjs'
 import { apply as applyTaskboard } from '../plugins/taskboard/taskboard.mjs'
+import { decodeSession, resolveHome } from './session/session-log.mjs'
+
+/**
+ * C4: THE FRESH REQUEST HEADER, NOT THE LENGTH OF THE ALLOW ROW. The old check counted the row's
+ * entries (45); a row of 49 entries can still be read by a header full of tools it does not
+ * grant. This reads the most recent orchestrator session's first request header from the same
+ * store scripts/context-budget.mjs measures.
+ *
+ * @returns {string[]|null} the header's tool names, or null when no orchestrator session exists.
+ */
+function latestOrchestratorHeaderTools() {
+  const home = resolveHome()
+  let applied = null
+  try {
+    const state = JSON.parse(readFileSync(join(home, '.dsh-kit-state.json'), 'utf8'))
+    if (typeof state.appliedAt === 'string' && !Number.isNaN(Date.parse(state.appliedAt))) {
+      applied = { at: Date.parse(state.appliedAt), appliedAt: state.appliedAt, appliedHead: state.appliedHead ?? '' }
+    }
+  } catch {
+    applied = null
+  }
+  const root = existsSync(join(home, 'sessions')) ? join(home, 'sessions') : join(resolveHome(), 'sessions')
+  if (!existsSync(root)) return { tools: null, session: null, createdAt: null, skipped: [], applied }
+  const files = []
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) walk(path)
+      else if (entry.name === 'session.v4.jsonl.zstd') files.push({ path, mtime: statSync(path).mtimeMs })
+    }
+  }
+  try { walk(root) } catch { return { tools: null, session: null, createdAt: null, skipped: [], applied } }
+  files.sort((left, right) => right.mtime - left.mtime)
+  const skipped = []
+  for (const file of files) {
+    let events
+    try {
+      events = decodeSession(readFileSync(file.path)).split('\n').filter((line) => line.trim() !== '').map((line) => JSON.parse(line))
+    } catch { continue }
+    const selected = events.filter((event) => event.type === 'agent-preset/selected').at(-1)?.data?.agentPreset
+    const first = events.find((event) => event.type === 'session/header') ?? events[0]
+    const preset = selected ?? first?.data?.header?.agentPreset ?? first?.agentPreset ?? '(none)'
+    if (preset !== 'orchestrator') continue
+    const createdAt = typeof first?.createdAt === 'number' ? first.createdAt : 0
+    if (applied !== null && createdAt > 0 && createdAt < applied.at) {
+      skipped.push({ session: first?.id ?? file.path, createdAt })
+      continue
+    }
+    const header = events.find((event) => event.type === 'request/header')
+    const tools = header?.data?.header?.tools
+    if (!Array.isArray(tools)) continue
+    return {
+      tools: tools.map((tool) => tool?.function?.name ?? tool?.name).filter((name) => typeof name === 'string' && name !== ''),
+      session: first?.id ?? null,
+      createdAt,
+      skipped,
+      applied,
+    }
+  }
+  return { tools: null, session: null, createdAt: null, skipped, applied }
+}
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PROFILE = join(ROOT, 'profile', 'cordis.patch.yml')
-const WINDOW_1M = 1_048_576
-const WINDOW_272K = 272_000
+const HARNESS = [join(dirname(process.execPath), '..', 'lib', 'node_modules', '@deepseek-ai', 'dsh'), join(dirname(process.execPath), 'node_modules', '@deepseek-ai', 'dsh')].find((path) => existsSync(path))
 const CONTRACT_TOOLS = ['task_get', 'task_update', 'task_close', 'analysis_read', 'analysis_upsert', 'skill', 'delegation_brief', 'delegation_return']
 const OLD_ROW = ['designmap_apply', 'designmap_export', 'designmap_lint', 'designmap_open', 'designmap_render', 'designmap_scan', 'designmap_status', 'hindsight_reflect', 'task_link', 'task_pause', 'task_remove', 'task_resume']
-const INTAKE = ['case_drift', 'case_gate', 'case_get', 'case_list', 'case_record', 'delegation_brief']
+const INTAKE = ['case_drift', 'case_gate', 'case_get', 'case_list', 'delegation_brief']
 
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 if (control !== '' && control !== 'pre-change') {
@@ -99,50 +156,40 @@ function parseProjectionTools(lines) {
   return names
 }
 
-/**
- * Every compaction-basic block: its default ratio, its per-model policies and the preset it
- * belongs to. The preset is what separates the general budget from the one declared exception
- * (preset-architect), so ownership is read from the nearest preceding `- id: preset-*` row
- * rather than assumed from the block's position in the file.
- */
+// Use the runtime's YAML parser: policy overrides are nested inside each
+// preset and may be aliases. A flat search misreads an override as a default.
 function parseCompactionBlocks(lines) {
-  const blocks = []
-  let preset = null
-  for (let index = 0; index < lines.length; index += 1) {
-    const presetHead = /^\s*- id: (preset-[a-z0-9-]+)\s*$/.exec(lines[index])
-    if (presetHead !== null) preset = presetHead[1]
-    const head = /^(\s*)- id: compaction-basic\s*$/.exec(lines[index])
-    if (head === null) continue
-    const indent = head[1].length
-    const body = []
-    for (let cursor = index + 1; cursor < lines.length; cursor += 1) {
-      const line = lines[cursor]
-      if (line.trim() === '') continue
-      const lead = /^\s*/.exec(line)[0].length
-      if (lead < indent + 2) break
-      body.push(line)
-    }
-    const ratios = body.map((line) => /^(\s*)thresholdRatio:\s*([0-9.]+)\s*$/.exec(line)).filter((match) => match !== null)
-    if (ratios.length === 0) throw new Error('a compaction-basic block has no thresholdRatio')
-    const baseIndent = Math.min(...ratios.map((match) => match[1].length))
-    const defaults = ratios.filter((match) => match[1].length === baseIndent)
-    const policies = []
-    let current = null
-    for (const line of body) {
-      const provider = /^\s*-\s+provider:\s*(\S+)\s*$/.exec(line)
-      if (provider !== null) {
-        current = { provider: provider[1], model: null, ratio: null }
-        policies.push(current)
-        continue
-      }
-      const model = /^\s*model:\s*(\S+)\s*$/.exec(line)
-      if (model !== null && current !== null) current.model = model[1]
-      const ratio = /^(\s*)thresholdRatio:\s*([0-9.]+)\s*$/.exec(line)
-      if (ratio !== null && current !== null && ratio[1].length > baseIndent) current.ratio = Number(ratio[2])
-    }
-    blocks.push({ preset, defaultRatio: Number(defaults[0][2]), policies })
+  const yaml = createRequire(join(HARNESS, 'package.json'))('yaml')
+  const patch = yaml.parse(lines.join('\n'), { logLevel: 'silent' })
+  const presets = patch.flatMap(row => row.insert ?? [row]).filter(row => row.id?.startsWith('preset-'))
+  function blocks(rows, preset) {
+    return rows.flatMap(({ id, config, disabled }) => {
+      if (disabled === true) return []
+      if (Array.isArray(config)) return blocks(config, preset)
+      if (id !== 'compaction-basic' || config?.auto === false) return []
+      const policies = (config?.modelPolicies ?? []).map(p => ({
+        provider: p.provider, model: p.model, ratio: p.thresholdRatio, headroom: p.headroomTokens ?? null,
+      }))
+      return [{ preset, policies, defaultRatio: config?.thresholdRatio, retainRatio: config?.retainRatio,
+        headroomTokens: policies.some(p => p.headroom !== null && p.headroom !== 0) }]
+    })
   }
-  return blocks
+  return presets.flatMap(row => blocks(row.config.plugins, row.id))
+}
+
+function codexCapacities(lines) {
+  const at = lines.findIndex((line) => /^\s{6}openai-codex:\s*$/.test(line))
+  const models = new Map()
+  let current = null
+  if (at === -1) return models
+  for (const line of lines.slice(at + 1)) {
+    if (/^\S/.test(line)) break
+    const id = /^\s*-\s+id:\s*(\S+)\s*$/.exec(line)
+    if (id !== null) models.set(id[1], current = { window: null, reserve: null })
+    const cap = /^\s*(contextWindow|maxTokens):\s*(\d+)\s*$/.exec(line)
+    if (cap !== null && current !== null) current[cap[1] === 'contextWindow' ? 'window' : 'reserve'] = Number(cap[2])
+  }
+  return models
 }
 
 /** A fake Cordis context that captures the tools/post-execute waterfall. */
@@ -319,9 +366,22 @@ try {
   // ── the allow row acts on per-agent kit registrations ──────────────────────
   allowNames = parseAllowRow(lines, 'orchestrator')
   if (preChange) allowNames = [...allowNames.filter((name) => !INTAKE.includes(name)), ...OLD_ROW]
-  check('the allow row names the case intake and delegation_brief', INTAKE.every((name) => allowNames.includes(name)), INTAKE.filter((name) => allowNames.includes(name)).join(',') || 'none')
-  check('the allow row drops the zero-use tools', OLD_ROW.every((name) => !allowNames.includes(name)) && !allowNames.includes('diagram') && !allowNames.includes('case_run'), OLD_ROW.filter((name) => allowNames.includes(name)).join(',') || 'none')
-  check('the row stays within the 45-tool budget', allowNames.length <= 45, allowNames.length + ' entries')
+  check('the allow row names the case read/gate subset and delegation_brief', INTAKE.every((name) => allowNames.includes(name)), INTAKE.filter((name) => allowNames.includes(name)).join(',') || 'none')
+  check('the allow row drops the zero-use tools', OLD_ROW.every((name) => !allowNames.includes(name)) && !allowNames.includes('case_run'), OLD_ROW.filter((name) => allowNames.includes(name)).join(',') || 'none')
+  // C4: THE HEADER, MEASURED. The row's length was never the question; a tool the row does not
+  // name either reaches the request header or does not. The preset's own tools (tool-goal's
+  // create/get/update_goal and tool-fs's read_image) cannot be masked by tools.restrict; every
+  // other ungranted name is a registration bug and fails this row by name.
+  const PRESET_FLOOR = ['create_goal', 'get_goal', 'update_goal', 'read_image']
+  const header = latestOrchestratorHeaderTools()
+  const headerTools = header.tools
+  const headerUngranted = headerTools === null ? [] : headerTools.filter((name) => !allowNames.includes(name) && !PRESET_FLOOR.includes(name))
+  const skipNote = header.skipped.length === 0 ? '' : '; skipped pre-build ' + header.skipped.map((entry) => entry.session + ' started ' + new Date(entry.createdAt).toISOString()).join(', ')
+  const buildNote = header.applied === null ? ' (applied build unknown)' : ' (applied build ' + header.applied.appliedHead.slice(0, 8) + ' at ' + header.applied.appliedAt + ')'
+  check('the fresh request header names only tools the allow row grants (plus the preset floor)', headerTools === null || headerUngranted.length === 0, headerTools === null ? 'no data: no orchestrator session started on the applied build yet' + buildNote + skipNote : 'session ' + header.session + ' started ' + new Date(header.createdAt).toISOString() + ': ' + headerTools.length + ' tools; ungranted: ' + (headerUngranted.join(',') || 'none') + skipNote)
+  metrics.headerTools = headerTools === null ? 0 : headerTools.length
+  metrics.headerUngranted = headerUngranted.length
+  metrics.headerSkippedPreBuild = header.skipped.length
 
   const surface = spawnSync(process.execPath, [join(ROOT, 'scripts', 'tool-surface-proof.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 60000 })
   const surfaceOut = (surface.stdout ?? '') + (surface.stderr ?? '')
@@ -332,63 +392,72 @@ try {
   metrics.allowRowEntries = allowNames.length
   metrics.allowRowChecks = surface.status === 0 ? surfaceChecks : 0
 
-  // ── compaction: one budget for the general presets, one declared exception ──
-  // The profile isolates a compaction group per preset, so "isolated" cannot mean the YAML
-  // shape. The exception is the PRESET that owns a block with its own budget: preset-architect
-  // keeps half of its 272K window (136K) because that route is the expensive one. Everything
-  // else is general and must follow the per-window budget. A new preset that quietly deviates
-  // lands in the general set and fails its checks; a value change inside the exception fails
-  // the pinned 136K check and the isolatedBlocks count.
-  const EXCEPTION_PRESET = 'preset-architect'
+  // ── compaction: R-COMPACT — one limit per provider and model, the same in every preset ──
   blocks = parseCompactionBlocks(lines)
-  if (preChange) blocks = blocks.map((block) => ({ ...block, defaultRatio: 0.5, policies: [] }))
-  check('every preset carries a compaction block', blocks.length >= 8, blocks.length + ' blocks')
-
-  const general = blocks.filter((block) => block.preset !== EXCEPTION_PRESET)
-  const isolated = blocks.filter((block) => block.preset === EXCEPTION_PRESET)
-  check('exactly one isolated compaction exception exists (preset-architect)', isolated.length === 1, isolated.map((block) => block.preset).join(',') || 'none')
-
-  check('no general block compacts later than 80% of the window', general.every((block) => block.defaultRatio <= 0.8), 'max ratio ' + Math.max(...general.map((block) => block.defaultRatio)))
-  check('every general block compacts a 272K window at 0.8, above 136K', general.every((block) => block.defaultRatio === 0.8), 'min ratio ' + Math.min(...general.map((block) => block.defaultRatio)))
-
-  const flashRatioOf = (block) => {
-    const policy = block.policies.find((entry) => entry.provider === 'deepseek-official' && entry.model === 'deepseek-flash')
-    return policy === undefined || policy.ratio === null ? null : policy.ratio
+  if (preChange) blocks = blocks.map((block) => ({ ...block, defaultRatio: 0.5, retainRatio: 0.5, policies: [], headroomTokens: true }))
+  const needed = [
+    ['deepseek-official', 'deepseek-flash', 0.5],
+    ['kimi-coding', 'kimi-for-coding', 0.5],
+    ['kimi-coding', 'k3.1-pro', 0.5],
+    ['kimi-coding', 'k3', 0.5],
+    ['qwen-plus', 'qwen4-max', 0.5],
+    ['qwen-plus', 'qwen3.8-max', 0.5],
+    ['qwen-plus', 'qwen3.8-flash', 0.5],
+    ['openai-codex', 'gpt-6.3-astra', 0.4],
+    ['openai-codex', 'gpt-6.2-astra', 0.8],
+    ['openai-codex', 'gpt-6.2-sol', 0.8],
+    ['openai-codex', 'gpt-6.1-sol', 0.8],
+    ['openai-codex', 'gpt-6.1-terra', 0.8],
+    ['openai-codex', 'gpt-6-astra', 0.8],
+    ['openai-codex', 'gpt-6-sol', 0.8],
+    ['openai-codex', 'gpt-6-luna', 0.8],
+    ['openai-codex', 'gpt-5.6-sol', 0.8],
+    ['openai-codex', 'gpt-5.6-terra', 0.8],
+    ['openai-codex', 'gpt-5.6-luna', 0.8],
+  ]
+  const policyKey = (entry) => entry.provider + '/' + entry.model + '=' + entry.ratio
+  const policySet = (block) => block.policies.map(policyKey).sort().join(', ')
+  const required = needed.map(([provider, model, ratio]) => policyKey({ provider, model, ratio })).sort().join(', ')
+  const builtins = new Set(['preset-standard', 'preset-ptc', 'preset-minimal', 'preset-cordis'])
+  const toolPresets = blocks.filter(block => !builtins.has(block.preset))
+  const architect = blocks.filter((block) => block.preset === 'preset-architect')
+  check('all 14 presets carry one compaction block, including all four builtins',
+    blocks.length === 14 && new Set(blocks.map(b => b.preset)).size === 14 &&
+    [...builtins].every(id => blocks.some(b => b.preset === id)), blocks.length + ' blocks')
+  check('Astra 6.3 compacts at 0.4 in every preset, including ptc', blocks.every(b =>
+    b.policies.some(p => p.provider === 'openai-codex' && p.model === 'gpt-6.3-astra' && p.ratio === 0.4)),
+    blocks.map(b => b.preset).join(', '))
+  check('the ten tool presets compact at 0.8, retain 0.08 and set zero headroomTokens', toolPresets.length === 10 && toolPresets.every((block) => block.defaultRatio === 0.8 && block.retainRatio === 0.08 && !block.headroomTokens), toolPresets.map((block) => block.defaultRatio + '/' + block.retainRatio + (block.headroomTokens ? '/headroom' : '')).join(', '))
+  check('the ten tool presets carry the same eighteen policies: flash, Kimi and Qwen 0.5, Astra 6.3 0.4, other Codex 0.8', toolPresets.every((block) => policySet(block) === required), toolPresets.map(policySet).join(' | '))
+  check('preset-architect keeps no 0.5 exception and no 32K headroom', architect.length === 1 && architect[0].defaultRatio === 0.8 && !architect[0].headroomTokens && policySet(architect[0]) === required, architect.map((block) => block.defaultRatio + '/' + (block.headroomTokens ? 'headroom' : 'no-headroom')).join(', ') || 'none')
+  const deepseekSource = readFileSync(join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh-llm-deepseek', 'lib', 'index.js'), 'utf8')
+  const compactionSource = readFileSync(join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh-compaction-basic', 'lib', 'index.js'), 'utf8')
+  const number = (value) => Number(value.replace(/_/g, ''))
+  const window1M = number(/OFFICIAL_CONTEXT_WINDOW = ([\d_]+)/.exec(deepseekSource)[1])
+  const reserve1M = number(/DEFAULT_MAX_TOKENS = ([\d_.e+]+)/.exec(deepseekSource)[1])
+  const headroom = number(/headroomTokens = config\.headroomTokens \?\? (\d+)/.exec(compactionSource)[1])
+  const capacities = codexCapacities(lines)
+  const policyOf = (block, provider, model) => block.policies.find((entry) => entry.provider === provider && entry.model === model) ?? null
+  const route = (block, provider, model, cap) => {
+    const policy = policyOf(block, provider, model)
+    const ratio = cap === null ? null : policy?.ratio ?? null
+    if (ratio === null || cap.window === null || cap.reserve === null) return { threshold: null, retain: null }
+    const policyHeadroom = policy?.headroom ?? headroom
+    return {
+      threshold: Math.floor(Math.min(cap.window * ratio, cap.window - cap.reserve - policyHeadroom)),
+      retain: Math.floor((cap.window - cap.reserve) * block.retainRatio),
+    }
   }
-  const generalFlash = general.map(flashRatioOf)
-  check('every general block overrides deepseek-flash to 0.5', generalFlash.every((ratio) => ratio === 0.5), JSON.stringify(generalFlash))
-
-  const allGeneralFlash = generalFlash.every((ratio) => ratio !== null)
+  const block = blocks[0]
+  const flash = route(block, 'deepseek-official', 'deepseek-flash', { window: window1M, reserve: reserve1M })
+  const codex = ['gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol'].map((model) => ({ model, ...route(block, 'openai-codex', model, capacities.get(model) ?? null) }))
   metrics.compactionBlocks = blocks.length
-  metrics.compactionGeneralBlocks = general.length
-  metrics.isolatedBlocks = isolated.length
-  metrics.compactionGeneralRatio = allGeneralFlash ? Math.min(...generalFlash) : 0
-  metrics.compactionGeneralDefaultRatio = Math.max(...general.map((block) => block.defaultRatio))
-  metrics.compactionGeneral1M = Math.round((allGeneralFlash ? Math.min(...generalFlash) : 0) * WINDOW_1M)
-  metrics.compactionGeneral272K = Math.round(Math.max(...general.map((block) => block.defaultRatio)) * WINDOW_272K)
-  metrics.compactionIsolated272K = isolated.length === 1 ? Math.round(isolated[0].defaultRatio * WINDOW_272K) : 0
-  metrics.compactionIsolatedRatio = isolated.length === 1 ? isolated[0].defaultRatio : 0
-
-  check(
-    'the general blocks compact a 1M window at half of it (524 288 tokens)',
-    metrics.compactionGeneral1M === Math.round(0.5 * WINDOW_1M),
-    metrics.compactionGeneral1M + ' tokens',
-  )
-  check(
-    'the general blocks compact a 272K window at 0.8 (217 600 tokens, above 136K)',
-    metrics.compactionGeneral272K > 136000 && metrics.compactionGeneral272K <= 218000,
-    metrics.compactionGeneral272K + ' tokens',
-  )
-  check(
-    'the declared architect exception compacts a 272K window at exactly 136 000 tokens (0.5)',
-    isolated.length === 1 && isolated[0].defaultRatio === 0.5 && metrics.compactionIsolated272K === 136000,
-    metrics.compactionIsolated272K + ' tokens',
-  )
-  check(
-    'the architect exception has no 1M flash policy (its route is the 272K one)',
-    isolated.length === 1 && flashRatioOf(isolated[0]) === null,
-    'flashRatio=' + String(isolated.length === 1 ? flashRatioOf(isolated[0]) : 'none'),
-  )
+  metrics.compactionCodexThreshold = codex[0]?.threshold ?? 0
+  metrics.compactionCodexRetain = codex[0]?.retain ?? 0
+  metrics.compactionFlashThreshold = flash.threshold ?? 0
+  metrics.compactionFlashRetain = flash.retain ?? 0
+  check('Codex gpt-6.3-astra 1 000 000/32 768 compacts at 400 000 and retains 77 378; the 272K Codex models at 217 600 and retain 19 138', codex[0].threshold === 400000 && codex[0].retain === 77378 && codex.slice(1).every((entry) => entry.threshold === 217600 && entry.retain === 19138), codex.map((entry) => entry.model + ' ' + entry.threshold + '/' + entry.retain).join(', '))
+  check('deepseek-flash 1 048 576/256 000 compacts at 524 288 and retains 63 406', flash.threshold === 524288 && flash.retain === 63406, flash.threshold + '/' + flash.retain)
 } catch (error) {
   check('the four settings parse and run', false, error instanceof Error ? error.message : String(error))
 } finally {

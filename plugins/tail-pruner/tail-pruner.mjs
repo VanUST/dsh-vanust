@@ -1,10 +1,8 @@
 /**
  * PURPOSE
- *   Keep a session's context under a token budget by pruning the NEWEST over-sized
- *   tool results first, so the point where a provider's prefix cache breaks sits at
+ *   Keep a session's context under a token budget by pruning the NEWEST over-sized *   tool results first, so the point where a provider's prefix cache breaks sits at
  *   the tail of the conversation instead of the head.
- *
- * WHY. A provider that caches a prompt prefix re-bills every token after the first
+ *   WHY. A provider that caches a prompt prefix re-bills every token after the first
  *   changed byte. The harness prunes tool results only when the context is already
  *   above the compaction threshold, and @deepseek-ai/dsh-compaction-tool-result-pruner
  *   rewrites EVERY result larger than 8192 characters starting from the oldest. The
@@ -13,8 +11,7 @@
  *   (22 938 steps, 5.56 B tokens of prompt, 99.13% served from cache): 53 prune passes
  *   paid 12.2 M fresh tokens out of 48.2 M total; the whole net over-billing was
  *   9.4 M tokens.
- *
- * WHAT. Before each step this plugin measures the session with the same token meter
+ *   WHAT. Before each step this plugin measures the session with the same token meter
  *   the harness uses and compares it with a budget in ABSOLUTE tokens: 400 000 for a
  *   1M-route, 200 000 for a 272K-route override, never more than contextWindow x
  *   budgetRatio, so the number is a policy and the ratio only caps it. Above the budget
@@ -24,8 +21,7 @@
  *   currently working from. Every rewrite writes the same two durable events the
  *   harness writes (compaction/prune plus a tool/result replacement citing the
  *   shadowed node), so replay stays exact.
- *
- * WHY THE LOWER MARK. Stopping exactly at the budget makes the plugin nibble: one
+ *   WHY THE LOWER MARK. Stopping exactly at the budget makes the plugin nibble: one
  *   step adds a little, the next pass rewrites the next-newest result to win that
  *   little back, and the rewrite point walks backwards through the history. Because a
  *   provider's prefix cache breaks at the earliest rewritten byte, every step then
@@ -37,14 +33,22 @@
  *   steps, so it would have ended at 419 680 - just under its budget - after ONE cache
  *   break of about $0.06 instead of twenty-eight. A margin of 0.10 covers the stock a
  *   session of this shape can free; 0.06 would have cost a second break near the end.
- *
- * The harness pruner stays mounted as a safety net: when this plugin cannot free
- * enough (every candidate already pruned), compaction and the old path still run.
- */
+ *   The harness pruner stays mounted as a safety net: when this plugin cannot free
+ *   enough (every candidate already pruned), compaction and the old path still run.
+ * INPUTS
+ *   Session content (tool results), config overrides and the token budget.
+ * OUTPUTS
+ *   Pruned session content with the prune marker, measured savings and resolved budgets.
+ * KEYWORDS
+ *   tail pruner, tokens, context budget, pruning, prefix cache
+ * ACCEPTS: R-CHATLOAD
+ * PROOF: node scripts/tail-pruner-proof.mjs */
 
 /** Defaults, chosen to sit just under the shipped compaction thresholds. */
 export const DEFAULTS = Object.freeze({
   enabled: true,
+  guardAstraSummaries: false,
+  guardAstraCode: false,
   budgetRatio: 0.45,
   budgetTokens: 400000,
   marginTokens: 100000,
@@ -59,6 +63,8 @@ export const PRUNE_MARKER = '\n\n[... tool result middle pruned ...]\n\n'
 
 const CONFIG_KEYS = new Set([
   'enabled',
+  'guardAstraSummaries',
+  'guardAstraCode',
   'budgetRatio',
   'budgetTokens',
   'marginTokens',
@@ -97,6 +103,8 @@ export function resolveConfig(config = {}) {
   }
   const resolved = {
     enabled: config.enabled ?? DEFAULTS.enabled,
+    guardAstraSummaries: config.guardAstraSummaries ?? DEFAULTS.guardAstraSummaries,
+    guardAstraCode: config.guardAstraCode ?? DEFAULTS.guardAstraCode,
     budgetRatio: config.budgetRatio ?? DEFAULTS.budgetRatio,
     budgetTokens: config.budgetTokens ?? DEFAULTS.budgetTokens,
     marginTokens: config.marginTokens ?? DEFAULTS.marginTokens,
@@ -107,6 +115,8 @@ export function resolveConfig(config = {}) {
     routes: config.routes ?? [],
   }
   if (typeof resolved.enabled !== 'boolean') throw new Error('TailPrunerConfig: enabled must be a boolean')
+  if (typeof resolved.guardAstraSummaries !== 'boolean') throw new Error('TailPrunerConfig: guardAstraSummaries must be a boolean')
+  if (typeof resolved.guardAstraCode !== 'boolean') throw new Error('TailPrunerConfig: guardAstraCode must be a boolean')
   ratio('budgetRatio', resolved.budgetRatio)
   positiveInteger('budgetTokens', resolved.budgetTokens)
   positiveInteger('marginTokens', resolved.marginTokens)
@@ -359,12 +369,82 @@ function runOne(ctx, agent, config, inFlight) {
   }
 }
 
+// An SDK idle timeout never fires when whitespace keeps arriving. Track only
+// JSON padding outside quoted strings, with independent state per call. Breaking
+// the iterator closes pi-ai's stream; DSH records an attempt, not a tool call.
+async function* guardCodeStream(stream, signal) {
+  const calls = new Map()
+  for await (const chunk of stream) {
+    if (chunk.type === 'tool-call-delta' && chunk.name === 'run_code' && !signal?.aborted) {
+      let state = calls.get(chunk.index)
+      if (!state || state.id !== chunk.id) {
+        state = { id: chunk.id, quoted: false, escaped: false, spaces: 0 }
+        calls.set(chunk.index, state)
+      }
+      for (const ch of chunk.argumentsDelta) {
+        if (state.quoted) {
+          if (state.escaped) state.escaped = false
+          else if (ch === '\\') state.escaped = true
+          else if (ch === '"') state.quoted = false
+        } else if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {
+          if (++state.spaces >= 8192) {
+            throw new Error('Astra повторяет пробелы в аргументах Code. Генерация остановлена до запуска инструмента. Попросите продолжить с коротким вызовом.')
+          }
+        } else {
+          state.quoted = ch === '"'
+          state.spaces = 0
+        }
+      }
+    }
+    yield chunk
+  }
+}
+
+// DSH 0.2.2-rc.5 propagates the pre-step signal unchanged to pressure
+// compaction. Manual, route-switch and overflow compactions run outside
+// this scope. Never suppress those or return a partial checkpoint as success.
+function guardAstra(ctx) {
+  const pressure = new WeakMap()
+  const capped = new WeakMap()
+  ctx.on('llm/stream', (options, next) => {
+    if (options.purpose !== 'compaction' || options.provider !== 'openai-codex' ||
+        options.model !== 'gpt-6.3-astra' || options.signal?.aborted) return next()
+    const session = pressure.get(options.signal)
+    const previous = session && session.id === options.sessionId ? capped.get(session) : null
+    if (previous && Date.now() < previous.until && previous.skips > 0) {
+      previous.skips--
+      // The pressure handler logs this failed attempt, keeps the original
+      // surface and continues the step without another multi-minute request.
+      throw new Error('Astra checkpoint hit the output limit; deferring automatic retry, history unchanged')
+    }
+    // Replace only the auxiliary request's final instruction. The earlier
+    // messages and their frozen blocks are shared with the session replay.
+    const last = options.messages.at(-1)
+    const block = last?.content?.[0]
+    if (last?.role === 'user' && last.content.length === 1 && block?.type === 'text' &&
+        block.text.startsWith('You are now acting as a compaction engine')) {
+      const text = block.text + '\n- Aim for at most 4000 tokens TOTAL across all sections. Prioritize user constraints, unresolved work, decisions and exact next steps. Consolidate earlier checkpoints; replace completed logs and repeated examples with short references. Finish every section.'
+      options.messages = [...options.messages.slice(0, -1), { ...last, content: [{ ...block, text }] }]
+    }
+    const stream = next()
+    if (!session || session.id !== options.sessionId) return stream
+    return (async function* () {
+      for await (const chunk of stream) {
+        if (chunk.type === 'finish' && !options.signal.aborted) {
+          if (chunk.reason.kind === 'max-tokens') capped.set(session, { skips: 3, until: Date.now() + 600000 })
+          else if (chunk.reason.kind === 'stop') capped.delete(session)
+        }
+        yield chunk
+      }
+    })()
+  })
+  return pressure
+}
+
 /** Cordis plugin name used by loader diagnostics. */
 export const name = 'tail-pruner'
-
 /** Services the plugin needs before it may activate. */
 export const inject = ['tokenMeter']
-
 /**
  * Register the per-step budget check.
  * @param ctx - plugin context.
@@ -377,6 +457,12 @@ export function apply(ctx, config = {}) {
     return
   }
   const inFlight = new WeakSet()
+  const pressure = resolved.guardAstraSummaries ? guardAstra(ctx) : null
+  if (resolved.guardAstraCode) ctx.on('llm/stream', (options, next) => {
+    if (options.provider !== 'openai-codex' || options.model !== 'gpt-6.3-astra' ||
+        options.purpose !== undefined || !options.sessionId || options.signal?.aborted) return next()
+    return guardCodeStream(next(), options.signal)
+  })
   ctx.on('agent/pre-step', async ({ agent, signal }, next) => {
     if (signal === undefined || !signal.aborted) {
       try {
@@ -386,6 +472,8 @@ export function apply(ctx, config = {}) {
         ctx.logger?.warn?.('tail-pruner: skipped this step: ' + message)
       }
     }
-    return next()
+    if (!pressure || !signal || signal.aborted || !agent?.session) return next()
+    pressure.set(signal, agent.session)
+    try { return await next() } finally { pressure.delete(signal) }
   }, { prepend: true })
 }

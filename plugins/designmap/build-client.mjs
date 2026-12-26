@@ -1,19 +1,13 @@
 #!/usr/bin/env node
 /**
- * Build both halves of @cc/dsh-designmap.
- *
- *   node build-client.mjs                # both halves
- *   node build-client.mjs --host-only    # dist/ only (no shell bundle on this machine)
- *   node build-client.mjs --client-only  # client.js only
- *
- * Output — host half (shipped, ESM):
- *   dist/index.mjs      Cordis plugin entry (`main` / `exports["."]`) with the page store,
- *                       the editor and the headless renderer bundled; only the two harness
- *                       packages stay external.
- *
- * Output — client half:
- *   client.js                          client-module bundle (committed)
- *   client.frame.js                    the vendored Excalidraw frame, loaded at runtime
+ * PURPOSE
+ *   Build both halves of @cc/dsh-designmap: the shipped host ESM bundle and the committed client.js bundle.
+ * INPUTS
+ *   --host-only, --client-only or no flag; source files under plugins/designmap/.
+ * OUTPUTS
+ *   dist/index.mjs and plugins/designmap/client.js; build errors on stderr with exit 1.
+ * KEYWORDS
+ *   designmap, build, client bundle, host bundle, esbuild
  *
  * WHY THE HOST HALF IS BUNDLED
  *   The kit installs plugin tarballs with `pnpm add` on every boot that finds a changed
@@ -21,10 +15,12 @@
  *   with real `dependencies` is the only thing in the kit that makes a boot talk to the
  *   npm registry. Bundling keeps the kit's invariant: a boot installs from tarballs on disk
  *   and needs no network.
+ *   The wrapper is the load-bearing part of the client half: esbuild emits a CJS body whose
+ *   `require("react")` must resolve against the DSH module table at materialization, so the
+ *   body lives inside the factory the loader hands its own `require` to.
  *
- * The wrapper is the load-bearing part of the client half: esbuild emits a CJS body whose
- * `require("react")` must resolve against the DSH module table at materialization, so the
- * body lives inside the factory the loader hands its own `require` to.
+ * ACCEPTS: NONE
+ * PROOF: none
  */
 import { build } from 'esbuild'
 import { mkdir, rm, writeFile } from 'node:fs/promises'

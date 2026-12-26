@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "id": "req-006-tolko-rol-arkhitektora-pishet-polya-plana-i-resheniy",
+  "title": "REQ-006: только роль архитектора пишет поля плана и решения, остальные получают owner_only_field",
+  "requirement": "REQ-006: архитектор может записать title, requestedSolution, businessOutcome, process, architecture, sizing и decisions; backend/orchestrator получают owner_only_field; текст требований, основание и согласования остаются владельцу.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h32-req006/check.mjs",
+  "runCommand": "node docs/cases/h32-req006/check.mjs",
+  "human": {
+    "what": "Только архитектор записывает поля плана и решения",
+    "why": "Владелец разрешил роль архитектора для подготовки плана, сохранив требования и согласования за собой",
+    "status": "кейс написан в ходе проверки роли",
+    "fromYou": "Проверить права роли архитектора."
+  },
+  "steps": [
+    "Создать временную запись анализа с полным планом и требованием, перевести в draft.",
+    "backend и orchestrator пытаются записать каждое из семи полей; ожидать owner_only_field без записи.",
+    "architect записывает все семь полей; ожидать ok и сохранение значений.",
+    "architect пытается изменить текст требования, basis и approvals; ожидать owner_only_field."
+  ],
+  "expected": "exit 0 и ok true: backend/orchestrator refused для всех семи полей, architect wrote, owner text/basis/approvals refused.",
+  "tags": [
+    "H32",
+    "REQ-006",
+    "architect",
+    "authority"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "ac82697318fbf95ab25646d6c136949a89881ece746b458b678614bf842f089c"
+    }
+  ],
+  "linkedTaskId": "task-my1gib57-b7foz6",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "REQ-006",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "bc0a347dbd9c6cf8d7e4ac99950d530ca7274285af2ed291214d22f00e7dfc09",
+  "failsWhen": "backend/orchestrator пишут поля плана или решения, архитектор не может записать поля плана, либо архитектор меняет текст требования, basis или approvals.",
+  "trigger": "node docs/cases/h32-req006/check.mjs: реальный createService на временной записи анализа в /tmp.",
+  "oracle": "REQ-006: семь полей и decisions только для архитектора; backend/orchestrator owner_only_field; owner text/basis/approvals refused.",
+  "realism": "Задача task-my1gib57-b7foz6; реальный сервис анализа на временных данных; production state/analysis и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-24T16:20:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-24T11:17:36.887Z",
+  "updatedAt": "2026-12-24T11:17:55.829Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-24T11:17:48.379Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-24T11:17:50.558Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-24T11:17:55.829Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red на прошлой копии падает на архитекторе (owner_only_field для title), green на текущем дереве проходит."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h32-req006/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h32-req006\",\"rolesRefused\":[\"backend\",\"orchestrator\"],\"fields\":[\"title\",\"requestedSolution\",\"businessOutcome\",\"process\",\"architecture\",\"sizing\",\"decisions\"],\"architect\":true,\"ownerText\":true,\"ownerBasis\":true,\"approvals\":true}",
+      "exitCode": 0,
+      "at": "2026-12-24T11:17:55.818Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "c744a6086a46fff7b4ed94040b50579804a13b4b4a6f364d68d7ac949798428a",
+  "runs": [
+    {
+      "runId": "my1gwjq4-8xrz0-1",
+      "at": "2026-12-24T11:17:48.364Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my1gib57-b7foz6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 168,
+      "commandSha256": "4afb8e2055eaded23532c07416d148e627605aada9588a0d59259dbcf08a8071",
+      "testHash": "bc0a347dbd9c6cf8d7e4ac99950d530ca7274285af2ed291214d22f00e7dfc09",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/req-006-tolko-rol-arkhitektora-pishet-polya-plana-i-resheniy/my1gwjq4-8xrz0-1/stdout.log",
+      "stderr": "docs/cases/runs/req-006-tolko-rol-arkhitektora-pishet-polya-plana-i-resheniy/my1gwjq4-8xrz0-1/stderr.log",
+      "summary": "docs/cases/runs/req-006-tolko-rol-arkhitektora-pishet-polya-plana-i-resheniy/my1gwjq4-8xrz0-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "c744a6086a46fff7b4ed94040b50579804a13b4b4a6f364d68d7ac949798428a",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my1gwlfu-qn5dc-1",
+      "at": "2026-12-24T11:17:50.546Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my1gib57-b7foz6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 154,
+      "commandSha256": "4afb8e2055eaded23532c07416d148e627605aada9588a0d59259dbcf08a8071",
+      "testHash": "bc0a347dbd9c6cf8d7e4ac99950d530ca7274285af2ed291214d22f00e7dfc09",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "ac82697318fbf95ab25646d6c136949a89881ece746b458b678614bf842f089c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/req-006-tolko-rol-arkhitektora-pishet-polya-plana-i-resheniy/my1gwlfu-qn5dc-1/stdout.log",
+      "stderr": "docs/cases/runs/req-006-tolko-rol-arkhitektora-pishet-polya-plana-i-resheniy/my1gwlfu-qn5dc-1/stderr.log",
+      "summary": "docs/cases/runs/req-006-tolko-rol-arkhitektora-pishet-polya-plana-i-resheniy/my1gwlfu-qn5dc-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "c744a6086a46fff7b4ed94040b50579804a13b4b4a6f364d68d7ac949798428a",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-24T11:17:48.379Z",
+    "runId": "my1gwjq4-8xrz0-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h32-req006/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "0cea9addea0241a758bc5ea1003129133a51a01b507cd03ff6452d0b3d55f9d2",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my1gib57-b7foz6"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-24T11:17:50.558Z",
+    "command": "node docs/cases/h32-req006/check.mjs",
+    "exitCode": 0,
+    "runId": "my1gwlfu-qn5dc-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my1gib57-b7foz6"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-bugfix-design",
+      "requirementId": "REQ-006",
+      "taskId": "task-my1gib57-b7foz6",
+      "caseId": "req-006-tolko-rol-arkhitektora-pishet-polya-plana-i-resheniy",
+      "runId": "my1gwlfu-qn5dc-1",
+      "passed": true,
+      "checked": "REQ-006: backend и orchestrator получают owner_only_field на title, requestedSolution, businessOutcome, process, architecture, sizing и decisions; architect записывает все семь полей и decisions; architect не может менять текст требования, owner basis и approvals.",
+      "untested": "Живой вызов analysis_upsert через сессию :3080 и UI не выполнялись; проверен реальный сервис на временных данных.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T11:17:55.819Z",
+      "source": "case_verify"
+    }
+  ]
+}

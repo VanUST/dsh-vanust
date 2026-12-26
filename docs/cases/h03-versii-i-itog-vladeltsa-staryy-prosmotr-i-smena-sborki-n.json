@@ -1,0 +1,2151 @@
+{
+  "schemaVersion": 1,
+  "id": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+  "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+  "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-1/AC-2: прогоны и одобрение архитектора не означают приёмку владельцем; изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h03-consent/versions.mjs",
+  "runCommand": "node docs/cases/h03-consent/versions.mjs",
+  "human": {
+    "what": "Итог владельца — отдельная неизменяемая запись; старый просмотр, повтор и смена сборки не пишут ложное согласие",
+    "why": "Без версий можно принять другую сборку или выдать устаревший просмотр за согласие",
+    "status": "фикстура с измеренной сборкой; реальный сбой записи",
+    "fromYou": "Приёмка конкретной версии — только владелец."
+  },
+  "steps": [
+    "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+    "Проверить, что в фикстуре есть выполненный прогон и одобрение архитектора, но productAcceptances пуст: прогоны и архитектор не создают приёмку владельцем.",
+    "Пишет итог владельца PA-1 через createService().upsert (by human, operationId), проверяет поля итога.",
+    "Повторяет operationId: без новой ревизии, без дубля и ложного согласия.",
+    "Пишет из устаревшей ревизии: отказ stale, запись не меняется.",
+    "Пытается перенести PA-1 на другую сборку и объём: отказ product_acceptance_immutable, старая запись сохраняется; новая сборка — новая приёмка PA-2.",
+    "Проверяет соседнее согласие PA-3, пустой список не удаляет итоги, отклонённое AP-X не оживает.",
+    "Неполная запись PA-F с operationId отклонена, повтор с тем же operationId даёт одну запись.",
+    "Делает каталог docs/analysis недоступным для записи, пытается записать PA-IO: реальный сбой write_failed, частичного согласия нет; восстанавливает каталог и повторяет с тем же operationId — одна запись PA-IO, прежние согласия сохранены."
+  ],
+  "expected": "exit 0 и строка ok true, check h03-versions; прогон и одобрение архитектора не создают productAcceptances; устаревший просмотр отклонён stale; повтор и смена сборки/объёма не переносят приёмку (product_acceptance_immutable), старая запись сохраняется; пустой список не удаляет итоги, отклонённое не оживает; сбой записи и повтор с тем же operationId дают одну запись.",
+  "tags": [
+    "H03",
+    "R-H05",
+    "R-H06",
+    "R-H24",
+    "versions",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "fc533b646f4d4521ed1f845a278bf98edda4775be8027cf2d704fbf04a797155"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
+    }
+  ],
+  "linkedTaskId": "task-mxqa10f6-3rod5q",
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H06",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "4166eb4b1a4980e85b8801198663395dc9f1f1e1d5bce3b7c1395c53240235c7",
+  "failsWhen": "Прогоны или одобрение архитектора создают приёмку владельцем, устаревший просмотр записывает изменения, повтор возрождает отклонённое или удаляет отсутствующее, смена сборки или согласованного объёма переносит старую приёмку, либо сбой записи оставляет частичное согласие или дубль.",
+  "trigger": "node docs/cases/h03-consent/versions.mjs: createService().upsert итога владельца PA-1, повтор с тем же operationId, запись из устаревшей ревизии, попытка сменить buildHash/scope у PA-1, новая приёмка PA-2 для другой сборки.",
+  "oracle": "R-H05 AC-1/AC-2, R-H06 AC-1/AC-2, R-H06, R-H24 AC-2, критерий H03 AC-2; контракт createService().upsert, productAcceptances/approvals и неизменяемость записи при смене сборки/объёма; план H03 и модель архитектора.",
+  "realism": "Одноразовая запись анализа с owner-основанием; старого окна согласования, сбой посередине и смена сборки воспроизводятся через ревизию записи, operationId и buildHash штатным createService().upsert.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T15:25:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 39,
+  "createdAt": "2026-12-16T15:22:30.145Z",
+  "updatedAt": "2026-12-22T11:31:40.004Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T15:22:30.145Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+        "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-2: изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+        "expected": "exit 0 и строка ok true, check h03-versions; на текущей версии до H03 драйвер падает на отказе человеческой записи productAcceptances (invalid_record, unknown key), exit 1.",
+        "steps": [
+          "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+          "Драйвер собирает одноразовую запись анализа с owner-требованием R-OWN и пишет итог владельца PA-1 через createService().upsert (by human, operationId).",
+          "Проверяет отдельную запись итога: decision, at, by, version, buildHash, scope, runs, verdict, limitations, returnTo.",
+          "Повторяет тот же operationId: ожидается успех без новой ревизии, без дубля и без ложного согласия.",
+          "Пишет согласие из устаревшей ревизии: ожидается отказ, запись не меняется.",
+          "Пытается перенести PA-1 на другую сборку и на другой объём под тем же id: ожидается отказ, старая запись сохраняется.",
+          "Добавляет новую приёмку PA-2 для другой сборки: обе записи остаются в истории."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/versions.mjs",
+        "runCommand": "node docs/cases/h03-consent/versions.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T15:23:42.831Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+        "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-2: изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+        "expected": "exit 0 и строка ok true, check h03-versions; на текущей версии до H03 драйвер падает на отказе человеческой записи productAcceptances (invalid_record, unknown key), exit 1. Покрыты AC-1 и AC-2 задачи H03: R-H05 AC-1 (устаревший просмотр отказ без записи и с сообщением о расхождении) и AC-2 (пустой список не удаляет, отклонённое approvals не оживает), R-H06 AC-2 (смена сборки/объёма не переносит итог, старая запись в истории), R-H24 AC-2 (версия и хеш сборки в отдельном итоге), безопасный повтор по operationId и после неполной записи.",
+        "steps": [
+          "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+          "Драйвер собирает одноразовую запись анализа с owner-требованиями R-OWN и R-OWN2 и пишет итог владельца PA-1 через createService().upsert (by human, operationId).",
+          "Проверяет отдельную запись итога: decision, at, by, version, buildHash, scope, runs, verdict, limitations, returnTo.",
+          "Повторяет тот же operationId: ожидается успех без новой ревизии, без дубля и без ложного согласия.",
+          "Пишет согласие из устаревшей ревизии: ожидается отказ с кодом и сообщением, запись не меняется.",
+          "Пытается перенести PA-1 на другую сборку и на другой объём под тем же id: ожидается отказ, старая запись сохраняется.",
+          "Добавляет новую приёмку PA-2 для другой сборки: обе записи остаются в истории.",
+          "Записывает соседнее согласие PA-3 для R-OWN2: PA-1 остаётся действительным.",
+          "Пишет пустой список productAcceptances: сохранённые итоги не удаляются.",
+          "Записывает отклонённое согласование AP-X, затем пытается сделать его approved под тем же id: остаётся rejected.",
+          "Пытается записать неполный итог PA-F (без buildHash) с operationId: отказ без частичной записи; повтор с тем же operationId и полным итогом даёт ровно одну запись."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/versions.mjs",
+        "runCommand": "node docs/cases/h03-consent/versions.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T15:32:58.668Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T15:33:04.366Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T15:33:17.176Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон case_run mxqai09c-kw3bh-1; красный mxqahvw7-gnjw3-1 на копии /tmp/h03-red-mxqagdhz. Кейсы и продукт не менялись."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-18T13:24:19.841Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-18T13:24:27.182Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-18T13:24:40.640Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Green after H03 fixes: case_run mxt0sayc-nn63t-1; red mxt0s5bm-p0bd5-1 на /tmp/h03-red-2-mxqat0. Кейс и продукт не менялись."
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-18T13:35:46.663Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-18T13:35:59.301Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный green после правки analysis-document-intake.mjs: case_run mxt16vas-e97bk-1. Кейс и продукт не менялись."
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-18T13:35:59.301Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+        "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-2: изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+        "expected": "exit 0 и строка ok true, check h03-versions; на текущем дереве: outcomes PA-1/PA-2/PA-3/PA-F, staleRefused stale, repeatOk true, changedBuildRefused product_acceptance_immutable, retryOk true. Покрыты AC-1 и AC-2 задачи H03: R-H05 AC-1/AC-2, R-H06 AC-2, R-H24 AC-2, безопасный повтор по operationId и после неполной записи.",
+        "steps": [
+          "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+          "Драйвер собирает одноразовую запись анализа с owner-требованиями R-OWN и R-OWN2 и пишет итог владельца PA-1 через createService().upsert (by human, operationId).",
+          "Проверяет отдельную запись итога: decision, at, by, version, buildHash, scope, runs, verdict, limitations, returnTo.",
+          "Повторяет тот же operationId: ожидается успех без новой ревизии, без дубля и без ложного согласия.",
+          "Пишет согласие из устаревшей ревизии: ожидается отказ с кодом и сообщением, запись не меняется.",
+          "Пытается перенести PA-1 на другую сборку и на другой объём под тем же id: ожидается отказ, старая запись сохраняется.",
+          "Добавляет новую приёмку PA-2 для другой сборки: обе записи остаются в истории.",
+          "Записывает соседнее согласие PA-3 для R-OWN2: PA-1 остаётся действительным.",
+          "Пишет пустой список productAcceptances: сохранённые итоги не удаляются.",
+          "Записывает отклонённое согласование AP-X, затем пытается сделать его approved под тем же id: остаётся rejected.",
+          "Пытается записать неполный итог PA-F (без buildHash) с operationId: отказ без частичной записи; повтор с тем же operationId и полным итогом даёт ровно одну запись."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/versions.mjs",
+        "runCommand": "node docs/cases/h03-consent/versions.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-18T13:53:11.026Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-18T13:53:17.819Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-18T13:53:31.573Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После правок H03: green case_run mxt1tedh-az50i-1; red mxt1t954-5u4ra-1 на /tmp/h03-red-2-mxqat0. Добавлен реальный сбой записи через недоступный каталог и повтор operationId."
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-18T13:53:31.573Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+        "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-2: изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+        "expected": "exit 0 и строка ok true, check h03-versions; на текущем дереве: outcomes PA-1/PA-2/PA-3/PA-F/PA-IO, staleRefused stale, repeatOk true, changedBuildRefused product_acceptance_immutable, retryOk true, writeFailure write_failed, writeRetryOk true. Реальный сбой записи воспроизведён через недоступный для записи каталог записи: частичного согласия нет, повтор с тем же operationId после восстановления даёт одну запись.",
+        "steps": [
+          "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+          "Пишет итог владельца PA-1 через createService().upsert (by human, operationId), проверяет поля итога.",
+          "Повторяет operationId: без новой ревизии, без дубля и ложного согласия.",
+          "Пишет из устаревшей ревизии: отказ stale, запись не меняется.",
+          "Пытается перенести PA-1 на другую сборку и объём: отказ product_acceptance_immutable, старая запись сохраняется; новая сборка — новая приёмка PA-2.",
+          "Проверяет соседнее согласие PA-3, пустой список не удаляет итоги, отклонённое AP-X не оживает.",
+          "Неполная запись PA-F с operationId отклонена, повтор с тем же operationId даёт одну запись.",
+          "Делает каталог docs/analysis недоступным для записи, пытается записать PA-IO: реальный сбой write_failed, частичного согласия нет; восстанавливает каталог и повторяет с тем же operationId — одна запись PA-IO, прежние согласия сохранены."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/versions.mjs",
+        "runCommand": "node docs/cases/h03-consent/versions.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-18T14:19:28.769Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-18T14:19:35.055Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-18T14:19:46.400Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После исправлений H03: green case_run mxt2r7cq-dafif-1; red mxt2r2jy-vdg0i-1 на /tmp/h03-red-2-mxqat0 (коммит c86255c). Сборки A и B — реальные канонические sha256 из drift.running; смена измеренной сборки перед сменой buildHash."
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-18T14:39:56.902Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-18T14:40:10.277Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После правки analysis-mask.mjs (черновик-предложение): green case_run mxt3he4y-5wm5b-1; red не перемерялся по условию."
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-18T14:50:39.358Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-18T14:50:45.937Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-18T14:50:59.579Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После пятого исправления H03: green case_run mxt3vay9-me6vh-1; red mxt3v5wt-cmxzm-1 на /tmp/h03-red-2-mxqat0 (коммит d44b2e0)."
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-18T14:54:32.054Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-18T14:54:38.382Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-18T14:54:51.555Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После шестого исправления H03: green case_run mxt40a9o-t6vz3-1; red mxt405fy-u0sno-1 на /tmp/h03-red-2-mxqat0 (коммит 0751552)."
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-18T15:03:14.465Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-18T15:03:20.929Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-18T15:03:34.919Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После седьмого исправления H03: green case_run mxt4bhi5-qbt15-1; red mxt4bck4-dhfkn-1 на /tmp/h03-red-2-mxqat0 (коммит b9c4e98)."
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-18T15:03:34.919Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+        "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-2: изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+        "expected": "exit 0 и строка ok true, check h03-versions; на текущем дереве: outcomes PA-1/PA-2/PA-3/PA-F/PA-IO, staleRefused stale, repeatOk true, changedBuildRefused product_acceptance_immutable, retryOk true, writeFailure write_failed, writeRetryOk true. Реальный сбой записи воспроизведён через недоступный для записи каталог записи: частичного согласия нет, повтор с тем же operationId после восстановления даёт одну запись.",
+        "steps": [
+          "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+          "Пишет итог владельца PA-1 через createService().upsert (by human, operationId), проверяет поля итога.",
+          "Повторяет operationId: без новой ревизии, без дубля и ложного согласия.",
+          "Пишет из устаревшей ревизии: отказ stale, запись не меняется.",
+          "Пытается перенести PA-1 на другую сборку и объём: отказ product_acceptance_immutable, старая запись сохраняется; новая сборка — новая приёмка PA-2.",
+          "Проверяет соседнее согласие PA-3, пустой список не удаляет итоги, отклонённое AP-X не оживает.",
+          "Неполная запись PA-F с operationId отклонена, повтор с тем же operationId даёт одну запись.",
+          "Делает каталог docs/analysis недоступным для записи, пытается записать PA-IO: реальный сбой write_failed, частичного согласия нет; восстанавливает каталог и повторяет с тем же operationId — одна запись PA-IO, прежние согласия сохранены."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/versions.mjs",
+        "runCommand": "node docs/cases/h03-consent/versions.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-22T11:26:31.729Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-22T11:26:31.729Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+        "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-2: изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+        "expected": "exit 0 и строка ok true, check h03-versions; на текущем дереве: outcomes PA-1/PA-2/PA-3/PA-F/PA-IO, staleRefused stale, repeatOk true, changedBuildRefused product_acceptance_immutable, retryOk true, writeFailure write_failed, writeRetryOk true. Реальный сбой записи воспроизведён через недоступный для записи каталог записи: частичного согласия нет, повтор с тем же operationId после восстановления даёт одну запись.",
+        "steps": [
+          "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+          "Пишет итог владельца PA-1 через createService().upsert (by human, operationId), проверяет поля итога.",
+          "Повторяет operationId: без новой ревизии, без дубля и ложного согласия.",
+          "Пишет из устаревшей ревизии: отказ stale, запись не меняется.",
+          "Пытается перенести PA-1 на другую сборку и объём: отказ product_acceptance_immutable, старая запись сохраняется; новая сборка — новая приёмка PA-2.",
+          "Проверяет соседнее согласие PA-3, пустой список не удаляет итоги, отклонённое AP-X не оживает.",
+          "Неполная запись PA-F с operationId отклонена, повтор с тем же operationId даёт одну запись.",
+          "Делает каталог docs/analysis недоступным для записи, пытается записать PA-IO: реальный сбой write_failed, частичного согласия нет; восстанавливает каталог и повторяет с тем же operationId — одна запись PA-IO, прежние согласия сохранены."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/versions.mjs",
+        "runCommand": "node docs/cases/h03-consent/versions.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-22T11:27:00.247Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 34,
+      "at": "2026-12-22T11:27:00.247Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+        "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-2: изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+        "expected": "exit 0 и строка ok true, check h03-versions; на текущем дереве: outcomes PA-1/PA-2/PA-3/PA-F/PA-IO, staleRefused stale, repeatOk true, changedBuildRefused product_acceptance_immutable, retryOk true, writeFailure write_failed, writeRetryOk true. Реальный сбой записи воспроизведён через недоступный для записи каталог записи: частичного согласия нет, повтор с тем же operationId после восстановления даёт одну запись.",
+        "steps": [
+          "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+          "Пишет итог владельца PA-1 через createService().upsert (by human, operationId), проверяет поля итога.",
+          "Повторяет operationId: без новой ревизии, без дубля и ложного согласия.",
+          "Пишет из устаревшей ревизии: отказ stale, запись не меняется.",
+          "Пытается перенести PA-1 на другую сборку и объём: отказ product_acceptance_immutable, старая запись сохраняется; новая сборка — новая приёмка PA-2.",
+          "Проверяет соседнее согласие PA-3, пустой список не удаляет итоги, отклонённое AP-X не оживает.",
+          "Неполная запись PA-F с operationId отклонена, повтор с тем же operationId даёт одну запись.",
+          "Делает каталог docs/analysis недоступным для записи, пытается записать PA-IO: реальный сбой write_failed, частичного согласия нет; восстанавливает каталог и повторяет с тем же operationId — одна запись PA-IO, прежние согласия сохранены."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/versions.mjs",
+        "runCommand": "node docs/cases/h03-consent/versions.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 35,
+      "at": "2026-12-22T11:31:03.392Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 36,
+      "at": "2026-12-22T11:31:07.470Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 37,
+      "at": "2026-12-22T11:31:07.470Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версии и итог владельца — старый просмотр и смена сборки не переносят приёмку",
+        "requirement": "R-H05 AC-1/AC-2: устаревший просмотр не записывает изменения, повторный приём не возрождает отклонённое и не удаляет отсутствующее. R-H06 AC-1/AC-2: прогоны и одобрение архитектора не означают приёмку владельцем; изменение сборки или согласованного объёма исключает перенос приёмки, старая запись сохраняется. R-H24 AC-2: согласованное и реализованное различимы, действующее описание меняется вместе с реализацией. Покрывает критерий задачи H03 AC-2.",
+        "expected": "exit 0 и строка ok true, check h03-versions; прогон и одобрение архитектора не создают productAcceptances; устаревший просмотр отклонён stale; повтор и смена сборки/объёма не переносят приёмку (product_acceptance_immutable), старая запись сохраняется; пустой список не удаляет итоги, отклонённое не оживает; сбой записи и повтор с тем же operationId дают одну запись.",
+        "steps": [
+          "node docs/cases/h03-consent/versions.mjs в корне дерева под проверкой.",
+          "Проверить, что в фикстуре есть выполненный прогон и одобрение архитектора, но productAcceptances пуст: прогоны и архитектор не создают приёмку владельцем.",
+          "Пишет итог владельца PA-1 через createService().upsert (by human, operationId), проверяет поля итога.",
+          "Повторяет operationId: без новой ревизии, без дубля и ложного согласия.",
+          "Пишет из устаревшей ревизии: отказ stale, запись не меняется.",
+          "Пытается перенести PA-1 на другую сборку и объём: отказ product_acceptance_immutable, старая запись сохраняется; новая сборка — новая приёмка PA-2.",
+          "Проверяет соседнее согласие PA-3, пустой список не удаляет итоги, отклонённое AP-X не оживает.",
+          "Неполная запись PA-F с operationId отклонена, повтор с тем же operationId даёт одну запись.",
+          "Делает каталог docs/analysis недоступным для записи, пытается записать PA-IO: реальный сбой write_failed, частичного согласия нет; восстанавливает каталог и повторяет с тем же operationId — одна запись PA-IO, прежние согласия сохранены."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/versions.mjs",
+        "runCommand": "node docs/cases/h03-consent/versions.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 38,
+      "at": "2026-12-22T11:31:40.004Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h03-consent/versions.mjs",
+      "output": "{\"ok\":true,\"check\":\"h03-versions\",\"copied\":\"/tmp/h03-consent-eCy9f0\",\"outcomes\":[[\"PA-1\",\"sha256:be02ec57a19ab9331a75ea702871bf9dd8e7e7c7d29be4df4c421b5fe42fc562\"],[\"PA-2\",\"sha256:535b42f34e7d376fa45f1e17ad2f0a5c91722882f5c5e0549d9830319fc56ff8\"]],\"staleRefused\":\"stale\",\"repeatOk\":true,\"changedBuildRefused\":\"product_acceptance_immutable\",\"retryOk\":true,\"writeFailure\":\"write_failed\",\"writeRetryOk\":true}",
+      "exitCode": 0,
+      "at": "2026-12-22T11:31:39.988Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "lastVerified": {
+    "at": "2026-12-22T11:31:07.470Z",
+    "command": "node docs/cases/h03-consent/versions.mjs",
+    "exitCode": 0,
+    "runId": "mxymhyzi-4i7oz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxqa10f6-3rod5q"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "runs": [
+    {
+      "runId": "mxqahvw7-gnjw3-1",
+      "at": "2026-12-16T15:32:58.657Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 167,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "55c8d5ed87a6f2b74139ea5db2509f531bcdc7bd20726a7a3ee60e918665b5a1",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "7d28af5e0817e84664318a0022a07a5535235f3d2a5251c0f9687f5ce5d62c06"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+        }
+      ],
+      "cwd": "/tmp/h03-red-mxqagdhz",
+      "cwdRelative": "../../../tmp/h03-red-mxqagdhz",
+      "head": "48def9f78f24a61de49319684d8ccdda61971f96",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxqahvw7-gnjw3-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxqahvw7-gnjw3-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxqahvw7-gnjw3-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxqai09c-kw3bh-1",
+      "at": "2026-12-16T15:33:04.343Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 184,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "55c8d5ed87a6f2b74139ea5db2509f531bcdc7bd20726a7a3ee60e918665b5a1",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "bd0834e3d149987cf09bcb068e6dd9f65fa22b4d539ee5649e3d71dabc8f0f47"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxqai09c-kw3bh-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxqai09c-kw3bh-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxqai09c-kw3bh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt0s5bm-p0bd5-1",
+      "at": "2026-12-18T13:24:19.822Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 190,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "55c8d5ed87a6f2b74139ea5db2509f531bcdc7bd20726a7a3ee60e918665b5a1",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "207ec01842b5f461f044426b6f7edd76dca789d0",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt0s5bm-p0bd5-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt0s5bm-p0bd5-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt0s5bm-p0bd5-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt0sayc-nn63t-1",
+      "at": "2026-12-18T13:24:27.169Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 228,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "55c8d5ed87a6f2b74139ea5db2509f531bcdc7bd20726a7a3ee60e918665b5a1",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "69f64713809b579108e740449e14bfc816fcc27db7aed5ef6f984d405aa66a88"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt0sayc-nn63t-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt0sayc-nn63t-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt0sayc-nn63t-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt16vas-e97bk-1",
+      "at": "2026-12-18T13:35:46.652Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 170,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "55c8d5ed87a6f2b74139ea5db2509f531bcdc7bd20726a7a3ee60e918665b5a1",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "354f2c47b2a4c8cff9d3ca5be81d59c964d4f492ef70f6e6f49c8dc49c2d7e29"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt16vas-e97bk-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt16vas-e97bk-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt16vas-e97bk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt1t954-5u4ra-1",
+      "at": "2026-12-18T13:53:11.007Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 159,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "905607ecd4f5f7243188ce7d1fe9b460e9c4e18c17abe7028a170b38c91d3baa",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "98c893c83a4bb6fd097182faeac58a6a8a0de8cf",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt1t954-5u4ra-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt1t954-5u4ra-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt1t954-5u4ra-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt1tedh-az50i-1",
+      "at": "2026-12-18T13:53:17.808Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 174,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "905607ecd4f5f7243188ce7d1fe9b460e9c4e18c17abe7028a170b38c91d3baa",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "a3657b6a84fa38b25bd407e23c41ced2d2882f1f044f315634779ed629f07c83"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt1tedh-az50i-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt1tedh-az50i-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt1tedh-az50i-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt2r2jy-vdg0i-1",
+      "at": "2026-12-18T14:19:28.755Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 142,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "c86255cbc109ce0913d5b3f038eb17e3723db768",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt2r2jy-vdg0i-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt2r2jy-vdg0i-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt2r2jy-vdg0i-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt2r7cq-dafif-1",
+      "at": "2026-12-18T14:19:35.036Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 199,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "107fa1f3313be68ca574cbd158f60e57c058244e1d9018bc8dc7e072a735958d"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt2r7cq-dafif-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt2r7cq-dafif-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt2r7cq-dafif-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt3he4y-5wm5b-1",
+      "at": "2026-12-18T14:39:56.886Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 201,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "068e7a51745bd8e0bc5539fc67a4e66df3feb87c32df04e19a563fcbd14d5989"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3he4y-5wm5b-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3he4y-5wm5b-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3he4y-5wm5b-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt3v5wt-cmxzm-1",
+      "at": "2026-12-18T14:50:39.338Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 140,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "d44b2e05acc5935126a9f63f5694f47521457f4b",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3v5wt-cmxzm-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3v5wt-cmxzm-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3v5wt-cmxzm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt3vay9-me6vh-1",
+      "at": "2026-12-18T14:50:45.914Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 180,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "0c7dcab95776397ca38e5c25884c64582b41d41a58e7015c5194d287bf5f11b7"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3vay9-me6vh-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3vay9-me6vh-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt3vay9-me6vh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt405fy-u0sno-1",
+      "at": "2026-12-18T14:54:32.044Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 166,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "07515527dcd16f73162f2fb37c7034cd72ec6447",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt405fy-u0sno-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt405fy-u0sno-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt405fy-u0sno-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt40a9o-t6vz3-1",
+      "at": "2026-12-18T14:54:38.368Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 224,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "1c0c6a82f32172de8ad1b71ad592f4f0e90a46e07ae341fb08ef388b58ebd6cf"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt40a9o-t6vz3-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt40a9o-t6vz3-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt40a9o-t6vz3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt4bck4-dhfkn-1",
+      "at": "2026-12-18T15:03:14.447Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 138,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "b9c4e982e00f16a0c1baaf4d72a26e2ead8e8796",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt4bck4-dhfkn-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt4bck4-dhfkn-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt4bck4-dhfkn-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt4bhi5-qbt15-1",
+      "at": "2026-12-18T15:03:20.907Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 171,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "583e8623a1c53acb785632af679b694a5ef872a90c89ba4a79211afef472fcaf"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt4bhi5-qbt15-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt4bhi5-qbt15-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxt4bhi5-qbt15-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxymbug4-0zisn-1",
+      "at": "2026-12-22T11:26:31.718Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10271,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "8fc2166d3f958e3ca8949af3427f22aef024658ed1fdc304169568cde365122f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "fc533b646f4d4521ed1f845a278bf98edda4775be8027cf2d704fbf04a797155"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymbug4-0zisn-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymbug4-0zisn-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymbug4-0zisn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxymhvv1-hfjzm-1",
+      "at": "2026-12-22T11:31:03.373Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 149,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "4166eb4b1a4980e85b8801198663395dc9f1f1e1d5bce3b7c1395c53240235c7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "50f88358a3b88a922f9ec5e68fab477f768439e3ad93b0016f8a33964cb3f7c2"
+        }
+      ],
+      "cwd": "/tmp/h03-red-h06",
+      "cwdRelative": "../../../tmp/h03-red-h06",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymhvv1-hfjzm-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymhvv1-hfjzm-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymhvv1-hfjzm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxymhyzi-4i7oz-1",
+      "at": "2026-12-22T11:31:07.454Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 187,
+      "commandSha256": "d5eaa0c9ae116c7f60ffb06d5ab8997f22578a884a6b609034b626012d34963b",
+      "testHash": "4166eb4b1a4980e85b8801198663395dc9f1f1e1d5bce3b7c1395c53240235c7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "fc533b646f4d4521ed1f845a278bf98edda4775be8027cf2d704fbf04a797155"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymhyzi-4i7oz-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymhyzi-4i7oz-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n/mxymhyzi-4i7oz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxqai09c-kw3bh-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected и не ожило при повторной записи.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:33:17.155Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxqai09c-kw3bh-1",
+      "passed": true,
+      "checked": "AC-2: перенос PA-1 на другую сборку или согласованный объём отклонён (product_acceptance_immutable), старая запись сохранена; новая сборка получила новую приёмку PA-2, история сохранена. Повтор по operationId не дал дубля и ложного согласия.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:33:17.155Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxqai09c-kw3bh-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом (PA-1 прочитана с этими полями); согласованное и реализованное различимы через именованную версию/сборку.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:33:17.155Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt0sayc-nn63t-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected и не ожило при повторной записи.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:24:40.627Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt0sayc-nn63t-1",
+      "passed": true,
+      "checked": "AC-2: перенос PA-1 на другую сборку или согласованный объём отклонён (product_acceptance_immutable), старая запись сохранена; новая сборка получила новую приёмку PA-2, история сохранена. Повтор по operationId не дал дубля и ложного согласия.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:24:40.627Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt0sayc-nn63t-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом; согласованное и реализованное различимы через именованную версию/сборку.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:24:40.627Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt16vas-e97bk-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:35:59.286Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt16vas-e97bk-1",
+      "passed": true,
+      "checked": "AC-2: перенос PA-1 на другую сборку или согласованный объём отклонён (product_acceptance_immutable), старая запись сохранена; новая сборка получила новую приёмку PA-2. Повтор по operationId не дал дубля и ложного согласия.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:35:59.286Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt16vas-e97bk-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом; согласованное и реализованное различимы.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:35:59.286Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt1tedh-az50i-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:53:31.563Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt1tedh-az50i-1",
+      "passed": true,
+      "checked": "AC-2: перенос PA-1 на другую сборку или согласованный объём отклонён (product_acceptance_immutable), старая запись сохранена; новая сборка — новая приёмка PA-2. Реальный сбой записи (каталог только для чтения) дал write_failed без частичного согласия; повтор с тем же operationId после восстановления дал одну запись PA-IO, прежние согласия сохранены.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:53:31.563Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt1tedh-az50i-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом; согласованное и реализованное различимы.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:53:31.563Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt2r7cq-dafif-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:19:46.385Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt2r7cq-dafif-1",
+      "passed": true,
+      "checked": "AC-2: приёмка PA-1 с реальной сборкой A принята; при измеренной сборке B попытка перенести PA-1 на другую сборку/объём отклонена product_acceptance_immutable, старая запись сохраняется, новая сборка получает новую приёмку PA-2. Реальный сбой записи (каталог только для чтения) дал write_failed без частичного согласия; повтор после восстановления — одна запись PA-IO; прежние согласия сохранены, PA-F повторена один раз.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:19:46.385Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt2r7cq-dafif-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом; согласованное и реализованное различимы.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:19:46.385Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt3he4y-5wm5b-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:40:10.261Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt3he4y-5wm5b-1",
+      "passed": true,
+      "checked": "AC-2: приёмка PA-1 с реальной сборкой A принята; при измеренной сборке B попытка перенести PA-1 на другую сборку/объём отклонена product_acceptance_immutable, старая запись сохраняется, новая сборка получает новую приёмку PA-2. Реальный сбой записи (каталог только для чтения) дал write_failed без частичного согласия; повтор после восстановления — одна запись PA-IO; прежние согласия сохранены, PA-F повторена один раз.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:40:10.261Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt3he4y-5wm5b-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом; согласованное и реализованное различимы.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:40:10.261Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt3vay9-me6vh-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:50:59.562Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt3vay9-me6vh-1",
+      "passed": true,
+      "checked": "AC-2: приёмка PA-1 с реальной сборкой A принята; при измеренной сборке B попытка перенести PA-1 на другую сборку/объём отклонена product_acceptance_immutable, старая запись сохраняется, новая сборка получает новую приёмку PA-2. Реальный сбой записи (каталог только для чтения) дал write_failed без частичного согласия; повтор после восстановления — одна запись PA-IO.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:50:59.562Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt3vay9-me6vh-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом; согласованное и реализованное различимы.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:50:59.562Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt40a9o-t6vz3-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:54:51.543Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt40a9o-t6vz3-1",
+      "passed": true,
+      "checked": "AC-2: приёмка PA-1 с реальной сборкой A принята; при измеренной сборке B попытка перенести PA-1 на другую сборку/объём отклонена product_acceptance_immutable, старая запись сохраняется, новая сборка получает новую приёмку PA-2. Реальный сбой записи (каталог только для чтения) дал write_failed без частичного согласия; повтор после восстановления — одна запись PA-IO.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:54:51.543Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt40a9o-t6vz3-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом; согласованное и реализованное различимы.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:54:51.543Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt4bhi5-qbt15-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена (stale), запись и прежнее согласие не изменились. AC-2: пустой список productAcceptances не удаляет сохранённые итоги, отклонённое согласование AP-X осталось rejected.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T15:03:34.905Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt4bhi5-qbt15-1",
+      "passed": true,
+      "checked": "AC-2: приёмка PA-1 с реальной сборкой A принята; при измеренной сборке B попытка перенести PA-1 на другую сборку/объём отклонена product_acceptance_immutable, старая запись сохраняется, новая сборка получает новую приёмку PA-2. Реальный сбой записи (каталог только для чтения) дал write_failed без частичного согласия; повтор после восстановления — одна запись PA-IO.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T15:03:34.905Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxt4bhi5-qbt15-1",
+      "passed": true,
+      "checked": "AC-2: итог владельца — отдельная запись с версией, buildHash, объёмом, прогонами, вердиктом, ограничениями и возвратом; согласованное и реализованное различимы.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T15:03:34.905Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxymbug4-0zisn-1",
+      "passed": true,
+      "checked": "AC-1: запись из устаревшей ревизии отклонена с кодом и сообщением (staleRefused stale), запись и прежнее согласие не изменились; повтор с новым operationId тоже отклонён без записи. AC-2: пустой список productAcceptances не удаляет PA-1 и PA-3; отклонённое согласование AP-X остаётся rejected и не возрождается как approved; повтор после сбоя записи не дублирует согласие.",
+      "untested": "Проверка идёт на одноразовой записи анализа через createService().upsert; живой интерфейс панели не используется.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T11:27:00.238Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versii-i-itog-vladeltsa-staryy-prosmotr-i-smena-sborki-n",
+      "runId": "mxymhyzi-4i7oz-1",
+      "passed": true,
+      "checked": "AC-1: в одном прогоне versions.mjs проверяет, что в фикстуре есть выполненная задача TASK-001 в trace и одобренный architectVerdict, но productAcceptances пуст — прогоны и одобрение архитектора не создают приёмку владельцем. AC-2: попытка перенести PA-1 на сборку BUILD_B и согласованный объём отклонена product_acceptance_immutable, старая запись PA-1 сохраняется, новая сборка получает отдельную PA-2; повтор и сбой записи не дают ложного согласия.",
+      "untested": "Проверка идёт на одноразовой записи анализа через createService().upsert; живой интерфейс панели не используется.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T11:31:39.989Z",
+      "source": "case_verify"
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T11:31:03.392Z",
+    "runId": "mxymhvv1-hfjzm-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h03-consent/versions.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h03-red-h06",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "cfc6eb8b544c59f6fc78cd96ded905c85a5673dac36f1a9c2a5f403afa45d0f6",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxqa10f6-3rod5q"
+    }
+  }
+}

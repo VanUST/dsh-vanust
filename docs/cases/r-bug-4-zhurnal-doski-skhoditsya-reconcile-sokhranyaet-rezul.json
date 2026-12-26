@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "id": "r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul",
+  "title": "R-BUG-4: журнал доски сходится, reconcile сохраняет результат ребёнка, прерванный wait возвращает сохранённое",
+  "requirement": "R-BUG-4 AC-1/AC-2: каждая запись строки доски журналируется, отказ операции не оставляет строку без записи, последующее закрытие не даёт TASK_JOURNAL_MISMATCH; reconcile сохраняет результат ребёнка при blocked; task_wait возвращает последнее сохранённое состояние при исчезновении результата и прерывании.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h29-b3/check.mjs",
+  "runCommand": "node docs/cases/h29-b3/check.mjs",
+  "human": {
+    "what": "Доска не теряет работу, а журнал сходится",
+    "why": "Владелец не теряет работу ребёнка при перезагрузке и обрыве ожидания",
+    "status": "кейс написан в ходе исправления",
+    "fromYou": "Исправить журнал доски и сохранение работы."
+  },
+  "steps": [
+    "Создать задачу, обновить в active, выполнить отказ human+use_pause и проверить рост журнала.",
+    "Перевести в review с результатом и закрыть без TASK_JOURNAL_MISMATCH.",
+    "Связать child, сохранить результат, сделать child исчезнувшим и проверить blocked с сохранённым результатом.",
+    "Запустить waitForTask, убрать resultSummary и прервать signal; проверить возврат сохранённого результата."
+  ],
+  "expected": "exit 0 и ok true: journalGrew 1, blocked keeps result, interrupted keeps result.",
+  "tags": [
+    "H29",
+    "R-BUG-4",
+    "B3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "f5765713b48fd0a154bf1ea1285c70f2494af2ff4c492aec61923bc3fa5dd8bd"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "b58ecde96d78509bbb611eab2ee113878ebd54fd0d143adc4f394bbd4f02f302"
+    }
+  ],
+  "linkedTaskId": "task-my086w53-dhd3fd",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-BUG-4",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "d0c8a0195cc5bd8ee1285e5217b1fa1650af49ac96bb13a1b2afa15bacd4029d",
+  "failsWhen": "Частичная запись не журналируется или закрытие даёт TASK_JOURNAL_MISMATCH; reconcile теряет результат; wait не возвращает сохранённое.",
+  "trigger": "node docs/cases/h29-b3/check.mjs: реальные taskboard createService и orchestrator waitForTask на временной доске /tmp.",
+  "oracle": "R-BUG-4 AC-1/AC-2; журнал растёт после отказа, close ok, blocked сохраняет результат, interrupted wait возвращает сохранённый результат.",
+  "realism": "Задача task-my086w53-dhd3fd; реальные сервисы на временной доске; production state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T14:50:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-23T14:31:11.114Z",
+  "updatedAt": "2026-12-23T14:31:30.523Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T14:31:23.290Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T14:31:25.364Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T14:31:30.523Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red на прошлой копии падает на журнале после частичной записи, green на текущем дереве."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h29-b3/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h29-b3\",\"journalGrew\":1,\"reconcile\":\"blocked keeps result\",\"interrupted\":\"keeps result\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T14:31:30.507Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "28d80d08a70bfa7501af4b57dc38c9d0e65f755b879325fb8892dc0ca3906019",
+  "runs": [
+    {
+      "runId": "my08dn5u-a6ygt-1",
+      "at": "2026-12-23T14:31:23.278Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my086w53-dhd3fd"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 221,
+      "commandSha256": "56a4ad154ede0774d58630b8d9908edb59dcf41aa3fe1c806abc1c41330ade1a",
+      "testHash": "d0c8a0195cc5bd8ee1285e5217b1fa1650af49ac96bb13a1b2afa15bacd4029d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul/my08dn5u-a6ygt-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul/my08dn5u-a6ygt-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul/my08dn5u-a6ygt-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "28d80d08a70bfa7501af4b57dc38c9d0e65f755b879325fb8892dc0ca3906019",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my08dopi-y3zhh-1",
+      "at": "2026-12-23T14:31:25.347Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my086w53-dhd3fd"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 293,
+      "commandSha256": "56a4ad154ede0774d58630b8d9908edb59dcf41aa3fe1c806abc1c41330ade1a",
+      "testHash": "d0c8a0195cc5bd8ee1285e5217b1fa1650af49ac96bb13a1b2afa15bacd4029d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "f5765713b48fd0a154bf1ea1285c70f2494af2ff4c492aec61923bc3fa5dd8bd"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "b58ecde96d78509bbb611eab2ee113878ebd54fd0d143adc4f394bbd4f02f302"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul/my08dopi-y3zhh-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul/my08dopi-y3zhh-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul/my08dopi-y3zhh-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "28d80d08a70bfa7501af4b57dc38c9d0e65f755b879325fb8892dc0ca3906019",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T14:31:23.290Z",
+    "runId": "my08dn5u-a6ygt-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h29-b3/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "c4f68003ec99bdfd62d808600bd0e96e6200461f1dcbb982d39145e11540741c",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my086w53-dhd3fd"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T14:31:25.364Z",
+    "command": "node docs/cases/h29-b3/check.mjs",
+    "exitCode": 0,
+    "runId": "my08dopi-y3zhh-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my086w53-dhd3fd"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-bugfix-design",
+      "requirementId": "R-BUG-4",
+      "taskId": "task-my086w53-dhd3fd",
+      "caseId": "r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul",
+      "runId": "my08dopi-y3zhh-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: отказ human+use_pause после частичной записи журналируется, последующее закрытие не даёт TASK_JOURNAL_MISMATCH; reconcile переводит исчезнувшего child в blocked и сохраняет его результат; прерванный wait возвращает сохранённый результат после исчезновения поля.",
+      "untested": "Живой task_wait через сессию :3080 и production-доска не проверялись; проверены реальные taskboard createService и orchestrator waitForTask на временной доске.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T14:31:30.508Z",
+      "source": "case_verify"
+    }
+  ]
+}

@@ -17,6 +17,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../taskboard.mjs'
+import { registerApplyCommand } from '../lib/apply-command.mjs'
+import { registerApplyTools } from '../lib/apply-tools.mjs'
 
 const HUMAN = { what: 'проверка', why: 'нужен человек', status: 'в работе', fromYou: 'делай' }
 
@@ -72,6 +74,9 @@ function harness(dir, core) {
 }
 
 const create = (service, dir, title) => service.create(dir, { human: HUMAN, title, reqId: 'REQ-X', chatId: 'chat-other', role: 'BACKEND', preset: 'backend' })
+// A row with reqIds closes only with a run (closeOne's needs_run gate). The run is a reference:
+// this harness has no Analysis Record, so the board records it and asks no record to admit it.
+const RUN = [{ caseId: 'CASE-X', runId: 'RUN-X', coveredCriterionIds: ['AC-1'] }]
 const review = (service, dir, id) => service.update(dir, {
   id,
   expectedRevision: service.get(dir, id).revision,
@@ -98,9 +103,9 @@ test('the root closes and edits a foreign task with the explicit workspace scope
   const foreign = create(service, dir, 'Foreign task')
   const edited = await tool(tools, 'task_update', { id: foreign.id, expectedRevision: service.get(dir, foreign.id).revision, title: 'Edited by the root', human: HUMAN, scope: 'workspace' }, root)
   assert.equal(edited.ok, true, JSON.stringify(edited))
-  assert.equal(edited.task?.title, 'Edited by the root')
+  assert.equal(service.get(dir, foreign.id).title, 'Edited by the root')
   review(service, dir, foreign.id)
-  const closed = await tool(tools, 'task_close', { id: foreign.id, scope: 'workspace' }, root)
+  const closed = await tool(tools, 'task_close', { id: foreign.id, scope: 'workspace', resultRuns: RUN }, root)
   assert.equal(closed.ok, true, JSON.stringify(closed))
   assert.equal(closed.task?.status, 'done')
   const mirrored = [...rows.values()].map((row) => row.frontmatter.status)
@@ -123,6 +128,46 @@ test('a child gets a named refusal, with and without the workspace claim', async
   assert.equal(closed.code, 'workspace_scope_child', JSON.stringify(closed))
 })
 
+test('architect ask is one operation for the command and the tool, and only the root may use the tool', async () => {
+  const commands = {}
+  const tools = {}
+  const sent = []
+  const agent = { role: 'ARCHITECT', label: 'ARCHITECT', sessionId: 'child-1', preset: 'architect', chatSessionId: 'root-1', generation: 1, status: 'active', messages: [] }
+  const service = {
+    async whenRestored() {},
+    findAgent(_cwd, role, chat) { return role === 'ARCHITECT' && chat === 'root-1' ? agent : undefined },
+    registerAgent(_cwd, input) {
+      if (input.pendingQuestion !== undefined) { if (input.pendingQuestion === null) delete agent.pendingQuestion; else agent.pendingQuestion = input.pendingQuestion }
+      if (input.messages) agent.messages = input.messages
+      return { ok: true, agent }
+    },
+  }
+  const ctx = {
+    commands: { register(definition) { commands[definition.name] = definition } },
+    tools: { register(tool) { tools[tool.name] = tool } },
+    get(name) {
+      if (name === 'subagents') return { async sendMessage(_sender, _target, content) { sent.push(content[0].text) } }
+      if (name === 'roleModel') return { primaryRouteFor: () => ({ provider: 'openai-codex', model: 'gpt-6.3-astra', reasoningEffort: 'xhigh' }) }
+      if (name === 'agents') return { get: () => ({ model: { current: () => ({ provider: 'openai-codex', model: 'gpt-6.3-astra', reasoningEffort: 'xhigh' }) } }) }
+      return undefined
+    },
+  }
+  const rootOf = (id) => id === 'root-1' || id === 'child-1' ? 'root-1' : id
+  registerApplyCommand({ ctx, service, rootOf })
+  registerApplyTools({ ctx, service, rootOf, out: () => ({ schema: { type: 'json' } }) })
+  const brief = { question: 'Q?', version: 'v1', options: ['a'], links: ['docs/x.md'], expectedResult: 'ok', boundaries: 'free', doNotDuplicate: 'none', negativeExample: 'bad', check: 'run', returnConditions: 'blocker' }
+  const root = { agent: { session: { id: 'root-1', header: { cwd: process.cwd() } } } }
+  const asked = await commands.architect.handler({ ...root, rawInput: JSON.stringify({ op: 'ask', messageId: 'm-1', text: 'Q?', brief }) })
+  assert.equal(asked.kind, 'success', asked.text)
+  assert.equal(sent.length, 1)
+  const busy = await tools.ask.execute({ messageId: 'm-2', text: 'Q2', brief }, root)
+  assert.equal(busy.code, 'architect_busy_question', 'the tool sees the same open question as the command')
+  const child = { agent: { session: { id: 'child-1', header: { cwd: process.cwd(), parentSession: 'root-1' } } } }
+  const refused = await tools.ask.execute({ messageId: 'm-3', text: 'Q3', brief }, child)
+  assert.equal(refused.code, 'ask_root_only', 'a child session cannot use the ask tool')
+  assert.equal(sent.length, 1, 'neither the busy nor the child call sent a message')
+})
+
 test('a closed foreign task is not restored as open; its open sibling is', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'taskboard-cross-chat-'))
   const { core } = journalCore()
@@ -130,7 +175,7 @@ test('a closed foreign task is not restored as open; its open sibling is', async
   const closed = create(first.service, dir, 'Foreign closed')
   const open = create(first.service, dir, 'Foreign open')
   review(first.service, dir, closed.id)
-  const outcome = await tool(first.tools, 'task_close', { id: closed.id, scope: 'workspace' }, first.root)
+  const outcome = await tool(first.tools, 'task_close', { id: closed.id, scope: 'workspace', resultRuns: RUN }, first.root)
   assert.equal(outcome.ok, true, JSON.stringify(outcome))
   // A LOST BOARD: a second workspace has no board rows, only the project journal above.
   const empty = mkdtempSync(join(tmpdir(), 'taskboard-cross-chat-lost-'))

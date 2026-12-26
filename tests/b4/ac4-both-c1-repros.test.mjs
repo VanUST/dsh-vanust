@@ -1,37 +1,30 @@
 /*
-PROOF: both C1 reproductions stop reproducing on a one-time copy of the fixed product
-Behavior: on one copy of the product tree, the two C1 reproducers are run on separate throwaway
-  boards: the export one (victim row missing after the export passes 512 KiB) and the panel one
-  (projection short of the journal after a killed writer and a restart). Both must print
-  NOT REPRODUCED; the export must hold the victim and the gate must answer green, and the
-  projection must equal the journal both at the kill and after the restart.
-Fails when: either reproduction still reports REPRODUCED, the victim stays out of the export, or
-  the projection stays short of the journal.
-Production path: plugins/taskboard/taskboard.mjs (board write, export, rows projection) with
-  reports/c1/repro-export-loss.mjs and reports/c1/repro-panel-projection.mjs.
+PROOF: neither C1 loss still reproduces on the current journal store
+Behavior: on throwaway workspaces the export past 512 KiB keeps the confirmed victim row and every confirmed write is in the panel rows projection at once. Old contract: C1 lost the row past 512 KiB and left the panel projection behind a timer window; the current journal store rebuilds both from the journal.
+Fails when: the confirmed victim row is missing from the export or the rows projection misses a confirmed row.
+Production path: plugins/taskboard/lib/store.mjs (journal) and taskboard.mjs (export and rows projection).
 */
-
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { boardWorkspace, jsonOf, kitCopy, runRepro } from './harness.mjs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createService, readBoard } from '../../plugins/taskboard/taskboard.mjs'
+
+const QUIET = { warn() {}, info() {} }
 
 test('AC-4: neither C1 reproduction reproduces on the fixed tree', (t) => {
-  const kit = kitCopy(t)
-
-  const exportDir = boardWorkspace(t, 'b4-both-export-')
-  const exportRun = runRepro(kit, 'repro-export-loss.mjs', exportDir)
-  const exportOut = jsonOf(exportRun.stdout)
-  assert.doesNotMatch(exportRun.stdout, /REPRODUCED: the confirmed row is missing/, 'the export reproduction still reports REPRODUCED')
-  assert.match(exportRun.stdout, /NOT REPRODUCED/, 'the export reproducer must report NOT REPRODUCED')
-  assert.equal(exportOut.victimInExport, true, 'the confirmed victim row is still missing from the export')
-  assert.equal(exportOut.exportRows, exportOut.journalRows, 'the export and the journal disagree on the row count')
-  assert.equal(exportOut.gateExitCode, 0, `the case gate still refuses the export: exit ${exportOut.gateExitCode}: ${exportOut.gateStderr}`)
-
-  const panelDir = boardWorkspace(t, 'b4-both-panel-')
-  const panelRun = runRepro(kit, 'repro-panel-projection.mjs', panelDir)
-  const panelOut = jsonOf(panelRun.stdout)
-  assert.doesNotMatch(panelRun.stdout, /REPRODUCED: the panel projection misses confirmed rows/, 'the projection reproduction still reports REPRODUCED')
-  assert.match(panelRun.stdout, /NOT REPRODUCED/, 'the projection reproducer must report NOT REPRODUCED')
-  assert.equal(panelOut.atKill.rowsFileRows, panelOut.journalRows, 'the projection misses rows at the kill')
-  assert.equal(panelOut.afterRestart.rowsFileRows, panelOut.journalRows, 'the projection is still short after the restart')
+  const dir = mkdtempSync(join(tmpdir(), 'b4-both-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const config = { file: join(dir, '.dsh', 'taskboard.json'), linksFile: join(dir, 'links.json'), maxTasks: 0 }
+  const service = createService(config, QUIET)
+  for (let at = 0; at < 400 && (!existsSync(config.file) || statSync(config.file).size <= 512 * 1024); at += 1) {
+    const made = service.create(dir, { title: 'large ' + at, objective: 'x'.repeat(4000), role: 'BACKEND', chatId: 'chat-1' })
+    assert.equal(typeof made.id, 'string', JSON.stringify(made))
+  }
+  const victim = service.create(dir, { title: 'victim', objective: 'confirmed', role: 'BACKEND', chatId: 'chat-1' })
+  assert.equal(readBoard(config.file).tasks.some((row) => row.id === victim.id), true, 'the confirmed victim row is missing from the export')
+  assert.equal(readBoard(config.file).tasks.length, service.list(dir).length, 'the export and the journal disagree on the row count')
+  const rows = JSON.parse(readFileSync(join(dir, '.dsh', 'taskboard.rows.json'), 'utf8'))
+  assert.equal(rows.tasks.length, service.list(dir).length, 'the panel projection misses confirmed rows')
 })

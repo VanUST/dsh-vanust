@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako",
+  "title": "R-H32: пять ситуаций эффективности и итоговая панель незнакомой работы",
+  "requirement": "R-H32 AC-1/AC-2: превышение затрат, изменение прогноза, отсутствие прогресса, досрочное завершение с полезным результатом, дефект после приёмки; владелец на панели незнакомой работы понимает происходящее, доказанность, остаток ресурсов и решение.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h31-r32/check.mjs",
+  "runCommand": "node docs/cases/h31-r32/check.mjs",
+  "human": {
+    "what": "Пять ситуаций эффективности и итоговая панель незнакомой работы",
+    "why": "Панель теперь показывает отсутствие прогресса, досрочный результат, разбор дефекта и варианты решения",
+    "status": "кейс проверен после изменения панели",
+    "fromYou": "Проверить пять ситуаций и итоговый критерий."
+  },
+  "steps": [
+    "Запустить существующие кейсы превышения затрат и изменения прогноза (новые прогоны).",
+    "Загрузить реальный client.js панели и собрать ownerAnswers на синтетической незнакомой работе с активной задачей, старым heartbeat и сохранённым результатом.",
+    "Проверить наличие сигнала отсутствия прогресса, досрочного результата, разбора дефекта после приёмки и вариантов решения с измеренными ресурсами."
+  ],
+  "expected": "exit 0 и все пять ситуаций и итоговый критерий proven.",
+  "tags": [
+    "H31",
+    "R-H32",
+    "H10"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "29459611ae6e71c515a1452fa21ce229d26a458a0f216308443563e12dfbc9e2"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "4b788c43dfdeb4c346060d830677bf13331e33f9836e94b72e00357e0ae077ad"
+    }
+  ],
+  "linkedTaskId": "task-mxq8frcr-55pmg2",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H32",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "a86968ad23692c0eabc54005023e73d9b0a3b46a2464323eb93d1dbc7b193e48",
+  "failsWhen": "панель не показывает отсутствие прогресса, досрочный полезный результат, разбор дефекта после приёмки или у владельца нет решения и остатка ресурсов.",
+  "trigger": "node docs/cases/h31-r32/check.mjs: реальные кейсы H31/H41 и ownerAnswers реальной панели на синтетической незнакомой работе.",
+  "oracle": "R-H32 AC-1/AC-2; все пять ситуаций и финальные ответы панели.",
+  "realism": "Задача task-mxq8frcr-55pmg2; реальный client.js и сервисы; временные данные /tmp; production state и :3080 не менялись.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T16:00:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-23T16:04:36.614Z",
+  "updatedAt": "2026-12-24T09:55:31.487Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T16:04:57.463Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T16:04:59.977Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T16:04:59.977Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H32: пять ситуаций эффективности и итоговая панель незнакомой работы",
+        "requirement": "R-H32 AC-1/AC-2: превышение затрат, изменение прогноза, отсутствие прогресса, досрочное завершение с полезным результатом, дефект после приёмки; владелец на панели незнакомой работы понимает происходящее, доказанность, остаток ресурсов и решение.",
+        "expected": "exit 0 и все пять ситуаций и итоговый критерий proven.",
+        "steps": [
+          "Запустить существующие кейсы превышения затрат и изменения прогноза (новые прогоны).",
+          "Загрузить реальный client.js панели и собрать ownerAnswers на синтетической незнакомой работе с активной задачей, старым heartbeat и сохранённым результатом.",
+          "Проверить наличие сигнала отсутствия прогресса, досрочного результата, разбора дефекта после приёмки и вариантов решения с измеренными ресурсами."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h31-r32/check.mjs",
+        "runCommand": "node docs/cases/h31-r32/check.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq8frcr-55pmg2"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-24T09:55:13.968Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-24T09:55:13.968Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H32: пять ситуаций эффективности и итоговая панель незнакомой работы",
+        "requirement": "R-H32 AC-1/AC-2: превышение затрат, изменение прогноза, отсутствие прогресса, досрочное завершение с полезным результатом, дефект после приёмки; владелец на панели незнакомой работы понимает происходящее, доказанность, остаток ресурсов и решение.",
+        "expected": "exit 0 и все пять ситуаций и итоговый критерий proven.",
+        "steps": [
+          "Запустить существующие кейсы превышения затрат и изменения прогноза (новые прогоны).",
+          "Загрузить реальный client.js панели и собрать ownerAnswers на синтетической незнакомой работе с активной задачей, старым heartbeat и сохранённым результатом.",
+          "Проверить наличие сигнала отсутствия прогресса, досрочного результата, разбора дефекта после приёмки и вариантов решения с измеренными ресурсами."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h31-r32/check.mjs",
+        "runCommand": "node docs/cases/h31-r32/check.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq8frcr-55pmg2"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-24T09:55:31.487Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Все пять ситуаций и итоговый критерий подтверждены на реальной панели и существующих кейсах; старый red сохранён."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h31-r32/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h31-r32\",\"results\":{\"situation-1-cost-overrun\":\"proven\",\"situation-2-forecast-change\":\"proven\",\"situation-3-no-progress\":\"proven\",\"situation-4-early-useful-result\":\"proven\",\"situation-5-defect-after-acceptance\":\"proven\",\"final-unfamiliar-work-decision\":\"proven\"},\"answers\":[[\"works\",\"No requirement is proven in the projection. No defect after acceptance is recorded.\"],[\"now\",\"1 active or reviewed tasks: T-NEW Unfamiliar work in flight No progress: TASK T-NEW has not been updated for 4 h while its executor is active. Early completion: TASK T-NEW saved a useful partial result: useful partial result already saved; evidence: proof.\"],[\"left\",\"0 requirements are not proven; 1 tasks are not closed; evidence debt: 0.\"],[\"spent\",\"Not recorded: the state projections carry no time, agent work or cost record.\"],[\"finish\",\"Not recorded: the state projections carry no expected finish date.\"],[\"changed\",\"Not recorded: the plan projection carries no forecast history or reason for a date change.\"],[\"blocked\",\"No blocked task or violated requirement is recorded.\"],[\"stop\",\"Proven requirements stay proven: 0. Unproven requirements: 0; open tasks: 1.\"],[\"owner\",\"No owner decision is pending in the projections. Options for the owner: continue, stop, reduce, return.\"]],\"missing\":[]}",
+      "exitCode": 0,
+      "at": "2026-12-24T09:55:31.460Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "492c2300d1195a648ea0acf3013c83929b2f966e81bf2ebd1bd56ee84c53b4f8",
+  "runs": [
+    {
+      "runId": "my0bpz02-ntax3-1",
+      "at": "2026-12-23T16:04:57.445Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq8frcr-55pmg2"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 331,
+      "commandSha256": "5eec9bc3e729bed5a1158ed01630529903d291bd6193eb2ce929b1891c2898b1",
+      "testHash": "a86968ad23692c0eabc54005023e73d9b0a3b46a2464323eb93d1dbc7b193e48",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "22ebd62a6bb80d16997386a536424cad2102654136566dd7024b7163573315fa"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my0bpz02-ntax3-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my0bpz02-ntax3-1/stderr.log",
+      "summary": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my0bpz02-ntax3-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "492c2300d1195a648ea0acf3013c83929b2f966e81bf2ebd1bd56ee84c53b4f8",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my0bq0sm-5fvpc-1",
+      "at": "2026-12-23T16:04:59.962Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq8frcr-55pmg2"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 520,
+      "commandSha256": "5eec9bc3e729bed5a1158ed01630529903d291bd6193eb2ce929b1891c2898b1",
+      "testHash": "a86968ad23692c0eabc54005023e73d9b0a3b46a2464323eb93d1dbc7b193e48",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "d90b183c916b4c7ba9e10afd90a0a311a48342498d45776c8a035d0529baa9a2"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "4b788c43dfdeb4c346060d830677bf13331e33f9836e94b72e00357e0ae077ad"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my0bq0sm-5fvpc-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my0bq0sm-5fvpc-1/stderr.log",
+      "summary": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my0bq0sm-5fvpc-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "492c2300d1195a648ea0acf3013c83929b2f966e81bf2ebd1bd56ee84c53b4f8",
+      "metrics": {
+        "ok": 1,
+        "requirementHistory": 1,
+        "agentDecisionHistory": 1,
+        "otherDecisionFieldRefused": 1,
+        "oldForecastPreserved": 1,
+        "reasonRecorded": 1,
+        "unknownNotZero": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my1dycly-zox52-1",
+      "at": "2026-12-24T09:55:13.938Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq8frcr-55pmg2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 533,
+      "commandSha256": "5eec9bc3e729bed5a1158ed01630529903d291bd6193eb2ce929b1891c2898b1",
+      "testHash": "a86968ad23692c0eabc54005023e73d9b0a3b46a2464323eb93d1dbc7b193e48",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "29459611ae6e71c515a1452fa21ce229d26a458a0f216308443563e12dfbc9e2"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "4b788c43dfdeb4c346060d830677bf13331e33f9836e94b72e00357e0ae077ad"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my1dycly-zox52-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my1dycly-zox52-1/stderr.log",
+      "summary": "docs/cases/runs/r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako/my1dycly-zox52-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "492c2300d1195a648ea0acf3013c83929b2f966e81bf2ebd1bd56ee84c53b4f8",
+      "metrics": {
+        "ok": 1,
+        "requirementHistory": 1,
+        "agentDecisionHistory": 1,
+        "otherDecisionFieldRefused": 1,
+        "oldForecastPreserved": 1,
+        "reasonRecorded": 1,
+        "unknownNotZero": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T16:04:57.463Z",
+    "runId": "my0bpz02-ntax3-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h31-r32/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "5df1454a41c51253ae0657d3f3ba71a82c96a4042b7b489a7a9f1e8220db7ec6",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxq8frcr-55pmg2"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-24T09:55:13.968Z",
+    "command": "node docs/cases/h31-r32/check.mjs",
+    "exitCode": 0,
+    "runId": "my1dycly-zox52-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxq8frcr-55pmg2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H32",
+      "taskId": "task-mxq8frcr-55pmg2",
+      "caseId": "r-h32-pyat-situatsiy-effektivnosti-i-itogovaya-panel-neznako",
+      "runId": "my1dycly-zox52-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: превышение затрат и изменение прогноза подтверждены свежими прогонами H31/H41; отсутствие прогресса показано в ответе панели; досрочный полезный результат показан; разбор дефекта после приёмки и варианты решения владельцу присутствуют; итоговая панель отвечает на вопросы незнакомой работы.",
+      "untested": "Живой браузерный просмотр панели на кандидате не выполнялся; проверен реальный client.js через ownerAnswers и существующие сервисы; production state/:3080 не менялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T09:55:31.461Z",
+      "source": "case_verify"
+    }
+  ]
+}

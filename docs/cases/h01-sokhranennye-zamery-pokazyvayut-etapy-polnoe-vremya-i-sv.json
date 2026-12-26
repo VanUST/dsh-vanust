@@ -1,0 +1,1281 @@
+{
+  "schemaVersion": 1,
+  "id": "h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv",
+  "title": "H01: сохранённые замеры показывают этапы, полное время и сверку повтора без проверки текущего :3080",
+  "requirement": "R-H01 AC-1/AC-2 и R-H21 AC-1/AC-2/AC-3: сохранённая запись H01 описывает один объём, версию и среду; этапы запуска, короткого и длинного чата и полное время без двойного счёта параллельной работы; пропущенный замер записан null с причиной, не нулём; повторная сверка не менее 25 метрик; потенциальная экономия (N−1)×подготовка записана отдельной формулой и не выдана за измерение; baseline и repeat сняты на одном развёртывании по самой записи.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h01-baseline/acceptance.mjs",
+  "runCommand": "node docs/cases/h01-baseline/acceptance.mjs",
+  "human": {
+    "what": "Приёмка сохранённых замеров H01",
+    "why": "Решение TASK-678: проверять запись, не требуя неизменности текущего :3080",
+    "status": "кейс R-H01/R-H21 измеряется на сохранённой записи",
+    "fromYou": "Хочу видеть затраты времени по сохранённым замерам без требования, чтобы сервер не менялся."
+  },
+  "steps": [
+    "Прочитать только docs/cases/h01-baseline/baseline-2026-12-16.json и repeat-2026-12-16.json, без обращения к текущему :3080 и профилю.",
+    "Проверить объём, версию, среду, фиксированные сессии и задачи, совпадение baseline и repeat по записи об одном развёртывании.",
+    "Проверить этапы cold/repeat запуска, короткого и длинного чата, панель, полноту, null+причина для пропущенного и отсутствие нулевой подстановки.",
+    "Проверить правило параллельного времени, отдельную формулу экономии и сверку повтора не менее чем по 25 метрикам."
+  ],
+  "expected": "exit 0, ok true, failures пусто; metrics: failures 0, launches_measured 2, chats_measured 2, repeat_compared >= 25 (35), parallel_not_summed 1, savings_formula_separate 1, missing_recorded_as_null 0.",
+  "tags": [
+    "H01",
+    "R-H01",
+    "R-H21",
+    "baseline",
+    "acceptance",
+    "saved-record"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "docs/cases/h01-baseline",
+      "sha256": "872aa902da12bcfc06d426581723957d0b65e8e2badffeab0a013047f6078b0b"
+    },
+    {
+      "path": "docs/GUIDE.md",
+      "sha256": "59a86a54b1a5134249b5bfb96377bab0258f2264ffb0f56db52a84fd6febb222"
+    }
+  ],
+  "linkedTaskId": "task-mxq8frcr-55pmg2",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H01",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "a4a0ff65fa2fc7df00f8a7932ae573f1dfe80812573e750b5a72b34dc0c6842f",
+  "failsWhen": "Запись H01 отсутствует или теряет объём/версию/среду/этапы; пропущенный замер заменён нулём или без причины; параллельные этапы суммируются; формула экономии выдана за измерение; повторная сверка меньше 25 метрик или baseline/repeat сняты на разных развёртываниях.",
+  "trigger": "node docs/cases/h01-baseline/acceptance.mjs: чтение только сохранённых baseline-2026-12-16.json и repeat-2026-12-16.json, без deploymentNow и без :3080.",
+  "oracle": "R-H01 AC-1/AC-2 и R-H21 AC-1/AC-2/AC-3; решение TASK-678 п.3; сохранённые записи baseline/repeat, их method, environment, deployment, volume, launches, chats, savings, comparison, missing и limitations.",
+  "realism": "Задача task-mxq74937-725mb1 и сохранённые замеры H01 от 2026-12-16 на рабочем развёртывании; приёмка проверяет саму запись и не требует неизменности текущего :3080, profile и state.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T17:05:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "failures empty",
+      "metric": "failures",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "launches measured",
+      "metric": "launches_measured",
+      "op": "==",
+      "threshold": 2
+    },
+    {
+      "name": "chats measured",
+      "metric": "chats_measured",
+      "op": "==",
+      "threshold": 2
+    },
+    {
+      "name": "repeat compared",
+      "metric": "repeat_compared",
+      "op": ">=",
+      "threshold": 25
+    },
+    {
+      "name": "parallel not summed",
+      "metric": "parallel_not_summed",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "savings separate",
+      "metric": "savings_formula_separate",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "missing null",
+      "metric": "missing_recorded_as_null",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 12,
+  "createdAt": "2026-12-22T17:01:43.714Z",
+  "updatedAt": "2026-12-24T09:55:38.337Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T17:01:43.714Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H01: сохранённые замеры показывают этапы, полное время и сверку повтора без проверки текущего :3080",
+        "requirement": "R-H01 AC-1/AC-2 и R-H21 AC-1/AC-2/AC-3: сохранённая запись H01 описывает один объём, версию и среду; этапы запуска, короткого и длинного чата и полное время без двойного счёта параллельной работы; пропущенный замер записан null с причиной, не нулём; повторная сверка не менее 25 метрик; потенциальная экономия (N−1)×подготовка записана отдельной формулой и не выдана за измерение; baseline и repeat сняты на одном развёртывании по самой записи.",
+        "expected": "exit 0, ok true, failures пусто; metrics: failures 0, launches_measured 2, chats_measured 2, repeat_compared >= 25 (35), parallel_not_summed 1, savings_formula_separate 1, missing_recorded_as_null 0.",
+        "steps": [
+          "Прочитать только docs/cases/h01-baseline/baseline-2026-12-16.json и repeat-2026-12-16.json, без обращения к текущему :3080 и профилю.",
+          "Проверить объём, версию, среду, фиксированные сессии и задачи, совпадение baseline и repeat по записи об одном развёртывании.",
+          "Проверить этапы cold/repeat запуска, короткого и длинного чата, панель, полноту, null+причина для пропущенного и отсутствие нулевой подстановки.",
+          "Проверить правило параллельного времени, отдельную формулу экономии и сверку повтора не менее чем по 25 метрикам."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h01-baseline/acceptance.mjs",
+        "runCommand": "node docs/cases/h01-baseline/acceptance.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "failures empty",
+            "metric": "failures",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "launches measured",
+            "metric": "launches_measured",
+            "op": "==",
+            "threshold": 2
+          },
+          {
+            "name": "chats measured",
+            "metric": "chats_measured",
+            "op": "==",
+            "threshold": 2
+          },
+          {
+            "name": "repeat compared",
+            "metric": "repeat_compared",
+            "op": ">=",
+            "threshold": 25
+          },
+          {
+            "name": "parallel not summed",
+            "metric": "parallel_not_summed",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "savings separate",
+            "metric": "savings_formula_separate",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "missing null",
+            "metric": "missing_recorded_as_null",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq74937-725mb1"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T17:02:13.617Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T17:02:18.653Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T17:02:18.653Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H01: сохранённые замеры показывают этапы, полное время и сверку повтора без проверки текущего :3080",
+        "requirement": "R-H01 AC-1/AC-2 и R-H21 AC-1/AC-2/AC-3: сохранённая запись H01 описывает один объём, версию и среду; этапы запуска, короткого и длинного чата и полное время без двойного счёта параллельной работы; пропущенный замер записан null с причиной, не нулём; повторная сверка не менее 25 метрик; потенциальная экономия (N−1)×подготовка записана отдельной формулой и не выдана за измерение; baseline и repeat сняты на одном развёртывании по самой записи.",
+        "expected": "exit 0, ok true, failures пусто; metrics: failures 0, launches_measured 2, chats_measured 2, repeat_compared >= 25 (35), parallel_not_summed 1, savings_formula_separate 1, missing_recorded_as_null 0.",
+        "steps": [
+          "Прочитать только docs/cases/h01-baseline/baseline-2026-12-16.json и repeat-2026-12-16.json, без обращения к текущему :3080 и профилю.",
+          "Проверить объём, версию, среду, фиксированные сессии и задачи, совпадение baseline и repeat по записи об одном развёртывании.",
+          "Проверить этапы cold/repeat запуска, короткого и длинного чата, панель, полноту, null+причина для пропущенного и отсутствие нулевой подстановки.",
+          "Проверить правило параллельного времени, отдельную формулу экономии и сверку повтора не менее чем по 25 метрикам."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h01-baseline/acceptance.mjs",
+        "runCommand": "node docs/cases/h01-baseline/acceptance.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "failures empty",
+            "metric": "failures",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "launches measured",
+            "metric": "launches_measured",
+            "op": "==",
+            "threshold": 2
+          },
+          {
+            "name": "chats measured",
+            "metric": "chats_measured",
+            "op": "==",
+            "threshold": 2
+          },
+          {
+            "name": "repeat compared",
+            "metric": "repeat_compared",
+            "op": ">=",
+            "threshold": 25
+          },
+          {
+            "name": "parallel not summed",
+            "metric": "parallel_not_summed",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "savings separate",
+            "metric": "savings_formula_separate",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "missing null",
+            "metric": "missing_recorded_as_null",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq74937-725mb1"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-22T17:02:30.998Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-22T17:02:34.454Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-22T17:02:40.006Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxyyc5ar-u9hf6-1 на /tmp/h01-red-tree (0b06be32, без сохранённой записи H01): failures both records must exist. Green mxyyc7y6-qju3b-1 на текущем дереве; приёмка читает только baseline/repeat, :3080 не проверялся и не трогался."
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T17:02:40.006Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H01: сохранённые замеры показывают этапы, полное время и сверку повтора без проверки текущего :3080",
+        "requirement": "R-H01 AC-1/AC-2 и R-H21 AC-1/AC-2/AC-3: сохранённая запись H01 описывает один объём, версию и среду; этапы запуска, короткого и длинного чата и полное время без двойного счёта параллельной работы; пропущенный замер записан null с причиной, не нулём; повторная сверка не менее 25 метрик; потенциальная экономия (N−1)×подготовка записана отдельной формулой и не выдана за измерение; baseline и repeat сняты на одном развёртывании по самой записи.",
+        "expected": "exit 0, ok true, failures пусто; metrics: failures 0, launches_measured 2, chats_measured 2, repeat_compared >= 25 (35), parallel_not_summed 1, savings_formula_separate 1, missing_recorded_as_null 0.",
+        "steps": [
+          "Прочитать только docs/cases/h01-baseline/baseline-2026-12-16.json и repeat-2026-12-16.json, без обращения к текущему :3080 и профилю.",
+          "Проверить объём, версию, среду, фиксированные сессии и задачи, совпадение baseline и repeat по записи об одном развёртывании.",
+          "Проверить этапы cold/repeat запуска, короткого и длинного чата, панель, полноту, null+причина для пропущенного и отсутствие нулевой подстановки.",
+          "Проверить правило параллельного времени, отдельную формулу экономии и сверку повтора не менее чем по 25 метрикам."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h01-baseline/acceptance.mjs",
+        "runCommand": "node docs/cases/h01-baseline/acceptance.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "failures empty",
+            "metric": "failures",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "launches measured",
+            "metric": "launches_measured",
+            "op": "==",
+            "threshold": 2
+          },
+          {
+            "name": "chats measured",
+            "metric": "chats_measured",
+            "op": "==",
+            "threshold": 2
+          },
+          {
+            "name": "repeat compared",
+            "metric": "repeat_compared",
+            "op": ">=",
+            "threshold": 25
+          },
+          {
+            "name": "parallel not summed",
+            "metric": "parallel_not_summed",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "savings separate",
+            "metric": "savings_formula_separate",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "missing null",
+            "metric": "missing_recorded_as_null",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq74937-725mb1"
+      }
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-22T17:04:03.008Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-22T17:04:08.453Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Кейс перепривязан к task-mxq8frcr-55pmg2 (TASK-447, ARCHITECT) из trace R-H01/R-H21, чтобы устранить SELF_AUTHORED/SELF_RUN: он есть в trace обоих требований, а implementerPreset задачи — architect, не tester. Red mxyyc5ar-u9hf6-1 сохранён; новый green mxyye48c-e9aex-1."
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-24T09:55:38.337Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h01-baseline/acceptance.mjs",
+      "output": "{\"ok\":true,\"failures\":[],\"metrics\":{\"failures\":0,\"launches_measured\":2,\"chats_measured\":2,\"repeat_compared\":35,\"parallel_not_summed\":1,\"savings_formula_separate\":1,\"missing_recorded_as_null\":0}}",
+      "exitCode": 0,
+      "at": "2026-12-22T17:04:08.451Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "lastVerified": {
+    "at": "2026-12-24T09:55:38.337Z",
+    "command": "node docs/cases/h01-baseline/acceptance.mjs",
+    "exitCode": 0,
+    "runId": "my1dyvr6-kjm94-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxq8frcr-55pmg2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "runs": [
+    {
+      "runId": "mxyybrvt-4sbvl-1",
+      "at": "2026-12-22T17:02:13.615Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq74937-725mb1"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 101,
+      "commandSha256": "5bfbba065ae9d9971897cdd6c5e19b5fb10216895d5853d6bd8a03893aa58dee",
+      "testHash": "f1564a0c5eb7542c5be3c7ede8812c00938c6eb925bf9a3d89d1a8c1ad10d60c",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/h01-baseline",
+          "sha256": "712b031844e22bddfbfc73f5bc482562aae29e0a3ae2a5fc1b644a049f008a47"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "sha256": "8a7c3a2cfd18779da68622a2a173889174fcc1e50d50f1578c469c5d89ae8359"
+        }
+      ],
+      "cwd": "/tmp/h01-red-tree",
+      "cwdRelative": "../../../tmp/h01-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyybrvt-4sbvl-1/stdout.log",
+      "stderr": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyybrvt-4sbvl-1/stderr.log",
+      "summary": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyybrvt-4sbvl-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failures": 1,
+        "launches_measured": 0,
+        "chats_measured": 0,
+        "repeat_compared": 0,
+        "parallel_not_summed": 0,
+        "savings_formula_separate": 0,
+        "missing_recorded_as_null": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\""
+        },
+        {
+          "name": "failures empty",
+          "metric": "failures",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "launches measured",
+          "metric": "launches_measured",
+          "op": "==",
+          "measured": 0,
+          "threshold": 2,
+          "pass": false,
+          "reason": "0 is not == 2"
+        },
+        {
+          "name": "chats measured",
+          "metric": "chats_measured",
+          "op": "==",
+          "measured": 0,
+          "threshold": 2,
+          "pass": false,
+          "reason": "0 is not == 2"
+        },
+        {
+          "name": "repeat compared",
+          "metric": "repeat_compared",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 25,
+          "pass": false,
+          "reason": "0 is not >= 25"
+        },
+        {
+          "name": "parallel not summed",
+          "metric": "parallel_not_summed",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "savings separate",
+          "metric": "savings_formula_separate",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "missing null",
+          "metric": "missing_recorded_as_null",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyybvri-o4ryk-1",
+      "at": "2026-12-22T17:02:18.651Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq74937-725mb1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 102,
+      "commandSha256": "5bfbba065ae9d9971897cdd6c5e19b5fb10216895d5853d6bd8a03893aa58dee",
+      "testHash": "f1564a0c5eb7542c5be3c7ede8812c00938c6eb925bf9a3d89d1a8c1ad10d60c",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/h01-baseline",
+          "sha256": "b93bedffa1b60c39258cfa50889fc4affb10b670ed4892322d32c378d3a0ffc7"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "sha256": "6b3ad5b531d33f90ebe50c5a81f83169cf9d95924b5056a96c0220b2b629af44"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyybvri-o4ryk-1/stdout.log",
+      "stderr": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyybvri-o4ryk-1/stderr.log",
+      "summary": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyybvri-o4ryk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failures": 0,
+        "launches_measured": 2,
+        "chats_measured": 2,
+        "repeat_compared": 35,
+        "parallel_not_summed": 1,
+        "savings_formula_separate": 1,
+        "missing_recorded_as_null": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\""
+        },
+        {
+          "name": "failures empty",
+          "metric": "failures",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "launches measured",
+          "metric": "launches_measured",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "chats measured",
+          "metric": "chats_measured",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "repeat compared",
+          "metric": "repeat_compared",
+          "op": ">=",
+          "measured": 35,
+          "threshold": 25,
+          "pass": true
+        },
+        {
+          "name": "parallel not summed",
+          "metric": "parallel_not_summed",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "savings separate",
+          "metric": "savings_formula_separate",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "missing null",
+          "metric": "missing_recorded_as_null",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyyc5ar-u9hf6-1",
+      "at": "2026-12-22T17:02:30.996Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq74937-725mb1"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 89,
+      "commandSha256": "5bfbba065ae9d9971897cdd6c5e19b5fb10216895d5853d6bd8a03893aa58dee",
+      "testHash": "a4a0ff65fa2fc7df00f8a7932ae573f1dfe80812573e750b5a72b34dc0c6842f",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/h01-baseline",
+          "sha256": "721cc9bb87e565d8dd549e5a01f88c30a0656b7ed918f8f38185f3b420e751a6"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "sha256": "8a7c3a2cfd18779da68622a2a173889174fcc1e50d50f1578c469c5d89ae8359"
+        }
+      ],
+      "cwd": "/tmp/h01-red-tree",
+      "cwdRelative": "../../../tmp/h01-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyyc5ar-u9hf6-1/stdout.log",
+      "stderr": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyyc5ar-u9hf6-1/stderr.log",
+      "summary": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyyc5ar-u9hf6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "failures": 1,
+        "launches_measured": 0,
+        "chats_measured": 0,
+        "repeat_compared": 0,
+        "parallel_not_summed": 0,
+        "savings_formula_separate": 0,
+        "missing_recorded_as_null": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "failures empty",
+          "metric": "failures",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "launches measured",
+          "metric": "launches_measured",
+          "op": "==",
+          "measured": 0,
+          "threshold": 2,
+          "pass": false,
+          "reason": "0 is not == 2"
+        },
+        {
+          "name": "chats measured",
+          "metric": "chats_measured",
+          "op": "==",
+          "measured": 0,
+          "threshold": 2,
+          "pass": false,
+          "reason": "0 is not == 2"
+        },
+        {
+          "name": "repeat compared",
+          "metric": "repeat_compared",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 25,
+          "pass": false,
+          "reason": "0 is not >= 25"
+        },
+        {
+          "name": "parallel not summed",
+          "metric": "parallel_not_summed",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "savings separate",
+          "metric": "savings_formula_separate",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "missing null",
+          "metric": "missing_recorded_as_null",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyyc7y6-qju3b-1",
+      "at": "2026-12-22T17:02:34.451Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq74937-725mb1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 99,
+      "commandSha256": "5bfbba065ae9d9971897cdd6c5e19b5fb10216895d5853d6bd8a03893aa58dee",
+      "testHash": "a4a0ff65fa2fc7df00f8a7932ae573f1dfe80812573e750b5a72b34dc0c6842f",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/h01-baseline",
+          "sha256": "872aa902da12bcfc06d426581723957d0b65e8e2badffeab0a013047f6078b0b"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "sha256": "6b3ad5b531d33f90ebe50c5a81f83169cf9d95924b5056a96c0220b2b629af44"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyyc7y6-qju3b-1/stdout.log",
+      "stderr": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyyc7y6-qju3b-1/stderr.log",
+      "summary": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyyc7y6-qju3b-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "failures": 0,
+        "launches_measured": 2,
+        "chats_measured": 2,
+        "repeat_compared": 35,
+        "parallel_not_summed": 1,
+        "savings_formula_separate": 1,
+        "missing_recorded_as_null": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "failures empty",
+          "metric": "failures",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "launches measured",
+          "metric": "launches_measured",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "chats measured",
+          "metric": "chats_measured",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "repeat compared",
+          "metric": "repeat_compared",
+          "op": ">=",
+          "measured": 35,
+          "threshold": 25,
+          "pass": true
+        },
+        {
+          "name": "parallel not summed",
+          "metric": "parallel_not_summed",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "savings separate",
+          "metric": "savings_formula_separate",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "missing null",
+          "metric": "missing_recorded_as_null",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyye48c-e9aex-1",
+      "at": "2026-12-22T17:04:03.005Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq8frcr-55pmg2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 119,
+      "commandSha256": "5bfbba065ae9d9971897cdd6c5e19b5fb10216895d5853d6bd8a03893aa58dee",
+      "testHash": "a4a0ff65fa2fc7df00f8a7932ae573f1dfe80812573e750b5a72b34dc0c6842f",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/h01-baseline",
+          "sha256": "872aa902da12bcfc06d426581723957d0b65e8e2badffeab0a013047f6078b0b"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "sha256": "6b3ad5b531d33f90ebe50c5a81f83169cf9d95924b5056a96c0220b2b629af44"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyye48c-e9aex-1/stdout.log",
+      "stderr": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyye48c-e9aex-1/stderr.log",
+      "summary": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/mxyye48c-e9aex-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "failures": 0,
+        "launches_measured": 2,
+        "chats_measured": 2,
+        "repeat_compared": 35,
+        "parallel_not_summed": 1,
+        "savings_formula_separate": 1,
+        "missing_recorded_as_null": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "failures empty",
+          "metric": "failures",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "launches measured",
+          "metric": "launches_measured",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "chats measured",
+          "metric": "chats_measured",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "repeat compared",
+          "metric": "repeat_compared",
+          "op": ">=",
+          "measured": 35,
+          "threshold": 25,
+          "pass": true
+        },
+        {
+          "name": "parallel not summed",
+          "metric": "parallel_not_summed",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "savings separate",
+          "metric": "savings_formula_separate",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "missing null",
+          "metric": "missing_recorded_as_null",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my1dyvr6-kjm94-1",
+      "at": "2026-12-24T09:55:38.335Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq8frcr-55pmg2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 111,
+      "commandSha256": "5bfbba065ae9d9971897cdd6c5e19b5fb10216895d5853d6bd8a03893aa58dee",
+      "testHash": "a4a0ff65fa2fc7df00f8a7932ae573f1dfe80812573e750b5a72b34dc0c6842f",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/h01-baseline",
+          "sha256": "872aa902da12bcfc06d426581723957d0b65e8e2badffeab0a013047f6078b0b"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "sha256": "59a86a54b1a5134249b5bfb96377bab0258f2264ffb0f56db52a84fd6febb222"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/my1dyvr6-kjm94-1/stdout.log",
+      "stderr": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/my1dyvr6-kjm94-1/stderr.log",
+      "summary": "docs/cases/runs/h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv/my1dyvr6-kjm94-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "7ce6a4a9493c1df2aaba8d47481a60aa314cfbec4b2f256d2fb1a418d01f83e8",
+      "metrics": {
+        "ok": 1,
+        "failures": 0,
+        "launches_measured": 2,
+        "chats_measured": 2,
+        "repeat_compared": 35,
+        "parallel_not_summed": 1,
+        "savings_formula_separate": 1,
+        "missing_recorded_as_null": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        },
+        {
+          "name": "failures empty",
+          "metric": "failures",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true,
+          "passed": true
+        },
+        {
+          "name": "launches measured",
+          "metric": "launches_measured",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true,
+          "passed": true
+        },
+        {
+          "name": "chats measured",
+          "metric": "chats_measured",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true,
+          "passed": true
+        },
+        {
+          "name": "repeat compared",
+          "metric": "repeat_compared",
+          "op": ">=",
+          "measured": 35,
+          "threshold": 25,
+          "pass": true,
+          "passed": true
+        },
+        {
+          "name": "parallel not summed",
+          "metric": "parallel_not_summed",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        },
+        {
+          "name": "savings separate",
+          "metric": "savings_formula_separate",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        },
+        {
+          "name": "missing null",
+          "metric": "missing_recorded_as_null",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-22T17:02:30.998Z",
+    "runId": "mxyyc5ar-u9hf6-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h01-baseline/acceptance.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h01-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "746cd36ac2fae1b70a9d1ad9b49e2e01cccec273c238cc0750d00cd8f6c6f89f",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxq74937-725mb1"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H01",
+      "taskId": "task-mxq74937-725mb1",
+      "caseId": "h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv",
+      "runId": "mxyyc7y6-qju3b-1",
+      "passed": true,
+      "checked": "AC-1: сохранённая запись H01 содержит один объём/версию/среду, этапы cold/repeat запуска, короткого и длинного чата и полное время; параллельные этапы не суммируются (wallClockOnly true, stagesSummed false). AC-2: пропущенный замер записан null с причиной, нулевая подстановка отсутствует; missing_recorded_as_null 0.",
+      "untested": "Проверена сохранённая запись от 2026-12-16; текущий :3080, профиль и production state не проверялись по решению TASK-678.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T17:02:40.005Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H21",
+      "taskId": "task-mxq74937-725mb1",
+      "caseId": "h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv",
+      "runId": "mxyyc7y6-qju3b-1",
+      "passed": true,
+      "checked": "AC-1: короткий и длинный чат измеримы и сопоставимы, полнота результата указана (completeness true, requests/tokens, assistantMessages). AC-2: вывод проверен повторным замером: repeat сверяет 35 метрик с baseline и показывает sameMethod/sameDriver/environmentSame. AC-3: отдельно измерены запуск (cold/repeat stages), загрузка короткого и длинного чата (history_ms/first_text_ms/input_ready_ms) и готовность панели long.panel.ready_ms.",
+      "untested": "Повторный замер — сохранённая запись, а не новый запуск :3080; производственные эффекты и текущий сервер не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T17:02:40.005Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H01",
+      "taskId": "task-mxq8frcr-55pmg2",
+      "caseId": "h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv",
+      "runId": "mxyye48c-e9aex-1",
+      "passed": true,
+      "checked": "AC-1: сохранённая запись H01 содержит один объём/версию/среду, этапы cold/repeat запуска, короткого и длинного чата и полное время; параллельные этапы не суммируются. AC-2: пропущенный замер записан null с причиной, нулевая подстановка отсутствует; missing_recorded_as_null 0.",
+      "untested": "Проверена сохранённая запись от 2026-12-16; текущий :3080, профиль и production state не проверялись по решению TASK-678.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T17:04:08.451Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H21",
+      "taskId": "task-mxq8frcr-55pmg2",
+      "caseId": "h01-sokhranennye-zamery-pokazyvayut-etapy-polnoe-vremya-i-sv",
+      "runId": "mxyye48c-e9aex-1",
+      "passed": true,
+      "checked": "AC-1: короткий и длинный чат измеримы и сопоставимы, полнота результата указана. AC-2: вывод проверен повторным замером: repeat сверяет 35 метрик с baseline. AC-3: отдельно измерены запуск, загрузка короткого и длинного чата и готовность панели.",
+      "untested": "Повторный замер — сохранённая запись, а не новый запуск :3080; production state и текущий сервер не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T17:04:08.451Z",
+      "source": "case_verify"
+    }
+  ]
+}

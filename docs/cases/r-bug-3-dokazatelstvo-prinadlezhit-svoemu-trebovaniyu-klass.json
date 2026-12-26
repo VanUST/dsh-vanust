@@ -1,0 +1,642 @@
+{
+  "schemaVersion": 1,
+  "id": "r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass",
+  "title": "R-BUG-3: доказательство принадлежит своему требованию, класс по changed∩scope, перепривязка сохраняет измеренный прогон",
+  "requirement": "R-BUG-3 AC-1..AC-3: прогон покрывает только названное требование (requirementId#AC-n, fallback case.reqId), класс задачи считается по changed∩scope, отложенное/проверочная задача закрываются без лишнего гейта, перепривязка к измеренной задаче сохраняет verified.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h28-b2/check.mjs",
+  "runCommand": "node docs/cases/h28-b2/check.mjs",
+  "human": {
+    "what": "R-BUG-3: принадлежность доказательства и API close",
+    "why": "Исправлена фикстура кейса под фактическую точку вызова и сигнатуру",
+    "status": "исправление фикстуры кейса",
+    "fromYou": "Перемерить кейс после исправления."
+  },
+  "steps": [
+    "Создать запись анализа с двумя требованиями и task-1, записать run с requirementId R-A и covered AC-1; проверить evidence только у R-A.",
+    "Создать git-дерево с изменением вне scope и закрыть задачу с scope plugins/a.mjs и changeClass L1.",
+    "Записать кейс, измерить red/green, перепривязать к той же задаче и к чужой; проверить verified/stale."
+  ],
+  "expected": "exit 0 и ok true: attribution R-A only, class changed∩scope, relink true.",
+  "tags": [
+    "H28",
+    "R-BUG-3",
+    "B2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "9e9b64c25ff6464a9c4678ba7a782782fa37f37e2af937450427b7cc29ef14e2"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "09ad6e928c98feeb1362303522be49c1119a590e89bf87b0e472e57250c20b6f"
+    }
+  ],
+  "linkedTaskId": "task-my07oxfm-sn0bvh",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-BUG-3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "220b7cfea456d0ea77845cafc4780259d25051a6d06ebb6280a130d01d80983b",
+  "failsWhen": "Прогон покрывает чужое требование, класс поднимается файлом вне scope или перепривязка к измеренной задаче сбрасывает verified.",
+  "trigger": "node docs/cases/h28-b2/check.mjs: реальный analysis service, taskboard apply/close, test-cases tools и временные данные в /tmp.",
+  "oracle": "R-BUG-3 AC-1/AC-2/AC-3; evidence R-A only; закрытие с out-of-scope package.json проходит; relink к task-a сохраняет verified, к task-b — stale.",
+  "realism": "Задача task-my07oxfm-sn0bvh; реальные сервисы и инструменты на временных данных; production state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T14:35:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-23T14:19:28.002Z",
+  "updatedAt": "2026-12-23T14:25:09.204Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T14:19:40.702Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T14:19:43.152Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T14:19:51.985Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red на прошлой копии падает на атрибуции доказательства (R-B требует вердикт), green на текущем дереве."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T14:19:51.985Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-BUG-3: доказательство принадлежит своему требованию, класс по changed∩scope, перепривязка сохраняет измеренный прогон",
+        "requirement": "R-BUG-3 AC-1..AC-3: прогон покрывает только названное требование (requirementId#AC-n, fallback case.reqId), класс задачи считается по changed∩scope, отложенное/проверочная задача закрываются без лишнего гейта, перепривязка к измеренной задаче сохраняет verified.",
+        "expected": "exit 0 и ok true: attribution R-A only, class changed∩scope, relink true.",
+        "steps": [
+          "Создать запись анализа с двумя требованиями и task-1, записать run с requirementId R-A и covered AC-1; проверить evidence только у R-A.",
+          "Создать git-дерево с изменением вне scope и закрыть задачу с scope plugins/a.mjs и changeClass L1.",
+          "Записать кейс, измерить red/green, перепривязать к той же задаче и к чужой; проверить verified/stale."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h28-b2/check.mjs",
+        "runCommand": "node docs/cases/h28-b2/check.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my07oxfm-sn0bvh"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T14:21:46.493Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T14:21:49.451Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T14:21:49.451Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-BUG-3: доказательство принадлежит своему требованию, класс по changed∩scope, перепривязка сохраняет измеренный прогон",
+        "requirement": "R-BUG-3 AC-1..AC-3: прогон покрывает только названное требование (requirementId#AC-n, fallback case.reqId), класс задачи считается по changed∩scope, отложенное/проверочная задача закрываются без лишнего гейта, перепривязка к измеренной задаче сохраняет verified.",
+        "expected": "exit 0 и ok true: attribution R-A only, class changed∩scope, relink true.",
+        "steps": [
+          "Создать запись анализа с двумя требованиями и task-1, записать run с requirementId R-A и covered AC-1; проверить evidence только у R-A.",
+          "Создать git-дерево с изменением вне scope и закрыть задачу с scope plugins/a.mjs и changeClass L1.",
+          "Записать кейс, измерить red/green, перепривязать к той же задаче и к чужой; проверить verified/stale."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h28-b2/check.mjs",
+        "runCommand": "node docs/cases/h28-b2/check.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my07oxfm-sn0bvh"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T14:25:00.733Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T14:25:03.785Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-23T14:25:09.204Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Красный на прошлой копии, зелёный на текущем дереве после исправления runsOf и seam; покрыты все шесть пунктов и bare AC-n."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h28-b2/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h28-b2\",\"attribution\":\"R-A only\",\"class\":\"changed∩scope\",\"relink\":true,\"bare\":true,\"deferred\":true,\"resultRun\":true,\"caseAuthor\":true}",
+      "exitCode": 0,
+      "at": "2026-12-23T14:25:09.192Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "03f75a4233dea0f66b7401050730bdc9b24b37d1cc86cddf75c250711109749a",
+  "runs": [
+    {
+      "runId": "my07yl1d-vzoh4-1",
+      "at": "2026-12-23T14:19:40.685Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my07oxfm-sn0bvh"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 230,
+      "commandSha256": "81e612aaaccd2bfe98287a581287538ce4d3d3551efc94f1c1cc5dde8cc1ca62",
+      "testHash": "91b449b05098f26874470f3a1c4e1f90315b46385574ae2a9b1de302cd4ad014",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my07yl1d-vzoh4-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my07yl1d-vzoh4-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my07yl1d-vzoh4-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "53fb44a228f0c3f663356dc8ed078338df30e0f80f5c7f7e1daa877abc9a0b94",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my07ympj-a524e-1",
+      "at": "2026-12-23T14:19:43.141Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my07oxfm-sn0bvh"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 518,
+      "commandSha256": "81e612aaaccd2bfe98287a581287538ce4d3d3551efc94f1c1cc5dde8cc1ca62",
+      "testHash": "91b449b05098f26874470f3a1c4e1f90315b46385574ae2a9b1de302cd4ad014",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "9e9b64c25ff6464a9c4678ba7a782782fa37f37e2af937450427b7cc29ef14e2"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cde38a3d69d905f62b0a5c06922e1628a8d122407d7c2e7d830f24b70c820379"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my07ympj-a524e-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my07ympj-a524e-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my07ympj-a524e-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "53fb44a228f0c3f663356dc8ed078338df30e0f80f5c7f7e1daa877abc9a0b94",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my081a2n-0hfxk-1",
+      "at": "2026-12-23T14:21:46.475Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my07oxfm-sn0bvh"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 247,
+      "commandSha256": "81e612aaaccd2bfe98287a581287538ce4d3d3551efc94f1c1cc5dde8cc1ca62",
+      "testHash": "3ca955f62fc5b4b8c101e03b49defb615d1e59061342ee67e4e12ba856649041",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my081a2n-0hfxk-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my081a2n-0hfxk-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my081a2n-0hfxk-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "4b2ee5de7191f9acc87c9f0c5a50956255d51068363a209bcd5c5982938fd03f",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my081c2w-88jor-1",
+      "at": "2026-12-23T14:21:49.439Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my07oxfm-sn0bvh"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 607,
+      "commandSha256": "81e612aaaccd2bfe98287a581287538ce4d3d3551efc94f1c1cc5dde8cc1ca62",
+      "testHash": "3ca955f62fc5b4b8c101e03b49defb615d1e59061342ee67e4e12ba856649041",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "9e9b64c25ff6464a9c4678ba7a782782fa37f37e2af937450427b7cc29ef14e2"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cde38a3d69d905f62b0a5c06922e1628a8d122407d7c2e7d830f24b70c820379"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my081c2w-88jor-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my081c2w-88jor-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my081c2w-88jor-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "4b2ee5de7191f9acc87c9f0c5a50956255d51068363a209bcd5c5982938fd03f",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my085fzn-gha8o-1",
+      "at": "2026-12-23T14:25:00.720Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my07oxfm-sn0bvh"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 217,
+      "commandSha256": "81e612aaaccd2bfe98287a581287538ce4d3d3551efc94f1c1cc5dde8cc1ca62",
+      "testHash": "220b7cfea456d0ea77845cafc4780259d25051a6d06ebb6280a130d01d80983b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my085fzn-gha8o-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my085fzn-gha8o-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my085fzn-gha8o-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "03f75a4233dea0f66b7401050730bdc9b24b37d1cc86cddf75c250711109749a",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my085i28-2lvg8-1",
+      "at": "2026-12-23T14:25:03.765Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my07oxfm-sn0bvh"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 573,
+      "commandSha256": "81e612aaaccd2bfe98287a581287538ce4d3d3551efc94f1c1cc5dde8cc1ca62",
+      "testHash": "220b7cfea456d0ea77845cafc4780259d25051a6d06ebb6280a130d01d80983b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "9e9b64c25ff6464a9c4678ba7a782782fa37f37e2af937450427b7cc29ef14e2"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "09ad6e928c98feeb1362303522be49c1119a590e89bf87b0e472e57250c20b6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my085i28-2lvg8-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my085i28-2lvg8-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass/my085i28-2lvg8-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "03f75a4233dea0f66b7401050730bdc9b24b37d1cc86cddf75c250711109749a",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-23T14:25:03.785Z",
+    "command": "node docs/cases/h28-b2/check.mjs",
+    "exitCode": 0,
+    "runId": "my085i28-2lvg8-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my07oxfm-sn0bvh"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-bugfix-design",
+      "requirementId": "R-BUG-3",
+      "taskId": "task-my07oxfm-sn0bvh",
+      "caseId": "r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass",
+      "runId": "my07ympj-a524e-1",
+      "passed": true,
+      "checked": "AC-1/AC-2/AC-3: прогон с requirementId R-A и AC-1 даёт evidence только R-A и не доказывает R-B; закрытие задачи с изменением package.json вне scope plugins/a.mjs проходит при changeClass L1; перепривязка к той же измеренной задаче сохраняет verified, к другой — stale.",
+      "untested": "Не проверялись needs_run для deferred/closed требований, закрытие проверочной задачи без CRITERIA_UNCOVERED и обратная совместимость bare AC-n через case.reqId; проверены requirementId в прогоне, changed∩scope и relink.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T14:19:51.965Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-bugfix-design",
+      "requirementId": "R-BUG-3",
+      "taskId": "task-my07oxfm-sn0bvh",
+      "caseId": "r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass",
+      "runId": "my085i28-2lvg8-1",
+      "passed": true,
+      "checked": "AC-1/AC-2/AC-3: evidence только у R-A по requirementId и bare AC-n через case.reqId; resultRuns.requirementId доходит до analysis; deferred-требование не требует needs_run; класс считается changed∩scope; проверочная задача передаёт caseAuthorOnly и закрывается; relink к измеренной задаче сохраняет verified, к чужой — stale.",
+      "untested": "Живой вызов task_close через сессию :3080 и production-данные не выполнялись; проверены реальные сервисы и инструменты на временных данных.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T14:25:09.193Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-23T14:25:00.733Z",
+    "runId": "my085fzn-gha8o-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h28-b2/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "5d2c9e754bd0a3fc8bf3e6a54ec7905eae1c280c421dee7db08137569cbb752d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my07oxfm-sn0bvh"
+    }
+  }
+}

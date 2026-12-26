@@ -22,7 +22,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, win32 as win32Path } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { FrameBundleMismatch, patchExportSwitch } from '../client/bundle-patch.js'
 import { MapRefusal } from './pages.mjs'
@@ -160,17 +160,43 @@ async function loadPlaywright() {
   return null
 }
 
-/** The Chromium binary: an explicit override, else the newest the kit's cache holds. */
-export function chromiumBinary() {
-  const override = process.env.DESIGNMAP_CHROMIUM
-  if (typeof override === 'string' && override !== '' && existsSync(override)) return override
-  const root = join(homedir(), '.cache', 'ms-playwright')
-  if (!existsSync(root)) return null
+/** The Chromium binary: an explicit override, else the newest the platform's Playwright cache holds. */
+export function chromiumBinary(options = {}) {
+  const platform = options.platform ?? process.platform
+  const env = options.env ?? process.env
+  const exists = options.exists ?? existsSync
+  const readdir = options.readdir ?? readdirSync
+  const home = options.home ?? homedir()
+  const pathJoin = platform === 'win32' ? win32Path.join : join
+  const override = env.DESIGNMAP_CHROMIUM
+  if (typeof override === 'string' && override !== '' && exists(override)) return override
+  const root = platform === 'win32'
+    ? pathJoin(options.localAppData ?? env.LOCALAPPDATA ?? pathJoin(home, 'AppData', 'Local'), 'ms-playwright')
+    : platform === 'darwin'
+      ? pathJoin(home, 'Library', 'Caches', 'ms-playwright')
+      : pathJoin(home, '.cache', 'ms-playwright')
+  if (!exists(root)) return null
   const candidates = []
-  for (const entry of readdirSync(root)) {
+  for (const entry of readdir(root)) {
     if (!entry.startsWith('chromium-')) continue
-    const binary = join(root, entry, 'chrome-linux64', 'chrome')
-    if (existsSync(binary)) candidates.push({ binary, order: Number(entry.split('-')[1]) || 0 })
+    const order = Number(entry.split('-')[1]) || 0
+    const dir = pathJoin(root, entry)
+    if (platform === 'win32') {
+      for (const sub of ['chrome-win64', 'chrome-win']) {
+        const binary = pathJoin(dir, sub, 'chrome.exe')
+        if (exists(binary)) { candidates.push({ binary, order }); break }
+      }
+    } else if (platform === 'darwin') {
+      let subdirs = []
+      try { subdirs = readdir(dir) } catch { subdirs = [] }
+      for (const sub of subdirs.filter((name) => String(name).startsWith('chrome-mac'))) {
+        const binary = pathJoin(dir, sub, 'Chromium.app', 'Contents', 'MacOS', 'Chromium')
+        if (exists(binary)) { candidates.push({ binary, order }); break }
+      }
+    } else {
+      const binary = pathJoin(dir, 'chrome-linux64', 'chrome')
+      if (exists(binary)) candidates.push({ binary, order })
+    }
   }
   candidates.sort((left, right) => right.order - left.order)
   return candidates.length === 0 ? null : candidates[0].binary
@@ -206,7 +232,7 @@ export async function renderWithExcalidraw(elements, outDir, page, { timeoutMs =
   }
   const executablePath = chromiumBinary()
   if (executablePath === null) {
-    throw new MapRefusal('renderer_unavailable', 'no Chromium binary in ~/.cache/ms-playwright (set DESIGNMAP_CHROMIUM)')
+    throw new MapRefusal('renderer_unavailable', 'no Chromium binary in the Playwright cache for this platform (set DESIGNMAP_CHROMIUM)')
   }
   if (!existsSync(FRAME_FILE)) {
     throw new MapRefusal('renderer_unavailable', `the vendored Excalidraw bundle is missing: ${FRAME_FILE}`)

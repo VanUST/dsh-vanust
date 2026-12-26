@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 1,
+  "id": "povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny",
+  "title": "Повтор по causeId: только открытые версии, новая версия полным набором, старые строки runId:null",
+  "requirement": "case_retry/case-retry по causeId запускает только открытые совпавшие версии, изменённая версия измеряется полным новым набором, старые строки подготовки остаются runId:null, успешный повтор снимает только измеренные checkId, прежние отметки сохраняются (R-H14, R-H12).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h05-verification/retry.mjs",
+  "runCommand": "node docs/cases/h05-verification/retry.mjs",
+  "human": {
+    "what": "Повтор после восстановления идёт по открытым измерениям и с общей подготовкой",
+    "why": "Старые строки не должны выглядеть открытыми после успешного повтора, а повтор должен выполнять подготовку",
+    "status": "тест дополнен подготовкой на повторе и вторым RETRY_NOTHING",
+    "fromYou": "Хочу, чтобы повтор после сбоя среды не запускал лишнее и не скрывал новый дефект."
+  },
+  "steps": [
+    "Создать два кейса с общей подготовкой; упавшие prepareCommand и probe дают causeId и affected[] с runId:null.",
+    "Изменить файл теста второго кейса (новая версия), восстановить probe и выполнить retryAffected по causeId.",
+    "Проверить: совпавший кейс matchedVersion true, изменённый false, оба измерены успешно; новый preparationId; старые строки runId:null; retry выполнил prepareCommand один раз; новый preparationRecord хранит фактический результат подготовки, attemptNo и retryOf.",
+    "Повторить retryAffected с тем же causeId: отказ RETRY_NOTHING, кейсы не запускаются.",
+    "Свернуть recordRun с needsReverification на два checkId и успешным измерением только одного: снимается только пройденный checkId, второй остаётся."
+  ],
+  "expected": "exit 0 и строка ok true, check h05-retry: preparationId и retryPreparationId различны, cases c1 matched true/passed true, c2 matched false/passed true, oldRowsNull true, newRowsRuns 3, remainingMark [\"1\"]. Повтор выполняет prepareCommand, записывает фактический результат подготовки; второй повтор по тому же causeId отказывает RETRY_NOTHING.",
+  "tags": [
+    "H05",
+    "R-H14",
+    "R-H12",
+    "retry",
+    "caseVersion",
+    "checkId",
+    "AC-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases",
+      "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+    }
+  ],
+  "linkedTaskId": "task-mxt5k62c-di7hbl",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-H14",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "20f9ba117aa8b34ea75cab6ebbe3755cf54012538661442b082b1adbc73f9ace",
+  "failsWhen": "Повтор запускает только часть открытых версий, изменённая версия получает старую отметку, старые строки переписываются на runId, либо один успешный checkId снимает чужую отметку.",
+  "trigger": "node docs/cases/h05-verification/retry.mjs: runPreparations с падением, изменение файла теста, retryAffected после восстановления, recordRun с needsReverification.",
+  "oracle": "R-H14, R-H12, критерий H05 AC-1; контракт retryAffected/preparationRecords/recordRun в plugins/test-cases/lib/runner.mjs и caseVersionOf в schema.mjs.",
+  "realism": "Задача H05 AC-1 и R-H14: причинный повтор измерений после восстановления среды, несовпадение версии кейса, сохранение старых строк runId:null и точечное снятие checkId; штатные runPreparations/retryAffected и recordRun на одноразовых кейсах.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-19T08:35:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 9,
+  "createdAt": "2026-12-19T08:32:36.008Z",
+  "updatedAt": "2026-12-22T10:08:13.240Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-19T08:32:57.103Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-19T08:33:04.516Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-19T08:33:14.978Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H05 green case_run mxu5tfy9-vempz-1; red mxu5taa6-cs3i8-1 на /tmp/h05-red-2 (коммит 3c53e74)."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-19T08:33:14.978Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Повтор по causeId: только открытые версии, новая версия полным набором, старые строки runId:null",
+        "requirement": "case_retry/case-retry по causeId запускает только открытые совпавшие версии, изменённая версия измеряется полным новым набором, старые строки подготовки остаются runId:null, успешный повтор снимает только измеренные checkId, прежние отметки сохраняются (R-H14, R-H12).",
+        "expected": "exit 0 и строка ok true, check h05-retry: c1 matched true/passed true, c2 matched false/passed true, oldRowsNull true, newRowsRuns 3, remainingMark [\"1\"].",
+        "steps": [
+          "Создать два кейса с общей подготовкой; упавшие prepareCommand и probe дают causeId и affected[] с runId:null.",
+          "Изменить файл теста второго кейса (новая версия), восстановить probe и выполнить retryAffected по causeId.",
+          "Проверить: совпавший кейс matchedVersion true, изменённый false, оба измерены зелёными, новый preparationId, старые строки runId:null, новые runId заполнены.",
+          "Свернуть recordRun с needsReverification на два checkId и успешным измерением только одного: снимается только пройденный checkId, второй остаётся."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h05-verification/retry.mjs",
+        "runCommand": "node docs/cases/h05-verification/retry.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxt5k62c-di7hbl"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T08:45:01.093Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T08:45:35.559Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-19T08:46:04.671Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H05 после исправления повтора: dragon retry.mjs перепривязан case_update (rev 5); green case_run mxu69b4l-zl9zg-1; red mxu68swo-49qci-1 на /tmp/h05-red-verification (коммит 13afd2a)."
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T10:08:13.240Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h05-verification/retry.mjs",
+      "output": "{\"ok\":true,\"check\":\"h05-retry\",\"workspace\":\"/tmp/h05-retry-ftUbys\",\"causeId\":\"preparation:86caf921369dc0690e51af22317f919edfa934cd863474e98dcbf48d1e97aa3a\",\"preparationId\":\"86caf921369dc0690e51af22317f919edfa934cd863474e98dcbf48d1e97aa3a\",\"retryPreparationId\":\"b245ce846977bd80806d3e14d36d59c151135cb7ee8b98c88778cd71e79fe19f\",\"cases\":[{\"id\":\"c1\",\"matched\":true,\"passed\":true},{\"id\":\"c2\",\"matched\":false,\"passed\":true}],\"oldRowsNull\":true,\"newRowsRuns\":3,\"remainingMark\":[\"1\"]}",
+      "exitCode": 0,
+      "at": "2026-12-19T08:46:04.665Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxu5taa6-cs3i8-1",
+      "at": "2026-12-19T08:32:57.097Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 125,
+      "commandSha256": "84baebe504d6e6a981db608d0cf9495d8e0fd98e212c38b629bffc93f8d525e2",
+      "testHash": "116ff0a9ca72862977a8461f0a15e462c209e1700014c7573726e95b90b81c29",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "fa179f02c2f32028fa418bfe2f77dec9e8051f6ba9608d0219ce891a6b13f93d"
+        }
+      ],
+      "cwd": "/tmp/h05-red-verification",
+      "cwdRelative": "../../../tmp/h05-red-verification",
+      "head": "3c53e740fe7b3d20e60137f387872eba968066f5",
+      "dirty": true,
+      "stdout": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu5taa6-cs3i8-1/stdout.log",
+      "stderr": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu5taa6-cs3i8-1/stderr.log",
+      "summary": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu5taa6-cs3i8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu5tfy9-vempz-1",
+      "at": "2026-12-19T08:33:04.509Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 174,
+      "commandSha256": "84baebe504d6e6a981db608d0cf9495d8e0fd98e212c38b629bffc93f8d525e2",
+      "testHash": "116ff0a9ca72862977a8461f0a15e462c209e1700014c7573726e95b90b81c29",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c3822fd69654df04e1264bc8636d70f2ad33e79ce1582539f232d47d0824c398"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu5tfy9-vempz-1/stdout.log",
+      "stderr": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu5tfy9-vempz-1/stderr.log",
+      "summary": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu5tfy9-vempz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu68swo-49qci-1",
+      "at": "2026-12-19T08:45:01.083Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 127,
+      "commandSha256": "84baebe504d6e6a981db608d0cf9495d8e0fd98e212c38b629bffc93f8d525e2",
+      "testHash": "20f9ba117aa8b34ea75cab6ebbe3755cf54012538661442b082b1adbc73f9ace",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "fa179f02c2f32028fa418bfe2f77dec9e8051f6ba9608d0219ce891a6b13f93d"
+        }
+      ],
+      "cwd": "/tmp/h05-red-verification",
+      "cwdRelative": "../../../tmp/h05-red-verification",
+      "head": "13afd2a21bb0428133aafb0a83a9ec0a1dabdf6a",
+      "dirty": true,
+      "stdout": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu68swo-49qci-1/stdout.log",
+      "stderr": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu68swo-49qci-1/stderr.log",
+      "summary": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu68swo-49qci-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu69b4l-zl9zg-1",
+      "at": "2026-12-19T08:45:35.552Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10985,
+      "commandSha256": "84baebe504d6e6a981db608d0cf9495d8e0fd98e212c38b629bffc93f8d525e2",
+      "testHash": "20f9ba117aa8b34ea75cab6ebbe3755cf54012538661442b082b1adbc73f9ace",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu69b4l-zl9zg-1/stdout.log",
+      "stderr": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu69b4l-zl9zg-1/stderr.log",
+      "summary": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxu69b4l-zl9zg-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyjjcwi-iv40x-1",
+      "at": "2026-12-22T10:08:13.231Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 127,
+      "commandSha256": "84baebe504d6e6a981db608d0cf9495d8e0fd98e212c38b629bffc93f8d525e2",
+      "testHash": "20f9ba117aa8b34ea75cab6ebbe3755cf54012538661442b082b1adbc73f9ace",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxyjjcwi-iv40x-1/stdout.log",
+      "stderr": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxyjjcwi-iv40x-1/stderr.log",
+      "summary": "docs/cases/runs/povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny/mxyjjcwi-iv40x-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-22T10:08:13.240Z",
+    "command": "node docs/cases/h05-verification/retry.mjs",
+    "exitCode": 0,
+    "runId": "mxyjjcwi-iv40x-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxt5k62c-di7hbl"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H14",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny",
+      "runId": "mxu5tfy9-vempz-1",
+      "passed": true,
+      "checked": "retryAffected по causeId запускает открытые измерения; совпавшая версия c1 получила matched true, изменённая c2 — matched false и измерена полным новым набором; новый preparationId, старые строки подготовки остались runId:null, новые строки с runId; отметка needsReverification снята, успешный checkId снял только свою отметку, второй checkId остался.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:33:14.972Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H12",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny",
+      "runId": "mxu5tfy9-vempz-1",
+      "passed": true,
+      "checked": "Изменение файла теста меняет caseVersion; несовпадение версии не переносит старую отметку и требует полного нового измерения; старые строки не переписываются.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:33:14.972Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H14",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny",
+      "runId": "mxu69b4l-zl9zg-1",
+      "passed": true,
+      "checked": "retryAffected по causeId выполняет prepareCommand и записывает фактический результат подготовки; совпавшая версия c1 matched true, изменённая c2 matched false и измерена полным новым набором; старые строки подготовки остались runId:null, новый preparationRecord с attemptNo/retryOf и runId; повтор снял только свой checkId (остался [1]); второй повтор по тому же causeId — RETRY_NOTHING без запуска кейсов.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:46:04.665Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H12",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "povtor-po-causeid-tolko-otkrytye-versii-novaya-versiya-polny",
+      "runId": "mxu69b4l-zl9zg-1",
+      "passed": true,
+      "checked": "Изменение файла теста меняет caseVersion; несовпадение версии не переносит старую отметку и требует полного нового измерения; старые строки не переписываются.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:46:04.665Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-19T08:45:01.093Z",
+    "runId": "mxu68swo-49qci-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h05-verification/retry.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h05-red-verification",
+    "head": "13afd2a21bb0428133aafb0a83a9ec0a1dabdf6a",
+    "dirty": true,
+    "fingerprint": "f68af6f3227337e61a4465c879459947fb6b03845fbf070e190bb004a5cf584a",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt5k62c-di7hbl"
+    }
+  }
+}

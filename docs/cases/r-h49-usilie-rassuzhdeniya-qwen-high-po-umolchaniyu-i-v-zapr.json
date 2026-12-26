@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr",
+  "title": "R-H49: усилие рассуждения Qwen high по умолчанию и в запросе",
+  "requirement": "R-H49",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h25-qwen/r49.mjs",
+  "runCommand": "node docs/cases/h25-qwen/r49.mjs",
+  "human": {
+    "what": "Выбор усилия Qwen по умолчанию high",
+    "why": "Сейчас у провайдера xhigh, а у qwen3.8 нет high",
+    "status": "кейс написан до правки BACKEND",
+    "fromYou": "Сделать high по умолчанию и дать его в выборе."
+  },
+  "steps": [
+    "Загрузить эффективный профиль web на временном DSH_HOME через установленный profile-boot.",
+    "Найти провайдер Qwen Plus, subagent-model-selection-settings и все compaction-basic.",
+    "Проверить модели/усилия/пороги по критериям."
+  ],
+  "expected": "exit 0 и ok true; все проверки Qwen проходят.",
+  "tags": [
+    "H25",
+    "Qwen",
+    "R-H49"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile",
+      "sha256": "8591cc734d71922dcaf7565db34245e0b6af72969d55bd7682fc716d9c1d2df3"
+    }
+  ],
+  "linkedTaskId": "task-my03w20r-7r22uh",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H49",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "0ce75073e5a5e0b48c4988b53cd2e46de8f0016dab836e114b5a71f9a576d118",
+  "failsWhen": "У Qwen нет выбора high, по умолчанию стоит не high или модель не умеет отправить high.",
+  "trigger": "node docs/cases/h25-qwen/r49.mjs: загрузка эффективного профиля web, проверка reasoning провайдера и reasoningEfforts моделей.",
+  "oracle": "R-H49 AC-1..AC-3 и конфиг Qwen: default high, у всех трёх моделей есть high -> high.",
+  "realism": "Задача task-my03w20r-7r22uh; проверяется эффективный профиль на временном DSH_HOME.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T12:35:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 5,
+  "createdAt": "2026-12-23T12:27:58.221Z",
+  "updatedAt": "2026-12-23T12:38:24.883Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T12:28:23.019Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T12:28:28.637Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T12:38:11.279Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T12:38:24.883Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон после BACKEND TASK-701."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h25-qwen/r49.mjs",
+      "output": "{\"ok\":true}",
+      "exitCode": 0,
+      "at": "2026-12-23T12:38:24.882Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "54c8ad5cea9a6e6b0c441412d8f5a4ea1a19ae7a02c9977936b76a54bf5e7a56",
+  "runs": [
+    {
+      "runId": "my03zgiv-k4ylw-1",
+      "at": "2026-12-23T12:28:23.017Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my03w20r-7r22uh"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 211,
+      "commandSha256": "f84c63094a81874754577c2452c646695c75f7320ea082159ff59ef4d30de8ac",
+      "testHash": "0ce75073e5a5e0b48c4988b53cd2e46de8f0016dab836e114b5a71f9a576d118",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my03zgiv-k4ylw-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my03zgiv-k4ylw-1/stderr.log",
+      "summary": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my03zgiv-k4ylw-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "54c8ad5cea9a6e6b0c441412d8f5a4ea1a19ae7a02c9977936b76a54bf5e7a56",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my03zkuc-t9nxf-1",
+      "at": "2026-12-23T12:28:28.635Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my03w20r-7r22uh"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 232,
+      "commandSha256": "f84c63094a81874754577c2452c646695c75f7320ea082159ff59ef4d30de8ac",
+      "testHash": "0ce75073e5a5e0b48c4988b53cd2e46de8f0016dab836e114b5a71f9a576d118",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "34c1536ffdf18dbfe13c16724cf9fc42c410b2e8c4c9421de537b073fc1bd4fa"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my03zkuc-t9nxf-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my03zkuc-t9nxf-1/stderr.log",
+      "summary": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my03zkuc-t9nxf-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "54c8ad5cea9a6e6b0c441412d8f5a4ea1a19ae7a02c9977936b76a54bf5e7a56",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my04c2e9-ils2b-1",
+      "at": "2026-12-23T12:38:11.277Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my03w20r-7r22uh"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 238,
+      "commandSha256": "f84c63094a81874754577c2452c646695c75f7320ea082159ff59ef4d30de8ac",
+      "testHash": "0ce75073e5a5e0b48c4988b53cd2e46de8f0016dab836e114b5a71f9a576d118",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "8591cc734d71922dcaf7565db34245e0b6af72969d55bd7682fc716d9c1d2df3"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my04c2e9-ils2b-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my04c2e9-ils2b-1/stderr.log",
+      "summary": "docs/cases/runs/r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr/my04c2e9-ils2b-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "54c8ad5cea9a6e6b0c441412d8f5a4ea1a19ae7a02c9977936b76a54bf5e7a56",
+      "metrics": {
+        "ok": 1,
+        "models": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T12:28:23.019Z",
+    "runId": "my03zgiv-k4ylw-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h25-qwen/r49.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "3b7bc8a8f486a7ee52294a8b8bfe1226ebc4a9cc2440ad14e1d2d04a444855c7",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my03w20r-7r22uh"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T12:38:11.279Z",
+    "command": "node docs/cases/h25-qwen/r49.mjs",
+    "exitCode": 0,
+    "runId": "my04c2e9-ils2b-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my03w20r-7r22uh"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H49",
+      "taskId": "task-my03w20r-7r22uh",
+      "caseId": "r-h49-usilie-rassuzhdeniya-qwen-high-po-umolchaniyu-i-v-zapr",
+      "runId": "my04c2e9-ils2b-1",
+      "passed": true,
+      "checked": "AC-1..AC-3: default reasoning Qwen Plus = high; у qwen4-max, qwen3.8-max, qwen3.8-flash есть reasoningEfforts.high -> high, выбранное усилие уходит в запрос модели.",
+      "untested": "Живой UI-выбор усилия в сессии не проверялся; проверена эффективная композиция профиля.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:38:24.882Z",
+      "source": "case_verify"
+    }
+  ]
+}

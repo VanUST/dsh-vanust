@@ -102,9 +102,12 @@ export const CSS = `
   background: var(--dmv-surface-2);
   color: var(--dmv-muted);
 }
-.dmv-chip.ok { color: var(--dmv-ok); border-color: color-mix(in srgb, var(--dmv-ok) 40%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-ok) 9%, var(--dmv-surface)); }
-.dmv-chip.warn { color: var(--dmv-warn); border-color: color-mix(in srgb, var(--dmv-warn) 45%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-warn) 10%, var(--dmv-surface)); }
-.dmv-chip.bad { color: var(--dmv-danger); border-color: color-mix(in srgb, var(--dmv-danger) 45%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-danger) 10%, var(--dmv-surface)); }
+/* The verdict chip is small bold text on a 9-10% tint. Axe measured 4.5:1 or less for the
+   green chip on the light palette, so each status colour is pulled toward the theme's ink:
+   darker on a light surface, lighter on a dark one, and the tint still carries the hue. */
+.dmv-chip.ok { color: color-mix(in srgb, var(--dmv-ok) 72%, var(--dmv-ink)); border-color: color-mix(in srgb, var(--dmv-ok) 40%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-ok) 9%, var(--dmv-surface)); }
+.dmv-chip.warn { color: color-mix(in srgb, var(--dmv-warn) 72%, var(--dmv-ink)); border-color: color-mix(in srgb, var(--dmv-warn) 45%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-warn) 10%, var(--dmv-surface)); }
+.dmv-chip.bad { color: color-mix(in srgb, var(--dmv-danger) 72%, var(--dmv-ink)); border-color: color-mix(in srgb, var(--dmv-danger) 45%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-danger) 10%, var(--dmv-surface)); }
 
 .dmv-spacer { flex: 1 1 auto; }
 .dmv-status {

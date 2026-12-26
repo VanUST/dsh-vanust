@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "h12-live-architect-orchestrator-backend-independent-tester-s",
+  "title": "H12 live: Architect → ORCHESTRATOR → BACKEND → independent TESTER, shared board and acceptance",
+  "requirement": "R-H46 AC-4 live cycle: new chat starts with root Architect (GPT-6.3 Astra Xhigh); architect delegates to one child ORCHESTRATOR; orchestrator delegates BACKEND and TESTER at depth 2; task on shared board; specialist creates result; independent TESTER verifies; result returns; acceptance and continuation in same chat. R-H47 live observations of root human channel and child internal policy.",
+  "kind": "scenario",
+  "status": "deprecated",
+  "source": "agent",
+  "automated": false,
+  "reason": "The live cycle needs a real model and chat in a browser; no deterministic repo driver can reproduce the model's delegation and independent TESTER without a running candidate/model. Recorded as manual observation, not acceptance evidence.",
+  "human": {
+    "what": "Живой цикл нового режима с независимым тестером",
+    "why": "Владелец хочет видеть полный цикл на общей доске",
+    "status": "живой прогон наблюдён на кандидате",
+    "fromYou": "Проверить живой цикл."
+  },
+  "steps": [
+    "Start isolated candidate with installed profile (orchestrator 0.1.162, default architect) and temporary DSH_HOME; open new chat; observe Architect/GPT-6.3 Astra Xhigh.",
+    "Prompt the root Architect to create one L0 proof task for h12-live-tester.txt=ok, delegate to one child ORCHESTRATOR, which delegates BACKEND then independent TESTER, waits and returns.",
+    "Observe taskboard tasks, agents, result file, TESTER read-only check, acceptance and same root session continuation."
+  ],
+  "expected": "New chat is Architect; one child ORCHESTRATOR and one BACKEND plus one TESTER at depth 2; task done; h12-live-tester.txt is ok; TESTER reports PASS; no human question; no second architect/orchestrator; root session continues.",
+  "tags": [
+    "H30",
+    "H12",
+    "R-H46",
+    "R-H47",
+    "live"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "a7a262532c99c236b7d717cb3193c5f5a70b5b958ccbb68403749e7abcfd4b9f"
+    }
+  ],
+  "linkedTaskId": "task-my0atumu-km74k5",
+  "coveredCriterionIds": [
+    "AC-4"
+  ],
+  "reqId": "R-H46",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "implementation",
+  "failsWhen": "Живой цикл не стартует с архитектора, не доходит до независимого тестера, теряет задачу или задаёт вопрос человеку.",
+  "trigger": "Playwright в новом чате кандидата с installed profile; prompt на H12 live cycle.",
+  "oracle": "R-H46/R-H47 live observations: taskboard tasks, agents, result file, TESTER PASS, no human ask, root continuation.",
+  "realism": "Задача task-my0atumu-km74k5; кандидат с installed orchestrator 0.1.162; :3080 не тронут.",
+  "revision": 3,
+  "createdAt": "2026-12-24T10:11:38.519Z",
+  "updatedAt": "2026-12-24T10:11:58.582Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-24T10:11:38.519Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H12 live: Architect → ORCHESTRATOR → BACKEND → independent TESTER, shared board and acceptance",
+        "requirement": "R-H46 AC-4 live cycle: new chat starts with root Architect (GPT-6.3 Astra Xhigh); architect delegates to one child ORCHESTRATOR; orchestrator delegates BACKEND and TESTER at depth 2; task on shared board; specialist creates result; independent TESTER verifies; result returns; acceptance and continuation in same chat. R-H47 live observations of root human channel and child internal policy.",
+        "expected": "New chat is Architect; one child ORCHESTRATOR and one BACKEND plus one TESTER at depth 2; task done; h12-live-tester.txt is ok; TESTER reports PASS; no human question; no second architect/orchestrator; root session continues.",
+        "steps": [
+          "Start isolated candidate with installed profile (orchestrator 0.1.162, default architect) and temporary DSH_HOME; open new chat; observe Architect/GPT-6.3 Astra Xhigh.",
+          "Prompt the root Architect to create one L0 proof task for h12-live-tester.txt=ok, delegate to one child ORCHESTRATOR, which delegates BACKEND then independent TESTER, waits and returns.",
+          "Observe taskboard tasks, agents, result file, TESTER read-only check, acceptance and same root session continuation."
+        ],
+        "automated": false,
+        "reason": "The live cycle needs a real model and chat in a browser; no deterministic repo driver can reproduce the model's delegation and independent TESTER without a running candidate/model. Recorded as manual observation, not acceptance evidence.",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-my0atumu-km74k5"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-24T10:11:58.582Z",
+      "editedBy": "agent",
+      "action": "deprecated",
+      "reason": "Manual live observation, not acceptance evidence; kept only as observation note"
+    }
+  ],
+  "evidence": {},
+  "caseVersion": "ba98dc86f56867086fe83971856dd176dde51b5118acf286a0dccee1d47efcc0",
+  "deprecateReason": "Manual live observation, not acceptance evidence; kept only as observation note"
+}

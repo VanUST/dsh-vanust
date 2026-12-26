@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "id": "zhivoy-task-wait-sokhranyaet-rezultat-do-zaversheniya-i-vozv",
+  "title": "Живой task_wait сохраняет результат до завершения и возвращает его при прерывании",
+  "requirement": "R-H53 (REQ-109, ARCH-H-23): результат ребёнка сохраняется до завершения живым ожиданием task_wait, прерванный task_wait возвращает последнее сохранённое состояние или результат, потеря ожидания не удаляет уже полученный результат.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h13-reliability/r53-live-task-wait.mjs",
+  "runCommand": "node docs/cases/h13-reliability/r53-live-task-wait.mjs",
+  "human": {
+    "what": "Живой task_wait сохраняет результат до завершения и возвращает его при прерывании",
+    "why": "Обрыв ожидания не должен терять результат ребёнка",
+    "status": "успешный на текущих исходниках, провальный на 0b06be32",
+    "fromYou": "task_wait теряет результат… результат ожидания не доставлен и не сохранён"
+  },
+  "steps": [
+    "node docs/cases/h13-reliability/r53-live-task-wait.mjs: смонтировать настоящие плагины taskboard и orchestrator во временном рабочем каталоге, создать active-задачу со связанным ребёнком child-live.",
+    "Записать промежуточный результат в active-задачу через сервис taskboard, затем вызвать зарегистрированный инструмент task_wait с сигналом вызова.",
+    "Прервать сигнал через 60 мс и проверить ответ ожидания: interrupted, state running, result равен сохранённому.",
+    "Проверить на доске: задача всё ещё active, result.summary сохранён, в timeline появился outcome_saved, lastState.status равен active.",
+    "Смонтировать новый экземпляр taskboard на том же каталоге и прочитать задачу: результат, статус и lastState сохранились."
+  ],
+  "expected": "Живой task_wait до завершения ребёнка сохраняет промежуточный результат и lastState active (событие outcome_saved в истории), прерванный вызов возвращает interrupted с сохранённым результатом, а новый экземпляр сервиса после потери ожидания всё ещё читает результат и состояние. Метрика passed >= 1.",
+  "tags": [
+    "acceptance",
+    "R-H53",
+    "H13",
+    "orchestrator",
+    "taskboard"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+    }
+  ],
+  "linkedTaskId": "task-mxxaujpp-1c2rtp",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H53",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+  "purpose": "acceptance",
+  "testHash": "3a1a702e4024515293a23afc2b57aae565df2873562512b333deae189f290440",
+  "failsWhen": "Живой task_wait не передаёт save в waitForTask, поэтому промежуточный результат и последнее состояние не сохраняются до завершения, либо прерванное ожидание теряет результат.",
+  "trigger": "Вызов зарегистрированного инструмента task_wait при активной задаче со связанным ребёнком и промежуточным результатом; сигнал вызова прерывается во время ожидания, затем ту же доску читает новый экземпляр сервиса.",
+  "oracle": "Критерии R-H53 AC-1..AC-3 в docs/analysis/harness-evolution.json (REQ-109) и ARCH-H-23: сохранение результата/состояния до завершения, прерванный task_wait возвращает сохранённое, потеря ожидания сохраняет результат.",
+  "realism": "Сценарий владельца: task_wait теряет результат при обрыве, результат ожидания не доставлен и не сохранён; TASK-582 подключает save к живому обработчику task_wait.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-21T15:15:00.000Z",
+  "checks": [
+    {
+      "name": "драйвер прошёл критерии R-H53 (живой task_wait)",
+      "metric": "passed",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "self-break",
+  "revision": 5,
+  "createdAt": "2026-12-21T15:15:18.688Z",
+  "updatedAt": "2026-12-21T15:26:59.923Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-21T15:15:33.105Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-21T15:15:38.249Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-21T15:16:05.008Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Новый кейс для живого task_wait (TASK-582): красный mxxf2qby-ffljp-1 на /tmp/h13-red (0b06be32), зелёный mxxf2tp0-wxduk-1 на текущих исходниках; мутация без save также даёт красный."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-21T15:26:59.923Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h13-reliability/r53-live-task-wait.mjs",
+      "output": "{\"ok\":true,\"case\":\"R-H53-live-task-wait\",\"savedBeforeCompletion\":true,\"interruptedKeptResult\":true,\"survivedFreshRead\":true}",
+      "exitCode": 0,
+      "at": "2026-12-21T15:26:59.912Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxxf2qby-ffljp-1",
+      "at": "2026-12-21T15:15:33.083Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+        "taskId": "task-mxxaujpp-1c2rtp"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 324,
+      "commandSha256": "efb680d285df1e93c7c8f46d06f77bc6165cc438ccd9f8e69d644c332ead3f80",
+      "testHash": "3a1a702e4024515293a23afc2b57aae565df2873562512b333deae189f290440",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zhivoy-task-wait-sokhranyaet-rezultat-do-zaversheniya-i-vozv/mxxf2qby-ffljp-1/stdout.log",
+      "stderr": "docs/cases/runs/zhivoy-task-wait-sokhranyaet-rezultat-do-zaversheniya-i-vozv/mxxf2qby-ffljp-1/stderr.log",
+      "summary": "docs/cases/runs/zhivoy-task-wait-sokhranyaet-rezultat-do-zaversheniya-i-vozv/mxxf2qby-ffljp-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H53 (живой task_wait)",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxf2tp0-wxduk-1",
+      "at": "2026-12-21T15:15:38.238Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+        "taskId": "task-mxxaujpp-1c2rtp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1100,
+      "commandSha256": "efb680d285df1e93c7c8f46d06f77bc6165cc438ccd9f8e69d644c332ead3f80",
+      "testHash": "3a1a702e4024515293a23afc2b57aae565df2873562512b333deae189f290440",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zhivoy-task-wait-sokhranyaet-rezultat-do-zaversheniya-i-vozv/mxxf2tp0-wxduk-1/stdout.log",
+      "stderr": "docs/cases/runs/zhivoy-task-wait-sokhranyaet-rezultat-do-zaversheniya-i-vozv/mxxf2tp0-wxduk-1/stderr.log",
+      "summary": "docs/cases/runs/zhivoy-task-wait-sokhranyaet-rezultat-do-zaversheniya-i-vozv/mxxf2tp0-wxduk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H53 (живой task_wait)",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-21T15:15:33.105Z",
+    "runId": "mxxf2qby-ffljp-1",
+    "exitCode": 1,
+    "control": "self-break",
+    "command": "node docs/cases/h13-reliability/r53-live-task-wait.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h13-red",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "d368b979046de476d32daeeac68c2c72301079606fef41160e1d3dbc60f1ba25",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "taskId": "task-mxxaujpp-1c2rtp"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-21T15:15:38.249Z",
+    "command": "node docs/cases/h13-reliability/r53-live-task-wait.mjs",
+    "exitCode": 0,
+    "runId": "mxxf2tp0-wxduk-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "taskId": "task-mxxaujpp-1c2rtp"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H53",
+      "taskId": "task-mxxaujpp-1c2rtp",
+      "caseId": "zhivoy-task-wait-sokhranyaet-rezultat-do-zaversheniya-i-vozv",
+      "runId": "mxxf2tp0-wxduk-1",
+      "passed": true,
+      "checked": "Драйвер r53-live-task-wait.mjs измеряет AC-1..AC-3 R-H53 через живой инструмент task_wait: сохранение результата и lastState до завершения, прерванный wait возвращает результат, новый экземпляр сервиса его читает; зелёный run mxxf2tp0-wxduk-1, красный wrong-product mxxf2qby-ffljp-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:26:59.913Z",
+      "source": "case_verify"
+    }
+  ]
+}

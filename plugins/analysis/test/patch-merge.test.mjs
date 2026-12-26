@@ -10,11 +10,19 @@ Behavior: analysis_upsert's patch names what it changes. (1) A document basis wr
   (3) A NAMED ROW IS A PATCH FIELD BY FIELD: a status-only requirement row retires it while keeping
   its text, criteria and source, and a trace row without tasks keeps its mapping and links; the
   other requirements and trace rows stay. (4) An explicit task removal is still refused, and a
-  requirement is not deleted by dropping it from the array.
+  requirement is not deleted by dropping it from the array. (5) CT-WRITE: a patch that names an
+  explicit agent origin may carry requirements[].status, trace and the human layer only; a title,
+  a requirement text, a basis or a plan field is refused as owner_only_field naming the field, and
+  nothing is written; the same patch with by:'human' writes every field. (6) S4: an agent re-readies
+  a reopened record when the impact it resolves came from its own execution state (analysis_impact),
+  and the revision history records action 're-ready' with the resolved count; an impact from an
+  owner-authored change refuses the agent with owner_confirm_required, leaves the bytes and the
+  revision unchanged, and is resolved by the owner's human-origin write.
 Fails when: a source-only edit leaves specHash empty (the basis never acts), the binding is
   recomputed for an edited text (an old approval would cover new text), a one-requirement patch
   drops the other requirements' task links, a status-only row resets the rest of its fields, an
-  incomplete patch produces unknown requirementId, or a removed task link slips past the guard.
+  incomplete patch produces unknown requirementId, a removed task link slips past the guard, an
+  agent patch writes an owner field, or a human patch is refused.
 Production path: plugins/analysis/store.mjs (mergePatchByIds, bindAuthority, authorityOf,
   createService().upsert).
 */
@@ -209,6 +217,176 @@ test('an incomplete patch keeps unnamed requirements referenced by its trace row
   }
 })
 
+test('an agent patch may name execution state only, and the refusal names the field', async () => {
+  const cwd = await workspace()
+  try {
+    const before = await read(cwd)
+    const path = join(cwd, 'docs', 'analysis', INITIATIVE + '.json')
+    const bytes = await readFile(path)
+    const refusedPatches = [
+      ['title', { title: 'The agent renamed the record' }],
+      ['requirements[0].text', { requirements: [{ id: 'FR1', text: 'The agent rewrote the requirement.' }] }],
+      ['requirements[0].acceptance', { requirements: [{ id: 'FR1', acceptance: ['the agent moved the criteria'] }] }],
+      ['requirements[0].source', { requirements: [{ id: 'FR1', source: { by: 'owner', quote: 'the agent says so' } }] }],
+      ['requirements[0].kind', { requirements: [{ id: 'FR1', kind: 'NFR' }] }],
+      ['sizing', { sizing: { class: 'L2', reasons: ['the agent decided'] } }],
+    ]
+    for (const [field, patch] of refusedPatches) {
+      const refused = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: before.rev, by: 'agent', patch })
+      assert.equal(refused.ok, false, `an agent patch of ${field} was written`)
+      assert.equal(refused.code, 'owner_only_field', JSON.stringify(refused))
+      assert.equal(refused.field, field)
+      assert.ok(String(refused.message).includes(field), `the refusal does not name ${field}: ${refused.message}`)
+    }
+    assert.deepEqual(await readFile(path), bytes, 'a refused agent write changed the record bytes')
+    const after = await read(cwd)
+    assert.equal(after.rev, before.rev, 'a refused agent write moved the revision')
+    assert.equal(after.title, before.title)
+    assert.equal(after.requirements[0].text, before.requirements[0].text)
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
+test('an agent patch of status, trace and the human layer is accepted', async () => {
+  const cwd = await workspace()
+  try {
+    const before = await read(cwd)
+    const allowed = await service().upsert(cwd, {
+      human: { ...HUMAN, status: 'проверено агентом' },
+      initiative: INITIATIVE,
+      expectedRev: before.rev,
+      by: 'agent',
+      patch: {
+        requirements: [{ id: 'FR1', status: 'planned' }],
+        // A named trace row merges field by field, and a tasks array replaces the stored one, so
+        // the agent keeps the linked task and adds its own.
+        trace: [{ requirementId: 'FR1', status: 'planned', tasks: [...before.trace[0].tasks, { taskId: 'TASK-2', role: 'backend', at: new Date().toISOString(), evidence: [] }] }],
+      },
+    })
+    assert.equal(allowed.ok, true, JSON.stringify(allowed))
+    const after = await read(cwd)
+    assert.equal(after.requirements[0].status, 'planned')
+    assert.equal(after.requirements[0].text, before.requirements[0].text, 'the status patch did not touch the text')
+    assert.deepEqual(after.trace.find((entry) => entry.requirementId === 'FR1').tasks.map((task) => task.taskId).sort(), ['TASK-1', 'TASK-2'])
+    assert.equal(after.human.status, 'проверено агентом', 'the mechanical human layer is agent-writable')
+    assert.equal(after.updatedBy, 'agent')
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
+test('the architect role may record the plan fields and decisions on a draft; other agents and requirement text stay restricted', async () => {
+  const cwd = await workspace()
+  try {
+    const before = await read(cwd)
+    const draft = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: before.rev, by: 'human', patch: { status: 'draft' } })
+    assert.equal(draft.ok, true, JSON.stringify(draft))
+    const current = await read(cwd)
+    const refused = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: current.rev, by: 'agent', patch: { title: 'Not the architect' } })
+    assert.equal(refused.code, 'owner_only_field', JSON.stringify(refused))
+    const plan = {
+      title: 'The owner plan recorded by the architect',
+      requestedSolution: 'record the plan in the analysis',
+      businessOutcome: { problem: 'the plan is hidden', outcome: 'the plan is recorded', successMetrics: [] },
+      process: { target: [{ id: 'P-2', name: 'architect records the plan', actors: ['architect'], steps: ['write the plan fields'] }] },
+      architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 'card', responsibility: 'show the proof', owner: 'BACKEND', owns: [], dependsOn: [] }, { id: 'C-2', name: 'analysis', responsibility: 'record the plan', owner: 'BACKEND', owns: [], dependsOn: [] }] },
+      sizing: { class: 'L2', reasons: ['the plan changes the record'] },
+      decisions: [{ id: 'ARCH-PLAN-1', decision: 'The architect records the plan; the owner approves the snapshot.', rationale: 'The role needs to record the prepared fields.', alternatives: ['owner-only stays - blocks the prepared plan'], requirementIds: ['FR1'], forecast: 'the plan is recorded', falsification: 'the architect write is refused' }],
+    }
+    const allowed = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: current.rev, by: 'agent', role: 'architect', patch: plan })
+    assert.equal(allowed.ok, true, JSON.stringify(allowed))
+    const after = await read(cwd)
+    assert.equal(after.title, plan.title)
+    assert.ok(after.architecture.components.some((component) => component.id === 'C-2'))
+    assert.equal(after.decisions[0].id, 'ARCH-PLAN-1')
+    assert.equal(after.status, 'draft', 'the owner still approves the new snapshot')
+    const text = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: after.rev, by: 'agent', role: 'architect', patch: { requirements: [{ id: 'FR1', text: 'The architect may not rewrite the owner requirement.' }] } })
+    assert.equal(text.code, 'owner_only_field', JSON.stringify(text))
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
+test('a human-origin patch writes the fields an agent may not', async () => {
+  const cwd = await workspace()
+  try {
+    const before = await read(cwd)
+    const allowed = await service().upsert(cwd, {
+      human: HUMAN,
+      initiative: INITIATIVE,
+      expectedRev: before.rev,
+      by: 'human',
+      patch: { title: 'The owner renamed the record', requirements: [{ id: 'FR1', text: 'The owner rewrote the requirement text.' }] },
+    })
+    assert.equal(allowed.ok, true, JSON.stringify(allowed))
+    const after = await read(cwd)
+    assert.equal(after.title, 'The owner renamed the record')
+    assert.equal(after.requirements[0].text, 'The owner rewrote the requirement text.')
+    assert.equal(after.updatedBy, 'human')
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
+test('the orchestrator re-readies a record after an impact it caused, and the history shows the resolution', async () => {
+  const cwd = await workspace()
+  try {
+    const ready = await read(cwd)
+    assert.equal(ready.status, 'ready')
+    // analysis_impact is the agent's own question: what does this change affect? It reopens the
+    // record without touching a word the owner wrote.
+    const impact = service().impact(cwd, { initiative: INITIATIVE, expectedRev: ready.rev, change: 'the card layout moves', kind: 'requirement', requirementId: 'FR1' })
+    assert.equal(impact.ok, true, JSON.stringify(impact))
+    const reopened = await read(cwd)
+    assert.equal(reopened.status, 'draft', 'the impact did not reopen the record')
+    assert.equal(reopened.pendingImpacts.length, 1)
+    assert.equal(reopened.pendingImpacts[0].by, 'agent')
+    const resolved = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: reopened.rev, by: 'agent', patch: { status: 'ready' }, resolveImpacts: 'all' })
+    assert.equal(resolved.ok, true, JSON.stringify(resolved))
+    const after = await read(cwd)
+    assert.equal(after.status, 'ready')
+    assert.equal(after.pendingImpacts.length, 0)
+    const entry = after.history[after.history.length - 1]
+    assert.equal(entry.action, 're-ready')
+    assert.match(entry.summary, /returned the record to ready/)
+    assert.match(entry.summary, /resolved 1 impact\(s\)/)
+    assert.equal(after.updatedBy, 'agent')
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
+test('an owner-authored change is not resolved by the agent: it waits for the owner', async () => {
+  const cwd = await workspace()
+  try {
+    const path = join(cwd, 'docs', 'analysis', INITIATIVE + '.json')
+    const ready = await read(cwd)
+    const owner = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: ready.rev, by: 'human', patch: { requirements: [{ id: 'FR1', text: 'The owner rewrote the requirement text.' }] } })
+    assert.equal(owner.ok, true, JSON.stringify(owner))
+    const reopened = await read(cwd)
+    assert.equal(reopened.status, 'draft')
+    assert.equal(reopened.pendingImpacts.length, 1)
+    assert.equal(reopened.pendingImpacts[0].by, 'human')
+    const bytes = await readFile(path)
+    const blocked = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: reopened.rev, by: 'agent', patch: { status: 'ready' }, resolveImpacts: 'all' })
+    assert.equal(blocked.ok, false, 'an agent resolved an owner-authored change')
+    assert.equal(blocked.code, 'owner_confirm_required')
+    assert.match(String(blocked.message), /owner/)
+    assert.deepEqual(await readFile(path), bytes, 'the refused write changed the record bytes')
+    assert.equal((await read(cwd)).rev, reopened.rev, 'the refused write moved the revision')
+    // The owner confirms from the panel: the same resolution is accepted with human origin.
+    const confirmed = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: reopened.rev, by: 'human', patch: { status: 'ready' }, resolveImpacts: 'all' })
+    assert.equal(confirmed.ok, true, JSON.stringify(confirmed))
+    const after = await read(cwd)
+    assert.equal(after.status, 'ready')
+    assert.equal(after.pendingImpacts.length, 0)
+    assert.equal(after.updatedBy, 'human')
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
 test('an explicit task removal is still refused, and dropping a requirement does not delete it', async () => {
   const cwd = await workspace()
   try {
@@ -224,6 +402,24 @@ test('an explicit task removal is still refused, and dropping a requirement does
     const after = await read(cwd)
     assert.deepEqual(after.requirements.map((entry) => entry.id), ['FR1', 'FR2'], 'an unnamed requirement was deleted')
     assert.deepEqual(after.trace.find((entry) => entry.requirementId === 'FR1').tasks.map((task) => task.taskId), ['TASK-1'])
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
+test('an agent draft proposal is accepted beside a ready record and stays a draft', async () => {
+  const cwd = await workspace()
+  try {
+    const current = await read(cwd)
+    const proposal = { id: 'FR-PROPOSED', kind: 'FR', text: 'The agent proposes a new requirement.', acceptance: ['AC-1: the draft is visible'], capability: 'The owner can review the proposal.', draft: true, source: { kind: 'proposal', by: 'agent', quote: 'agent proposal text' } }
+    const made = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: current.rev, by: 'agent', patch: { requirements: [proposal] } })
+    assert.equal(made.ok, true, JSON.stringify(made))
+    const after = await read(cwd)
+    assert.equal(after.status, 'ready')
+    const stored = after.requirements.find((row) => row.id === 'FR-PROPOSED')
+    assert.equal(stored?.draft, true, 'the proposal is stored as a draft, not confirmed')
+    assert.equal(stored?.source?.kind, 'proposal')
+    assert.equal(after.requirements.find((row) => row.id === 'FR1')?.text, current.requirements.find((row) => row.id === 'FR1')?.text, 'the owner requirement stayed unchanged')
   } finally {
     await rm(cwd, { recursive: true, force: true })
   }

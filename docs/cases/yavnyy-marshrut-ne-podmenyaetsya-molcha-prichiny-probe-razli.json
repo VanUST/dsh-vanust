@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "id": "yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli",
+  "title": "Явный маршрут не подменяется молча, причины probe различимы",
+  "requirement": "R-H54 (REQ-110, ARCH-H-23): явно заданный маршрут не заменяется другим без ведома владельца; таймаут probe назван отдельно от отказа авторизации; владелец видит результат probe и причину, по которой маршрут не выбран.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h13-reliability/r54-explicit-route.mjs",
+  "runCommand": "node docs/cases/h13-reliability/r54-explicit-route.mjs",
+  "human": {
+    "what": "Явный маршрут с провальным probe отклоняется с причиной, timeout и авторизация названы по-разному",
+    "why": "Владелец видит, почему маршрут не выбран, и не получает молчаливую подмену",
+    "status": "успешный на текущих исходниках, провальный на 0b06be32",
+    "fromYou": "маршрут падал в другую модель без моего ведома"
+  },
+  "steps": [
+    "node docs/cases/h13-reliability/r54-explicit-route.mjs: delegationRoute с явным маршрутом openai/gpt-test и фейковым llm.stream.",
+    "Успешный probe: явный маршрут возвращается без изменений с source orchestrator.",
+    "Отказ авторизации probe (401 unauthorized): ожидается отказ route_unavailable с error.probe.reason=auth и сообщением про authorization failure без подмены на deepseek.",
+    "Зависший probe (timeoutMs 40 и withProbe): probeModelRoute возвращает reason=timeout и timeoutMs, withProbe отказывает route_unavailable с timeout after ... ms, отличным от auth, и error.probe.reason=timeout."
+  ],
+  "expected": "Неуспешный probe явного маршрута даёт отказ route_unavailable и не возвращает подменный маршрут; timeout и auth — разные названные причины; отказ несёт результат probe (ok:false, reason, error) и причину в тексте. Метрика passed >= 1.",
+  "tags": [
+    "acceptance",
+    "R-H54",
+    "H13",
+    "orchestrator"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+    }
+  ],
+  "linkedTaskId": "task-mxxb1rh0-1s3rwm",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H54",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+  "purpose": "acceptance",
+  "testHash": "c8764d50bd059b5d250c75e3d2a3d318d4094658903655c520d9848adc864f19",
+  "failsWhen": "Явный маршрут после провала probe молча заменяется на маршрут по умолчанию, таймаут и отказ авторизации имеют одну причину, или владелец не видит результат probe и причину отказа.",
+  "trigger": "delegate_task с явными provider/model, чей probe отвечает 401 unauthorized или зависает до таймаута; вызов публичных delegationRoute/probeModelRoute/withProbe с фейковым llm.",
+  "oracle": "Критерии R-H54 AC-1..AC-3 в docs/analysis/harness-evolution.json (REQ-110) и ARCH-H-23: явный маршрут без молчаливой подмены; раздельные причины timeout/auth; видимый результат probe.",
+  "realism": "Сценарий владельца: явный openai-codex/gpt-6.3-astra падал в deepseek-flash при формально доступном провайдере. Драйвер подаёт реальный отказ 401 и зависший поток через публичный интерфейс probe и маршрута.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-21T15:05:00.000Z",
+  "checks": [
+    {
+      "name": "драйвер прошёл критерии R-H54",
+      "metric": "passed",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "self-break",
+  "revision": 8,
+  "createdAt": "2026-12-21T15:07:01.634Z",
+  "updatedAt": "2026-12-21T15:26:59.972Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-21T15:07:33.556Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-21T15:07:54.825Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-21T15:08:18.783Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Красный case_run runId mxxesghk-voxdm-1 (exit 1) на /tmp/h13-red (0b06be32); зелёный runId mxxesszy-ys1r6-1 exit 0."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-21T15:09:16.431Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-21T15:09:38.867Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-21T15:16:06.030Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторное наблюдение зелёного на текущих исходниках; кейс сохраняет измеренную проверку (red wrong-product mxxeunvc-tws41-1 в /tmp/h13-red, green mxxev19g-die5t-1)."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-21T15:26:59.972Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h13-reliability/r54-explicit-route.mjs",
+      "output": "{\"ok\":true,\"case\":\"R-H54\",\"auth\":\"auth\",\"timeout\":\"timeout\",\"explicitRefused\":true}",
+      "exitCode": 0,
+      "at": "2026-12-21T15:26:59.968Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxxesghk-voxdm-1",
+      "at": "2026-12-21T15:07:33.551Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxb1rh0-1s3rwm"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 118,
+      "commandSha256": "0c3f7162b2b3c6de3e18f0d0ff63c101dc99890aed243af50b8f7d9fe806eea8",
+      "testHash": "c8764d50bd059b5d250c75e3d2a3d318d4094658903655c520d9848adc864f19",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxesghk-voxdm-1/stdout.log",
+      "stderr": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxesghk-voxdm-1/stderr.log",
+      "summary": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxesghk-voxdm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H54",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxesszy-ys1r6-1",
+      "at": "2026-12-21T15:07:54.819Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxb1rh0-1s3rwm"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 5167,
+      "commandSha256": "0c3f7162b2b3c6de3e18f0d0ff63c101dc99890aed243af50b8f7d9fe806eea8",
+      "testHash": "c8764d50bd059b5d250c75e3d2a3d318d4094658903655c520d9848adc864f19",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxesszy-ys1r6-1/stdout.log",
+      "stderr": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxesszy-ys1r6-1/stderr.log",
+      "summary": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxesszy-ys1r6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H54",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxeunvc-tws41-1",
+      "at": "2026-12-21T15:09:16.423Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxb1rh0-1s3rwm"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 112,
+      "commandSha256": "0c3f7162b2b3c6de3e18f0d0ff63c101dc99890aed243af50b8f7d9fe806eea8",
+      "testHash": "c8764d50bd059b5d250c75e3d2a3d318d4094658903655c520d9848adc864f19",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxeunvc-tws41-1/stdout.log",
+      "stderr": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxeunvc-tws41-1/stderr.log",
+      "summary": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxeunvc-tws41-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H54",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxev19g-die5t-1",
+      "at": "2026-12-21T15:09:38.862Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxb1rh0-1s3rwm"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 5193,
+      "commandSha256": "0c3f7162b2b3c6de3e18f0d0ff63c101dc99890aed243af50b8f7d9fe806eea8",
+      "testHash": "c8764d50bd059b5d250c75e3d2a3d318d4094658903655c520d9848adc864f19",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxev19g-die5t-1/stdout.log",
+      "stderr": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxev19g-die5t-1/stderr.log",
+      "summary": "docs/cases/runs/yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli/mxxev19g-die5t-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H54",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-21T15:09:16.431Z",
+    "runId": "mxxeunvc-tws41-1",
+    "exitCode": 1,
+    "control": "self-break",
+    "command": "node docs/cases/h13-reliability/r54-explicit-route.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h13-red",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "1af9bf0ead6ea9c994590302c203e8015c9d0f0acfd20ad5c01ee0393a4e6cbc",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+      "taskId": "task-mxxb1rh0-1s3rwm"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-21T15:09:38.867Z",
+    "command": "node docs/cases/h13-reliability/r54-explicit-route.mjs",
+    "exitCode": 0,
+    "runId": "mxxev19g-die5t-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+      "taskId": "task-mxxb1rh0-1s3rwm"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H54",
+      "taskId": "task-mxxb1rh0-1s3rwm",
+      "caseId": "yavnyy-marshrut-ne-podmenyaetsya-molcha-prichiny-probe-razli",
+      "runId": "mxxev19g-die5t-1",
+      "passed": true,
+      "checked": "Драйвер r54-explicit-route.mjs измеряет AC-1..AC-3 R-H54: явный маршрут не подменяется молча, timeout и auth названы раздельно, результат probe виден в отказе; зелёный run mxxev19g-die5t-1, красный wrong-product mxxeunvc-tws41-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:26:59.969Z",
+      "source": "case_verify"
+    }
+  ]
+}

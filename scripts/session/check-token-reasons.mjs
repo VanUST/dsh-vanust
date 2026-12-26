@@ -32,9 +32,9 @@
  *     invent them and prices them as the report does (at the peak rate).
  */
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -242,15 +242,20 @@ try {
     //    The copy keeps the real script's directory shape and takes the shared rate card with it,
     //    so its relative import resolves and the only difference is the collapsed bucket.
     const BUCKET_LINE = 'const fresh = Object.fromEntries(FRESH_REASONS.map((reason) => [reason, emptyBucket()]))'
-    const source = readFileSync(ANALYSE, 'utf8')
-    if (!source.includes(BUCKET_LINE)) {
-      check(false, `the negative control can be built: the bucket line is present in ${ANALYSE}`)
+    const sessionLib = join(HERE, '..', 'lib', 'session')
+    const LIB_MODULES = readdirSync(sessionLib).filter((name) => name.endsWith('.mjs')).map((name) => join(sessionLib, name))
+    const ownerPath = [ANALYSE, ...LIB_MODULES].find((path) => readFileSync(path, 'utf8').includes(BUCKET_LINE))
+    if (!ownerPath) {
+      check(false, `the negative control can be built: the bucket line is present in ${ANALYSE} or its library modules`)
     } else {
       mkdirSync(join(dir, 'scripts', 'session'), { recursive: true })
       mkdirSync(join(dir, 'scripts', 'usage'), { recursive: true })
       copyFileSync(join(HERE, '..', 'usage', 'price-grid.mjs'), join(dir, 'scripts', 'usage', 'price-grid.mjs'))
+      cpSync(sessionLib, join(dir, 'scripts', 'lib', 'session'), { recursive: true })
       const collapsedPath = join(dir, 'scripts', 'session', 'analyse-collapsed.mjs')
-      writeFileSync(collapsedPath, source.replace(BUCKET_LINE, 'const sharedBucket = emptyBucket()\nconst fresh = Object.fromEntries(FRESH_REASONS.map((reason) => [reason, sharedBucket]))'))
+      const collapsedLine = 'const sharedBucket = emptyBucket()\nconst fresh = Object.fromEntries(FRESH_REASONS.map((reason) => [reason, sharedBucket]))'
+      writeFileSync(collapsedPath, readFileSync(ANALYSE, 'utf8').replace(BUCKET_LINE, collapsedLine))
+      if (ownerPath !== ANALYSE) writeFileSync(join(dir, 'scripts', 'lib', 'session', basename(ownerPath)), readFileSync(ownerPath, 'utf8').replace(BUCKET_LINE, collapsedLine))
       const collapsed = analyse(collapsedPath, corpusPath, join(dir, 'analysis-collapsed.json'))
       const collapsedTokens = Object.values(collapsed.report?.cost?.freshInput?.byReason ?? {}).map((bucket) => bucket.tokens)
       // The claim from step B, applied to the collapsed report: it must reject all four causes.

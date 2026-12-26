@@ -12,10 +12,10 @@ Production path: plugins/designmap/src/pages.mjs, elements.mjs, outline.mjs, tid
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { emptyScene, readPage, writePage, listPages } from '../src/pages.mjs'
+import { copyDocuments, emptyScene, readPage, renderOverview, writePage, listPages } from '../src/pages.mjs'
 import { buildEdge, buildNode, labelOf } from '../src/elements.mjs'
 import { readOutline } from '../src/outline.mjs'
 import { tidyElements } from '../src/tidy.mjs'
@@ -79,6 +79,32 @@ test('a page is one scene file; an empty page reads as an empty outline', () => 
   assert.deepEqual(scene.elements, [])
   assert.equal(readOutline(scene, 'empty').outline, 'page: empty — 0 node(s), 0 edge(s)')
   assert.deepEqual(listPages(dir).map((row) => row.page), ['empty'])
+})
+
+test('document handoff copies allowed files with volume and skips secrets and records', () => {
+  const root = scratch()
+  mkdirSync(join(root, 'docs', 'analysis'), { recursive: true })
+  writeFileSync(join(root, 'docs', 'GUIDE.md'), '# Guide\nAPI_KEY: sk-secret-value\n')
+  writeFileSync(join(root, 'docs', '.env'), 'TOKEN=hidden\n')
+  writeFileSync(join(root, 'docs', 'analysis', 'record.json'), '{}')
+  const report = copyDocuments({ workspace: root })
+  assert.equal(report.ok, true)
+  assert.equal(report.copied.some((row) => row.path === 'docs/GUIDE.md'), true)
+  assert.equal(report.copied[0].bytes, report.totalBytes)
+  assert.ok(report.copied[0].redactedLines >= 1, 'secret-looking line is redacted')
+  assert.equal(report.skipped.some((row) => row.path === 'docs/.env' && row.reason === 'secret_path'), true)
+  assert.equal(report.skipped.some((row) => row.path === 'docs/analysis/record.json' && row.reason === 'record_not_document'), true)
+  assert.equal(readFileSync(join(root, report.destination, 'docs', 'GUIDE.md'), 'utf8').includes('sk-secret-value'), false)
+})
+
+test('overview is isolated static HTML and has the same readable text fallback', () => {
+  const view = renderOverview({ title: 'Overview', sections: [{ heading: 'Rule', body: '<script>alert(1)</script> https://example.test' }] })
+  assert.match(view.html, /Content-Security-Policy/)
+  assert.match(view.html, /default-src 'none'/)
+  assert.equal(view.html.includes('<script'), false, 'no script element is emitted')
+  assert.equal(view.html.includes('https://example.test'), true, 'text is escaped but the source string stays visible as text')
+  assert.match(view.text, /Overview|Rule/)
+  assert.match(view.text, /<script>alert\(1\)<\/script>/)
 })
 
 test('map_edit builds every element from ops and refuses only unknown page and node', () => {

@@ -5,12 +5,12 @@
  *   The case library owns this source; the analysis and project-state packages carry byte-equal
  *   copies (scripts/run-fingerprint-copies.mjs), because a package must not import its neighbour
  *   at run time and two hand-written copies drift.
- *
- * INPUTS / OUTPUTS
- *   runFingerprint(run) -> { kind: 'build', hash } | { kind: 'tree', hash, testHash, surfaceFiles }
- *     | null. null means the run recorded no usable measurement: an incomplete surface list is
- *     UNKNOWN, never a partial tree hash and never the case-level fallback.
- *   runFingerprintHash(run) -> the 64-hex hash or null.
+ * INPUTS
+ *   run — a case run carrying an optional saved build or testHash and surfaceFiles.
+ * OUTPUTS
+ *   runFingerprint(run) -> { kind: 'build', hash } | { kind: 'tree', hash, testHash, surfaceFiles } | null; runFingerprintHash(run) -> 64-hex hash or null.
+ * KEYWORDS
+ *   run fingerprint, measured build, tree hash, surface files, complete set
  *
  * THE RULE
  *   A saved build wins. Otherwise the run must carry a testHash and a non-empty surfaceFiles
@@ -18,8 +18,8 @@
  *   sha256(JSON.stringify({ testHash, surfaceFiles: sorted by path })). Sorting is by path with
  *   localeCompare, the same canonical order the analysis record already uses.
  *
- * KEYWORDS
- *   run fingerprint, measured build, tree hash, surface files, complete set
+ * ACCEPTS: R-CHAIN
+ * PROOF: node scripts/chain-proof.mjs
  */
 
 import { createHash } from 'node:crypto'

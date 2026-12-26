@@ -1,0 +1,1044 @@
+{
+  "schemaVersion": 1,
+  "kind": "h01-baseline-measurement",
+  "label": "repeat",
+  "capturedAt": "2026-12-16T14:39:34.575Z",
+  "taskId": "task-mxq74937-725mb1",
+  "requirementIds": [
+    "R-H01",
+    "R-H21"
+  ],
+  "method": {
+    "id": "h01-baseline-v1",
+    "driver": "docs/cases/h01-baseline/driver.mjs",
+    "driverSha256": "b2d580a551ec543ac8f92e731ca5698ccfdd7ea82eaa63d10e372c5ad65c5e35",
+    "command": "node docs/cases/h01-baseline/driver.mjs --label <label> --out <file> --long-session <id> --self-session <id> --short-session <id>",
+    "volume": "workspace dsh-kit on this machine; deployment http://127.0.0.1:3080; the measured list is fixed: the current task chat (long), one existing short chat (session-41301f86-f9b4-4a80-a240-753be15d0cf1), the tasks whose state/task row reached done on the run date, the workspace ledger counts and the recorded owner sessions; the background count of all workspace sessions is observed separately and is not part of the measured list",
+    "coldDefinition": "a fresh browser context (empty HTTP cache and cookies) navigates the token login URL printed by the running server",
+    "repeatDefinition": "the same browser context reloads the application at http://127.0.0.1:3080/ (warm cache, authenticated)",
+    "shortChatDefinition": "opening an existing short chat (session-41301f86-f9b4-4a80-a240-753be15d0cf1) through its session row or the session search; no chat and no turn is created by the driver",
+    "longChatDefinition": "opening the root chat of the current task (session-b86acbce-592a-4804-b898-5c21eb0e1b33) through the session search; history, first text, input readiness and the project-state panel are timed",
+    "timingSource": "in-page performance.now() and PerformanceObserver (paint, largest-contentful-paint, longtask, layout-shift) read by Playwright; navigation/resource timing from performance.getEntriesByType",
+    "parallelRule": {
+      "wallClockOnly": true,
+      "stagesSummed": false,
+      "note": "Full time is the wall-clock interval from the same start; parallel stages share that interval and are never added into a total."
+    },
+    "missingRule": "A stage that was not observed is null and named in missing with a reason; never zero. Chat completeness means the rendered node count covers the stored message-node count (rendered >= stored).",
+    "comparison": "The repeat run uses the same driver version, same command, same volume and same environment. Every comparable metric is compared by absolute and relative delta; timing deltas are descriptive and have no pass threshold.",
+    "afterMethod": "After an optimisation, run this driver with --label after and --out <file> in the same environment and volume; it writes a comparison against baseline-2026-12-16.json with the same comparable metrics. Compare the same stage metrics one by one, keep null for unobserved stages, and do not compare across build versions or environments."
+  },
+  "environment": {
+    "host": "PC104227",
+    "platform": "linux",
+    "release": "5.15.0-208-generic",
+    "cpus": 40,
+    "totalMemMB": 64201,
+    "node": "v24.20.0",
+    "date": "2026-12-16T14:39:35.001Z",
+    "dshHome": "/home/iustimov/.npm/dsh",
+    "gitHead": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "gitDirtyFiles": 52,
+    "viewport": "1440x900",
+    "locale": "browser default",
+    "concurrency": "shared live deployment; other sessions and processes may run during the measurement",
+    "deployment": {
+      "port": 3080,
+      "pid": 2385502,
+      "startedAt": "2026-12-16T12:22:29.650Z",
+      "cmdline": "/home/iustimov/.npm/node/bin/node /home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/lib/bin.js web",
+      "dshVersion": "0.2.2-rc.5",
+      "dshPackage": "/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/package.json",
+      "profileSha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747",
+      "profilePath": "/home/iustimov/.npm/dsh/profiles/web/cordis.patch.yml",
+      "repoProfileSha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747",
+      "profileMatchesRepo": true,
+      "pluginCount": 29,
+      "pluginsSha256": "e2fdf4dc30ac3783b75cdd33b442afd12c9b758449370993e577087cc80d6550",
+      "plugins": {
+        "@cc/dsh-analysis": "0.1.95",
+        "@cc/dsh-codex-signin": "0.1.3",
+        "@cc/dsh-delegation-brief": "0.1.18",
+        "@cc/dsh-designmap": "1.0.17",
+        "@cc/dsh-flash-guard": "0.1.5",
+        "@cc/dsh-godot-mcp": "0.1.13",
+        "@cc/dsh-host-kit": "0.1.8",
+        "@cc/dsh-image-window": "0.1.4",
+        "@cc/dsh-notify": "1.1.8",
+        "@cc/dsh-orchestrator": "0.1.153",
+        "@cc/dsh-outline": "0.1.13",
+        "@cc/dsh-papers": "0.1.12",
+        "@cc/dsh-presentation": "0.2.8",
+        "@cc/dsh-project-rules": "0.1.11",
+        "@cc/dsh-project-state": "0.1.76",
+        "@cc/dsh-project-state-panel": "0.1.151",
+        "@cc/dsh-proof-guard": "0.1.18",
+        "@cc/dsh-read-once": "0.1.3",
+        "@cc/dsh-research-first": "0.1.6",
+        "@cc/dsh-role-model": "0.1.18",
+        "@cc/dsh-rtk": "0.1.16",
+        "@cc/dsh-run-code-projection": "0.1.5",
+        "@cc/dsh-skills": "0.1.20",
+        "@cc/dsh-state-feed": "0.1.40",
+        "@cc/dsh-tail-pruner": "0.1.5",
+        "@cc/dsh-taskboard": "0.1.156",
+        "@cc/dsh-test-cases": "0.1.93",
+        "@cc/dsh-tool-families": "0.1.20",
+        "@cc/dsh-work-modes": "0.1.12"
+      },
+      "webUrlFile": "/home/iustimov/.npm/dsh/web-url.txt",
+      "webUrlMtime": "2026-12-16T12:22:46.274Z",
+      "loginUrlPresent": true,
+      "url": "http://127.0.0.1:3080/",
+      "projectRoot": null
+    },
+    "browser": "158.0.8127.18"
+  },
+  "deployment": {
+    "port": 3080,
+    "pid": 2385502,
+    "startedAt": "2026-12-16T12:22:29.650Z",
+    "cmdline": "/home/iustimov/.npm/node/bin/node /home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/lib/bin.js web",
+    "dshVersion": "0.2.2-rc.5",
+    "dshPackage": "/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/package.json",
+    "profileSha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747",
+    "profilePath": "/home/iustimov/.npm/dsh/profiles/web/cordis.patch.yml",
+    "repoProfileSha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747",
+    "profileMatchesRepo": true,
+    "pluginCount": 29,
+    "pluginsSha256": "e2fdf4dc30ac3783b75cdd33b442afd12c9b758449370993e577087cc80d6550",
+    "plugins": {
+      "@cc/dsh-analysis": "0.1.95",
+      "@cc/dsh-codex-signin": "0.1.3",
+      "@cc/dsh-delegation-brief": "0.1.18",
+      "@cc/dsh-designmap": "1.0.17",
+      "@cc/dsh-flash-guard": "0.1.5",
+      "@cc/dsh-godot-mcp": "0.1.13",
+      "@cc/dsh-host-kit": "0.1.8",
+      "@cc/dsh-image-window": "0.1.4",
+      "@cc/dsh-notify": "1.1.8",
+      "@cc/dsh-orchestrator": "0.1.153",
+      "@cc/dsh-outline": "0.1.13",
+      "@cc/dsh-papers": "0.1.12",
+      "@cc/dsh-presentation": "0.2.8",
+      "@cc/dsh-project-rules": "0.1.11",
+      "@cc/dsh-project-state": "0.1.76",
+      "@cc/dsh-project-state-panel": "0.1.151",
+      "@cc/dsh-proof-guard": "0.1.18",
+      "@cc/dsh-read-once": "0.1.3",
+      "@cc/dsh-research-first": "0.1.6",
+      "@cc/dsh-role-model": "0.1.18",
+      "@cc/dsh-rtk": "0.1.16",
+      "@cc/dsh-run-code-projection": "0.1.5",
+      "@cc/dsh-skills": "0.1.20",
+      "@cc/dsh-state-feed": "0.1.40",
+      "@cc/dsh-tail-pruner": "0.1.5",
+      "@cc/dsh-taskboard": "0.1.156",
+      "@cc/dsh-test-cases": "0.1.93",
+      "@cc/dsh-tool-families": "0.1.20",
+      "@cc/dsh-work-modes": "0.1.12"
+    },
+    "webUrlFile": "/home/iustimov/.npm/dsh/web-url.txt",
+    "webUrlMtime": "2026-12-16T12:22:46.274Z",
+    "loginUrlPresent": true,
+    "url": "http://127.0.0.1:3080/",
+    "projectRoot": null
+  },
+  "volume": {
+    "workspace": "/home/iustimov/dsh-kit",
+    "reqRecords": 71,
+    "taskRecords": 447,
+    "testRecords": 57,
+    "analysisRecords": 2,
+    "caseRecords": 57,
+    "stateBytes": 10616827,
+    "sessionsInWorkspace": 141,
+    "longSessionId": "session-b86acbce-592a-4804-b898-5c21eb0e1b33",
+    "shortSessionId": "session-41301f86-f9b4-4a80-a240-753be15d0cf1",
+    "measuredSessions": {
+      "long": "session-b86acbce-592a-4804-b898-5c21eb0e1b33",
+      "short": "session-41301f86-f9b4-4a80-a240-753be15d0cf1"
+    },
+    "measuredTaskIds": [
+      "TASK-116",
+      "TASK-131",
+      "TASK-144",
+      "TASK-441",
+      "TASK-442",
+      "TASK-443",
+      "TASK-444",
+      "TASK-446"
+    ],
+    "sessionsInWorkspaceNote": "observed background count; the application itself creates an empty default session on a cold browser load, so this count is not part of the measured list and is not compared",
+    "ledgerNote": "workspace file counts and the background session count are observed at run time and are not the measured list; the measured list is measuredSessions, measuredTaskIds and the sessions in workflow.sessions"
+  },
+  "launches": {
+    "cold": {
+      "stages": {
+        "first_visible_text_ms": 196.60000002384186,
+        "list_ready_ms": 2488.5,
+        "composer_ready_ms": 2488.699999988079
+      },
+      "rendering": {
+        "fcp_ms": 204,
+        "lcp_ms": 1852,
+        "layout_shift": 0.009603998330198689,
+        "long_tasks": 5,
+        "long_tasks_total_ms": 1726,
+        "long_tasks_max_ms": 1070
+      },
+      "navigation": {
+        "ttfb_ms": 7.199999988079071,
+        "domContentLoaded_ms": 169,
+        "load_ms": 1617.699999988079,
+        "transferSize": 7778,
+        "encodedBodySize": 7478
+      },
+      "network": {
+        "requests": 54,
+        "api_requests": 40,
+        "failed": 0,
+        "http_or_page_errors": 0,
+        "resources": {
+          "count": 51,
+          "transfer": 4379795,
+          "encoded": 4364495,
+          "byType": {
+            "link": {
+              "count": 4,
+              "transfer": 3622006,
+              "encoded": 3620806
+            },
+            "script": {
+              "count": 2,
+              "transfer": 378899,
+              "encoded": 378299
+            },
+            "other": {
+              "count": 1,
+              "transfer": 210544,
+              "encoded": 210244
+            },
+            "fetch": {
+              "count": 44,
+              "transfer": 168346,
+              "encoded": 155146
+            }
+          }
+        },
+        "requestPaths": {
+          "/?<query>": 1,
+          "/": 1,
+          "/plugins/?<query>": 3,
+          "/assets/index-Ciz7DZxv.js": 1,
+          "/assets/vendor-BUMdD3V7.js": 1,
+          "/assets/vendor-DV2921Zo.css": 1,
+          "/assets/index-CSAdOBx6.css": 1,
+          "/api/settings/describe": 2,
+          "/dsh-market/update-notifications": 1,
+          "/dsh-market/entry-visibility": 1,
+          "/dsh-market/sidebar-entry": 1,
+          "/api/dynamicCordisRunner/syncInspectManifest": 2,
+          "/api/dynamicCordisRunner/inventory": 2,
+          "/api/relay/read-receipt": 2,
+          "/sidebar/api/settings.get": 1,
+          "/api/session/modelCatalog": 5,
+          "/open-in-app/apps": 1,
+          "/api/credentials/describe": 5,
+          "/api/web/listProviders": 3,
+          "/plugins/events": 1,
+          "/api/relay/status": 2,
+          "/api/agentPresets/list": 4,
+          "/api/session/list": 1,
+          "/api/permissionPresets/catalog": 1,
+          "/api/session/create": 1,
+          "/api/llm/listProviders": 1,
+          "/api/llm/listConfigurableProviders": 1,
+          "/api/schedule/catalog": 1,
+          "/sidebar/api/session.phase": 2,
+          "/api/commands/list": 1,
+          "/api/skills/list": 1,
+          "/api/relay/desktop-read": 1,
+          "/api/dsh-context/facts": 1
+        }
+      },
+      "console_errors": 0
+    },
+    "repeat": {
+      "stages": {
+        "first_visible_text_ms": 138.5999999642372,
+        "list_ready_ms": 1518.0999999642372,
+        "composer_ready_ms": 1632.3999999761581
+      },
+      "rendering": {
+        "fcp_ms": 148,
+        "lcp_ms": 1064,
+        "layout_shift": 0.017766655062451776,
+        "long_tasks": 3,
+        "long_tasks_total_ms": 807,
+        "long_tasks_max_ms": 618
+      },
+      "navigation": {
+        "ttfb_ms": 5.099999964237213,
+        "domContentLoaded_ms": 137.19999998807907,
+        "load_ms": 947.6999999880791,
+        "transferSize": 7778,
+        "encodedBodySize": 7478
+      },
+      "network": {
+        "requests": 54,
+        "api_requests": 41,
+        "failed": 1,
+        "http_or_page_errors": 0,
+        "resources": {
+          "count": 52,
+          "transfer": 171458,
+          "encoded": 4366107,
+          "byType": {
+            "link": {
+              "count": 4,
+              "transfer": 600,
+              "encoded": 3620806
+            },
+            "script": {
+              "count": 2,
+              "transfer": 300,
+              "encoded": 378299
+            },
+            "other": {
+              "count": 1,
+              "transfer": 300,
+              "encoded": 210244
+            },
+            "fetch": {
+              "count": 45,
+              "transfer": 170258,
+              "encoded": 156758
+            }
+          }
+        },
+        "requestPaths": {
+          "/": 1,
+          "/plugins/?<query>": 3,
+          "/assets/index-Ciz7DZxv.js": 1,
+          "/assets/vendor-BUMdD3V7.js": 1,
+          "/assets/vendor-DV2921Zo.css": 1,
+          "/assets/index-CSAdOBx6.css": 1,
+          "/api/settings/describe": 2,
+          "/dsh-market/update-notifications": 1,
+          "/dsh-market/entry-visibility": 1,
+          "/dsh-market/sidebar-entry": 1,
+          "/api/dynamicCordisRunner/syncInspectManifest": 2,
+          "/api/dynamicCordisRunner/inventory": 2,
+          "/api/relay/read-receipt": 2,
+          "/sidebar/api/settings.get": 1,
+          "/api/session/modelCatalog": 5,
+          "/open-in-app/apps": 1,
+          "/api/credentials/describe": 5,
+          "/api/web/listProviders": 3,
+          "/plugins/events": 1,
+          "/api/relay/status": 2,
+          "/api/agentPresets/list": 4,
+          "/api/session/list": 1,
+          "/api/permissionPresets/catalog": 1,
+          "/api/session/projections": 1,
+          "/api/schedule/catalog": 1,
+          "/api/llm/listProviders": 1,
+          "/api/llm/listConfigurableProviders": 1,
+          "/api/session/create": 1,
+          "/sidebar/api/session.phase": 3,
+          "/api/commands/list": 1,
+          "/api/skills/list": 1,
+          "/api/dsh-context/facts": 1,
+          "/api/relay/desktop-read": 1
+        }
+      },
+      "console_errors": 0
+    }
+  },
+  "chats": {
+    "long": {
+      "sessionId": "session-b86acbce-592a-4804-b898-5c21eb0e1b33",
+      "stored": {
+        "title": "Реализация инициативы harness-evolution с H01",
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 57,
+          "toolCalls": 97
+        },
+        "requests": 57,
+        "tokens": {
+          "billed": 170279,
+          "cached": 8227456,
+          "prompt": 8397735,
+          "output": 68104,
+          "reasoning": 0
+        },
+        "stepCount": 57,
+        "stepMedianMs": 6207,
+        "firstRecordAt": "2026-12-16T13:56:23.590Z",
+        "lastRecordAt": "2026-12-16T14:39:30.799Z",
+        "wallMs": 2587209
+      },
+      "expectedUiNodes": 196,
+      "ui": {
+        "history_ms": 1012.8000000119209,
+        "first_text_ms": 1299.800000011921,
+        "input_ready_ms": 1313,
+        "nodes_rendered": 196,
+        "turns_rendered": 197,
+        "completeness": true,
+        "storedStable": true
+      },
+      "network": {
+        "requests": 14,
+        "api_requests": 13,
+        "failed": 0,
+        "http_or_page_errors": 0
+      },
+      "panel": {
+        "kind": "project-state-panel",
+        "ready_ms": 351.5
+      },
+      "snapshotStable": true
+    },
+    "short": {
+      "sessionId": "session-41301f86-f9b4-4a80-a240-753be15d0cf1",
+      "stored": {
+        "title": "Однословный ответ ок",
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 1,
+          "toolCalls": 0
+        },
+        "requests": 1,
+        "tokens": {
+          "billed": 6498,
+          "cached": 30720,
+          "prompt": 37218,
+          "output": 20,
+          "reasoning": 0
+        },
+        "firstRecordAt": "2026-12-16T14:24:48.389Z",
+        "lastRecordAt": "2026-12-16T14:25:16.263Z"
+      },
+      "expectedUiNodes": 8,
+      "ui": {
+        "history_ms": 288.30000001192093,
+        "first_text_ms": 297.19999998807907,
+        "input_ready_ms": 304.19999998807907,
+        "nodes_rendered": 10,
+        "turns_rendered": 11,
+        "completeness": true,
+        "storedStable": true
+      },
+      "network": {
+        "requests": 11,
+        "api_requests": 11,
+        "failed": 0,
+        "http_or_page_errors": 0,
+        "requestPaths": {
+          "/api/session/search": 1,
+          "/api/schedule/catalog": 1,
+          "/api/agentPresets/list": 1,
+          "/api/workspaceFiles/read": 1,
+          "/sidebar/api/session.phase": 1,
+          "/api/relay/client-half": 1,
+          "/api/commands/list": 1,
+          "/api/skills/list": 1,
+          "/api/relay/read-receipt": 1,
+          "/api/relay/desktop-read": 1,
+          "/api/dsh-context/facts": 1
+        }
+      }
+    }
+  },
+  "workflow": {
+    "volume": "the three tasks closed today (status done) in state/task and their recorded owner sessions, plus the current task sessions",
+    "completedTasks": [
+      {
+        "id": "TASK-116",
+        "title": "One plan: merge five documents, delete the rest",
+        "status": "done",
+        "stagesMs": {
+          "open_to_active": 3486,
+          "active_to_review": 348220,
+          "review_to_done": 11159,
+          "created_to_done": 362867
+        },
+        "acceptedAt": "2026-12-14T08:03:48.481Z",
+        "sessionIds": []
+      },
+      {
+        "id": "TASK-131",
+        "title": "Fix task_wait: wake on any board change, not only the named task (R-WAIT)",
+        "status": "done",
+        "stagesMs": {
+          "open_to_active": 642,
+          "active_to_review": 86022,
+          "review_to_done": 1434257,
+          "created_to_done": 1520923
+        },
+        "acceptedAt": "2026-12-14T09:38:09.521Z",
+        "sessionIds": []
+      },
+      {
+        "id": "TASK-144",
+        "title": "Extraction row A: taskboard and project-state to 500 lines per file",
+        "status": "done",
+        "stagesMs": {
+          "open_to_active": 3838,
+          "active_to_review": 74565,
+          "review_to_done": 766285,
+          "created_to_done": 844698
+        },
+        "acceptedAt": "2026-12-14T10:21:35.057Z",
+        "sessionIds": [
+          "a0e50417-0ce1-44d2-86bf-d50222c95b2c"
+        ]
+      },
+      {
+        "id": "TASK-441",
+        "title": "Сверить пожелания из TODO с текущим устройством харнесса",
+        "status": "done",
+        "stagesMs": {
+          "open_to_active": 231,
+          "active_to_review": 263183,
+          "review_to_done": 4878869,
+          "created_to_done": 5142285
+        },
+        "acceptedAt": "2026-12-16T13:51:53.709Z",
+        "sessionIds": []
+      },
+      {
+        "id": "TASK-442",
+        "title": "Оформить полный ответ архитектора в Markdown для разбора без потери блоков",
+        "status": "done",
+        "stagesMs": {
+          "open_to_active": 179,
+          "active_to_review": 787990,
+          "review_to_done": 2206440,
+          "created_to_done": 2994611
+        },
+        "acceptedAt": "2026-12-16T13:51:48.969Z",
+        "sessionIds": [
+          "02c65ffd-8a19-4745-bdf6-8a8185b8e704"
+        ]
+      },
+      {
+        "id": "TASK-443",
+        "title": "Проверить способ запуска harness-evolution с владельцем из нового чата",
+        "status": "done",
+        "stagesMs": {
+          "open_to_active": 233,
+          "active_to_review": 241034,
+          "review_to_done": 676913,
+          "created_to_done": 918182
+        },
+        "acceptedAt": "2026-12-16T13:51:54.582Z",
+        "sessionIds": [
+          "1ca6f947-060e-4ee5-a3ea-a92f420ff366"
+        ]
+      },
+      {
+        "id": "TASK-444",
+        "title": "Проверить приём пунктов из ответа архитектора без сохранения",
+        "status": "done",
+        "stagesMs": {
+          "open_to_active": 313,
+          "active_to_review": 172195,
+          "review_to_done": 1565451,
+          "created_to_done": 1737961
+        },
+        "acceptedAt": "2026-12-16T14:20:18.991Z",
+        "sessionIds": [
+          "a45fc016-bbf7-476d-b2a0-8f1bbbccf6d6"
+        ]
+      },
+      {
+        "id": "TASK-446",
+        "title": "H01 — решение архитектора о приёмке замеров и холодном старте",
+        "status": "done",
+        "stagesMs": {
+          "open_to_active": 210,
+          "active_to_review": 137557,
+          "review_to_done": 13936,
+          "created_to_done": 151704
+        },
+        "acceptedAt": "2026-12-16T14:35:19.971Z",
+        "sessionIds": [
+          "288ab808-b2bb-4e0d-9ffb-37abf4adf210"
+        ]
+      }
+    ],
+    "sessions": [
+      {
+        "sessionId": "a0e50417-0ce1-44d2-86bf-d50222c95b2c",
+        "title": "You are the persistent BACKEND",
+        "requests": 278,
+        "tokens": {
+          "billed": 896628,
+          "cached": 60173824,
+          "prompt": 61070452,
+          "output": 222317,
+          "reasoning": 0
+        },
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 278,
+          "toolCalls": 267
+        },
+        "stepCount": 278,
+        "stepMedianMs": 3755,
+        "firstRecordAt": "2026-12-14T08:51:32.971Z",
+        "lastRecordAt": "2026-12-14T10:08:46.586Z",
+        "wallMs": 4633615,
+        "buildCommands": 81
+      },
+      {
+        "sessionId": "02c65ffd-8a19-4745-bdf6-8a8185b8e704",
+        "title": "You are the persistent DOCS",
+        "requests": 125,
+        "tokens": {
+          "billed": 101842,
+          "cached": 13561472,
+          "prompt": 13663314,
+          "output": 147795,
+          "reasoning": 0
+        },
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 125,
+          "toolCalls": 124
+        },
+        "stepCount": 125,
+        "stepMedianMs": 2773,
+        "firstRecordAt": "2026-12-16T13:01:47.409Z",
+        "lastRecordAt": "2026-12-16T13:14:59.986Z",
+        "wallMs": 792577,
+        "buildCommands": 0
+      },
+      {
+        "sessionId": "1ca6f947-060e-4ee5-a3ea-a92f420ff366",
+        "title": "You are the persistent CONTEXT",
+        "requests": 155,
+        "tokens": {
+          "billed": 160338,
+          "cached": 15063936,
+          "prompt": 15224274,
+          "output": 55726,
+          "reasoning": 0
+        },
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 155,
+          "toolCalls": 153
+        },
+        "stepCount": 155,
+        "stepMedianMs": 2405,
+        "firstRecordAt": "2026-12-16T12:26:04.556Z",
+        "lastRecordAt": "2026-12-16T13:40:33.675Z",
+        "wallMs": 4469119,
+        "buildCommands": 0
+      },
+      {
+        "sessionId": "a45fc016-bbf7-476d-b2a0-8f1bbbccf6d6",
+        "title": "You are the persistent TESTER",
+        "requests": 31,
+        "tokens": {
+          "billed": 60644,
+          "cached": 2050176,
+          "prompt": 2110820,
+          "output": 28962,
+          "reasoning": 0
+        },
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 31,
+          "toolCalls": 41
+        },
+        "stepCount": 31,
+        "stepMedianMs": 4121,
+        "firstRecordAt": "2026-12-16T13:51:14.155Z",
+        "lastRecordAt": "2026-12-16T13:54:10.716Z",
+        "wallMs": 176561,
+        "buildCommands": 0
+      },
+      {
+        "sessionId": "288ab808-b2bb-4e0d-9ffb-37abf4adf210",
+        "title": "You are the persistent ARCHITECT",
+        "requests": 10,
+        "tokens": {
+          "billed": 36201,
+          "cached": 234033,
+          "prompt": 270234,
+          "output": 3009,
+          "reasoning": 0
+        },
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 10,
+          "toolCalls": 37
+        },
+        "stepCount": 10,
+        "stepMedianMs": 11363,
+        "firstRecordAt": "2026-12-16T14:32:20.077Z",
+        "lastRecordAt": "2026-12-16T14:35:03.388Z",
+        "wallMs": 163311,
+        "buildCommands": 0
+      },
+      {
+        "sessionId": "session-b86acbce-592a-4804-b898-5c21eb0e1b33",
+        "title": "Реализация инициативы harness-evolution с H01",
+        "requests": 57,
+        "tokens": {
+          "billed": 170279,
+          "cached": 8227456,
+          "prompt": 8397735,
+          "output": 68104,
+          "reasoning": 0
+        },
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 57,
+          "toolCalls": 97
+        },
+        "stepCount": 57,
+        "stepMedianMs": 6207,
+        "firstRecordAt": "2026-12-16T13:56:23.590Z",
+        "lastRecordAt": "2026-12-16T14:39:48.148Z",
+        "wallMs": 2604558,
+        "buildCommands": 0
+      },
+      {
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "title": "You are the persistent TESTER",
+        "requests": 108,
+        "tokens": {
+          "billed": 107815,
+          "cached": 16870016,
+          "prompt": 16977831,
+          "output": 134246,
+          "reasoning": 0
+        },
+        "messageCounts": {
+          "userMessages": 1,
+          "assistantMessages": 108,
+          "toolCalls": 142
+        },
+        "stepCount": 108,
+        "stepMedianMs": 6500,
+        "firstRecordAt": "2026-12-16T13:58:37.767Z",
+        "lastRecordAt": "2026-12-16T14:39:17.063Z",
+        "wallMs": 2439296,
+        "buildCommands": 0
+      }
+    ],
+    "duplicateBuilds": {
+      "measured": true,
+      "toolCallsScanned": 861,
+      "buildCommandOccurrences": 81,
+      "distinctBuildCommands": 28,
+      "duplicatedCommands": [
+        {
+          "commandSha256": "cb9a84684862485f7ff7c1c156a0803d4bb384c5e2dd93f905881b0637f1c086",
+          "occurrences": 12
+        },
+        {
+          "commandSha256": "e6bbf1bfcec1edbd612c390593995e221c463f7288ab5a5c50ac7dd2aba5a1fc",
+          "occurrences": 8
+        },
+        {
+          "commandSha256": "324b75d76de68471c1ce9039955e80ede251ffd880e57a97364da82c2f4dfbde",
+          "occurrences": 2
+        },
+        {
+          "commandSha256": "79a9c6e1a14acc1b0a3470e0b7fc1bfec4843ec8fa86f0e0024760d3fbd6c361",
+          "occurrences": 6
+        },
+        {
+          "commandSha256": "59bc3f2a2840b50145a14b94ac0dae8cea2f20e0813aca9e6635f23b173cb71c",
+          "occurrences": 4
+        },
+        {
+          "commandSha256": "ef733ac3d4d4e9d1d39019384e838884627a3a1f2f03af64110a7337873cc41e",
+          "occurrences": 3
+        },
+        {
+          "commandSha256": "089d3d9987f47d7f9c9a2119da63e59138220a793e329b0a22c4570214f3585c",
+          "occurrences": 5
+        },
+        {
+          "commandSha256": "33955d6326f79c61c631f6eb11cf52abded87c85485f7b674c53544ff4629510",
+          "occurrences": 2
+        },
+        {
+          "commandSha256": "1a417c780bf2370919e3077f13fa0dd98e21a1619c2599f6aad3e9a2adefb45d",
+          "occurrences": 2
+        },
+        {
+          "commandSha256": "e523f92e1b82b7480c49d2db41f71d2284a659a3f0974ce9ccafcaafb23d4f30",
+          "occurrences": 4
+        },
+        {
+          "commandSha256": "7617ef58a53ba1a049cf9468627a30b61175090c08091d02603f3e5597d4e6f5",
+          "occurrences": 7
+        },
+        {
+          "commandSha256": "785eae1a0585c9c62f79e624e5c0917716bd950bc72cc225700b79df863f5b4c",
+          "occurrences": 3
+        },
+        {
+          "commandSha256": "4a1814899e8495042013d4d2c3eb43c0c83dc3708e3b8e2157c6d719aa2b1d85",
+          "occurrences": 3
+        },
+        {
+          "commandSha256": "cd4ab186d9ef8b27318fe1abdace4c22158363b4a3ebfe98f7fbccab5d504aa8",
+          "occurrences": 4
+        },
+        {
+          "commandSha256": "845c444c2e9293ebd1cf77b5850bdae08d30345073ef89e102bf3e98d2b74287",
+          "occurrences": 3
+        }
+      ],
+      "duplicateExtraOccurrences": 53,
+      "note": "Build and verification command matches inside recorded tool calls of the scanned sessions; command text is stored as a hash only."
+    }
+  },
+  "savings": {
+    "isMeasurement": false,
+    "formula": "(N - 1) * preparationMs",
+    "preparationMs": 1313,
+    "exampleN": 3,
+    "potentialMs": 2626,
+    "note": "Potential saving for N compatible checks that share one preparation; named separately and never reported as a measured result."
+  },
+  "comparison": {
+    "baselineFile": "docs/cases/h01-baseline/baseline-2026-12-16.json",
+    "baselineLabel": "baseline",
+    "baselineCapturedAt": "2026-12-16T14:39:17.264Z",
+    "sameMethod": true,
+    "sameDriver": true,
+    "environmentSame": true,
+    "metrics": {
+      "launches.cold.stages.first_visible_text_ms": {
+        "baseline": 200.5,
+        "repeat": 196.60000002384186,
+        "delta": -3.9,
+        "deltaPct": -1.9
+      },
+      "launches.cold.stages.list_ready_ms": {
+        "baseline": 2398,
+        "repeat": 2488.5,
+        "delta": 90.5,
+        "deltaPct": 3.8
+      },
+      "launches.cold.stages.composer_ready_ms": {
+        "baseline": 2398.099999964237,
+        "repeat": 2488.699999988079,
+        "delta": 90.6,
+        "deltaPct": 3.8
+      },
+      "launches.cold.navigation.ttfb_ms": {
+        "baseline": 6.799999952316284,
+        "repeat": 7.199999988079071,
+        "delta": 0.4,
+        "deltaPct": 5.9
+      },
+      "launches.cold.navigation.domContentLoaded_ms": {
+        "baseline": 164,
+        "repeat": 169,
+        "delta": 5,
+        "deltaPct": 3
+      },
+      "launches.cold.navigation.load_ms": {
+        "baseline": 1549.5,
+        "repeat": 1617.699999988079,
+        "delta": 68.2,
+        "deltaPct": 4.4
+      },
+      "launches.cold.rendering.fcp_ms": {
+        "baseline": 208,
+        "repeat": 204,
+        "delta": -4,
+        "deltaPct": -1.9
+      },
+      "launches.cold.rendering.lcp_ms": {
+        "baseline": 1772,
+        "repeat": 1852,
+        "delta": 80,
+        "deltaPct": 4.5
+      },
+      "launches.cold.rendering.long_tasks_total_ms": {
+        "baseline": 1613,
+        "repeat": 1726,
+        "delta": 113,
+        "deltaPct": 7
+      },
+      "launches.cold.network.requests": {
+        "baseline": 54,
+        "repeat": 54,
+        "delta": 0,
+        "deltaPct": 0
+      },
+      "launches.cold.network.api_requests": {
+        "baseline": 40,
+        "repeat": 40,
+        "delta": 0,
+        "deltaPct": 0
+      },
+      "launches.cold.network.resources.transfer": {
+        "baseline": 4379755,
+        "repeat": 4379795,
+        "delta": 40,
+        "deltaPct": 0
+      },
+      "launches.repeat.stages.first_visible_text_ms": {
+        "baseline": 121.29999995231628,
+        "repeat": 138.5999999642372,
+        "delta": 17.3,
+        "deltaPct": 14.3
+      },
+      "launches.repeat.stages.list_ready_ms": {
+        "baseline": 1408.8999999761581,
+        "repeat": 1518.0999999642372,
+        "delta": 109.2,
+        "deltaPct": 7.8
+      },
+      "launches.repeat.stages.composer_ready_ms": {
+        "baseline": 1521.5,
+        "repeat": 1632.3999999761581,
+        "delta": 110.9,
+        "deltaPct": 7.3
+      },
+      "launches.repeat.navigation.ttfb_ms": {
+        "baseline": 4.299999952316284,
+        "repeat": 5.099999964237213,
+        "delta": 0.8,
+        "deltaPct": 18.6
+      },
+      "launches.repeat.navigation.domContentLoaded_ms": {
+        "baseline": 120.19999998807907,
+        "repeat": 137.19999998807907,
+        "delta": 17,
+        "deltaPct": 14.1
+      },
+      "launches.repeat.navigation.load_ms": {
+        "baseline": 817.5,
+        "repeat": 947.6999999880791,
+        "delta": 130.2,
+        "deltaPct": 15.9
+      },
+      "launches.repeat.rendering.fcp_ms": {
+        "baseline": 132,
+        "repeat": 148,
+        "delta": 16,
+        "deltaPct": 12.1
+      },
+      "launches.repeat.rendering.lcp_ms": {
+        "baseline": 920,
+        "repeat": 1064,
+        "delta": 144,
+        "deltaPct": 15.7
+      },
+      "launches.repeat.rendering.long_tasks_total_ms": {
+        "baseline": 740,
+        "repeat": 807,
+        "delta": 67,
+        "deltaPct": 9.1
+      },
+      "launches.repeat.network.requests": {
+        "baseline": 54,
+        "repeat": 54,
+        "delta": 0,
+        "deltaPct": 0
+      },
+      "launches.repeat.network.api_requests": {
+        "baseline": 41,
+        "repeat": 41,
+        "delta": 0,
+        "deltaPct": 0
+      },
+      "launches.repeat.network.resources.transfer": {
+        "baseline": 171490,
+        "repeat": 171458,
+        "delta": -32,
+        "deltaPct": 0
+      },
+      "chats.short.ui.history_ms": {
+        "baseline": 315.39999997615814,
+        "repeat": 288.30000001192093,
+        "delta": -27.1,
+        "deltaPct": -8.6
+      },
+      "chats.short.ui.first_text_ms": {
+        "baseline": 326.30000001192093,
+        "repeat": 297.19999998807907,
+        "delta": -29.1,
+        "deltaPct": -8.9
+      },
+      "chats.short.ui.input_ready_ms": {
+        "baseline": 336,
+        "repeat": 304.19999998807907,
+        "delta": -31.8,
+        "deltaPct": -9.5
+      },
+      "chats.short.stored.requests": {
+        "baseline": 1,
+        "repeat": 1,
+        "delta": 0,
+        "deltaPct": 0
+      },
+      "chats.short.stored.tokens.billed": {
+        "baseline": 6498,
+        "repeat": 6498,
+        "delta": 0,
+        "deltaPct": 0
+      },
+      "chats.long.ui.history_ms": {
+        "baseline": 1020.3000000119209,
+        "repeat": 1012.8000000119209,
+        "delta": -7.5,
+        "deltaPct": -0.7
+      },
+      "chats.long.ui.first_text_ms": {
+        "baseline": 1259.6000000238419,
+        "repeat": 1299.800000011921,
+        "delta": 40.2,
+        "deltaPct": 3.2
+      },
+      "chats.long.ui.input_ready_ms": {
+        "baseline": 1287.699999988079,
+        "repeat": 1313,
+        "delta": 25.3,
+        "deltaPct": 2
+      },
+      "chats.long.panel.ready_ms": {
+        "baseline": 363.39999997615814,
+        "repeat": 351.5,
+        "delta": -11.9,
+        "deltaPct": -3.3
+      },
+      "chats.long.stored.requests": {
+        "baseline": 57,
+        "repeat": 57,
+        "delta": 0,
+        "deltaPct": 0
+      },
+      "chats.long.stored.tokens.billed": {
+        "baseline": 170279,
+        "repeat": 170279,
+        "delta": 0,
+        "deltaPct": 0
+      }
+    },
+    "note": "Descriptive timing deltas of the same method; no threshold. Missing values are skipped, never zero."
+  },
+  "missing": {},
+  "limitations": [
+    "The running harness process was not restarted, so process cold start was not measured; the cold figure is a fresh browser context against the running deployment.",
+    "Timings were taken on the shared live deployment; concurrent sessions and processes can add noise and were not isolated.",
+    "A chat answer is not a task acceptance; the accepted-result measure comes from the tasks closed today in the state ledger, not from the chat turns.",
+    "No optimisation was applied; these are baseline numbers only."
+  ]
+}

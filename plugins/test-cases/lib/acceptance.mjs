@@ -1,6 +1,4 @@
 /**
- * PURPOSE
- *   The one rule that says whether an automated case stands as acceptance evidence for a task,
  *   and what provenance backs it either way. It lives outside the tool module so the host
  *   `case_gate`, the taskboard's close gate and the CLI (`plugins/test-cases/bin/cases.mjs`) all
  *   read the same rule: three copies of it is how a gate starts disagreeing with itself.
@@ -21,7 +19,9 @@
  *   acceptanceOf(record, { workspace, dir, implementerPreset, knownPresets, hash }) -> the
  *   evidence: { id, status, purpose, authorPreset, runBy, source, at, runId, testHashOk, drift,
  *   reasons, blocked }. `reasons` is empty exactly when the case is acceptable, and the FIRST
- *   reason is the most specific fact (see REASON_ORDER).
+ *   reason is the most specific fact (see REASON_ORDER). An absent implementerPreset is read from
+ *   the journal row state/task/<id>.md: a closed task that left the board still names its
+ *   implementer, and no row anywhere stays IMPLEMENTER_UNKNOWN.
  *
  *   A case is acceptable only when ALL of these hold:
  *     - it was not degraded, and it is automated;
@@ -41,6 +41,9 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { driftFor, testHashState } from './schema.mjs'
+import { CLOSED } from './store.mjs'
+import { runFingerprintHash } from './run-fingerprint.mjs'
+import { journalTaskPreset, text } from './acceptance-journal.mjs'
 
 /**
  * The presets that may author or run a case. A session without one is recorded as `agent`, and
@@ -54,6 +57,15 @@ export const KNOWN_PRESETS = ['orchestrator', 'backend', 'reviewer', 'critic', '
 /** The default purpose: a case written before purposes existed still guards a task. */
 export function purposeOf(value) {
   return value === 'implementation' ? 'implementation' : 'acceptance'
+}
+
+/**
+ * A retired case: superseded or deprecated. It stays in the library and keeps its requirement,
+ * but it owes no answer to a task and is not evidence for one - the same retirement the store
+ * writes (`CLOSED`), read here so the gate and the writer cannot disagree about what closed means.
+ */
+function isClosed(record) {
+  return record !== null && typeof record === 'object' && CLOSED.has(record.status)
 }
 
 /**
@@ -71,16 +83,6 @@ export function isAcceptanceCase(record) {
 }
 
 /** A non-empty string, or null. */
-function text(value) {
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
-}
-
-/**
- * Why an acceptance case is refused, in the order it is reported.
- *
- * The FIRST reason is the specific fact; a generic "not verified" is last, because a closer who
- * reads "its status is not verified" about a case whose surface moved learns nothing.
- */
 export const REASON_ORDER = [
   'DEGRADED',
   'RUN_ARTIFACT_MISSING',
@@ -185,7 +187,12 @@ export function acceptanceOf(record, options = {}) {
   const workspace = text(options.workspace) ?? process.cwd()
   const dir = text(options.dir) ?? join(workspace, 'docs', 'cases')
   const hashOptions = typeof options.hash === 'function' ? { hash: options.hash } : {}
-  const implementerPreset = text(options?.implementerPreset)
+  const ownTask = typeof record.linkedTaskId === 'string' && record.linkedTaskId !== '' ? record.linkedTaskId : null
+  const expectedTaskId = text(options?.taskId) ?? ownTask
+  // THE BOARD ROW FIRST, THE JOURNAL ROW SECOND. A caller that names the preset wins; otherwise a
+  // task that left the board still names its implementer in state/task/<id>.md. No row anywhere is
+  // still IMPLEMENTER_UNKNOWN (fail closed).
+  const implementerPreset = text(options?.implementerPreset) ?? journalTaskPreset(workspace, expectedTaskId)
   const known = new Set((Array.isArray(options?.knownPresets) ? options.knownPresets : KNOWN_PRESETS).map((value) => String(value)))
   const lastVerified = record.lastVerified !== null && typeof record.lastVerified === 'object' ? record.lastVerified : null
   const runBy = lastVerified?.runBy !== null && typeof lastVerified?.runBy === 'object' ? lastVerified.runBy : null
@@ -194,8 +201,6 @@ export function acceptanceOf(record, options = {}) {
   const hashes = testHashState(record, workspace, hashOptions)
   const drift = driftFor(record, workspace, hashOptions)
   const claimedRunner = lastVerified !== null && lastVerified.source === 'runner'
-  const ownTask = typeof record.linkedTaskId === 'string' && record.linkedTaskId !== '' ? record.linkedTaskId : null
-  const expectedTaskId = text(options?.taskId) ?? ownTask
   const artifact = claimedRunner ? artifactMismatch(record, dir, lastVerified, expectedTaskId) : null
   const surfaceCount = Array.isArray(record.surfaceFiles) ? record.surfaceFiles.filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.path === 'string' && entry.path !== '').length : 0
   const found = new Set()
@@ -206,6 +211,9 @@ export function acceptanceOf(record, options = {}) {
   if (artifact?.code === 'RUN_MISMATCH' && options.caseAuthorOnly !== true) found.add('RUN_MISMATCH')
   if (hashes.recorded !== null && !hashes.ok) found.add('TEST_CHANGED')
   if (record.status === 'stale' || drift.status === 'stale') found.add('STALE')
+  // An open environment mark means an affected measurement was not reverified yet; a green run
+  // that covered something else must not make the version acceptable.
+  if (record.needsReverification !== undefined && record.needsReverification !== null) found.add('STALE')
   // FR6: THE RED THAT COUNTS. A negative-control red proves the CHECK can fail; only a failure
   // against another version proves the check is about THIS product. The driver self-check alone is
   // not acceptance evidence.
@@ -217,12 +225,24 @@ export function acceptanceOf(record, options = {}) {
     const greenRunId = text(lastVerified?.runId)
     const greenRun = greenRunId === null ? undefined : (Array.isArray(record.runs) ? record.runs : []).find((entry) => entry !== null && typeof entry === 'object' && entry.runId === greenRunId)
     const greenHead = text(greenRun?.head)
+    // E2: THE WRONG-PRODUCT QUESTION IS ABOUT THE TWO TREES, NOT ABOUT TWO COMMITS. An uncommitted
+    // fix in the workspace is still a different product from the tree the red ran in, and HEAD
+    // said "same version" because nothing was committed. Compare the measured fingerprints (the
+    // test file and the surface files each run hashed in its own tree); fall back to HEAD only
+    // for a record written before the fingerprint field existed.
+    const redRunEntry = text(red?.runId) === null || !Array.isArray(record.runs)
+      ? undefined
+      : record.runs.find((entry) => entry !== null && typeof entry === 'object' && entry.runId === text(red?.runId))
+    const redFingerprint = text(red?.fingerprint) ?? runFingerprintHash(redRunEntry)
+    const greenFingerprint = runFingerprintHash(greenRun)
+    const differentTrees = redFingerprint !== null && greenFingerprint !== null
+      ? redFingerprint !== greenFingerprint
+      : (redHead !== null && (greenHead === null || greenHead !== redHead))
     const redIsReal = red !== null
       && red.source === 'wrong-product'
       && redTree !== null
       && resolve(redTree) !== resolve(workspace)
-      && redHead !== null
-      && (greenHead === null || greenHead !== redHead)
+      && differentTrees
     if (!redIsReal) found.add('NOT_WRONG_PRODUCT_RED')
   }
   // FR5: the claim itself. A case that does not say what it catches, through which input, with
@@ -291,6 +311,8 @@ export function acceptanceOf(record, options = {}) {
  * @returns `{ok, independent, code, reasons, caseId, runId, taskId, implementerPreset, runBy}`;
  *   `independent: true` only when the case is acceptable AND it verified this exact run.
  */
+export { requirementVerdictOf } from './requirement-verdict.mjs'
+
 export function runVerdictOf(cwd, options = {}) {
   const workspace = text(options.workspace) ?? text(cwd) ?? process.cwd()
   const library = text(options.dir) === null ? join(workspace, 'docs', 'cases') : resolve(workspace, options.dir)
@@ -337,28 +359,37 @@ export function runVerdictOf(cwd, options = {}) {
  * The verdict for a task or a case, from the library rows.
  *
  * TWO WAYS TO KNOW WHICH CASES A TASK OWES, and the difference is deliberate:
- *   - `caseIds` (an ARRAY): the task row names its cases. Only those are judged. A named id that is
- *     not in the library is `CASE_MISSING` - deleting the file cannot close the task; an unreadable
- *     named file blocks THAT task alone; an id that is not an automated acceptance case cannot close
- *     it (`CASE_NOT_ACCEPTANCE`). An EMPTY array is a task that owes no case (L0/L1, or a task with
- *     no acceptance case at all), and that is a legitimate green.
+ *   - `caseIds` (an ARRAY): the task row names its cases, and every open acceptance case that NAMES
+ *     this task is added to them - the case record is the owner of the link, so a relink through
+ *     case_update is visible here without a second list (the row's own list is kept because it is
+ *     what makes a deleted case file `CASE_MISSING` instead of a task that owes nothing). A named
+ *     id that is not in the library is `CASE_MISSING`; an unreadable named file blocks THAT task
+ *     alone; an id that is not an automated acceptance case cannot close it (`CASE_NOT_ACCEPTANCE`).
+ *     An EMPTY array with no case naming the task is a task that owes no case, and that is a
+ *     legitimate green.
  *   - `caseIds` ABSENT (a row written before the link existed): fall back to the scan by
  *     `linkedTaskId`, where an unreadable file blocks every task question - its link is inside the
  *     file nobody can read. That fallback is why unrelated broken files can still block a legacy
  *     workspace, and why the row-level link is the fix.
+ *
+ * A RETIRED CASE (superseded or deprecated) is skipped in both: it keeps its requirement and its
+ * history, but it owes no answer to a task and is not evidence for one.
  */
 export function gateRows(rows, options = {}) {
   const workspace = text(options.workspace) ?? process.cwd()
   const dir = text(options.dir) ?? join(workspace, 'docs', 'cases')
   const taskId = text(options.taskId) ?? undefined
   const id = text(options.id) ?? undefined
-  const implementerPreset = text(options.implementerPreset)
-  const base = { workspace, dir, implementerPreset, knownPresets: options.knownPresets, caseAuthorOnly: options.caseAuthorOnly === true, ...(taskId === undefined ? {} : { taskId }), ...(options.requireRealismSignoff === true ? { requireRealismSignoff: true } : {}) }
   const rowsById = new Map()
   for (const row of rows) {
     const rowId = row.record === undefined ? row.id : row.record.id
     if (rowId !== undefined) rowsById.set(rowId, row)
   }
+  // A case-only question names its task inside the case record; that id is the journal fallback
+  // when the board no longer holds the row.
+  const askedTaskId = taskId ?? (id === undefined ? undefined : rowsById.get(id)?.record?.linkedTaskId)
+  const implementerPreset = text(options.implementerPreset) ?? journalTaskPreset(workspace, askedTaskId)
+  const base = { workspace, dir, implementerPreset, knownPresets: options.knownPresets, caseAuthorOnly: options.caseAuthorOnly === true, ...(taskId === undefined ? {} : { taskId }), ...(options.requireRealismSignoff === true ? { requireRealismSignoff: true } : {}) }
   const blockers = []
   const evidence = []
   const errors = []
@@ -379,7 +410,16 @@ export function gateRows(rows, options = {}) {
     ...(verdict.surfaceFiles === 0 ? { surfaceFiles: 0 } : {}),
   })
   if (Array.isArray(options.caseIds)) {
-    const wanted = [...new Set(options.caseIds.filter((value) => typeof value === 'string' && value.trim() !== '').map((value) => value.trim()))]
+    const named = [...new Set(options.caseIds.filter((value) => typeof value === 'string' && value.trim() !== '').map((value) => value.trim()))]
+    // THE REVERSE LINK IS READ FROM THE RECORDS (owner review F1). A case that names this task is
+    // owed by it whether or not the row was told: case_update writes the link into the case, and
+    // reading it back here keeps ONE owner for the fact instead of a second list to keep in step.
+    // Only open acceptance cases are added this way: a linked implementation case is not something
+    // the task owes, and a retired one owes nothing either.
+    const derived = taskId === undefined ? [] : rows
+      .filter((row) => row.record !== undefined && row.record !== null && text(row.record.linkedTaskId) === taskId && isAcceptanceCase(row.record) && !isClosed(row.record))
+      .map((row) => row.record.id)
+    const wanted = [...new Set([...named, ...derived])]
     for (const caseId of wanted) {
       const row = rowsById.get(caseId)
       if (row === undefined) {
@@ -391,6 +431,10 @@ export function gateRows(rows, options = {}) {
         continue
       }
       const record = row.record
+      // A RETIRED CASE OWES NOTHING (owner review F6). Deprecation and superseding are the library
+      // owner's retirement; a closed case is neither a blocker nor evidence for the task, so it is
+      // skipped here instead of being counted as a case that failed to verify.
+      if (isClosed(record)) continue
       // A CASE NAMED BY THIS TASK MUST BELONG TO THIS TASK. Otherwise any row could borrow another
       // row's measured case by adding its id: the evidence would be real and about the wrong work.
       if (taskId !== undefined) {
@@ -437,7 +481,7 @@ export function gateRows(rows, options = {}) {
     }
     const record = row.record
     if (taskId !== undefined && record.linkedTaskId !== taskId) continue
-    if (!isAcceptanceCase(record)) continue
+    if (!isAcceptanceCase(record) || isClosed(record)) continue
     const verdict = acceptanceOf(record, base)
     evidence.push(verdict)
     if (verdict.blocked) blockers.push(blockerOf(record, verdict))
@@ -447,6 +491,6 @@ export function gateRows(rows, options = {}) {
   if (id !== undefined && !asked) {
     blockers.push({ id, status: 'missing', reason: 'CASE_MISSING', reasons: ['CASE_MISSING'], linkedTaskId: taskId ?? null })
   }
-  return { ok: blockers.length === 0 && errors.length === 0, blockers, evidence, errors }
+  return { ok: blockers.length === 0 && errors.length === 0, blockers, evidence, errors, ...(implementerPreset === null ? {} : { implementerPreset }) }
 }
 

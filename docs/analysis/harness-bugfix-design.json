@@ -1,0 +1,1119 @@
+{
+  "schemaVersion": 1,
+  "id": "harness-bugfix-design",
+  "rev": 33,
+  "status": "ready",
+  "createdAt": "2026-12-23T13:12:59.860Z",
+  "updatedAt": "2026-12-24T11:15:57.803Z",
+  "updatedBy": "agent",
+  "title": "Исправления багов харнесса: проектирование",
+  "human": {
+    "what": "Разрешить архитектору заполнять план",
+    "why": "Harness блокирует подготовленные поля и решения",
+    "status": "Нужно исправить",
+    "fromYou": "разреши только роли архитектора делать это"
+  },
+  "requestedSolution": "Спроектировать минимальные исправления багов харнесса, не реализуя их; решения ARCH- записать в запись анализа.",
+  "businessOutcome": {
+    "problem": "Баги харнесса блокируют работу владельца: расходятся парсеры реестра, гейты доказательства противоречат, доска теряет работу, API расходится.",
+    "outcome": "Спроектированы минимальные исправления с сохранением контрактов; владелец решает, что реализовать, и согласует изменения DSH.",
+    "successMetrics": [
+      "Один парсер и один источник реестра",
+      "Доказательство не перетекает в чужое требование",
+      "Доска не теряет результат ребёнка"
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-NOW",
+        "name": "Работа с багами",
+        "actors": [
+          "владелец",
+          "оркестратор"
+        ],
+        "steps": [
+          "Владелец находит баг",
+          "Агент обходит вручную"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-FIX",
+        "name": "Проектирование и исправление",
+        "actors": [
+          "архитектор",
+          "оркестратор",
+          "специалист",
+          "тестировщик"
+        ],
+        "steps": [
+          "Архитектор проектирует",
+          "Владелец согласует",
+          "Специалист реализует",
+          "Тестировщик проверяет"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-BUG-1",
+      "kind": "FR",
+      "text": "Реестр документов читается одним парсером из одного источника.",
+      "acceptance": [
+        "AC-1: proof-guard и проекция читают docs/INDEX.md одним парсером, обратные кавычки сняты.",
+        "AC-2: Зарегистрированный документ пишет его пресет-владелец; запись анализа идёт через сервис, не write/edit."
+      ],
+      "status": "proven",
+      "capability": "Владелец видит один реестр документов без расхождения парсеров и без второго источника правды.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "2) убрать двойные источники правды",
+        "quoteHash": "8f87b415be5d964986ecbb14685f746fc6bea36849013aa8c4385b486228fa69",
+        "capturedAt": "2026-12-23T13:58:51.431Z"
+      },
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "f65182534d9591326dfa8dabf867e63402f2ce631ef42d5e32841aea8a6f3916"
+      },
+      "provenAt": "2026-12-23T13:53:10.866Z",
+      "criteriaHash": "64455738f162f7967c306f1f3b91da75a5a3b683f28ef88f9e39cbb8af37596a",
+      "version": 1
+    },
+    {
+      "id": "R-BUG-2",
+      "kind": "FR",
+      "text": "Запись анализа валидна, а fingerprint стабилен при сервисных записях.",
+      "acceptance": [
+        "AC-1: Запись файла проходит валидацию; превышение лимита поля не остаётся молча.",
+        "AC-2: Сервисная запись исполнительного состояния не меняет семантический fingerprint; делегирование не получает ложный analysis_stale."
+      ],
+      "status": "proven",
+      "capability": "Владелец правит запись анализа сервисом, а не руками; fingerprint не漂移 от сервисных записей.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "1) разрешаю",
+        "quoteHash": "35ef09c8a634dfaa6ec99af5cc19adf5eb7aa97aa61d129711d819fe3ba3611f",
+        "capturedAt": "2026-12-23T13:58:51.431Z"
+      },
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "759d653ba0a3f59bf3e714e4251b0ea8a9c5c3b3f569985342f3ed29b0cb1c80"
+      },
+      "provenAt": "2026-12-23T15:17:29.203Z",
+      "criteriaHash": "002dbc6c42d29e8717a8712538670f0d88affa31bf1a539a36da92b8a69d23ed",
+      "version": 1
+    },
+    {
+      "id": "R-BUG-3",
+      "kind": "FR",
+      "text": "Доказательство принадлежит своему требованию.",
+      "acceptance": [
+        "AC-1: Прогон покрывает только названное требование, не чужие позиционные AC-n.",
+        "AC-2: Класс задачи измеряется по её области, не всему дереву.",
+        "AC-3: Отложенное требование и проверочная задача закрываются без лишнего гейта; независимость не требует перепривязки с перемером."
+      ],
+      "status": "proven",
+      "capability": "Владелец видит доказательство своего требования без перетекания, завышенного класса и потерянных измерений.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "3) согласен",
+        "quoteHash": "a3d7cee21ddbd28c676d159b012cf7f24cc2c959a7bb04fe47e80b87b6584fa7",
+        "capturedAt": "2026-12-23T13:58:51.431Z"
+      },
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "43a25d35f18ba96cce786cacea12e140a5d1b8bfa02fac3e2e0119e152965dfc"
+      },
+      "provenAt": "2026-12-23T14:25:03.765Z",
+      "criteriaHash": "945f716246c0d056e7f88d60db7a1210f2c619ec22e0bc62387c81a288a39666",
+      "version": 1
+    },
+    {
+      "id": "R-BUG-4",
+      "kind": "FR",
+      "text": "Доска не теряет работу, а журнал сходится.",
+      "acceptance": [
+        "AC-1: Каждая запись доски журналируется; закрытие не получает TASK_JOURNAL_MISMATCH от незаписанного изменения.",
+        "AC-2: Исчезнувший исполнитель сохраняет результат до blocked; прерванный wait возвращает сохранённое состояние."
+      ],
+      "status": "proven",
+      "capability": "Владелец не теряет работу ребёнка при перезагрузке интерфейса и обрыве ожидания.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "4) +",
+        "quoteHash": "045b47678ad2b8f5fc383626ef5cd322898d96ce97507099ed256c0470a8305d",
+        "capturedAt": "2026-12-23T13:58:51.431Z"
+      },
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "939a095002f5d48e8ec2ae63a53f0c1322c3fee13dc0f5dfdba88b516e9c45fe"
+      },
+      "provenAt": "2026-12-23T14:31:25.347Z",
+      "criteriaHash": "f9c2a95164b48645d4a584e7ccae44294a542bf72fefd55f122a1ee319b1e21a",
+      "version": 1
+    },
+    {
+      "id": "R-BUG-5",
+      "kind": "FR",
+      "text": "API задач и кейсов согласован.",
+      "acceptance": [
+        "AC-1: task_batch принимает те же поля, что task_create; acceptance одной формы; attach по taskId не требует title.",
+        "AC-2: Измеренный wrong-product red не перезаписывается ручным наблюдением; общий драйвер перепроверяется массовой операцией; case_run работает из подкаталога."
+      ],
+      "status": "proven",
+      "capability": "Владелец вызывает API без расхождения схем и потери измерений.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "По вопросам консультируйся с архитектором - пусть он выберет лучшие решения для данных багов. Продолжай работу согласно тому что предложит архитектор",
+        "quoteHash": "17548fc332eb23cbdf253ebc0b1a32fc0fa21ed954773830a7fc6c2755835c02",
+        "capturedAt": "2026-12-23T13:58:51.431Z"
+      },
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "d6650b9732241abdaec9c8e1349bae6df8fa2101f2e249aa75fed93e6c763588"
+      },
+      "provenAt": "2026-12-23T14:10:53.110Z",
+      "criteriaHash": "47520542456942bc93d3f959dff1ffd601ebde5efc03c7f7f506aaa513fe4e16",
+      "version": 1
+    },
+    {
+      "id": "REQ-006",
+      "kind": "FR",
+      "text": "Агент-архитектор заполняет поля плана и записывает архитектурные решения в запись анализа; остальные роли эти поля не пишут.",
+      "acceptance": [
+        "Архитектор может записать семь полей плана (title, requestedSolution, businessOutcome, process, architecture, sizing) и решения.",
+        "Другие роли по-прежнему получают owner_only_field за эти поля.",
+        "Текст требований, основание и согласования остаются за владельцем."
+      ],
+      "status": "unverified",
+      "capability": "Архитектор переносит подготовленные владельцем поля плана, этапы, компоненты и решения в запись анализа, не обходя владельца для требований и согласований.",
+      "source": {
+        "by": "owner",
+        "quote": "разреши только роли архитектора делать это",
+        "kind": "proposal"
+      },
+      "draft": true,
+      "updatedAt": "2026-12-24T11:06:26.636Z",
+      "version": 1
+    }
+  ],
+  "architecture": {
+    "contractImpact": "breaking",
+    "components": [
+      {
+        "id": "C-PROOFGUARD",
+        "name": "proof-guard",
+        "responsibility": "Гейт записи документов",
+        "owner": "backend",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-STATE",
+        "name": "Ядро состояния",
+        "responsibility": "Реестр и проекции",
+        "owner": "backend",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ANALYSIS",
+        "name": "Запись анализа",
+        "responsibility": "Запись и fingerprint",
+        "owner": "backend",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-BOARD",
+        "name": "Доска задач",
+        "responsibility": "Задачи и журнал",
+        "owner": "backend",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-CASES",
+        "name": "Кейсы",
+        "responsibility": "Доказательство и вердикты",
+        "owner": "tester",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ORCH",
+        "name": "Оркестратор",
+        "responsibility": "Делегирование и класс",
+        "owner": "backend",
+        "owns": [],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [],
+  "contracts": [
+    {
+      "id": "CT-REGISTRY",
+      "name": "Реестр документов",
+      "between": [
+        "proof-guard",
+        "проекция состояния"
+      ],
+      "change": "breaking",
+      "register": "behaviour",
+      "description": "Один парсер parseRegistry и один источник docs/INDEX.md; docs/docs.json производный или убран."
+    },
+    {
+      "id": "CT-EVIDENCE",
+      "name": "Доказательство требования",
+      "between": [
+        "кейсы",
+        "запись анализа",
+        "доска"
+      ],
+      "change": "breaking",
+      "register": "behaviour",
+      "description": "Идентичность критерия requirementId#AC-n; атрибуция названному требованию; needs_run освобождает отложенные; класс по области задачи."
+    },
+    {
+      "id": "CT-BOARD",
+      "name": "Журнал и результат доски",
+      "between": [
+        "доска",
+        "журнал",
+        "runtime"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "Каждая запись журналируется; результат ребёнка сохранён до blocked; wait возвращает сохранённое состояние."
+    },
+    {
+      "id": "CT-API",
+      "name": "API задач и кейсов",
+      "between": [
+        "task_create",
+        "task_batch",
+        "delegate_task",
+        "case_verify"
+      ],
+      "change": "additive",
+      "register": "implementation",
+      "description": "Согласованные схемы и формы; измеренный red не перезаписывается; массовая перепроверка драйвера."
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "ARCH-BUG-1",
+      "decision": "Один парсер реестра: proof-guard использует parseRegistry из plugins/project-state/lib/docs-registry.mjs (снимает обратные кавычки, clean:26) вместо своего regex первой ячейки (policy.mjs:181-185). Один источник — docs/INDEX.md; предпочтение docs/docs.json (policy.mjs:161-163) убрать или сделать производным. Правило docs-only писателя сохранить (I-ONE-WRITER); записи анализа идут через analysis_upsert, не write/edit.",
+      "rationale": "Два парсера одного реестра расходятся (кавычки), а docs/docs.json — второй источник правды; один парсер и один источник убирают расхождение без нового правила.",
+      "alternatives": [
+        "Оставить два парсера — расходятся на кавычках, отклонено",
+        "docs/docs.json как второй источник — молчаливое расхождение с проекцией, отклонено",
+        "Исключение для оркестра на зарегистрированные документы — ломает одного писателя, отклонено"
+      ],
+      "requirementIds": [
+        "R-BUG-1"
+      ],
+      "forecast": "один парсер и один источник реестра",
+      "falsification": "proof-guard и проекция называют один путь зарегистрированным по-разному"
+    },
+    {
+      "id": "ARCH-BUG-2",
+      "decision": "analysis_upsert доступен пишущей роли (пресет); сервисные записи запечатывают fingerprint тем же normalizeRecord+fingerprintOf, что и чтение, а запись исполнительного состояния сохраняет семантический fingerprint; proof-guard запрещает write/edit на docs/analysis/*.json (запись принадлежит сервису), поэтому валидация выполняется всегда.",
+      "rationale": "Ручная правка обходит валидацию, а сервисные записи меняют fingerprint несогласованно с чтением; один владелец записи и один fingerprint убирают и то и другое.",
+      "alternatives": [
+        "Разрешить ручную правку JSON — обходит валидацию, отклонено",
+        "Пересчитывать fingerprint вручную по запросу — второй владелец, отклонено"
+      ],
+      "requirementIds": [
+        "R-BUG-2"
+      ],
+      "forecast": "запись анализа валидна, fingerprint стабилен",
+      "falsification": "сервисная запись оставляет fingerprint, который чтение считает ручной правкой"
+    },
+    {
+      "id": "ARCH-BUG-3",
+      "decision": "Идентичность критерия — requirementId#AC-n в покрытии и в допуске доказательства (admitCloseRuns), не голый AC-n; resultRuns атрибутируется названному требованию, не всем reqIds задачи; needs_run освобождает закрытые/отложенные требования; проверочная задача закрывается прогоном, не покрытием своих критериев; независимость — от задачи-реализатора (кейс линкуется к реализатору при записи), перепривязка сохраняет измеренный red; класс — по changed ∩ область задачи, не всему дереву.",
+      "rationale": "Позиционные AC-n текут в чужие требования, blanket-атрибуция требует 16 вердиктов, needs_run не знает об отложенных, а класс меряет чужие файлы; требование-областная идентичность и атрибуция убирают противоречие.",
+      "alternatives": [
+        "Голые позиционные AC-n — доказательство перетекает, отклонено",
+        "Атрибуция прогона всем reqIds — 16 вердиктов на кейс, отклонено",
+        "Класс по всему дереву — завышенный класс doc/ops, отклонено"
+      ],
+      "requirementIds": [
+        "R-BUG-3"
+      ],
+      "forecast": "прогон покрывает только своё требование",
+      "falsification": "прогон R017-2 засчитывается как покрытие R017-8"
+    },
+    {
+      "id": "ARCH-BUG-4",
+      "decision": "Каждая запись доски журналируется (TASK_JOURNAL_MISMATCH — от незаписанного изменения); reconcile сохраняет результат ребёнка до blocked (R-H53); прерванный task_wait возвращает последнее сохранённое состояние. Это предложенный H13 (ARCH-H-23), не новое правило.",
+      "rationale": "Незаписанное изменение строки и потеря результата ребёнка — уже названные дефекты H13; исправление в существующем механизме reconcile/child-wait.",
+      "alternatives": [
+        "blocked без сохранённого результата — потеря работы, отклонено",
+        "Отдельный журнал доски — второй учёт, отклонено"
+      ],
+      "requirementIds": [
+        "R-BUG-4"
+      ],
+      "forecast": "доска не теряет результат ребёнка",
+      "falsification": "перезагрузка интерфейса теряет работу TESTER"
+    },
+    {
+      "id": "ARCH-BUG-5",
+      "decision": "Схема task_batch совпадает с task_create (changeClass/verification/human); acceptance одной формы (строки); attach по taskId не требует title; политика называет доступные инструменты; case_verify не перезаписывает измеренный red ручным наблюдением; case_run разрешает корень рабочей области (workingDir); массовая перепроверка при смене общего драйвера. Таймаут run_code против task_wait timeoutSeconds — поведение DSH, отдельное решение владельца, DSH молча не менять.",
+      "rationale": "Расхождение схем и перезапись измеренного red — локальные дефекты API; выравнивание по одному владельцу правила. Таймаут run_code — шов DSH, не правится молча.",
+      "alternatives": [
+        "Разные схемы task_batch/task_create — расхождение, отклонено",
+        "Ручное наблюдение поверх измеренного red — теряет контроль, отклонено",
+        "Менять таймаут DSH молча — обход решения владельца, отклонено"
+      ],
+      "requirementIds": [
+        "R-BUG-5"
+      ],
+      "forecast": "API согласован, измеренный red сохранён",
+      "falsification": "case_verify перезаписывает wrong-product red ручным наблюдением"
+    },
+    {
+      "id": "ARCH-BUG-6",
+      "decision": "Таймаут ожидания без изменения DSH: политика оркестратора и описание task_wait предписывают вызывающему задать run_code timeoutMs, покрывающий wait (потолок 600000 мс); для более длинного ожидания — порционные wait с перепроверкой сохранённого состояния (child-wait, R-H53). DSH не меняется.",
+      "rationale": "run_code имеет собственный бюджет; task_wait timeoutSeconds — длина ожидания, не бюджет вызова.",
+      "alternatives": [
+        "Менять default run_code в DSH — не нужно, отклонено",
+        "Молча менять DSH — обход решения владельца, отклонено"
+      ],
+      "requirementIds": [
+        "R-BUG-5"
+      ],
+      "forecast": "ожидание 600 с не обрывается на 120 с",
+      "falsification": "task_wait timeoutSeconds 600 без timeoutMs обрывается"
+    },
+    {
+      "id": "ARCH-BUG-7",
+      "decision": "Запись объявляет контракты CT-REGISTRY/CT-EVIDENCE (breaking), CT-BOARD/CT-API (additive); contractImpact breaking. Реализация наследует контракты.",
+      "rationale": "Ломающая миграция requirementId#AC-n согласована владельцем; запись называет контракты для трассировки.",
+      "alternatives": [
+        "contractImpact none без контрактов — скрывает миграцию, отклонено"
+      ],
+      "requirementIds": [
+        "R-BUG-1",
+        "R-BUG-2",
+        "R-BUG-3",
+        "R-BUG-4",
+        "R-BUG-5"
+      ],
+      "forecast": "запись валидна, контракты названы",
+      "falsification": "missing_contract_impact остаётся"
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "Меняются контракты реестра, доказательства и доски"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R-BUG-1",
+      "processId": "P-FIX",
+      "componentId": "C-PROOFGUARD",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-my06r7lf-gtmyec",
+          "role": "BACKEND",
+          "at": "2026-12-23T13:46:33.921Z",
+          "evidence": [
+            {
+              "runId": "my070iel-l96gl-1",
+              "build": {
+                "kind": "tree",
+                "hash": "f65182534d9591326dfa8dabf867e63402f2ce631ef42d5e32841aea8a6f3916"
+              },
+              "finishedAt": "2026-12-23T13:53:10.866Z",
+              "exitCode": 0,
+              "caseId": "r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-my06vkee-o88dsi",
+          "role": "TESTER",
+          "at": "2026-12-23T13:49:29.426Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my08fcgt-5xrr4b",
+          "role": "DEVOPS",
+          "at": "2026-12-23T14:32:52.475Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my08q05m-7q2lne",
+          "role": "DEVOPS",
+          "at": "2026-12-23T14:41:10.240Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-BUG-2",
+      "processId": "P-FIX",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-my06r7lf-gtmyec",
+          "role": "BACKEND",
+          "at": "2026-12-23T13:46:33.921Z",
+          "evidence": [
+            {
+              "runId": "my0a0xf9-h0r1q-1",
+              "build": {
+                "kind": "tree",
+                "hash": "759d653ba0a3f59bf3e714e4251b0ea8a9c5c3b3f569985342f3ed29b0cb1c80"
+              },
+              "finishedAt": "2026-12-23T15:17:29.203Z",
+              "exitCode": 0,
+              "caseId": "r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-my06vkee-o88dsi",
+          "role": "TESTER",
+          "at": "2026-12-23T13:49:29.426Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my08fcgt-5xrr4b",
+          "role": "DEVOPS",
+          "at": "2026-12-23T14:32:52.475Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my08q05m-7q2lne",
+          "role": "DEVOPS",
+          "at": "2026-12-23T14:41:10.240Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my1gto11-p2r5ko",
+          "role": "TESTER",
+          "at": "2026-12-24T11:15:57.803Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-BUG-3",
+      "processId": "P-FIX",
+      "componentId": "C-CASES",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-my07oxfm-sn0bvh",
+          "role": "BACKEND",
+          "at": "2026-12-23T14:12:19.545Z",
+          "evidence": [
+            {
+              "runId": "my085i28-2lvg8-1",
+              "build": {
+                "kind": "tree",
+                "hash": "43a25d35f18ba96cce786cacea12e140a5d1b8bfa02fac3e2e0119e152965dfc"
+              },
+              "finishedAt": "2026-12-23T14:25:03.765Z",
+              "exitCode": 0,
+              "caseId": "r-bug-3-dokazatelstvo-prinadlezhit-svoemu-trebovaniyu-klass",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-my07vqbz-13ibbi",
+          "role": "TESTER",
+          "at": "2026-12-23T14:17:37.995Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my08fcgt-5xrr4b",
+          "role": "DEVOPS",
+          "at": "2026-12-23T14:32:52.475Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-BUG-4",
+      "processId": "P-FIX",
+      "componentId": "C-BOARD",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-my086w53-dhd3fd",
+          "role": "BACKEND",
+          "at": "2026-12-23T14:26:18.430Z",
+          "evidence": [
+            {
+              "runId": "my08dopi-y3zhh-1",
+              "build": {
+                "kind": "tree",
+                "hash": "939a095002f5d48e8ec2ae63a53f0c1322c3fee13dc0f5dfdba88b516e9c45fe"
+              },
+              "finishedAt": "2026-12-23T14:31:25.347Z",
+              "exitCode": 0,
+              "caseId": "r-bug-4-zhurnal-doski-skhoditsya-reconcile-sokhranyaet-rezul",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-my08btbr-a0g68a",
+          "role": "TESTER",
+          "at": "2026-12-23T14:30:08.213Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my08fcgt-5xrr4b",
+          "role": "DEVOPS",
+          "at": "2026-12-23T14:32:52.475Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-BUG-5",
+      "processId": "P-FIX",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-my07c9oq-ii862v",
+          "role": "BACKEND",
+          "at": "2026-12-23T14:02:28.793Z",
+          "evidence": [
+            {
+              "runId": "my07n9r4-1qxtz-1",
+              "build": {
+                "kind": "tree",
+                "hash": "d6650b9732241abdaec9c8e1349bae6df8fa2101f2e249aa75fed93e6c763588"
+              },
+              "finishedAt": "2026-12-23T14:10:53.110Z",
+              "exitCode": 0,
+              "caseId": "r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-my07jvm1-sanpzr",
+          "role": "TESTER",
+          "at": "2026-12-23T14:08:24.998Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my08fcgt-5xrr4b",
+          "role": "DEVOPS",
+          "at": "2026-12-23T14:32:52.475Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "REQ-006",
+      "processId": "P-NOW",
+      "componentId": "C-PROOFGUARD",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-my1gke2a-2oclij",
+          "role": "DEVOPS",
+          "at": "2026-12-24T11:08:37.028Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "27661dde3b316741816c4a5ff306cb9cb1b3e30612ce3c43340dcb99f708cf4b",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T13:12:59.860Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T13:43:34.442Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T13:45:39.768Z",
+      "editedBy": "human",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "",
+      "decisionChanges": [
+        {
+          "decisionId": "ARCH-BUG-6",
+          "before": null,
+          "after": {
+            "id": "ARCH-BUG-6",
+            "decision": "Таймаут ожидания без изменения DSH: политика оркестратора и описание task_wait предписывают вызывающему задать run_code timeoutMs, покрывающий wait (потолок 600000 мс); для более длинного ожидания — порционные wait с перепроверкой сохранённого состояния (child-wait, R-H53). DSH не меняется.",
+            "rationale": "run_code имеет собственный бюджет; task_wait timeoutSeconds — длина ожидания, не бюджет вызова.",
+            "alternatives": [
+              "Менять default run_code в DSH — не нужно, отклонено",
+              "Молча менять DSH — обход решения владельца, отклонено"
+            ],
+            "requirementIds": [
+              "R-BUG-5"
+            ],
+            "forecast": "ожидание 600 с не обрывается на 120 с",
+            "falsification": "task_wait timeoutSeconds 600 без timeoutMs обрывается"
+          },
+          "reason": ""
+        },
+        {
+          "decisionId": "ARCH-BUG-7",
+          "before": null,
+          "after": {
+            "id": "ARCH-BUG-7",
+            "decision": "Запись объявляет контракты CT-REGISTRY/CT-EVIDENCE (breaking), CT-BOARD/CT-API (additive); contractImpact breaking. Реализация наследует контракты.",
+            "rationale": "Ломающая миграция requirementId#AC-n согласована владельцем; запись называет контракты для трассировки.",
+            "alternatives": [
+              "contractImpact none без контрактов — скрывает миграцию, отклонено"
+            ],
+            "requirementIds": [
+              "R-BUG-1",
+              "R-BUG-2",
+              "R-BUG-3",
+              "R-BUG-4",
+              "R-BUG-5"
+            ],
+            "forecast": "запись валидна, контракты названы",
+            "falsification": "missing_contract_impact остаётся"
+          },
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T13:45:39.792Z",
+      "editedBy": "human",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T13:45:39.809Z",
+      "editedBy": "human",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T13:46:25.316Z",
+      "editedBy": "human",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T13:46:33.921Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my06r7lf-gtmyec -> R-BUG-1, R-BUG-2"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T13:49:29.426Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my06vkee-o88dsi -> R-BUG-1, R-BUG-2"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T13:58:51.434Z",
+      "editedBy": "human",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-23T13:59:00.198Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-BUG-1"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-23T13:59:16.188Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my06vkee-o88dsi -> R-BUG-1, R-BUG-2"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-23T14:02:28.793Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my07c9oq-ii862v -> R-BUG-5"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-23T14:08:24.998Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my07jvm1-sanpzr -> R-BUG-5"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-23T14:11:11.915Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-BUG-5"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-23T14:12:19.545Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my07oxfm-sn0bvh -> R-BUG-3"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-23T14:17:37.995Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my07vqbz-13ibbi -> R-BUG-3"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-23T14:20:12.995Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my07vqbz-13ibbi -> R-BUG-3"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-23T14:22:32.572Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my07oxfm-sn0bvh -> R-BUG-3"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-23T14:24:26.406Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my07vqbz-13ibbi -> R-BUG-3"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-23T14:25:26.142Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-BUG-3"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-23T14:26:18.430Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my086w53-dhd3fd -> R-BUG-4"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-23T14:30:08.213Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my08btbr-a0g68a -> R-BUG-4"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-23T14:31:47.319Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-BUG-4"
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-23T14:32:52.475Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my08fcgt-5xrr4b -> R-BUG-1, R-BUG-2, R-BUG-3, R-BUG-4, R-BUG-5"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-23T14:38:42.495Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my06r7lf-gtmyec -> R-BUG-1, R-BUG-2"
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-23T14:41:10.240Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my08q05m-7q2lne -> R-BUG-1, R-BUG-2"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-23T14:45:16.708Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my06vkee-o88dsi -> R-BUG-1, R-BUG-2"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-23T15:12:06.896Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my06r7lf-gtmyec -> R-BUG-2"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-23T15:16:40.505Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my06vkee-o88dsi -> R-BUG-1, R-BUG-2"
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-23T15:18:22.021Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-BUG-2"
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-24T11:06:26.645Z",
+      "editedBy": "agent",
+      "action": "migrate",
+      "status": "ready",
+      "summary": "migrated the 0.1.4 semantic fingerprint to the current schema",
+      "changes": [
+        {
+          "requirementId": "REQ-006",
+          "version": 1,
+          "analysisRev": 31,
+          "before": null,
+          "after": {
+            "kind": "FR",
+            "text": "Агент-архитектор заполняет поля плана и записывает архитектурные решения в запись анализа; остальные роли эти поля не пишут.",
+            "capability": "Архитектор переносит подготовленные владельцем поля плана, этапы, компоненты и решения в запись анализа, не обходя владельца для требований и согласований.",
+            "acceptance": [
+              "Архитектор может записать семь полей плана (title, requestedSolution, businessOutcome, process, architecture, sizing) и решения.",
+              "Другие роли по-прежнему получают owner_only_field за эти поля.",
+              "Текст требований, основание и согласования остаются за владельцем."
+            ],
+            "status": "unverified"
+          },
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-24T11:08:37.028Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my1gke2a-2oclij -> REQ-006"
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-24T11:15:57.803Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my1gto11-p2r5ko -> R-BUG-2"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "AP-ARCH-BUG-1",
+      "kind": "architecture",
+      "decision": "approved",
+      "by": "owner",
+      "decisionId": "ARCH-BUG-1",
+      "hash": "sha256:74735bd2a27c0e55080187c841d8795b5afb09c02cb6692db0c6ca481cdf9a57",
+      "quote": "По вопросам консультируйся с архитектором - пусть он выберет лучшие решения для данных багов. Продолжай работу согласно тому что предложит архитектор",
+      "capturedAt": "2026-12-23T13:46:25.314Z"
+    },
+    {
+      "id": "AP-ARCH-BUG-2",
+      "kind": "architecture",
+      "decision": "approved",
+      "by": "owner",
+      "decisionId": "ARCH-BUG-2",
+      "hash": "sha256:13efa76c4bc7a0c603325f0037cd4e6bff2bf77bb8f075ed27be86a558ad641c",
+      "quote": "По вопросам консультируйся с архитектором - пусть он выберет лучшие решения для данных багов. Продолжай работу согласно тому что предложит архитектор",
+      "capturedAt": "2026-12-23T13:46:25.314Z"
+    },
+    {
+      "id": "AP-ARCH-BUG-3",
+      "kind": "architecture",
+      "decision": "approved",
+      "by": "owner",
+      "decisionId": "ARCH-BUG-3",
+      "hash": "sha256:62e84ba82a08563b6a948b20d10a87c520a68a3f3a393a9df30cbd19b901a12f",
+      "quote": "По вопросам консультируйся с архитектором - пусть он выберет лучшие решения для данных багов. Продолжай работу согласно тому что предложит архитектор",
+      "capturedAt": "2026-12-23T13:46:25.314Z"
+    },
+    {
+      "id": "AP-ARCH-BUG-4",
+      "kind": "architecture",
+      "decision": "approved",
+      "by": "owner",
+      "decisionId": "ARCH-BUG-4",
+      "hash": "sha256:b898503199a86b998f2bebd01a813b540572a47d76649b0ec3bcd5bb8cbf8210",
+      "quote": "По вопросам консультируйся с архитектором - пусть он выберет лучшие решения для данных багов. Продолжай работу согласно тому что предложит архитектор",
+      "capturedAt": "2026-12-23T13:46:25.314Z"
+    },
+    {
+      "id": "AP-ARCH-BUG-5",
+      "kind": "architecture",
+      "decision": "approved",
+      "by": "owner",
+      "decisionId": "ARCH-BUG-5",
+      "hash": "sha256:6747a9eecd15d9848f509261acb85fe90cd5bb6e106e28db75e9a475810522b1",
+      "quote": "По вопросам консультируйся с архитектором - пусть он выберет лучшие решения для данных багов. Продолжай работу согласно тому что предложит архитектор",
+      "capturedAt": "2026-12-23T13:46:25.314Z"
+    },
+    {
+      "id": "AP-ARCH-BUG-6",
+      "kind": "architecture",
+      "decision": "approved",
+      "by": "owner",
+      "decisionId": "ARCH-BUG-6",
+      "hash": "sha256:b16d7b5aab3479ed595601ce6b9e0d5af3dbc268b4135595728ab35dee0bf445",
+      "quote": "По вопросам консультируйся с архитектором - пусть он выберет лучшие решения для данных багов. Продолжай работу согласно тому что предложит архитектор",
+      "capturedAt": "2026-12-23T13:46:25.314Z"
+    },
+    {
+      "id": "AP-ARCH-BUG-7",
+      "kind": "architecture",
+      "decision": "approved",
+      "by": "owner",
+      "decisionId": "ARCH-BUG-7",
+      "hash": "sha256:e9c5ff5fe107a94d028c0e0ad7a520daeda3d6784306858abf0279d45be11ac5",
+      "quote": "По вопросам консультируйся с архитектором - пусть он выберет лучшие решения для данных багов. Продолжай работу согласно тому что предложит архитектор",
+      "capturedAt": "2026-12-23T13:46:25.314Z"
+    }
+  ],
+  "decisionVersions": [
+    {
+      "decisionId": "ARCH-BUG-1",
+      "hash": "sha256:74735bd2a27c0e55080187c841d8795b5afb09c02cb6692db0c6ca481cdf9a57"
+    },
+    {
+      "decisionId": "ARCH-BUG-2",
+      "hash": "sha256:13efa76c4bc7a0c603325f0037cd4e6bff2bf77bb8f075ed27be86a558ad641c"
+    },
+    {
+      "decisionId": "ARCH-BUG-3",
+      "hash": "sha256:62e84ba82a08563b6a948b20d10a87c520a68a3f3a393a9df30cbd19b901a12f"
+    },
+    {
+      "decisionId": "ARCH-BUG-4",
+      "hash": "sha256:b898503199a86b998f2bebd01a813b540572a47d76649b0ec3bcd5bb8cbf8210"
+    },
+    {
+      "decisionId": "ARCH-BUG-5",
+      "hash": "sha256:6747a9eecd15d9848f509261acb85fe90cd5bb6e106e28db75e9a475810522b1"
+    },
+    {
+      "decisionId": "ARCH-BUG-6",
+      "hash": "sha256:b16d7b5aab3479ed595601ce6b9e0d5af3dbc268b4135595728ab35dee0bf445"
+    },
+    {
+      "decisionId": "ARCH-BUG-7",
+      "hash": "sha256:e9c5ff5fe107a94d028c0e0ad7a520daeda3d6784306858abf0279d45be11ac5"
+    }
+  ]
+}

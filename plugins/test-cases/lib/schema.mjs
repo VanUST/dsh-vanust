@@ -83,6 +83,23 @@ export function textHash(path) {
  * stored hash, a test file edited after the verification leaves the case `verified` over a check
  * nobody ran - the record names a command, not the code it runs.
  */
+/** A canonical, order-independent JSON string for hashing case definitions. */
+function canonicalJson(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']'
+  if (value !== null && typeof value === 'object') {
+    return '{' + Object.keys(value).sort().map((key) => JSON.stringify(key) + ':' + canonicalJson(value[key])).join(',') + '}'
+  }
+  return JSON.stringify(value === undefined ? null : value)
+}
+
+/** The hash of a case definition: test bytes, command, surface, steps, checks and preparation. */
+export function caseVersionOf(record, workspace) {
+  if (record === null || typeof record !== 'object') return null
+  const testHash = typeof record.testPath === 'string' && record.testPath !== '' ? fileHash(join(workspace, record.testPath)) : null
+  const surfaceFiles = (Array.isArray(record.surfaceFiles) ? record.surfaceFiles : []).map((entry) => (typeof entry === 'string' ? entry : entry?.path ?? '')).filter((entry) => entry !== '').sort()
+  return createHash('sha256').update(canonicalJson({ testHash, runCommand: record.runCommand ?? null, surfaceFiles, steps: record.steps ?? [], checks: record.checks ?? [], preparation: record.preparation ?? null })).digest('hex')
+}
+
 export function testHashOf(record, workspace, options = {}) {
   const hash = typeof options.hash === 'function' ? options.hash : fileHash
   if (record === null || typeof record !== 'object' || record.automated !== true) return null

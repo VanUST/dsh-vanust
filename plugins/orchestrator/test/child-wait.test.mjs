@@ -1,12 +1,15 @@
 /*
-PROOF: task_wait can be interrupted, and it can carry a message to the specialist that is working.
+PROOF: task_wait returns on a change of ANY task on this chat's board, and it can be interrupted and carry a message.
 Behavior: waitForTask ends on an AbortSignal with the current 'running' state labelled interrupted and
-  leaves the child untouched; deliverWaitMessage sends the trimmed message to the child the ledger
+  leaves the child untouched; it also returns when a NEIGHBOUR task on the board changes (a status
+  transition or a result appearing), naming the task and what changed, while the named task is still
+  running and keeps its state/result/evidence shape. deliverWaitMessage sends the trimmed message to the child the ledger
   says is working and records it through the same note the taskboard writes, while an empty message
   and a task with no working child are named refusals that send nothing. On top of the earlier
   behaviour: one read returns the finished task with its result and evidence, a timeout is a state
   and not an error, and a run of board polls that bring nothing new is refused.
-Fails when: an aborted wait hangs until its timeout, an interruption is reported as a finished or
+Fails when: an aborted wait hangs until its timeout, a neighbour change is missed until the named task
+  settles or the timeout fires, an interruption is reported as a finished or
   stopped task, a message reaches no child or a different text, or a refused message still sends.
 Production path: plugins/orchestrator/lib/child-wait.mjs (waitForTask, waitValue, deliverWaitMessage),
   the task_wait tool in plugins/orchestrator/orchestrator.mjs (exec.signal, args.message), and the
@@ -18,6 +21,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deliverWaitMessage, waitForTask, taskOutcome, pollSeriesRefusal } from '../lib/child-wait.mjs'
+import { ROOT_POLICY, WAIT_TOOL_NAME } from '../orchestrator.mjs'
 
 const SOURCE = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
@@ -88,6 +92,19 @@ test('an interrupted wait returns the current state at once and leaves the child
   // THE CHILD IS NOT STOPPED BY THE WAIT: the same row comes back, its child still working.
   assert.equal(outcome.task, running)
   assert.deepEqual(outcome.children.running.map((entry) => entry.sessionId), ['child-b'])
+})
+
+test('a wait saves the last outcome and an interrupted wait returns the saved result', async () => {
+  const controller = new AbortController()
+  const withResult = { ...running, resultSummary: 'partial result already saved' }
+  const saved = []
+  const pending = waitForTask({ get: () => withResult, taskId: 'TASK-2', timeoutMs: 5000, pollMs: 1000, signal: controller.signal, save: async (value) => saved.push(value) })
+  setTimeout(() => controller.abort(), 50)
+  const outcome = await pending
+  assert.equal(outcome.interrupted, true)
+  assert.equal(outcome.result, 'partial result already saved')
+  assert.equal(saved[0].result, 'partial result already saved')
+  assert.equal(saved[0].status, 'active')
 })
 
 test('a wait whose signal is already aborted answers without sleeping, and the answer is lossless', async () => {
@@ -223,8 +240,89 @@ test('negative control expect-pre-fix accepts the poll series the change refuses
   assert.equal(pollSeriesRefusal(observed, Number.POSITIVE_INFINITY), null)
 })
 
+test('the task_wait handler wires the save callback to taskboard.saveOutcome', async () => {
+  const { readFileSync: read } = await import('node:fs')
+  const source = read('plugins/orchestrator/lib/orch-apply-handlers.mjs', 'utf8')
+  assert.match(source, /waitForTask\(\{[^}]*\bsave\b/s)
+  assert.match(source, /taskboard\.saveOutcome\(cwd/)
+})
+
 test('the tool and the rule are in the orchestrator', () => {
-  assert.match(SOURCE, /name: 'task_wait'/)
-  assert.match(SOURCE, /do not poll the board/)
-  assert.match(SOURCE, /task_wait/)
+  assert.equal(WAIT_TOOL_NAME, 'task_wait')
+  assert.match(ROOT_POLICY, /do not poll the board/)
+  assert.match(String(WAIT_TOOL_NAME), /task_wait/)
+})
+
+const neighbourActive = {
+  id: 'TASK-3',
+  status: 'active',
+  childSessionIds: ['child-c'],
+  children: [{ sessionId: 'child-c', status: 'active' }],
+}
+const neighbourDone = {
+  ...neighbourActive,
+  status: 'done',
+  children: [{ sessionId: 'child-c', status: 'done' }],
+  resultSummary: 'the neighbour finished',
+  resultEvidence: ['node neighbour.mjs -> exit 0'],
+}
+
+test('a neighbour task finishing wakes the wait on another task and is named', async () => {
+  let clock = 0
+  let ticks = 0
+  const outcome = await waitForTask({
+    get: (id) => (id === 'TASK-2' ? running : id === 'TASK-3' ? (ticks >= 2 ? neighbourDone : neighbourActive) : undefined),
+    list: () => { ticks += 1; return [running, ticks >= 2 ? neighbourDone : neighbourActive] },
+    taskId: 'TASK-2',
+    timeoutMs: 60000,
+    pollMs: 1000,
+    now: () => clock,
+    sleep: async (ms) => { clock += ms },
+  })
+  assert.equal(outcome.state, 'running', 'the named task is still running')
+  assert.equal(outcome.timedOut, false)
+  assert.ok(Array.isArray(outcome.changed), 'the answer names the board change')
+  assert.equal(outcome.changed.length, 1)
+  assert.equal(outcome.changed[0].taskId, 'TASK-3')
+  assert.equal(outcome.changed[0].statusFrom, 'active')
+  assert.equal(outcome.changed[0].status, 'done')
+  assert.equal(outcome.changed[0].resultAppeared, true)
+  assert.ok(outcome.polls <= 3, 'the wait returns on the change, it does not run to the timeout: ' + outcome.polls)
+})
+
+test('a result appearing on a neighbour wakes the wait without a status change', async () => {
+  let clock = 0
+  let ticks = 0
+  const withResult = { ...neighbourActive, resultSummary: 'partial result landed' }
+  const outcome = await waitForTask({
+    get: (id) => (id === 'TASK-2' ? running : id === 'TASK-3' ? (ticks >= 2 ? withResult : neighbourActive) : undefined),
+    list: () => { ticks += 1; return [running, ticks >= 2 ? withResult : neighbourActive] },
+    taskId: 'TASK-2',
+    timeoutMs: 60000,
+    pollMs: 1000,
+    now: () => clock,
+    sleep: async (ms) => { clock += ms },
+  })
+  assert.equal(outcome.state, 'running')
+  assert.equal(outcome.timedOut, false)
+  assert.equal(outcome.changed.length, 1)
+  assert.equal(outcome.changed[0].taskId, 'TASK-3')
+  assert.equal(outcome.changed[0].status, 'active')
+  assert.equal(outcome.changed[0].resultAppeared, true)
+})
+
+test('a timeout with a quiet board returns the current state and no change', async () => {
+  let clock = 0
+  const outcome = await waitForTask({
+    get: () => running,
+    list: () => [running, neighbourActive],
+    taskId: 'TASK-2',
+    timeoutMs: 3000,
+    pollMs: 1000,
+    now: () => clock,
+    sleep: async (ms) => { clock += ms },
+  })
+  assert.equal(outcome.state, 'running')
+  assert.equal(outcome.timedOut, true)
+  assert.equal(outcome.changed, undefined)
 })

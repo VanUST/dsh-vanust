@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h64-arkhitektor-po-umolchaniyu-astra-6-3-xhigh-folbek-qwen",
+  "title": "R-H64: архитектор по умолчанию Astra 6.3 xhigh, фолбэк qwen4-max high в рабочем и установленном профиле",
+  "requirement": "R-H64 AC-1/AC-2/AC-3: маршрут архитектора по умолчанию openai-codex/gpt-6.3-astra xhigh; при недоступности — qwen-plus/qwen4-max high; значение действует в рабочем и установленном профиле и видно владельцу.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h26-r64/check.mjs",
+  "runCommand": "node docs/cases/h26-r64/check.mjs",
+  "human": {
+    "what": "Маршрут архитектора Astra 6.3 xhigh и фолбэк Qwen high",
+    "why": "Владелец выбирает архитектора на дорогом маршруте с явным фолбэком",
+    "status": "кейс написан в ходе исправления маршрута",
+    "fromYou": "Проверить маршрут архитектора и фолбэк."
+  },
+  "steps": [
+    "Загрузить эффективный рабочий профиль web на временном DSH_HOME через prepareProfile.",
+    "Найти роль architect в role-model и проверить primary/fallback.",
+    "Загрузить эффективный установленный профиль web и проверить тот же маршрут."
+  ],
+  "expected": "exit 0 и ok true: primary openai-codex/gpt-6.3-astra xhigh, fallback qwen-plus/qwen4-max high в обоих профилях.",
+  "tags": [
+    "H26",
+    "R-H64",
+    "architect",
+    "route",
+    "qwen"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile",
+      "sha256": "a2fd4d0379f24319e1685fe73bdda0506bc13f4a021ba684efbb217009e14b99"
+    }
+  ],
+  "linkedTaskId": "task-my0715m9-0fwa8t",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H64",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "85ded14680f8c292e7c4c224c67674a58f05ce2ac3de515907406fc2a3b6eb33",
+  "failsWhen": "Архитектор не на openai-codex/gpt-6.3-astra xhigh, фолбэк не qwen-plus/qwen4-max high или маршрут не совпадает в установленном профиле.",
+  "trigger": "node docs/cases/h26-r64/check.mjs: prepareProfile('web') для рабочего и установленного cordis.patch.yml на временном DSH_HOME.",
+  "oracle": "R-H64 AC-1..AC-3; effective role-model roles.architect в рабочем и установленном профиле.",
+  "realism": "Задача task-my0715m9-0fwa8t; реальный profile-boot prepareProfile на временном DSH_HOME, production state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T14:05:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-23T13:55:29.288Z",
+  "updatedAt": "2026-12-23T13:55:52.802Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T13:55:45.772Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T13:55:48.080Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T13:55:52.802Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на текущем рабочем и установленном профиле; red на прошлой копии."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h26-r64/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h26-r64\",\"primary\":\"openai-codex/gpt-6.3-astra xhigh\",\"fallback\":\"qwen-plus/qwen4-max high\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T13:55:52.800Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "1fcdb8a228444f44400385b71833751478d6e46f84c24f5c5c6d852697f95ef9",
+  "runs": [
+    {
+      "runId": "my073tuc-msndm-1",
+      "at": "2026-12-23T13:55:45.767Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0715m9-0fwa8t"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 234,
+      "commandSha256": "de0f61135cb26074b8847b43ef5234e6f84bf98fd68f3a0793f748585650a0b1",
+      "testHash": "85ded14680f8c292e7c4c224c67674a58f05ce2ac3de515907406fc2a3b6eb33",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h64-arkhitektor-po-umolchaniyu-astra-6-3-xhigh-folbek-qwen/my073tuc-msndm-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h64-arkhitektor-po-umolchaniyu-astra-6-3-xhigh-folbek-qwen/my073tuc-msndm-1/stderr.log",
+      "summary": "docs/cases/runs/r-h64-arkhitektor-po-umolchaniyu-astra-6-3-xhigh-folbek-qwen/my073tuc-msndm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "1fcdb8a228444f44400385b71833751478d6e46f84c24f5c5c6d852697f95ef9",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my073vm8-h271w-1",
+      "at": "2026-12-23T13:55:48.078Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0715m9-0fwa8t"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 247,
+      "commandSha256": "de0f61135cb26074b8847b43ef5234e6f84bf98fd68f3a0793f748585650a0b1",
+      "testHash": "85ded14680f8c292e7c4c224c67674a58f05ce2ac3de515907406fc2a3b6eb33",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "a2fd4d0379f24319e1685fe73bdda0506bc13f4a021ba684efbb217009e14b99"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h64-arkhitektor-po-umolchaniyu-astra-6-3-xhigh-folbek-qwen/my073vm8-h271w-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h64-arkhitektor-po-umolchaniyu-astra-6-3-xhigh-folbek-qwen/my073vm8-h271w-1/stderr.log",
+      "summary": "docs/cases/runs/r-h64-arkhitektor-po-umolchaniyu-astra-6-3-xhigh-folbek-qwen/my073vm8-h271w-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "1fcdb8a228444f44400385b71833751478d6e46f84c24f5c5c6d852697f95ef9",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T13:55:45.772Z",
+    "runId": "my073tuc-msndm-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h26-r64/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "db9c863e8a527369f0deca10425be69ab9f0a464f88e8d9c3efba8159f55db9f",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my0715m9-0fwa8t"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T13:55:48.080Z",
+    "command": "node docs/cases/h26-r64/check.mjs",
+    "exitCode": 0,
+    "runId": "my073vm8-h271w-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my0715m9-0fwa8t"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H64",
+      "taskId": "task-my0715m9-0fwa8t",
+      "caseId": "r-h64-arkhitektor-po-umolchaniyu-astra-6-3-xhigh-folbek-qwen",
+      "runId": "my073vm8-h271w-1",
+      "passed": true,
+      "checked": "AC-1/AC-2/AC-3: effective role-model roles.architect в рабочем и установленном профиле — primary openai-codex/gpt-6.3-astra xhigh, fallback qwen-plus/qwen4-max high.",
+      "untested": "Живой запуск архитектора и UI-выбор владельца не проверялись; проверена эффективная композиция профиля через prepareProfile.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T13:55:52.800Z",
+      "source": "case_verify"
+    }
+  ]
+}

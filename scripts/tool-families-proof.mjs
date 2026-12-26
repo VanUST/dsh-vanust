@@ -102,7 +102,7 @@ const POLICY_RAW = {
   families: {
     // Copied from profile/cordis.patch.yml (V1.1 allow lists); the app runs the same table.
     architect: { allow: ['delegate_task', 'glob', 'grep', 'hindsight_list_pages', 'hindsight_read_page', 'hindsight_search_pages', 'map_edit', 'map_list', 'map_read', 'map_render', 'outline', 'read', 'task_note', 'web_fetch', 'web_search'] },
-    orchestrator: { allow: ['analysis_check', 'analysis_impact', 'analysis_read', 'analysis_upsert', 'ask_user_question', 'case_drift', 'case_get', 'case_list', 'case_record', 'delegate_task', 'delegation_brief', 'edit', 'glob', 'grep', 'hindsight_list_pages', 'hindsight_read_page', 'hindsight_search_pages', 'map_edit', 'map_list', 'map_read', 'map_render', 'outline', 'present', 'read', 'skill', 'skill_evolve', 'skill_inventory', 'task_cancel', 'task_close', 'task_create', 'task_get', 'task_list', 'task_note', 'task_stop', 'task_update', 'todo_write', 'web_fetch', 'web_search', 'write'] },
+    orchestrator: { allow: ['analysis_check', 'analysis_impact', 'analysis_read', 'analysis_upsert', 'ask_user_question', 'case_drift', 'case_get', 'case_list', 'case_record', 'delegate_task', 'delegation_brief', 'edit', 'glob', 'grep', 'hindsight_list_pages', 'hindsight_read_page', 'hindsight_search_pages', 'map_edit', 'map_list', 'map_read', 'map_render', 'outline', 'present', 'read', 'skill', 'task_cancel', 'task_close', 'task_create', 'task_get', 'task_list', 'task_note', 'task_stop', 'task_update', 'todo_write', 'web_fetch', 'web_search', 'write'] },
     backend: { allow: ['bash', 'case_get', 'case_list', 'case_record', 'case_run', 'case_suite', 'edit', 'glob', 'grep', 'job_output', 'read', 'read_image', 'skill', 'task_get', 'task_note', 'write'] },
     reviewer: { allow: ['bash', 'case_gate', 'case_get', 'case_list', 'case_run', 'glob', 'grep', 'present', 'read', 'read_image', 'skill', 'task_get', 'task_note', 'todo_write'] },
     critic: { allow: ['bash', 'case_get', 'case_list', 'case_run', 'glob', 'grep', 'job_output', 'present', 'read', 'read_image', 'skill', 'task_get', 'task_note', 'todo_write'] },
@@ -111,7 +111,7 @@ const POLICY_RAW = {
     docs: { allow: ['case_get', 'case_list', 'case_record', 'edit', 'glob', 'grep', 'read', 'skill', 'task_get', 'task_note', 'todo_write', 'web_fetch', 'web_search', 'write'] },
     devops: { allow: ['bash', 'case_get', 'case_list', 'case_run', 'edit', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'outline', 'read', 'skill', 'task_get', 'task_note', 'todo_write', 'web_fetch', 'web_search', 'working_directory', 'write'] },
     ux: { allow: ['bash', 'case_list', 'case_record', 'edit', 'glob', 'grep', 'mcp__playwright__*', 'present', 'read', 'read_image', 'skill', 'task_get', 'task_note', 'todo_write', 'web_fetch', 'web_search', 'write'] },
-    presenter: { allow: ['bash', 'dashboard', 'diagram', 'edit', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'mcp__playwright__*', 'outline', 'present', 'presentation', 'read', 'read_image', 'skill', 'task_get', 'task_note', 'todo_write', 'web_fetch', 'web_search', 'write'] },
+    presenter: { allow: ['bash', 'dashboard', 'edit', 'glob', 'grep', 'job_kill', 'job_list', 'job_output', 'mcp__playwright__*', 'outline', 'present', 'presentation', 'read', 'read_image', 'skill', 'task_get', 'task_note', 'todo_write', 'web_fetch', 'web_search', 'write'] },
   },
 }
 const BUDGETS = { architect: 15, orchestrator: 42, presenter: 36, backend: 16, devops: 26, reviewer: 14, critic: 14, gatherer: 10, research: 14, docs: 14, ux: 40 }
@@ -440,7 +440,7 @@ check(
 // ── allows: the registration-time half of the policy ───────────────────────────
 // tools.restrict masks only global and ancestor registrations; a kit plugin that registers a
 // tool into the agent's own layer used to bypass the allow list entirely (measured 2026-11-18:
-// the root carried case_*, delegation_*, diagram and the goal tools although the row named none
+// the root carried case_*, delegation_* and the goal tools although the row named none
 // of them). Those plugins now ask this service before registering, so the row is the one owner
 // of the role surface.
 console.log('\nregistration time: the row decides what a per-agent plugin may register')

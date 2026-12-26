@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "board.md": "ba271895d5167007309f471edf468d2ab43b58c8311fbefb724e7ab575218c86",
+    "cases.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "counters.json": "79755b2befd700778f12ef07e60d074b056eec0676470d990613c51e77d68552",
+    "coverage.json": "7e90b5fe776c03654b5f509cf580552a4c81df698fe3e69d5791591f23edb1c0",
+    "digest.md": "13a4ff72e0db661bd6f5297501e6079a94f24e69da011e95421ecf99aee6e44e",
+    "docs.json": "14dd43aabe08fc68d10a16f8acc65174d718e103ac82541dd713ea34bdf84345",
+    "index.json": "f24de8c86f42b4d6e83415fa76b32af1502d75945d745f0c8b77768de57e5371",
+    "plan.json": "ca7954f16dd219961ae98e04e5d4581d8416dd198a9e4d58676f4c30b768aa3c",
+    "plan.md": "be03ec820380c12a4a758339d6cc3e578159b7b6a0a6a42e7bde693d1ce1ca1f",
+    "snapshot.md": "dac53c19c4307eb2bf76435560caaee47df51eb6c03d2c723e612700b876d901",
+    "traceability.md": "bdb33e84f728db1d7d1182681e462c49716c88454245c3c2cacc70b872845ba4"
+  },
+  "stateFiles": {
+    "plan.yaml": "63a0a3df858ba9267dc13346940530e935e66809ed388b8a36dafc162ce8ae4e"
+  }
+}

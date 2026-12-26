@@ -18,7 +18,7 @@ Production path: scripts/session-backup.mjs, called by the launcher wrapper
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -110,6 +110,34 @@ test('an unchanged log is hard-linked into the next snapshot, a changed one is c
       inode(join(w.backup, first, BUCKET, 'session-bbbb', 'session.v4.jsonl.zstd')),
       'the log that changed is its own file',
     )
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a log rewritten with the same size and mtime is copied, never shared', () => {
+  const w = world()
+  try {
+    const hidden = w.log('cccc', 'turn-one')
+    const forcing = w.log('dddd', 'header-d')
+    w.run('snapshot')
+    const first = snapshots(w.backup)[0]
+    const before = statSync(hidden)
+
+    // One log grows so a new snapshot is taken at all; another is rewritten in a way that keeps
+    // BOTH its size and its mtime — exactly the change size and mtime cannot see. Sharing that
+    // inode would leave the new snapshot holding the OLD bytes, so it must be copied instead.
+    writeFileSync(forcing, 'header-d plus a turn')
+    writeFileSync(hidden, 'turn-two')
+    utimesSync(hidden, before.atime, before.mtime)
+
+    const second = w.run('snapshot')
+    assert.equal(second.code, 0, second.err)
+    const stamps = snapshots(w.backup)
+    assert.equal(stamps.length, 2, 'the grown log did not force a snapshot')
+    const shared = join(w.backup, stamps[1], BUCKET, 'session-cccc', 'session.v4.jsonl.zstd')
+    assert.notEqual(inode(shared), inode(join(w.backup, first, BUCKET, 'session-cccc', 'session.v4.jsonl.zstd')), 'a rewritten log was shared with the old snapshot')
+    assert.equal(read(shared), 'turn-two', 'the snapshot kept the bytes the log had before the rewrite')
   } finally {
     w.cleanup()
   }

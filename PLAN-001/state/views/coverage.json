@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "complete": true,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "inputs": {
+    "analysis": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "cases": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "mirrors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "requirements": [],
+  "rows": [],
+  "unresolved": []
+}

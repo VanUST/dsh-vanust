@@ -1,0 +1,222 @@
+{
+  "panelSha": "3d5225615d3f6c622e761343c060748d99ba3c7e344a96d7c32de68ce4207915",
+  "checks": [
+    {
+      "name": "MC-1 create sends an upsert with the new requirement",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"architect-prompt\",\"expectedRev\":5,\"requirements\":2,\"steps\":null}]"
+    },
+    {
+      "name": "MC-3 initiative sends upsert with expectedRev 0",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"architect-prompt\",\"expectedRev\":5,\"requirements\":2,\"steps\":null},{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"owner-probe\",\"expectedRev\":0,\"requirements\":1,\"steps\":null}]"
+    },
+    {
+      "name": "MC-4 the card lists runs and offers Accept",
+      "pass": true,
+      "detail": "{\"runs\":2,\"acceptEnabled\":true}"
+    },
+    {
+      "name": "MC-4 Accept run sends the accept op with the run id",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"owner-probe\",\"expectedRev\":0,\"requirements\":1,\"steps\":null},{\"name\":\"analysis\",\"op\":\"accept\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"id\":\"R-3\",\"runId\":\"mxemlt7l-jmill-1\",\"requirements\":null,\"steps\":null}]"
+    },
+    {
+      "name": "MC-1 delete asks for a reason first and sends the retire upsert",
+      "pass": true,
+      "detail": "{\"confirmVisible\":1,\"last\":[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"requirements\":6,\"steps\":null}]}"
+    },
+    {
+      "name": "MC-2 case save and delete reach the case library",
+      "pass": false,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"architect-prompt\",\"expectedRev\":5,\"requirements\":2,\"steps\":null},{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"owner-probe\",\"expectedRev\":0,\"requirements\":1,\"steps\":null},{\"name\":\"analysis\",\"op\":\"accept\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"id\":\"R-3\",\"runId\":\"mxemlt7l-jmill-1\",\"requirements\":null,\"steps\":null},{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"requirements\":6,\"steps\":null}]"
+    },
+    {
+      "name": "no overlay and no layout shift while the forms work",
+      "pass": true,
+      "detail": "{\"before\":246,\"after\":246,\"overlays\":0,\"doc\":{\"scroll\":1437,\"client\":1437}}"
+    }
+  ],
+  "steps": {
+    "before": {
+      "rows": 55,
+      "firstRowTop": 246,
+      "overlays": 0,
+      "formOpen": false,
+      "acceptList": 0,
+      "tables": 0,
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      }
+    },
+    "formState": {
+      "rows": 55,
+      "firstRowTop": 724,
+      "overlays": 0,
+      "formOpen": true,
+      "acceptList": 0,
+      "tables": 0,
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      }
+    },
+    "cardState": {
+      "rows": 55,
+      "firstRowTop": -3021,
+      "overlays": 0,
+      "formOpen": false,
+      "acceptList": 2,
+      "tables": 0,
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      }
+    },
+    "after": {
+      "rows": 55,
+      "firstRowTop": 246,
+      "overlays": 0,
+      "formOpen": false,
+      "acceptList": 0,
+      "tables": 0,
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      }
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "service": {
+    "afterCreate": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "requirements": 2,
+        "steps": null
+      }
+    ],
+    "afterInitiative": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "requirements": 1,
+        "steps": null
+      }
+    ],
+    "afterAccept": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "accept",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "id": "R-3",
+        "runId": "mxemlt7l-jmill-1",
+        "requirements": null,
+        "steps": null
+      }
+    ],
+    "afterDelete": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "accept",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "id": "R-3",
+        "runId": "mxemlt7l-jmill-1",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "requirements": 6,
+        "steps": null
+      }
+    ],
+    "afterCase": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "accept",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "id": "R-3",
+        "runId": "mxemlt7l-jmill-1",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "requirements": 6,
+        "steps": null
+      }
+    ]
+  }
+}

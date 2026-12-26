@@ -115,9 +115,9 @@ test('the tools carry dependsOn: created and patched through task_create and tas
 
   const patched = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, id: late.id, expectedRevision: late.revision, dependsOn: [deploy.id] })
   assert.equal(patched.ok, true, JSON.stringify(patched))
-  assert.deepEqual(patched.task.dependsOn, [deploy.id], 'task_update writes the dependency instead of returning ok with nothing written: ' + JSON.stringify(patched))
+  assert.deepEqual(service.get(dir, late.id).dependsOn, [deploy.id], 'task_update writes the dependency instead of returning ok with nothing written: ' + JSON.stringify(patched))
 
-  const start = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, id: late.id, expectedRevision: patched.task.revision, status: 'active' })
+  const start = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, id: late.id, expectedRevision: patched.revision, status: 'active' })
   assert.equal(start.ok, false, 'a chain set through the tools must block the start: ' + JSON.stringify(start))
   assert.equal(start.code, 'dependency_open')
   assert.match(String(start.message), new RegExp(deploy.id))

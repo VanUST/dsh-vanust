@@ -1,0 +1,899 @@
+{
+  "schemaVersion": 1,
+  "id": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+  "title": "H04: полная приёмка постоянного архитектора, брифа, ask/reply, маршрута и панелей",
+  "requirement": "H04 целиком: один постоянный архитектор чата и возврат к нему, полный бриф из 10 полей, дословные ask/reply, один открытый вопрос, просрочка как отметка, отказ устаревшего ответа, переключатель адресата в заголовке чата, xhigh и видимый fallback по ARCH-H-22 (тихая подмена модели запрещена), отказ чужого маршрута и занятость архитектора (R-H03, R-H08, R-H09, R-H10, R-H11, R-H26).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h04-architect/acceptance.mjs",
+  "runCommand": "node docs/cases/h04-architect/acceptance.mjs",
+  "human": {
+    "what": "Полная приёмка H04 одним прогоном",
+    "why": "Для закрытия задачи нужен один успешный прогон с вердиктами по всем требованиям",
+    "status": "кейс измеряется на текущем дереве и копии без H04",
+    "fromYou": "Закрой H04, когда все требования подтверждены одним прогоном."
+  },
+  "steps": [
+    "Запустить агрегирующий драйвер docs/cases/h04-architect/acceptance.mjs.",
+    "Он последовательно запускает permanent.mjs (постоянный архитектор, бриф, один открытый вопрос, возврат к тому же, политика), ask-reply.mjs (дословные ask/reply, повтор messageId, просрочка, устаревший снимок) и route-panels.mjs (xhigh и видимый fallback по ARCH-H-22 с причиной и прежним маршрутом, отказ чужого маршрута, занятость, переключатель адресата в заголовке).",
+    "Каждый дочерний драйвер должен выйти с кодом 0 и числом ok true; иначе агрегат падает exit 1.",
+    "Драйвер пишет CASE_SUMMARY с ok 1 и coveredCriterionIds AC-1, AC-2."
+  ],
+  "expected": "exit 0, строка ok true, check h04-acceptance, results permanent/ask-reply/route-panels; все три дочерних драйвера exit 0 с ok true; route-panels подтверждает, что fallback архитектора сохраняется, а переключение называет источник, причину и прежний маршрут.",
+  "tags": [
+    "H04",
+    "R-H03",
+    "R-H08",
+    "R-H09",
+    "R-H10",
+    "R-H11",
+    "R-H26",
+    "acceptance",
+    "AC-1",
+    "AC-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+    }
+  ],
+  "linkedTaskId": "task-mxt4gsg2-3nin3y",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H08",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "c77584b8997d1df65dd36f6350061f7f199e831abd9ba73887b08672d3029acc",
+  "failsWhen": "Хотя бы один из трёх сценариев H04 падает или не подтверждает соответствующее требование: второй архитектор, неполный бриф, неверный ответ, устаревший ответ, потеря fallback или тихая подмена модели без причины и прежнего маршрута, чужой маршрут или неработающий переключатель адресата.",
+  "trigger": "node docs/cases/h04-architect/acceptance.mjs: запуск permanent.mjs, ask-reply.mjs, route-panels.mjs.",
+  "oracle": "R-H03, R-H08, R-H09, R-H10, R-H11, R-H26; критерии H04 AC-1/AC-2; ARCH-H-22 (fallback архитектора сохраняется, переключение видно с причиной, сессия и выбор адресата сохраняются); контракт /architect ask/read, ask/reply, role-model, ArchitectSwitch и слот conversation.session.header.actions.",
+  "realism": "Задача H04 (task-mxt4gsg2-3nin3y) и шесть её требований; одноразовые taskboard-доски, штатные /architect, ask/reply, role-model, оркестраторные хелперы и панель заголовка; агрегат собирает три уже измеренных сценария в один прогон.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-19T08:45:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 14,
+  "createdAt": "2026-12-19T08:36:05.631Z",
+  "updatedAt": "2026-12-23T10:54:11.551Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-19T08:36:25.378Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-19T08:36:31.637Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-19T08:36:41.780Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H04 полная приёмка одним прогоном: green case_run mxu5xv7q-6wb0o-1; red mxu5xquu-myihk-1 на /tmp/h04-red-architect (коммит 60ec390). Все три сценария exit 0 с ok true."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-19T08:53:04.369Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T08:53:33.712Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T08:54:16.328Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H04 после исправления ask: green case_run mxu6jrvt-dq9y9-1; red mxu6j5px-f2kal-1 на /tmp/h04-red-architect (коммит ab6a84e). Все три сценария exit 0 с ok true; добавлен ask_root_only."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-22T15:08:51.654Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T15:11:25.107Z",
+      "editedBy": "agent",
+      "action": "failed-manual",
+      "notes": "Кейс H04 на текущем дереве падает: case_run mxyu9yxj-bnavh-1 (exit 1). permanent.mjs и ask-reply.mjs проходят exit 0, route-panels.mjs падает на normalizeConfig: правило architect сохраняет fallback deepseek-flash вместо отказа от fallback. Кейс и продукт не правились."
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-22T15:11:25.107Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H04: полная приёмка постоянного архитектора, брифа, ask/reply, маршрута и панелей",
+        "requirement": "H04 целиком: один постоянный архитектор чата и возврат к нему, полный бриф из 10 полей, дословные ask/reply, один открытый вопрос, просрочка как отметка, отказ устаревшего ответа, две панели чата, xhigh без fallback, отказ чужого маршрута и занятость архитектора (R-H03, R-H08, R-H09, R-H10, R-H11, R-H26).",
+        "expected": "exit 0, строка ok true, check h04-acceptance, results permanent/ask-reply/route-panels; все три дочерних драйвера exit 0 с ok true.",
+        "steps": [
+          "Запустить агрегирующий драйвер docs/cases/h04-architect/acceptance.mjs.",
+          "Он последовательно запускает permanent.mjs (постоянный архитектор, бриф, один открытый вопрос, возврат к тому же, политика), ask-reply.mjs (дословные ask/reply, повтор messageId, просрочка, устаревший снимок) и route-panels.mjs (xhigh без fallback, отказ чужого маршрута, занятость, две панели в заголовке).",
+          "Каждый дочерний драйвер должен выйти с кодом 0 и числом ok true; иначе агрегат падает exit 1.",
+          "Драйвер пишет CASE_SUMMARY с ok 1 и coveredCriterionIds AC-1, AC-2."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h04-architect/acceptance.mjs",
+        "runCommand": "node docs/cases/h04-architect/acceptance.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxt4gsg2-3nin3y"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-22T15:21:30.764Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-22T15:25:17.570Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Ожидание H04 исправлено по ARCH-H-22 и R-H26 AC-2 (fallback сохраняется, переключение называет причину и прежний маршрут; тихая подмена запрещена). case_run green mxyuq8np-kvd0o-1, exit 0, revision 11, status verified. Прежний красный mxyu9yxj-bnavh-1 остался в истории."
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-23T10:51:15.947Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-23T10:54:11.551Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Полный зелёный прогон на текущем дереве после TASK-694; вердикт записан для связанной задачи."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h04-architect/acceptance.mjs",
+      "output": "{\"ok\":true,\"check\":\"h04-acceptance\",\"results\":[{\"driver\":\"permanent.mjs\",\"check\":\"h04-permanent\"},{\"driver\":\"ask-reply.mjs\",\"check\":\"h04-ask-reply\"},{\"driver\":\"route-panels.mjs\",\"check\":\"h04-route-panels\"}]}",
+      "exitCode": 0,
+      "at": "2026-12-23T10:54:11.520Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxu5xquu-myihk-1",
+      "at": "2026-12-19T08:36:25.357Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 271,
+      "commandSha256": "7b765e091477428b8be91a2bb517f6edf85a9de624b76c257a326478af2c7edf",
+      "testHash": "c77584b8997d1df65dd36f6350061f7f199e831abd9ba73887b08672d3029acc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0abf27459a98f9fb82291d60ba78d354c082326478314fcc357a40a16b675509"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "dbb29042094ff5493e7e18828c5e144a256a4810592b3b02af770a5a5e20222e"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "83a16a87537ddc3914204ce8846327b6432c702600866e29509190a9479e3f29"
+        }
+      ],
+      "cwd": "/tmp/h04-red-architect",
+      "cwdRelative": "../../../tmp/h04-red-architect",
+      "head": "60ec3900fccc5ce4e2316491a887b3c7c4a4c321",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu5xquu-myihk-1/stdout.log",
+      "stderr": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu5xquu-myihk-1/stderr.log",
+      "summary": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu5xquu-myihk-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu5xv7q-6wb0o-1",
+      "at": "2026-12-19T08:36:31.590Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 849,
+      "commandSha256": "7b765e091477428b8be91a2bb517f6edf85a9de624b76c257a326478af2c7edf",
+      "testHash": "c77584b8997d1df65dd36f6350061f7f199e831abd9ba73887b08672d3029acc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "119f6e9c711fa55dbf8d6989f775b7891924e647459ce9b8b84fc8e7edc28bcf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu5xv7q-6wb0o-1/stdout.log",
+      "stderr": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu5xv7q-6wb0o-1/stderr.log",
+      "summary": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu5xv7q-6wb0o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6j5px-f2kal-1",
+      "at": "2026-12-19T08:53:04.347Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 243,
+      "commandSha256": "7b765e091477428b8be91a2bb517f6edf85a9de624b76c257a326478af2c7edf",
+      "testHash": "c77584b8997d1df65dd36f6350061f7f199e831abd9ba73887b08672d3029acc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0abf27459a98f9fb82291d60ba78d354c082326478314fcc357a40a16b675509"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "dbb29042094ff5493e7e18828c5e144a256a4810592b3b02af770a5a5e20222e"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "83a16a87537ddc3914204ce8846327b6432c702600866e29509190a9479e3f29"
+        }
+      ],
+      "cwd": "/tmp/h04-red-architect",
+      "cwdRelative": "../../../tmp/h04-red-architect",
+      "head": "ab6a84e828b89806792965b94c3994249fcfb3b4",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu6j5px-f2kal-1/stdout.log",
+      "stderr": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu6j5px-f2kal-1/stderr.log",
+      "summary": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu6j5px-f2kal-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6jrvt-dq9y9-1",
+      "at": "2026-12-19T08:53:33.668Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 821,
+      "commandSha256": "7b765e091477428b8be91a2bb517f6edf85a9de624b76c257a326478af2c7edf",
+      "testHash": "c77584b8997d1df65dd36f6350061f7f199e831abd9ba73887b08672d3029acc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5ee171fe655f3155e26a4bccae3a6cf095354ede62f4dc616f9c2816301bba25"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "ac2ab316e1347582318fbf8438d7747bd3af76ec1afb19f67b01a92bbdcaf92b"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "119f6e9c711fa55dbf8d6989f775b7891924e647459ce9b8b84fc8e7edc28bcf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu6jrvt-dq9y9-1/stdout.log",
+      "stderr": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu6jrvt-dq9y9-1/stderr.log",
+      "summary": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxu6jrvt-dq9y9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyu9yxj-bnavh-1",
+      "at": "2026-12-22T15:08:51.623Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 750,
+      "commandSha256": "7b765e091477428b8be91a2bb517f6edf85a9de624b76c257a326478af2c7edf",
+      "testHash": "c77584b8997d1df65dd36f6350061f7f199e831abd9ba73887b08672d3029acc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cff865315b47d3f626a64b12413d06fed6f87498742ada404e6acda44c26c045"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "0aef3a28c714be8de3a2edb0c62ba1ce6c80c5b1202afb59892876c69fefc6b7"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxyu9yxj-bnavh-1/stdout.log",
+      "stderr": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxyu9yxj-bnavh-1/stderr.log",
+      "summary": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxyu9yxj-bnavh-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyuq8np-kvd0o-1",
+      "at": "2026-12-22T15:21:30.729Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 752,
+      "commandSha256": "7b765e091477428b8be91a2bb517f6edf85a9de624b76c257a326478af2c7edf",
+      "testHash": "c77584b8997d1df65dd36f6350061f7f199e831abd9ba73887b08672d3029acc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cff865315b47d3f626a64b12413d06fed6f87498742ada404e6acda44c26c045"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "0aef3a28c714be8de3a2edb0c62ba1ce6c80c5b1202afb59892876c69fefc6b7"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxyuq8np-kvd0o-1/stdout.log",
+      "stderr": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxyuq8np-kvd0o-1/stderr.log",
+      "summary": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/mxyuq8np-kvd0o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my00ijtx-53yhh-1",
+      "at": "2026-12-23T10:51:15.933Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 838,
+      "commandSha256": "7b765e091477428b8be91a2bb517f6edf85a9de624b76c257a326478af2c7edf",
+      "testHash": "c77584b8997d1df65dd36f6350061f7f199e831abd9ba73887b08672d3029acc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/my00ijtx-53yhh-1/stdout.log",
+      "stderr": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/my00ijtx-53yhh-1/stderr.log",
+      "summary": "docs/cases/runs/h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl/my00ijtx-53yhh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-19T08:53:04.369Z",
+    "runId": "mxu6j5px-f2kal-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h04-architect/acceptance.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h04-red-architect",
+    "head": "ab6a84e828b89806792965b94c3994249fcfb3b4",
+    "dirty": true,
+    "fingerprint": "956f442bf3d296c341f2cc7e8f198fa86162918c83c750738b3d689a11f0427a",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T10:51:15.947Z",
+    "command": "node docs/cases/h04-architect/acceptance.mjs",
+    "exitCode": 0,
+    "runId": "my00ijtx-53yhh-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H03",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu5xv7q-6wb0o-1",
+      "passed": true,
+      "checked": "Замысел обсуждается в одном чате: /architect ask/read в чате владельца, вопрос и ответ в одной переписке, второй вопрос после ответа в том же чате; панели в слоте заголовка этого чата.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.754Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H08",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu5xv7q-6wb0o-1",
+      "passed": true,
+      "checked": "Постоянный архитектор один: одна строка архитектора, первый и второй вопрос идут childId arch-1 и generation 1, ответ закрывает вопрос; один открытый вопрос (architect_busy_question), просрочка не закрывает вопрос и не заменяет архитектора.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.754Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H09",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu5xv7q-6wb0o-1",
+      "passed": true,
+      "checked": "Полный бриф обязателен: неполный бриф отклонён с именем поля и ничего не отправляет; полный бриф с вариантами, ссылками, результатом, границами, отрицательным примером, проверкой и возвратом уходит архитектору; чужие маршрут и хеш отклоняются.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.754Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H10",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu5xv7q-6wb0o-1",
+      "passed": true,
+      "checked": "Занятый архитектор не переиспользуется для другой задачи, та же задача допускает продолжение, второй архитектор требует явного forceRole; маршрут архитектора openai-codex/gpt-6.3-astra xhigh, deepseek-flash не выбирается как fallback; чужой маршрут ребёнка — architect_route_mismatch без подмены.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.754Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H11",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu5xv7q-6wb0o-1",
+      "passed": true,
+      "checked": "Возврат к тому же архитектору: политика оркестратора называет назначенные точки возврата и требует читать ответ дословно через read/reply; повторный вопрос идёт тому же архитектору; устаревший снимок ответа отклонён architect_answer_stale и оставляет вопрос открытым.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.754Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu5xv7q-6wb0o-1",
+      "passed": true,
+      "checked": "Прямой диалог владельца и оркестратора с архитектором: ask/reply передают вопрос и полный ответ дословно, повтор messageId не дублирует, ответ хранит маршрут xhigh; в заголовке чата две панели Оркестратор и Архитектор открывают родные ленты через uiWorkspace.openSession без управления исполнением.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.754Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H03",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu6jrvt-dq9y9-1",
+      "passed": true,
+      "checked": "Замысел обсуждается в одном чате: /architect ask/read, вопрос и ответ в одной переписке; панели в заголовке этого чата.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.303Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H08",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu6jrvt-dq9y9-1",
+      "passed": true,
+      "checked": "Постоянный архитектор один: один childId и generation, один открытый вопрос, просрочка не закрывает вопрос и не заменяет архитектора; инструмент ask только из корневой сессии (ask_root_only).",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.303Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H09",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu6jrvt-dq9y9-1",
+      "passed": true,
+      "checked": "Полный бриф обязателен, неполный отклонён с именем поля; полный бриф с вариантами, ссылками, результатом, границами, отрицательным примером, проверкой и возвратом доходит; чужие маршрут и хеш отклоняются.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.303Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H10",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu6jrvt-dq9y9-1",
+      "passed": true,
+      "checked": "Занятый архитектор не переиспользуется для другой задачи, та же задача продолжается; маршрут openai-codex/gpt-6.3-astra xhigh без fallback на deepseek-flash; чужой маршрут ребёнка отклонён architect_route_mismatch.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.303Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H11",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu6jrvt-dq9y9-1",
+      "passed": true,
+      "checked": "Возврат к тому же архитектору: политика называет назначенные точки возврата и требует читать ответ дословно; повторный вопрос идёт тому же архитектору; старый снимок ответа отклонён.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.303Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxu6jrvt-dq9y9-1",
+      "passed": true,
+      "checked": "Прямой диалог владельца и оркестратора с архитектором: дословные ask/reply, повтор messageId без дубля, ask только из корневой сессии; две панели в заголовке открывают родные ленты без управления исполнением.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.303Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxyu9yxj-bnavh-1",
+      "passed": false,
+      "failure": "route-panels.mjs: нормализованное правило architect сохраняет fallback deepseek-official/deepseek-flash (reasoningEffort max) вместо удаления fallback; агрегат выходит exit 1.",
+      "untested": "R-H26 AC-1/AC-2 не подтверждены на текущем дереве: зелёного прогона нет; direct/permanent и ask-reply проходят, route-panels падает.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:11:25.107Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "mxyuq8np-kvd0o-1",
+      "passed": true,
+      "checked": "AC-1: один постоянный архитектор чата, полный бриф, дословные ask/reply, один открытый вопрос, просрочка как отметка, отказ устаревшего ответа, переключатель адресата в заголовке открывает родную ленту. AC-2: правило architect сохраняет fallback по ARCH-H-22, переключение называет выбранную модель, источник role-fallback, причину provider-unavailable и прежний маршрут и объявляется предупреждением, тихая подмена запрещена; чужой маршрут отклоняется architect_route_mismatch; архитектор аргументированно возражает владельцу, оркестратор отвечает за исполнение.",
+      "untested": "Живой :3080 не проверялся; H04 проверяет постоянного архитектора, ask/reply, маршрут и заголовок на одноразовых данных и исходниках панели. R-H26 AC-1 требует непрерывного сценария в работающем интерфейсе — этот прогон его не заменяет.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:25:17.541Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H10",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h04-polnaya-priemka-postoyannogo-arkhitektora-brifa-ask-repl",
+      "runId": "my00ijtx-53yhh-1",
+      "passed": true,
+      "checked": "R-H10 AC-1/AC-2 в полном кейсе H04: маршрут архитектора, панели, отказ чужого маршрута; прогон на текущем дереве после TASK-694 exit 0.",
+      "untested": "Живой delegate_task с моделью и production :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:54:11.521Z",
+      "source": "case_verify"
+    }
+  ]
+}

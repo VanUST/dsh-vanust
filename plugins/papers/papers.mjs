@@ -4,26 +4,29 @@
  *   list Hugging Face daily papers, and download a paper's PDF with a text extraction
  *   when `pdftotext` is installed. The literature-review skill calls these tools; before
  *   this plugin they named tools that did not exist.
- *
  * INPUTS
  *   Public HTTP APIs, no keys:
  *   - arXiv Atom:  https://export.arxiv.org/api/query
  *   - HF search:   https://huggingface.co/api/papers/search?q=...
  *   - HF daily:    https://huggingface.co/api/daily_papers?limit=...
  *   - arXiv PDF:   https://arxiv.org/pdf/<id>
- *
  * OUTPUTS
  *   JSON-serialisable objects; each result is `{source,id,title,authors,published,summary,url,pdfUrl,...}`.
  *   A failed source is reported in `errors`; a failure of every requested source is thrown so
  *   the tool call is visibly failed rather than an empty success.
+ * KEYWORDS
+ *   papers, arxiv, hugging face, pdf, literature research, tools
  *
  * BEHAVIOUR ON EDGE CASES
  *   - Empty query: rejected before any network call.
  *   - arXiv XML: entities decoded, tags stripped, author/category/link attributes parsed.
  *   - HF shape drift: `paper` or the flat object is accepted; missing fields become empty.
  *   - Download: only safe arXiv ids; PDF magic checked; size capped; `pdftotext` absence is a
- *     warning on a successful PDF download, not a failed download.
+ *   warning on a successful PDF download, not a failed download.
  *   - No network: the fetch error is named per source; partial results survive.
+ *
+ * ACCEPTS: NONE
+ * PROOF: none
  */
 
 import { execFile } from 'node:child_process'
@@ -31,6 +34,23 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { installPresetGate } = hostKit
 
 const USER_AGENT = 'dsh-papers/0.1 (+https://github.com/VanUST/dsh-vanust)'
 const ARXIV_QUERY = 'https://export.arxiv.org/api/query'
@@ -322,6 +342,16 @@ export function safePaperId(value) {
   return id
 }
 
+/** The warning for a missing or failed external pdftotext; never crashes the download. */
+export function pdftotextWarning(error, platform = process.platform) {
+  if (error?.code === 'ENOENT') {
+    return platform === 'win32'
+      ? 'pdftotext is not installed; install Poppler for Windows and put pdftotext.exe on PATH; the PDF is saved but no text was extracted'
+      : 'pdftotext is not installed; the PDF is saved but no text was extracted'
+  }
+  return `pdftotext failed: ${error?.message ?? String(error)}`
+}
+
 /**
  * Download a paper PDF into `<workspace>/.dsh/papers` and extract text when possible.
  *
@@ -353,8 +383,7 @@ export async function downloadPaper(rawId, exec) {
     await execFileAsync('pdftotext', [pdfPath, textPath], { timeout: 30_000, maxBuffer: 4 * 1024 * 1024 })
     text = await readFile(textPath, 'utf8')
   } catch (error) {
-    if (error?.code === 'ENOENT') warnings.push('pdftotext is not installed; the PDF is saved but no text was extracted')
-    else warnings.push(`pdftotext failed: ${error?.message ?? String(error)}`)
+    warnings.push(pdftotextWarning(error))
   }
   const info = await stat(pdfPath)
   return jsonSafe({
@@ -436,100 +465,8 @@ export const inject = ['tools']
  * @param tool - The tool definition.
  * @param presets - Preset ids that may see the tool.
  */
-/**
- * The preset in force: the tool-families service owns the resolution (projection first,
- * remembered selection, creation header last). Reading `agent.session.header.agentPreset`
- * here resolved the preset the session was CREATED with — the profile default `orchestrator`
- * — so every seat received the orchestrator tool set. The lookup is guarded because a
- * composition without the service must not fail a session creation.
- */
-function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved.trim() !== '') return resolved
-  } catch {
-    // No policy owner in this composition: fall back to the projection.
-  }
-  try {
-    const projected = ctx.get?.('agentPresets')?.presetForSession?.(agent?.session)
-    if (typeof projected === 'string' && projected.trim() !== '') return projected
-  } catch {
-    // No projection either: the creation header is the last fallback.
-  }
-  try {
-    const header = agent?.session?.header?.agentPreset
-    return typeof header === 'string' && header !== '' ? header : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/**
- * Keep one agent's tools in line with its CURRENT preset.
- *
- * WHY DEFERRED. A seat selected on a blank session is committed as an
- * `agent-preset/selected` event; a plugin that only listens on `agent/created` keeps the
- * creation-time answer. The event is raised on the ROOT context (this row and the preset
- * registry are siblings), and it can arrive AFTER the agent exists, so the previous set is
- * disposed before the new one is registered — a duplicate registration would throw.
- */
-function installPresetGate(ctx, { allowed, tools = [], toolsFor, onInstalled }) {
-  const installed = new Map()
-  const resolve = (agent) => {
-    try {
-      return presetOf(ctx, agent)
-    } catch {
-      return undefined
-    }
-  }
-  const sync = (agent) => {
-    if (agent === undefined || agent === null) return
-    try {
-      const preset = resolve(agent)
-      const current = installed.get(agent)
-      if (current !== undefined && current.preset === preset) return
-      if (current !== undefined) {
-        for (const dispose of current.disposers) {
-          try {
-            dispose()
-          } catch {
-            // A disposer that fails must not take the session down.
-          }
-        }
-        installed.delete(agent)
-      }
-      if (typeof preset !== 'string' || !allowed(preset)) return
-      const selected = typeof toolsFor === 'function' ? toolsFor(preset) : tools
-      const disposers = selected.map((tool) => agent.ctx.tools.register(tool)).filter((dispose) => typeof dispose === 'function')
-      installed.set(agent, { preset, disposers })
-      onInstalled?.(agent, preset)
-    } catch {
-      // Never throw into agent/created: an exception there cancels the session creation.
-    }
-  }
-  ctx.on('agent/created', ({ agent }) => sync(agent))
-  if (typeof ctx.root?.on === 'function') {
-    ctx.root.on('session/event', (session, event) => {
-      if (event?.type !== 'agent-preset/selected') return
-      let live
-      try {
-        live = ctx.get?.('agents')?.get?.(session?.id)
-      } catch {
-        live = undefined
-      }
-      if (live !== undefined && live !== null) sync(live)
-    })
-  }
-  // The last line of defence: the first request header is derived after pre-step.
-  ctx.on('agent/pre-step', (payload, next) => {
-    sync(payload?.agent)
-    return next()
-  }, { prepend: true })
-  return sync
-}
-
 export function registerForPresets(ctx, tool, presets) {
-  installPresetGate(ctx, { tools: [tool], allowed: (preset) => presets.includes(preset) })
+  installPresetGate(ctx, { tools: [tool], allows: (preset) => presets.includes(preset) })
 }
 
 /** Register the paper tools on a host Context, scoped to the research role. */

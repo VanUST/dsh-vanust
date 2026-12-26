@@ -1,24 +1,26 @@
 /**
- * destructive-guard.mjs -- a monotonic tools.guard() that refuses destructive calls
- * against the harness home and its session vault.
+ * PURPOSE
+ *   A monotonic tools.guard() that refuses destructive calls against the harness home and its session vault.
+ * INPUTS
+ *   Tool name and arguments from the harness guard; protected roots and session-store locations.
+ * OUTPUTS
+ *   A denial for destructive tool calls touching protected paths; allowed calls pass unchanged.
+ * KEYWORDS
+ *   destructive guard, tools guard, harness home, session vault, protected roots
  *
  * WHY
- *   The host can be asked to delete anything the user can. On 2026-12-06 a test ran
- *   Remove-Item $home -Recurse: $home is the read-only automatic $HOME, so the target
- *   was the whole user profile, and the harness home (sessions, storages, credentials,
- *   registry) was destroyed. The harness has no deletion API and never recreates a
+ *   The host can be asked to delete anything the user can. On 2026-12-06 a test ran *   Remove-Item $home -Recurse: $home is the read-only automatic $HOME, so the target *   was the whole user profile, and the harness home (sessions, storages, credentials, *   registry) was destroyed. The harness has no deletion API and never recreates a
  *   missing log, so one wrong command kills every chat of that home.
- *
- * WHAT IT REFUSES (Windows and POSIX, by argument, not by the caller's OS)
+ *   WHAT IT REFUSES (Windows and POSIX, by argument, not by the caller's OS)
  *   - a shell/code call that deletes or moves something under the harness home
- *     (DSH_HOME or ~/.dsh), its sessions/, storages/, credentials, the snapshot vault
- *     (<kit>/.cache/session-backups or DSH_SESSION_BACKUPS), or an ancestor of them;
+ *   (DSH_HOME or ~/.dsh), its sessions/, storages/, credentials, the snapshot vault
+ *   (<kit>/.cache/session-backups or DSH_SESSION_BACKUPS), or an ancestor of them;
  *   - a destructive call whose target is a home marker ($HOME, $home, ~, USERPROFILE,
- *     DSH_HOME, .dsh, session-backups): an unresolved target is never a safe target;
+ *   DSH_HOME, .dsh, session-backups): an unresolved target is never a safe target;
  *   - a run_code cell that uses fs.rm/unlink/rename or a write against those paths;
  *   - write/edit of a file under those paths (overwrites are destructive too);
  *   - git clean with effect flags, because it removes untracked files including the
- *     vault when the vault lives under the kit's .cache.
+ *   vault when the vault lives under the kit's .cache.
  *
  * WHAT IT ALLOWS
  *   A destructive call on a literal path elsewhere: a workspace build directory,
@@ -30,6 +32,8 @@
  *   A path assembled at runtime from data the guard cannot read is outside it; the
  *   handle guard (Windows) and the snapshot watcher (all platforms) remain the last
  *   resort. This is policy, not a sandbox.
+ * ACCEPTS: NONE
+ * PROOF: none
  */
 import { realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -106,7 +110,6 @@ function commandText(args) {
   }
   return ''
 }
-
 function writeTarget(args) {
   if (args === null || typeof args !== 'object') return ''
   for (const key of ['file_path', 'filePath', 'path', 'target']) {
@@ -114,7 +117,6 @@ function writeTarget(args) {
   }
   return ''
 }
-
 function refusesDestructive(text) {
   if (GIT_CLEAN.test(text) && !/\bgit\s+clean\b[^\n]*(?:\s-n\b|\s--dry-run\b)/.test(text)) return true
   if (!DESTRUCTIVE.test(text)) return false
@@ -125,7 +127,6 @@ function refusesDestructive(text) {
   }
   return false
 }
-
 function refusesCode(text) {
   if (!CODE_DESTRUCTIVE.test(text) && !CODE_WRITE.test(text)) return false
   if (HOME_MARKERS.test(text)) return true
@@ -134,13 +135,11 @@ function refusesCode(text) {
   }
   return false
 }
-
 const REASON = [
   'Refused by destructive-guard: this call can delete or overwrite the harness home, its sessions/storages/credentials or the session vault.',
   'The home is data, not build output. A lost log is returned with node scripts/session-backup.mjs restore-latest; a test target is a literal path under the workspace .tmp or the OS temp directory, printed and checked before the command runs.',
   'See rules/DEPLOYMENT.md section 8.2.',
 ].join(' ')
-
 /** Monotonic guard: returns a reason to deny, undefined to leave the call alone. */
 export function destructiveToolDenial(exec) {
   const name = typeof exec?.name === 'string' ? exec.name : ''

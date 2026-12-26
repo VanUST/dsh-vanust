@@ -10,13 +10,13 @@
  * INPUTS
  *   A temporary workspace holding a seeded `.dsh/taskboard.json` (60 rows, 4 statuses,
  *   all owned by one chat). No real board is read or written.
- *
  * OUTPUTS
  *   One table row per check, then `task-list paging proof: PASS|FAIL (n checks)`.
  *   Exit code 0 only when every row passed.
- *
  * KEYWORDS
  *   taskboard, task_list, paging, limit, offset, counts, next, proof
+ * ACCEPTS: NONE
+ * PROOF: node plugins/taskboard/proof/task-list-paging.mjs
  */
 
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'

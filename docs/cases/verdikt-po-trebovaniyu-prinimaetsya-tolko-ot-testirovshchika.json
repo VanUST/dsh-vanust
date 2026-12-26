@@ -1,0 +1,904 @@
+{
+  "schemaVersion": 1,
+  "id": "verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika",
+  "title": "Вердикт по требованию принимается только от тестировщика, по плану — только от архитектора",
+  "requirement": "Вердикт по требованию имеет силу только от тестировщика: с ролью не тестировщика он отвергается при закрытии задачи и при прямом подтверждении; вердикт по плану — только от архитектора с отпечатками плана и реестра (R-VERDICT).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/requirements-batch.test.mjs",
+  "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+  "human": {
+    "what": "Вердикт по требованию имеет силу только от тестировщика, по плану — только от архитектора",
+    "why": "Владелец не получает подтверждение от роли, которой оно не поручено",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "вердикт имеет силу только от уполномоченной роли"
+  },
+  "steps": [
+    "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки вердикта: plugins/analysis/test/verdict-authority.test.mjs и r-close.test.mjs.",
+    "Драйвер пишет CASE_SUMMARY с метриками verdict_authority_exit и verdict_close_exit и падает, если любой продуктовый прогон не exit 0."
+  ],
+  "expected": "Вердикт по требованию с ролью не тестировщика отвергается при закрытии задачи и при прямом подтверждении, а вердикт уполномоченной роли принимается; вердикт по плану с ролью не архитектора отвергается, вердикт архитектора с отпечатками плана и реестра принимается. Метрики verdict_authority_exit и verdict_close_exit равны 0.",
+  "tags": [
+    "acceptance",
+    "R-VERDICT",
+    "batch-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    },
+    {
+      "path": "plugins/test-cases",
+      "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+    }
+  ],
+  "linkedTaskId": "task-mxniccp0-0bdqha",
+  "criterionId": "AC-1",
+  "reqId": "R-VERDICT",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+  "failsWhen": "Вердикт по требованию от роли не тестировщика принимается при закрытии задачи или прямом подтверждении, либо вердикт по плану от роли не архитектора принимается.",
+  "trigger": "Закрытие задачи и прямое подтверждение с вердиктом от неуполномоченной роли; завершение плана с вердиктом архитектора и без отпечатков.",
+  "oracle": "Текст требования R-VERDICT и его критерии в docs/analysis/harness-workflow.json: вердикт по требованию только от тестировщика, по плану только от архитектора с отпечатками плана и реестра.",
+  "realism": "Текущее дерево кита: поведенческие проверки verdict-authority.test.mjs и r-close.test.mjs в plugins/analysis/test; прогон на прошлой версии (HEAD 0d7efad) красный.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T13:12:00.000Z",
+  "checks": [
+    {
+      "name": "вердикт: проверки полномочий exit 0",
+      "metric": "verdict_authority_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "вердикт: закрытие по вердикту exit 0",
+      "metric": "verdict_close_exit",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-15T13:10:42.842Z",
+  "updatedAt": "2026-12-16T09:43:01.881Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T13:11:22.546Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T13:12:03.098Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T13:12:18.303Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный прогон: git checkout 1418c5b, exit 1, 0/10; зелёный: exit 0, 10/10."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T13:12:36.688Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:00:21.747Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis, plugins/test-cases"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:02:43.289Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:02:43.289Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Вердикт по требованию принимается только от тестировщика, по плану — только от архитектора",
+        "requirement": "Вердикт по требованию имеет силу только от тестировщика: с ролью не тестировщика он отвергается при закрытии задачи и при прямом подтверждении; вердикт по плану — только от архитектора с отпечатками плана и реестра (R-VERDICT).",
+        "expected": "Вердикт по требованию с ролью не тестировщика отвергается при закрытии задачи и при прямом подтверждении, а вердикт уполномоченной роли принимается; вердикт по плану с ролью не архитектора отвергается, вердикт архитектора с отпечатками плана и реестра принимается. Метрики verdict_authority_exit и verdict_close_exit равны 0.",
+        "steps": [
+          "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки вердикта: plugins/analysis/test/verdict-authority.test.mjs и r-close.test.mjs.",
+          "Драйвер пишет CASE_SUMMARY с метриками verdict_authority_exit и verdict_close_exit и падает, если любой продуктовый прогон не exit 0."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/requirements-batch.test.mjs",
+        "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "вердикт: проверки полномочий exit 0",
+            "metric": "verdict_authority_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "вердикт: закрытие по вердикту exit 0",
+            "metric": "verdict_close_exit",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxopvlme-nqllwo"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:27:16.748Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:29:18.792Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:35:15.373Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:39:21.645Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:43:01.881Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/requirements-batch.test.mjs",
+      "output": "green run mxpxv3g2-7uxdz-1 exit 0; verdict_authority_exit=0, verdict_close_exit=0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:43:01.870Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxopzwjf-wwu83-1",
+      "at": "2026-12-15T13:11:22.532Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1519,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "17185cbb9201616d4ac2babb025afec406cdaeeb3d7eac60f9b2138314b8773c"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "909cdf803e45f431103361efdec09b8a258e3920d500cd2cf3cf8b7e0e69576f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxopzwjf-wwu83-1/stdout.log",
+      "stderr": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxopzwjf-wwu83-1/stderr.log",
+      "summary": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxopzwjf-wwu83-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: проверки полномочий exit 0",
+          "metric": "verdict_authority_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: закрытие по вердикту exit 0",
+          "metric": "verdict_close_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq0ryq-l5rca-1",
+      "at": "2026-12-15T13:12:03.084Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1356,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "32c29b01458e2baa37a52956dbdda4deb900d2192cbed1a498b0c617676ccc9a"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        }
+      ],
+      "cwd": "/tmp/red-batch1b",
+      "cwdRelative": "../../../tmp/red-batch1b",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxoq0ryq-l5rca-1/stdout.log",
+      "stderr": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxoq0ryq-l5rca-1/stderr.log",
+      "summary": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxoq0ryq-l5rca-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 1,
+        "intake_exit": 1,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 1,
+        "brief_excerpt_exit": 1,
+        "lifecycle_child_exit": 1,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 1,
+        "verdict_close_exit": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "вердикт: проверки полномочий exit 0",
+          "metric": "verdict_authority_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "вердикт: закрытие по вердикту exit 0",
+          "metric": "verdict_close_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq1hod-m5gsf-1",
+      "at": "2026-12-15T13:12:36.673Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1618,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "a794e2963e4e5893275984ad497e3435a717fbb23c8689005d6d1d3bca936dbf"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "909cdf803e45f431103361efdec09b8a258e3920d500cd2cf3cf8b7e0e69576f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxoq1hod-m5gsf-1/stdout.log",
+      "stderr": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxoq1hod-m5gsf-1/stderr.log",
+      "summary": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxoq1hod-m5gsf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: проверки полномочий exit 0",
+          "metric": "verdict_authority_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: закрытие по вердикту exit 0",
+          "metric": "verdict_close_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwjz4b-2t209-1",
+      "at": "2026-12-16T09:02:43.263Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1904,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "89ca4b2067d038d062ba15c894e94ffaffa22826584e41f1f5e041c8b6e44310"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpwjz4b-2t209-1/stdout.log",
+      "stderr": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpwjz4b-2t209-1/stderr.log",
+      "summary": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpwjz4b-2t209-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: проверки полномочий exit 0",
+          "metric": "verdict_authority_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: закрытие по вердикту exit 0",
+          "metric": "verdict_close_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxfk70-gba9e-1",
+      "at": "2026-12-16T09:27:16.734Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxniccp0-0bdqha"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1718,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxfk70-gba9e-1/stdout.log",
+      "stderr": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxfk70-gba9e-1/stderr.log",
+      "summary": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxfk70-gba9e-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "вердикт: проверки полномочий exit 0",
+          "metric": "verdict_authority_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: закрытие по вердикту exit 0",
+          "metric": "verdict_close_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxi665-8mq2o-1",
+      "at": "2026-12-16T09:29:18.779Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxniccp0-0bdqha"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1970,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxi665-8mq2o-1/stdout.log",
+      "stderr": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxi665-8mq2o-1/stderr.log",
+      "summary": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxi665-8mq2o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: проверки полномочий exit 0",
+          "metric": "verdict_authority_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: закрытие по вердикту exit 0",
+          "metric": "verdict_close_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxptkz-gita0-1",
+      "at": "2026-12-16T09:35:15.362Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxniccp0-0bdqha"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1625,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "495d86e5a165038a751b377708ce5f266c6370eb08ac3f88c178d88418e9f085"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "e8b5b23223d50da373739f7451fdae86c5d977bbdee692789446167796dfcdf6"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxptkz-gita0-1/stdout.log",
+      "stderr": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxptkz-gita0-1/stderr.log",
+      "summary": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxptkz-gita0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "вердикт: проверки полномочий exit 0",
+          "metric": "verdict_authority_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: закрытие по вердикту exit 0",
+          "metric": "verdict_close_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxv3g2-7uxdz-1",
+      "at": "2026-12-16T09:39:21.633Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxniccp0-0bdqha"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1821,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxv3g2-7uxdz-1/stdout.log",
+      "stderr": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxv3g2-7uxdz-1/stderr.log",
+      "summary": "docs/cases/runs/verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika/mxpxv3g2-7uxdz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: проверки полномочий exit 0",
+          "metric": "verdict_authority_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "вердикт: закрытие по вердикту exit 0",
+          "metric": "verdict_close_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:21.645Z",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxv3g2-7uxdz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxniccp0-0bdqha"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-VERDICT",
+      "taskId": "task-mxopvlme-nqllwo",
+      "caseId": "verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika",
+      "runId": "mxopzwjf-wwu83-1",
+      "passed": true,
+      "checked": "Вердикт по требованию имеет силу только от тестировщика (отказ при закрытии задачи и прямом подтверждении), вердикт по плану — только от архитектора с отпечатками плана и реестра (verdict-authority.test.mjs, r-close.test.mjs, exit 0).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T13:12:18.303Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-VERDICT",
+      "taskId": "task-mxniccp0-0bdqha",
+      "caseId": "verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika",
+      "runId": "mxpxv3g2-7uxdz-1",
+      "passed": true,
+      "checked": "Fresh green run of case verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika: a requirement verdict is valid only from the tester, a plan verdict only from the architect.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:43:01.871Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:35:15.373Z",
+    "runId": "mxpxptkz-gita0-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "b98771d8304809113c62e40883cad7f9d373738631f3e4b87ab197027d3bcf9d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxniccp0-0bdqha"
+    }
+  }
+}

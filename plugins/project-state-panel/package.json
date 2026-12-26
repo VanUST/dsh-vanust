@@ -1,9 +1,12 @@
 {
   "name": "@cc/dsh-project-state-panel",
-  "version": "0.1.91",
-  "description": "Project state panel: one read-only panel over the generated state projections with four modes — business requirements, the task board, the design map and tests/traceability — sharing one selection. It reads state/views/index.json and the state entity frontmatter; the design map mode mounts the designmap PageEditor full-height (always editable, full-screen), so it owns no geometry and writes nothing itself.",
+  "version": "0.1.160",
+  "description": "Project state panel: plan, requirements, tasks, cases, documents, design map and Markdown intake through the owning services.",
   "type": "module",
   "main": "index.mjs",
+  "scripts": {
+    "build": "node build-client.mjs"
+  },
   "exports": {
     ".": "./index.mjs",
     "./client": "./client.js",
@@ -12,6 +15,7 @@
   "files": [
     "index.mjs",
     "client.js",
+    "src/docs-command-host.mjs",
     "README.md"
   ],
   "license": "MIT",

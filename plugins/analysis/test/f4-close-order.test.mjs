@@ -8,7 +8,6 @@ Fails when: the planned-status refusal fires before admitCloseRuns, so the only 
 Production path: plugins/analysis/store.mjs (taskCloseRefusal).
 */
 import { test } from 'node:test'
-
 const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
@@ -16,9 +15,10 @@ import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createService } from '../store.mjs'
+import { requirementVerdictOf } from '../../test-cases/lib/acceptance.mjs'
 
 const hash = (text) => createHash('sha256').update(text).digest('hex')
-const service = () => createService({}, { warn() {}, info() {} })
+const service = () => createService({ verdict: (cwd, query) => requirementVerdictOf(cwd, query) }, { warn() {}, info() {} })
 
 async function workspace() {
   const cwd = await mkdtemp(join(tmpdir(), 'f4-'))
@@ -43,7 +43,7 @@ async function workspace() {
   assert.equal(made.ok, true, JSON.stringify(made))
   await writeFile(join(cwd, 'docs', 'cases', 'CASE-1.json'), JSON.stringify({
     id: 'CASE-1', status: 'verified', automated: true, testPath: 'test.mjs', testHash: hash(testCode),
-    surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }], criterionId: 'AC-1', redFirst: { control: 'x' },
+    surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }], criterionId: 'AC-1', redFirst: { control: 'x' }, verdicts: [{ analysisRecord: 'f4', requirementId: 'FR1', taskId: 'TASK-1', caseId: 'CASE-1', runId: 'RUN-1', passed: true, role: 'tester', sessionId: 'session-tester' }],
     runs: [{ runId: 'RUN-1', mode: 'green', passed: true, exitCode: 0 }],
   }) + '\n')
   await writeFile(join(cwd, 'docs', 'cases', 'runs', 'CASE-1', 'RUN-1', 'run.json'), JSON.stringify({

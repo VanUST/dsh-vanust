@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * LINT THE CASE LIBRARY'S SURFACE (ARCH-CASE-1 / W-3). Every case names the product files it
- * exercises; a name under a plugin's lib/test/bin is implementation, not a public surface. The
- * write path refuses a new one (surface_internal); this lint names the legacy offenders so the
- * library can be repaired without turning existing history into a red gate.
- *
- * The resolver is the same lib/surface.mjs the write path uses: one rule, two readers.
+ * PURPOSE
+ *   Lint the case library's surface: every case names product files, and internal plugin lib/test/bin paths are reported.
+ * INPUTS
+ *   Case JSON files under docs/cases/ and the shared lib/surface.mjs resolver.
+ * OUTPUTS
+ *   surface_internal findings and a case count summary; exit 0 with legacy findings.
+ * KEYWORDS
+ *   case surfaces, lint, internal paths, case library, resolver
  */
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'; import { join } from 'node:path'
 import { lintCaseSurfaces } from '../plugins/test-cases/lib/surface.mjs'
-
 const dir = join(process.cwd(), 'docs', 'cases')
 const cases = []
 for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json')).sort()) {

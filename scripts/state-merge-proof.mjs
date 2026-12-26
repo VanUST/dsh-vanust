@@ -22,7 +22,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createStateService } from '../plugins/project-state/lib/core.mjs'
-import { parseJournal, readSide, sha256 } from '../plugins/project-state/lib/merge.mjs'
+import { parseJournal, readSide, sha256 } from '../plugins/host-kit/lib/merge.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SCRATCH = join(KIT, '.cache', 'state-merge-proof')

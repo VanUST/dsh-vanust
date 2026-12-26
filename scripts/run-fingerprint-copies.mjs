@@ -5,11 +5,10 @@
  *   case library owns the canonical source, and the analysis and project-state packages carry
  *   copies because a package must not import its neighbour at run time. Two hand-written copies
  *   drift; a byte comparison is the only honest check.
- *
- * INPUTS / OUTPUTS
- *   No arguments: verify every copy against the canonical file, print each problem, exit 1 when
- *   one drifted or is unreadable. `--write` replaces the copies with the canonical bytes first.
- *
+ * INPUTS
+ *   The canonical run-fingerprint module and the analysis and project-state copies.
+ * OUTPUTS
+ *   Byte-comparison problems; --write refreshes the copies.
  * KEYWORDS
  *   run fingerprint, canonical copy, byte-equal, packaging
  */

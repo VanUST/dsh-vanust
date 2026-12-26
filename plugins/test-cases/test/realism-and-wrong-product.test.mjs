@@ -20,7 +20,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { DEFAULT_ROLE_TOOLS, createTools } from '../test-cases.mjs'
+import { createTools } from '../test-cases.mjs'
 
 const RUN_PROBE = `import { existsSync } from 'node:fs'
 await import('./probe.mjs')
@@ -209,8 +209,6 @@ test('a driver self-check is not the red that closes a task; a wrong-product red
   const passed = await tools.case_run.execute({ id: stored.id, expectedRevision: latest.case.revision, mode: 'red', redSource: 'wrong-product', cwd: bad }, exec(cwd, 'tester'))
   assert.equal(passed.ok, false)
   assert.equal(passed.code, 'WRONG_PRODUCT_DID_NOT_FAIL', JSON.stringify(passed))
-  // The tester is a real preset row with the whole case surface.
-  assert.ok(DEFAULT_ROLE_TOOLS.tester.includes('case_run'))
 })
 
 test('an automated acceptance case needs a realism sign-off, and it cannot be its own author', async () => {

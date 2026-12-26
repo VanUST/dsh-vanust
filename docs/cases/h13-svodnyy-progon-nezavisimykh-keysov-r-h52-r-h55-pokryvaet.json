@@ -1,0 +1,682 @@
+{
+  "schemaVersion": 1,
+  "id": "h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet",
+  "title": "H13: сводный прогон независимых кейсов R-H52–R-H55 покрывает AC-1..AC-4",
+  "requirement": "H13 (ARCH-H-23), критерии задачи AC-1..AC-4: независимые драйверы R-H52, R-H53 (сохранение результата и живой task_wait), R-H54 и R-H55 измеряют свои критерии через публичные модули продукта и проходят на текущих исходниках.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h13-reliability/acceptance-suite.mjs",
+  "runCommand": "node docs/cases/h13-reliability/acceptance-suite.mjs",
+  "human": {
+    "what": "Сводный прогон независимых кейсов H13 покрывает критерии AC-1..AC-4",
+    "why": "Задачу независимых кейсов можно закрыть только по измеренным драйверам",
+    "status": "успешный на текущих исходниках, провальный на 0b06be32",
+    "fromYou": "нужны независимые кейсы R-H52–R-H55 с красным и зелёным"
+  },
+  "steps": [
+    "node docs/cases/h13-reliability/acceptance-suite.mjs запускает пять драйверов: r52-vanished-executor, r53-child-result-persisted, r53-live-task-wait, r54-explicit-route, r55-mechanical-scope-human.",
+    "Каждый драйвер запускается отдельным процессом node с тем же CASE_SUMMARY-контрактом; учитываются код выхода и ok-маркер в stdout.",
+    "Сводный драйвер падает, если хотя бы один дочерний драйвер завершился не нулём или не напечатал свой маркер.",
+    "Метрики passed=1 и drivers_passed=5, coveredCriterionIds=AC-1..AC-4."
+  ],
+  "expected": "Все пять дочерних драйверов завершаются с кодом 0 и печатают ok-маркер; сводный вывод {\"ok\":true,\"case\":\"H13-acceptance-suite\",\"drivers\":5,...}, exit 0. На прошлой версии 0b06be32 сводный прогон падает по реальным AssertionError драйверов.",
+  "tags": [
+    "acceptance",
+    "H13",
+    "R-H52",
+    "R-H53",
+    "R-H54",
+    "R-H55",
+    "suite"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+    }
+  ],
+  "linkedTaskId": "task-mxxee56b-61lrba",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4"
+  ],
+  "reqId": "R-H52",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+  "purpose": "acceptance",
+  "testHash": "bcfb2ef4ecc47dc45fda2225661292ddee2ca4f1ca52d7ee523fa33de8d55c39",
+  "failsWhen": "Любой из драйверов R-H52, R-H53 (оба), R-H54 или R-H55 падает или не печатает свой ok-маркер, то есть требование не измерено на текущем продукте.",
+  "trigger": "Запуск node docs/cases/h13-reliability/acceptance-suite.mjs на текущем дереве; дочерние драйверы вызывают публичные модули taskboard, orchestrator, host-kit.",
+  "oracle": "Критерии AC-1..AC-4 задачи H13 и REQ-108..REQ-111 в docs/analysis/harness-evolution.json и ARCH-H-23: каждый драйвер измеряет критерии своего требования и завершается 0 на текущих исходниках.",
+  "realism": "Приёмка H13: оркестратор закрывает задачу независимых кейсов по измеренным драйверам; сводный прогон подтверждает, что все четыре требования измерены на текущем продукте.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-21T15:22:00.000Z",
+  "checks": [
+    {
+      "name": "сводный прогон H13 прошёл все драйверы",
+      "metric": "passed",
+      "op": ">=",
+      "threshold": 1
+    },
+    {
+      "name": "дочерних драйверов прошло",
+      "metric": "drivers_passed",
+      "op": ">=",
+      "threshold": 5
+    }
+  ],
+  "negativeControl": "self-break",
+  "revision": 11,
+  "createdAt": "2026-12-21T15:20:03.738Z",
+  "updatedAt": "2026-12-21T15:29:14.286Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-21T15:20:03.738Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H13: сводный прогон независимых кейсов R-H52–R-H55 покрывает AC-1..AC-4",
+        "requirement": "H13 (ARCH-H-23), критерии задачи AC-1..AC-4: независимые драйверы R-H52, R-H53 (сохранение результата и живой task_wait), R-H54 и R-H55 измеряют свои критерии через публичные модули продукта и проходят на текущих исходниках.",
+        "expected": "Все пять дочерних драйверов завершаются с кодом 0 и печатают ok-маркер; сводный вывод {\"ok\":true,\"case\":\"H13-acceptance-suite\",\"drivers\":5,...}, exit 0. На прошлой версии 0b06be32 сводный прогон падает по реальным AssertionError драйверов.",
+        "steps": [
+          "node docs/cases/h13-reliability/acceptance-suite.mjs запускает пять драйверов: r52-vanished-executor, r53-child-result-persisted, r53-live-task-wait, r54-explicit-route, r55-mechanical-scope-human.",
+          "Каждый драйвер запускается отдельным процессом node с тем же CASE_SUMMARY-контрактом; учитываются код выхода и ok-маркер в stdout.",
+          "Сводный драйвер падает, если хотя бы один дочерний драйвер завершился не нулём или не напечатал свой маркер.",
+          "Метрики passed=1 и drivers_passed=5, coveredCriterionIds=AC-1..AC-4."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h13-reliability/acceptance-suite.mjs",
+        "runCommand": "node docs/cases/h13-reliability/acceptance-suite.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "сводный прогон H13 прошёл все драйверы",
+            "metric": "passed",
+            "op": ">=",
+            "threshold": 1
+          },
+          {
+            "name": "дочерних драйверов прошло",
+            "metric": "drivers_passed",
+            "op": ">=",
+            "threshold": 5
+          }
+        ],
+        "negativeControl": "self-break",
+        "linkedTaskId": "task-mxxee56b-61lrba"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-21T15:20:24.231Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-21T15:20:38.022Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-21T15:20:44.014Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Сводный кейс задачи H13 связан с task-mxxee56b-61lrba и покрывает AC-1..AC-4; красный mxxf8ycv-xr5f4-1 на /tmp/h13-red, зелёный mxxf94o6-imr5g-1."
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-21T15:20:44.014Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H13: сводный прогон независимых кейсов R-H52–R-H55 покрывает AC-1..AC-4",
+        "requirement": "H13 (ARCH-H-23), критерии задачи AC-1..AC-4: независимые драйверы R-H52, R-H53 (сохранение результата и живой task_wait), R-H54 и R-H55 измеряют свои критерии через публичные модули продукта и проходят на текущих исходниках.",
+        "expected": "Все пять дочерних драйверов завершаются с кодом 0 и печатают ok-маркер; сводный вывод {\"ok\":true,\"case\":\"H13-acceptance-suite\",\"drivers\":5,...}, exit 0. На прошлой версии 0b06be32 сводный прогон падает по реальным AssertionError драйверов.",
+        "steps": [
+          "node docs/cases/h13-reliability/acceptance-suite.mjs запускает пять драйверов: r52-vanished-executor, r53-child-result-persisted, r53-live-task-wait, r54-explicit-route, r55-mechanical-scope-human.",
+          "Каждый драйвер запускается отдельным процессом node с тем же CASE_SUMMARY-контрактом; учитываются код выхода и ok-маркер в stdout.",
+          "Сводный драйвер падает, если хотя бы один дочерний драйвер завершился не нулём или не напечатал свой маркер.",
+          "Метрики passed=1 и drivers_passed=5, coveredCriterionIds=AC-1..AC-4."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h13-reliability/acceptance-suite.mjs",
+        "runCommand": "node docs/cases/h13-reliability/acceptance-suite.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "сводный прогон H13 прошёл все драйверы",
+            "metric": "passed",
+            "op": ">=",
+            "threshold": 1
+          },
+          {
+            "name": "дочерних драйверов прошло",
+            "metric": "drivers_passed",
+            "op": ">=",
+            "threshold": 5
+          }
+        ],
+        "negativeControl": "self-break",
+        "linkedTaskId": "task-mxxee56b-61lrba"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-21T15:21:36.443Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-21T15:21:46.803Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-21T15:21:51.039Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный зелёный после исправления surfaceFiles; красный mxxfahuw-uedjq-1 на /tmp/h13-red, зелёный mxxfalm8-ruz4v-1."
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-21T15:25:50.397Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-21T15:29:14.286Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h13-reliability/acceptance-suite.mjs",
+      "output": "{\"ok\":true,\"case\":\"H13-acceptance-suite\",\"drivers\":5,\"criteria\":[\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\"]}",
+      "exitCode": 0,
+      "at": "2026-12-21T15:29:14.265Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "lastVerified": {
+    "at": "2026-12-21T15:25:50.397Z",
+    "command": "node docs/cases/h13-reliability/acceptance-suite.mjs",
+    "exitCode": 0,
+    "runId": "mxxfftth-oaija-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "reviewer",
+      "sessionId": "8f49ef26-76bf-4a0d-a6f3-41fb16719845",
+      "taskId": "task-mxxee56b-61lrba"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "runs": [
+    {
+      "runId": "mxxf8ycv-xr5f4-1",
+      "at": "2026-12-21T15:20:24.204Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+        "taskId": "task-mxxee56b-61lrba"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1099,
+      "commandSha256": "da060df65c21cc46fc9c6f9322af0f8536408d82093bf4c40ad7b2c94b543c79",
+      "testHash": "bcfb2ef4ecc47dc45fda2225661292ddee2ca4f1ca52d7ee523fa33de8d55c39",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "docs/cases",
+          "sha256": "09cd2b54f65b4cc583dcc97b6c151a8b7d1acf575b4a58c9803168486da56a50"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxf8ycv-xr5f4-1/stdout.log",
+      "stderr": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxf8ycv-xr5f4-1/stderr.log",
+      "summary": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxf8ycv-xr5f4-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "сводный прогон H13 прошёл все драйверы",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "дочерних драйверов прошло",
+          "metric": "drivers_passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 5,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"drivers_passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxf94o6-imr5g-1",
+      "at": "2026-12-21T15:20:37.826Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+        "taskId": "task-mxxee56b-61lrba"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 6502,
+      "commandSha256": "da060df65c21cc46fc9c6f9322af0f8536408d82093bf4c40ad7b2c94b543c79",
+      "testHash": "bcfb2ef4ecc47dc45fda2225661292ddee2ca4f1ca52d7ee523fa33de8d55c39",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "docs/cases",
+          "sha256": "0f02fd68d35b21af989553a45652115791e3b47b9dea4e633c09722e4f9bece3"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxf94o6-imr5g-1/stdout.log",
+      "stderr": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxf94o6-imr5g-1/stderr.log",
+      "summary": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxf94o6-imr5g-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1,
+        "drivers_passed": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "сводный прогон H13 прошёл все драйверы",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "дочерних драйверов прошло",
+          "metric": "drivers_passed",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxfahuw-uedjq-1",
+      "at": "2026-12-21T15:21:36.429Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+        "taskId": "task-mxxee56b-61lrba"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1400,
+      "commandSha256": "da060df65c21cc46fc9c6f9322af0f8536408d82093bf4c40ad7b2c94b543c79",
+      "testHash": "bcfb2ef4ecc47dc45fda2225661292ddee2ca4f1ca52d7ee523fa33de8d55c39",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfahuw-uedjq-1/stdout.log",
+      "stderr": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfahuw-uedjq-1/stderr.log",
+      "summary": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfahuw-uedjq-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "сводный прогон H13 прошёл все драйверы",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "дочерних драйверов прошло",
+          "metric": "drivers_passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 5,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"drivers_passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxfalm8-ruz4v-1",
+      "at": "2026-12-21T15:21:46.787Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+        "taskId": "task-mxxee56b-61lrba"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 6886,
+      "commandSha256": "da060df65c21cc46fc9c6f9322af0f8536408d82093bf4c40ad7b2c94b543c79",
+      "testHash": "bcfb2ef4ecc47dc45fda2225661292ddee2ca4f1ca52d7ee523fa33de8d55c39",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfalm8-ruz4v-1/stdout.log",
+      "stderr": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfalm8-ruz4v-1/stderr.log",
+      "summary": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfalm8-ruz4v-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1,
+        "drivers_passed": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "сводный прогон H13 прошёл все драйверы",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "дочерних драйверов прошло",
+          "metric": "drivers_passed",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxfftth-oaija-1",
+      "at": "2026-12-21T15:25:50.379Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "reviewer",
+        "sessionId": "8f49ef26-76bf-4a0d-a6f3-41fb16719845",
+        "taskId": "task-mxxee56b-61lrba"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 6556,
+      "commandSha256": "da060df65c21cc46fc9c6f9322af0f8536408d82093bf4c40ad7b2c94b543c79",
+      "testHash": "bcfb2ef4ecc47dc45fda2225661292ddee2ca4f1ca52d7ee523fa33de8d55c39",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfftth-oaija-1/stdout.log",
+      "stderr": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfftth-oaija-1/stderr.log",
+      "summary": "docs/cases/runs/h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet/mxxfftth-oaija-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1,
+        "drivers_passed": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "сводный прогон H13 прошёл все драйверы",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "дочерних драйверов прошло",
+          "metric": "drivers_passed",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-21T15:21:36.443Z",
+    "runId": "mxxfahuw-uedjq-1",
+    "exitCode": 1,
+    "control": "self-break",
+    "command": "node docs/cases/h13-reliability/acceptance-suite.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h13-red",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "ac06a4664d9b850422824daa9877c228d775148641adf864e7f539e2da6d61a6",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "taskId": "task-mxxee56b-61lrba"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H52",
+      "taskId": "task-mxxee56b-61lrba",
+      "caseId": "h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet",
+      "runId": "mxxfftth-oaija-1",
+      "passed": true,
+      "checked": "Сводный прогон acceptance-suite.mjs зелёный (runId mxxfftth-oaija-1, reviewer): драйвер R-H52 измеряет AC-1..AC-3 исчезнувшего исполнителя и reconcile по триггеру; красный wrong-product mxxfahuw-uedjq-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:29:14.265Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H53",
+      "taskId": "task-mxxee56b-61lrba",
+      "caseId": "h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet",
+      "runId": "mxxfftth-oaija-1",
+      "passed": true,
+      "checked": "Сводный прогон acceptance-suite.mjs зелёный (runId mxxfftth-oaija-1, reviewer): драйверы R-H53 (child-result-persisted и live-task-wait) измеряют AC-1..AC-3 сохранения результата до завершения, прерванного task_wait и потери ожидания; красный wrong-product mxxfahuw-uedjq-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:29:14.265Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H54",
+      "taskId": "task-mxxee56b-61lrba",
+      "caseId": "h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet",
+      "runId": "mxxfftth-oaija-1",
+      "passed": true,
+      "checked": "Сводный прогон acceptance-suite.mjs зелёный (runId mxxfftth-oaija-1, reviewer): драйвер R-H54 измеряет AC-1..AC-3 явного маршрута без подмены, раздельных probe/timeout/auth и видимой причины; красный wrong-product mxxfahuw-uedjq-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:29:14.265Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H55",
+      "taskId": "task-mxxee56b-61lrba",
+      "caseId": "h13-svodnyy-progon-nezavisimykh-keysov-r-h52-r-h55-pokryvaet",
+      "runId": "mxxfftth-oaija-1",
+      "passed": true,
+      "checked": "Сводный прогон acceptance-suite.mjs зелёный (runId mxxfftth-oaija-1, reviewer): драйвер R-H55 измеряет AC-1..AC-3 сохранения human-слоя при правке только scope и понятного отказа; красный wrong-product mxxfahuw-uedjq-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:29:14.265Z",
+      "source": "case_verify"
+    }
+  ]
+}

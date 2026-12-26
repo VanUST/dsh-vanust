@@ -9,8 +9,9 @@ if the harness pin below disagrees with the installers, if any other place the h
 is written — `README.md`, `docs/GUIDE.md` — quotes a different one, or if the clone URL
 disagrees with `README.md`.
 
-`$DSH_HOME` is `~/.npm/dsh` on Linux/macOS and `%USERPROFILE%\.npm\dsh` on Windows,
-unless the `DSH_HOME` environment variable overrides it.
+`DSH_HOME` overrides the harness home. Without it the canonical home is `~/.dsh` on
+Linux/macOS and `%USERPROFILE%\.dsh` on Windows; the legacy alias `~/.npm/dsh`
+(`%USERPROFILE%\.npm\dsh` on Windows) is a fallback only when `~/.dsh` has no `profiles/`.
 
 ## 1. What this deployment is
 
@@ -21,26 +22,27 @@ The upstream harness plus 30 plugins, all pinned and installed from one kit repo
 | `@cc/dsh-notify` | raises a desktop notification when an agent finishes a turn and when it asks the user a question (`notify-send`, a PowerShell toast, or `osascript`); spawned detached, argv-only, never blocking |
 | `@cc/dsh-image-window` | keeps only the newest N images in a session's request by offloading the one that falls out of the window as a new image arrives — a *tail* rewrite, so a caching provider re-bills the new batch instead of the whole context. It exists because the harness satisfies a route's image budget reactively: an adapter rejects the request, `@deepseek-ai/dsh-compaction-image-offload` removes the **oldest** occurrences and retries, and that head rewrite re-billed 1,783,829 of 2,260,222 fresh tokens in one measured session (2026-11-10, `session-1cb0708d`, kimi-coding, 532K context). The harness plugin stays mounted as the safety net for a single image larger than the whole byte budget. `keepImages: 1` by default; raise it when a task compares several images |
 | `@cc/dsh-tail-pruner` | holds a session under a token budget by pruning the **newest** over-sized tool results first, so the point where a provider's prefix cache breaks stays at the tail. The harness's own pruner runs only after the context crossed the compaction threshold and rewrites every result over 8192 characters from the **oldest**, which re-bills almost the whole context: measured 2026-11-20 over three days (22 938 steps, 5.56 B tokens of prompt, 99.13% cached), 53 prune passes paid 12.2 M of the 48.2 M fresh tokens. Budget = context window x `budgetRatio` (0.45, under the 0.5 compaction threshold of a 1M window), `protectResults: 3` keeps the newest inputs intact, per-route overrides via `routes`. Writes the same durable pair the harness writes (`compaction/prune` + a `tool/result` replacement citing the shadowed node), so replay stays exact; the harness pruner stays mounted as the safety net |
-| `@cc/dsh-diagrams` | one tool, `diagram`, that renders a JSON diagram spec into a standalone HTML file whose SVG is inline: flow and state (flowcharts, algorithm illustrations), layered architecture, and sequence diagrams. The agent describes nodes and relationships and the plugin computes the geometry — layered ranking with cycle breaking, edge routing with detours, and label placement — in a dependency-free engine. The Sidebar document preview displays it, so the file the user prints is the file the agent wrote |
 | `@cc/dsh-presentation` | two tools over one style system: `presentation` renders a JSON deck spec into a standalone HTML deck and `dashboard` renders a JSON board spec into a KPI board. The document carries its CSS, charts and player inline — no `src=`, no `@import`, no `url(` — so the sandboxed preview, the browser and the PDF printer show the same thing. Five themes are one token layer; motion is CSS plus `requestAnimationFrame` (150–320 ms ease-out, fragments on advance, count-up numbers, drawn chart lines); a deck prints one slide per page and the board prints as one page. The survey of the libraries it does NOT vendor (`openmotion` is a Next.js runtime, `motion` would add ~190 KB per deck, `reveal.js`/`slidev`/`mermaid` are heavier than the renderers the kit already has) is `docs/ARCHITECTURE.md` §6; the survey and the numbers are in git history |
-| `@cc/dsh-designmap` | **M4 redesign, replaces `@cc/dsh-design-map`** (retired and deleted in 1f811c3 on 2026-11-16). A page is one Excalidraw scene, `designmap/pages/<slug>.excalidraw`; the page is the whole document - there is no model, view, overlay, annotation or manifest file behind it. Five host tools gated to the **orchestrator** and **architect** presets: `map_list`, `map_read`, `map_lint`, `map_edit`, `map_render`. `map_edit` draws a whole scheme with the `diagram` op and `map_lint` names every readability defect with a repair; a headless Excalidraw run renders a page to a clean PNG/SVG. The human edits the same page in **Project state → Map**, an editor that fills the panel and goes full screen, and every button calls the host operation the agent tool calls. Package packed by `scripts/pack-plugin.mjs --dir plugins/designmap`; the host half ships pre-bundled (`dist/`, with the pinned `elkjs`/`yaml`/`zod` inlined and no runtime `dependencies`), so installing the tarball needs no npm registry and a `dsh web` boot stays offline — with real dependencies the boot spent 1m22s in pnpm retries and could leave the profile with no plugin set. Mounted in the live web profile |
-| `@cc/dsh-test-cases` | the observed test-case library in `docs/cases/`, which now EXECUTES: twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one schema-validated JSON file per case. `case_run` invokes the STORED `runCommand` through `ctx.shell` when the host mounts it (sandbox, caps, timeout) and records the measurement: exit code, duration, `commandSha256`, `head`/`dirty`, the driver's `CASE_SUMMARY` metrics/hashes/artifacts under `docs/cases/runs/`, and the case's declared `checks` (`{metric, op, threshold}`; a missing metric FAILS; `baseline: true` is a ratchet seeded only from a passing run; `runs` keeps median/p95 and records a mixed outcome as `flaky`). A green run with no recorded red is a measurement, not a verification: the measured red is `case_run {mode:'red'}` with a driver negative control (`CASE_NEGATIVE_CONTROL` must exit non-zero), while `case_verify` is the manual report stamped `source:manual`. `case_suite` runs a filtered set and writes a report; `case_gate` and the `cases` service expose the verdict, and the taskboard refuses `task_close` with `cases_not_green` when a linked automated case is not verified. Compare-and-set on `revision` with `history`; `case_drift` rehashes recorded surface files and degrades a missing test, but only `verified`/`failing`/`flaky` can go `stale`. The surface is per preset: the `orchestrator` gets `case_record`, `case_update`, `case_list`, `case_get`, `case_drift` and `case_gate` — it repairs its OWN records but never retires a case (`case_deprecate` stays the library owner's); `backend`, which owns the case, also gets `case_verify`, `case_run` and `case_suite`; `reviewer` gets `case_verify` but never `case_update`; `critic` reads and runs only; `ux`, `research` and `docs` cite cases; a preset not listed - and a session with no preset - gets all twelve. CLI: `node plugins/test-cases/bin/cases.mjs`, `make cases` |
-| `@cc/dsh-analysis` | analysis before decomposition. One repo-tracked `docs/analysis/<initiative>.json` per initiative, written with compare-and-set `expectedRev` and temp-file + rename, carrying the business outcome **separate** from the requested solution, the process, BR/FR/NFR with acceptance, architecture and data ownership, contract impact, invariants, decisions, open questions, the design-map revision and a requirement → process → component → task → evidence trace. Four root-only tools (`analysis_read`, `analysis_upsert`, `analysis_check`, `analysis_impact`); the checker looks past JSON shape (missing acceptance, component/data ownership, contract impact, unresolved trace, proven-without-evidence, deferred-without-reason, design drift, a hand-edited fingerprint) and `analysis_impact` marks a mid-work change stale. `delegate_task` reads the service through `ctx.get('analysis')` rather than `inject`, so an absent row keeps legacy delegation: L0 passes without a record, L1/L2 are refused `analysis_required` without a ready one and `analysis_stale` after an affected change or a moved design map. A read-only preset (`RESEARCH`/`REVIEWER`/`CRITIC`) and a `taskId` attach with explicit `legacyAttach:true` are exempt (the role label never exempts a write-capable preset); a monotonic completion guard refuses `task_close` for the last outstanding task of a still-planned requirement or a proven task without evidence, fails closed on an unreadable record, and refuses `update_goal action:"complete"` while a linked `goalId`/`goalHistory` record is incomplete; batches are atomic; adding/removing a requirement, a process/architecture edit, a bare `designRef` bump or a hand edit (until `acceptHandEdit`) reopens or refuses the record. The trace lives only in the record; the taskboard schema and the design-map layout are unchanged |
-| `@cc/dsh-project-rules` | one workspace file, `.dsh/rules.md` (gitignored), rendered as the single prompt section `project:rules` at order 12 on every agent and subagent. The **Rules** panel edits it - **the human only**: a `tools/pre-execute` guard refuses an agent's `write`/`edit` of the resolved path and a `bash`/`pwsh` command naming it, both with the code `rules_human_only`, while the panel's command path is untouched. Guardrail, not jail: a shell command can spell a path the string match cannot follow, so the boundary is enforced by the guard where it can be and by review where it cannot. Typing is local React state, Save writes the file atomically through `/project-rules`, and the save deliberately does not touch the in-memory section. Each agent re-reads the file only at its own `turn/start` and **keeps the previous string when the bytes are unchanged**; an empty file renders no section. That is what makes the editor cache-safe: a dirty draft, a keystroke or a save mid-turn cannot change the system prompt of the turn already in flight, and an untouched file cannot churn the prefix between turns |
+| `@cc/dsh-designmap` | **Disabled in this profile.** **M4 redesign, replaces `@cc/dsh-design-map`** (retired and deleted in 1f811c3 on 2026-11-16). A page is one Excalidraw scene, `designmap/pages/<slug>.excalidraw`; the page is the whole document - there is no model, view, overlay, annotation or manifest file behind it. **The owner alone draws the page**; the agent side is read-only, and no agent tool creates or edits a map page. Three host tools are gated to the **orchestrator** and **architect** presets: `map_list`, `map_read`, `map_lint`. No preset carries `map_edit` or `map_render`; `map_lint` names every readability defect with a repair, and a headless Excalidraw run renders a page to a clean PNG/SVG behind the editor. The owner edits the page in **Project state → Map**, an editor that fills the panel and goes full screen, and every button calls a host operation. Package packed by `scripts/pack-plugin.mjs --dir plugins/designmap`; the host half ships pre-bundled (`dist/`, with the pinned `elkjs`/`yaml`/`zod` inlined and no runtime `dependencies`), so installing the tarball needs no npm registry and a `dsh web` boot stays offline — with real dependencies the boot spent 1m22s in pnpm retries and could leave the profile with no plugin set. Shipped in the kit but **not mounted**. |
+| `@cc/dsh-test-cases` | **Disabled in this profile.** The observed test-case library in `docs/cases/`, which now EXECUTES: twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one schema-validated JSON file per case. `case_run` invokes the STORED `runCommand` through `ctx.shell` when the host mounts it (sandbox, caps, timeout) and records the measurement: exit code, duration, `commandSha256`, `head`/`dirty`, the driver's `CASE_SUMMARY` metrics/hashes/artifacts under `docs/cases/runs/`, and the case's declared `checks` (`{metric, op, threshold}`; a missing metric FAILS; `baseline: true` is a ratchet seeded only from a passing run; `runs` keeps median/p95 and records a mixed outcome as `flaky`). A green run with no recorded red is a measurement, not a verification: the measured red is `case_run {mode:'red'}` with a driver negative control (`CASE_NEGATIVE_CONTROL` must exit non-zero), while `case_verify` is the manual report stamped `source:manual`. `case_suite` runs a filtered set and writes a report; `case_gate` and the `cases` service expose the verdict, and the taskboard refuses `task_close` with `cases_not_green` when a linked automated case is not verified. Compare-and-set on `revision` with `history`; `case_drift` rehashes recorded surface files and degrades a missing test, but only `verified`/`failing`/`flaky` can go `stale`. The surface is per preset: the `orchestrator` gets `case_record`, `case_update`, `case_list`, `case_get`, `case_drift` and `case_gate` — it repairs its OWN records but never retires a case (`case_deprecate` stays the library owner's); `backend`, which owns the case, also gets `case_verify`, `case_run` and `case_suite`; `reviewer` gets `case_verify` but never `case_update`; `ux`, `research` and `docs` cite cases; a preset not listed - and a session with no preset - gets all twelve. CLI: `node plugins/test-cases/bin/cases.mjs`, `make cases` |
+| `@cc/dsh-analysis` | **Disabled in this profile.** Analysis before decomposition. One repo-tracked `docs/analysis/<initiative>.json` per initiative, written with compare-and-set `expectedRev` and temp-file + rename, carrying the business outcome **separate** from the requested solution, the process, BR/FR/NFR with acceptance, architecture and data ownership, contract impact, invariants, decisions, open questions, the design-map revision and a requirement → process → component → task → evidence trace. Four root-only tools (`analysis_read`, `analysis_upsert`, `analysis_check`, `analysis_impact`); the checker looks past JSON shape (missing acceptance, component/data ownership, contract impact, unresolved trace, proven-without-evidence, deferred-without-reason, design drift, a hand-edited fingerprint) and `analysis_impact` marks a mid-work change stale. `delegate_task` reads the service through `ctx.get('analysis')` rather than `inject`, so an absent row keeps legacy delegation: L0 passes without a record, L1/L2 are refused `analysis_required` without a ready one and `analysis_stale` after an affected change or a moved design map. A read-only preset (`RESEARCH`/`REVIEWER`) and a `taskId` attach with explicit `legacyAttach:true` are exempt (the role label never exempts a write-capable preset); a monotonic completion guard refuses `task_close` for the last outstanding task of a still-planned requirement or a proven task without evidence, fails closed on an unreadable record, and refuses `update_goal action:"complete"` while a linked `goalId`/`goalHistory` record is incomplete; batches are atomic; adding/removing a requirement, a process/architecture edit, a bare `designRef` bump or a hand edit (until `acceptHandEdit`) reopens or refuses the record. The trace lives only in the record; the taskboard schema and the design-map layout are unchanged |
+| `@cc/dsh-project-rules` | one workspace file, `.dsh/rules.md` (gitignored), rendered as the single prompt section `project:rules` at order 12 on every agent and subagent. The Rules editor inside **Plan** edits it - **the human only**: a `tools/pre-execute` guard refuses an agent's `write`/`edit` of the resolved path and a `bash`/`pwsh` command naming it, both with the code `rules_human_only`, while the editor's command path is untouched. The editor opens as **Plan → Rules → Save**, works only for the currently open live session and is absent from the standalone report. Guardrail, not jail: a shell command can spell a path the string match cannot follow, so the boundary is enforced by the guard where it can be and by review where it cannot. Typing is local React state, Save writes the file atomically through `/project-rules`, and the save deliberately does not touch the in-memory section. Each agent re-reads the file only at its own `turn/start` and **keeps the previous string when the bytes are unchanged**; an empty file renders no section. That is what makes the editor cache-safe: a dirty draft, a keystroke or a save mid-turn cannot change the system prompt of the turn already in flight, and an untouched file cannot churn the prefix between turns |
 | `@cc/dsh-work-modes` | **not mounted** since 2026-11-05. It refused a third concurrent `subagent` child per session (its default limit is 2, which was the cap an operator hit). The cap was removed deliberately; the package and its tarball stay in the kit and `plugins/inventory.json` records `mounted: false`, so re-enabling it is one profile row. The ceiling now comes from the harness pool: the `subagent` row in `profile/cordis.patch.yml` sets `maxActiveSubagents: 64` (the harness default is 8) and leaves `maxDepth` at 1 |
 | `@cc/dsh-godot-mcp` | keeps the deployment's MCP server list declarative and transportable: owns the canonical spec, resolves the `uvx` launcher the Godot AI bridge needs and the Godot project it starts in, and reports per declared server whether its tools are loadable. It implements no MCP itself — the harness's shipped `@deepseek-ai/dsh-mcp-client` bridge does the connecting, and `scripts/dsh-mcp-sync.mjs` writes the row that bridge loads into `$DSH_HOME/cordis.patch.yml`. **Two rows mount for this server and their ids must differ**: the plugin's own row is `id: godot-mcp` (the kit's convention is that a plugin row's id is its function name), while the bridge row the sync writes is `id: mcp-client-<server id>`. One composition has ONE loader-id namespace and the harness refuses the whole tree on a duplicate — `dsh web` fails to start with `duplicate loader entry id: godot-mcp`, which is what happened when a server id was used as the row id. Do not "tidy" the generated id back to the bare server id; `scripts/check-portability.mjs` fails when a generated id spells an authored one |
 | `@deepseek-ai/dsh-subagent` | the harness's subagent service, mounted with this profile's one setting: `maxActiveSubagents: 64` (harness default 8), `maxDepth` left at its default 1. It owns the concurrent-child pool, parent/child relationships and the capacity check that answers `ACTIVATION_LIMIT_REACHED`; `subagent`, `subagent_fork`, `workflow` and `delegate_task` all spawn through it. Raising the pool here is what makes removing `@cc/dsh-work-modes` a real removal rather than a move from a cap of 2 to a cap of 8. The volatile fields are also editable on Plugins → Subagent, but a value written in this profile patch takes precedence and a form write it would override is refused |
-| `@cc/dsh-skills` | registers twenty runtime skills through `ctx.skills.register`: `ponytail` (test paragraph patched to the proof rule), `grill-me`/`grilling`, `clear-writing`, `explain-webpage`, `explain-diagram` (adapted to the local `diagram` tool), `ui-builder`, `proof-not-tests`, `literature-review`, and five added 2026-10-26: `tests-that-could-fail`, `visual-explanations`, `ui-testing`, `ui-design-system`, `research-first`; and six added 2026-11-09 for UX/UI testing: `canvas-test-bridge`, `property-based-domain-tests`, `visual-golden-tests`, `a11y-keyboard-audit`, `maestro-mobile-flows`, `test-run-observability`. The tarball is the source of truth; no `$DSH_HOME/skills` copy |
-| `@cc/dsh-flash-guard` | one `agent/request` waterfall. A delegated child (`delegationDepth > 0` or a `parentSession` header) whose route is not in `allowedRoutes` is **refused** before dispatch — never rewritten, because dsh freezes the route before that hook and a mutated result throws inside the turn (`dsh-agent-loop`: "use agent.model.select() before step preparation"); on 0.2.1 the old rewrite still worked, so this is a deliberate behaviour change, and `onViolation: rewrite` is now reported and treated as `refuse`. `enforceRoot: false` keeps the human's own model choice; external ACP/SDK/Claude Code providers bypass the seam and are the stated residual. A second, stricter rule covers routes nobody may run: a `deniedModels` match (`*highspeed*`) is **refused for root and child alike**, because silently substituting another model is how a "never use this" rule holds while the expensive route was already paid for |
-| `@deepseek-ai/dsh-llm-pi-ai` | the harness's multi-provider LLM adapter, mounted dormant and activated by this profile's `providers` map. One extra route runs here: `kimi-coding`, the Kimi Code subscription endpoint (OpenAI-compatible, `https://api.kimi.com/coding/v1`), with exactly **two** models — `k3.1-pro` for planning, design, review and orchestration, and `kimi-for-coding` (K2.8 Preview) as the workhorse that stands in during DeepSeek peak hours. Neither highspeed variant is listed: they cost two to three times the tokens for latency this work does not need, and `deniedModels` refuses them if anything names one. Context windows come from the endpoint's own `GET /v1/models`; the key is only the credential reference `KIMI_CODING_API_KEY`, resolved per request from `$DSH_HOME/.credentials.yaml`. The same `providers` map names `openai-codex` with an explicit `models` list: the pi-ai catalog describes the provider (`https://chatgpt.com/backend-api`, protocol `openai-codex-responses`, OAuth grant "OpenAI (ChatGPT Plus/Pro)", `isSubscription: true`), so a ChatGPT subscription signs in through Settings -> Models and the credential is stored as `llm-pi-ai/openai-codex`; no API key and no prepaid API credits are involved. The list exists because the installed pi-ai catalog stops at GPT-6.1 while the subscription serves GPT-6.2 Astra and GPT-6.2 Sol: a `models` list REPLACES the catalog, so the block repeats the 6.1/6/5.6 tiers (they inherit their capacities and compat flags from the installed entries) and adds the two 6.2 ids with 272k context, 128k output and the codex effort levels. Remove or extend the list when the catalog catches up; a plain `openai-codex: {}` is the catalog-only form |
-| `@deepseek-ai/dsh-tool-subagent/model-selection-settings` | the harness's own gate for a model-facing child route: `enabled: true` with exactly three routes (`deepseek-official/deepseek-flash`, `kimi-coding/k3.1-pro`, `kimi-coding/kimi-for-coding`). The `subagent` tool and the kit's `delegate_task` accept `provider`/`model` only for a route listed here, and the Plugins → Subagent page edits the same namespace. The list deliberately matches `flash-guard.allowedRoutes`; a route offered here and rewritten there would be a setting that lies to the operator |
+| `@cc/dsh-skills` | registers nineteen runtime skills through `ctx.skills.register`: `ponytail` (test paragraph patched to the proof rule), `grill-me`/`grilling`, `clear-writing`, `explain-webpage`, `ui-builder`, `proof-not-tests`, `literature-review`, and five added 2026-10-26: `tests-that-could-fail`, `visual-explanations`, `ui-testing`, `ui-design-system`, `research-first`; and six added 2026-11-09 for UX/UI testing: `canvas-test-bridge`, `property-based-domain-tests`, `visual-golden-tests`, `a11y-keyboard-audit`, `maestro-mobile-flows`, `test-run-observability`. Ponytail provenance: upstream [DietrichGebert/ponytail](https://github.com/dietrichgebert/ponytail), tag `v5.4.0`, commit `5cc61361772831d090f2f4c37129580d3be692ff`, canonical body 3 496 B, sha256 `9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509`, MIT; the always-on form (2 623 B) is the derivation base, and the compressed blocks placed are build 1 433 B and core 657 B. Substitutions: upstream 'test' becomes 'proof' (the kit has no autotests); the upstream frontmatter description is not adopted (`MAX_DESCRIPTION` 250); the local `## Review mode` section is kept and declared a local addition (Y-C3). The tarball is the source of truth; no `$DSH_HOME/skills` copy |
+| `@cc/dsh-flash-guard` | **the profile row is `disabled: true`**; the route rule has one owner, the orchestrator's route owner `childRouteFor` (`plugins/orchestrator/lib/orch-route.mjs`), which accepts any complete provider/model pair for any preset and refuses only a half route. The guard's `allowedRoutes`/`deniedModels` lists were removed because they were a second copy of that rule; with the row disabled it mounts nothing, and an empty config would otherwise fall back to an allow-list of flash-only. Its code is one `agent/request` waterfall: a delegated child (`delegationDepth > 0` or a `parentSession` header) whose route was not in `allowedRoutes` was **refused** before dispatch — never rewritten, because dsh freezes the route before that hook and a mutated result throws inside the turn (`dsh-agent-loop`: "use agent.model.select() before step preparation"); on 0.2.1 the old rewrite still worked, so this is a deliberate behaviour change, and `onViolation: rewrite` is reported and treated as `refuse`. `enforceRoot: false` kept the human's own model choice; external ACP/SDK/Claude Code providers bypass the seam and are the stated residual. A second, stricter rule covered routes nobody may run: a `deniedModels` match (`*highspeed*`) was **refused for root and child alike**, because silently substituting another model is how a "never use this" rule holds while the expensive route was already paid for |
+| `@deepseek-ai/dsh-session-query-sqlite` | the harness's session-query cache: reads a session's log into SQLite once instead of parsing it on every chat open; this profile pins `config.path: ':memory:'`, `openAt: never` and `preparedSessionCacheSize: 32` (harness default 5), so the 32 most recent chats stay prepared. A patch replaces the row's whole config, so all three values are restated |
+| `@deepseek-ai/dsh-llm-pi-ai` | the harness's multi-provider LLM adapter, mounted dormant and activated by this profile's `providers` map. One extra route runs here: `kimi-coding`, the Kimi Code subscription endpoint (OpenAI-compatible, `https://api.kimi.com/coding/v1`), with exactly **two** models — `k3.1-pro` for planning, design, review and orchestration, and `kimi-for-coding` (K2.8 Preview) as the workhorse that stands in during DeepSeek peak hours. Neither highspeed variant is listed: they cost two to three times the tokens for latency this work does not need. Context windows come from the endpoint's own `GET /v1/models`; the key is only the credential reference `KIMI_CODING_API_KEY`, resolved per request from `$DSH_HOME/.credentials.yaml`. The same `providers` map names `openai-codex` with an explicit `models` list: the pi-ai catalog describes the provider (`https://chatgpt.com/backend-api`, protocol `openai-codex-responses`, OAuth grant "OpenAI (ChatGPT Plus/Pro)", `isSubscription: true`), so a ChatGPT subscription signs in through Settings -> Models and the credential is stored as `llm-pi-ai/openai-codex`; no API key and no prepaid API credits are involved. The list exists because the installed pi-ai catalog stops at GPT-6.1 while the subscription serves GPT-6.2 Astra and GPT-6.2 Sol: a `models` list REPLACES the catalog, so the block repeats the 6.1/6/5.6 tiers (they inherit their capacities and compat flags from the installed entries) and adds the two 6.2 ids with 272k context, 128k output and the codex effort levels. Remove or extend the list when the catalog catches up; a plain `openai-codex: {}` is the catalog-only form |
+| `@deepseek-ai/dsh-tool-subagent/model-selection-settings` | the harness's own gate for a model-facing child route: `enabled: true` with exactly three routes (`deepseek-official/deepseek-flash`, `kimi-coding/k3.1-pro`, `kimi-coding/kimi-for-coding`). The `subagent` tool accepts `provider`/`model` only for a route listed here, and the Plugins → Subagent page edits the same namespace. The `flash-guard` row is disabled and its `allowedRoutes`/`deniedModels` lists are removed; the kit's `delegate_task` route is decided by the orchestrator's `childRouteFor`, which accepts any complete provider/model pair. |
 | `@cc/dsh-research-first` | one `tools/pre-execute` gate plus a `tools/result` observer. A successful `web_fetch`/`web_search` marks the session researched; creating a file that does not exist yet without one is refused, with the denial naming the lookup and the escape hatch. `research_waive({reason})` unlocks the session for offline work and logs the reason. `mode: deny` by default, `warn` for a trial, `allowPaths` for generated trees. It gates file creation, not design decisions inside an edit — that stays with the review |
-| `@cc/dsh-tool-families` | one `agent/created` listener: expands the row's per-preset ALLOW list against the tool names the agent can see and calls the registry's agent-scoped `tools.restrict` with the complement, so a family the row does not name (e.g. `mcp__playwright__*` for backend) leaves the request header. Explicit `deny`/`projectDeny` still subtract, and a `projectDeny` family is kept only where its marker (`project.godot` for `mcp__godot__*`) exists in the session cwd; `standard` and any preset without a row keep everything. Hindsight is root-only and read-only (D4); Playwright only ux. `tools.restrict()` masks GLOBAL tools only — a PRESET-scoped tool (`bash`, `read`, `*_goal`, `ask_user_question`, `todo_write`, `web_*`, `present`) is outside the policy and stays in the header (D11). A tool that a kit plugin registers into the AGENT's own layer (`analysis_*`, `case_*`, `delegation_*`, `diagram`) asks `toolFamilies.allows()` before registering, so the row owns those too; before 2026-11-18 they bypassed it (measured: 54 tools in the root header including 8 the row never named) |
-| `@cc/dsh-designmap`, `@cc/dsh-diagrams`, `@cc/dsh-papers`, `@cc/dsh-test-cases` | these five host plugins gate their tools by the preset IN FORCE: the resolver is the `toolFamilies.presetFor` service (projection → remembered `agent-preset/selected` → creation header, the last fallback), and the registration is deferred — on `agent/created` and again on the root `agent-preset/selected` event the previous set is disposed through the `tools.register` disposers before the new one is registered, so a seat chosen on a blank session is honoured before the first request header. A gate never throws: an exception in `agent/created` cancels the session creation. `analysis_*` and `delegate_task` stay gated by the root lineage, not by preset. |
+| `@cc/dsh-tool-families` | one `agent/created` listener: expands the row's per-preset ALLOW list against the tool names the agent can see and calls the registry's agent-scoped `tools.restrict` with the complement, so a family the row does not name (e.g. `mcp__playwright__*` for backend) leaves the request header. Explicit `deny`/`projectDeny` still subtract, and a `projectDeny` family is kept only where its marker (`project.godot` for `mcp__godot__*`) exists in the session cwd; `standard` and any preset without a row keep everything. Hindsight is root-only and read-only (D4); Playwright only ux. `tools.restrict()` masks GLOBAL tools only — a PRESET-scoped tool (`bash`, `read`, `*_goal`, `ask_user_question`, `todo_write`, `web_*`, `present`) is outside the policy and stays in the header (D11). A tool that a kit plugin registers into the AGENT's own layer (`analysis_*`, `case_*`, `delegation_*`) asks `toolFamilies.allows()` before registering, so the row owns those too; before 2026-11-18 they bypassed it (measured: 54 tools in the root header including 8 the row never named) |
+| `@cc/dsh-designmap`, `@cc/dsh-papers`, `@cc/dsh-test-cases` | these host plugins gate their tools by the preset IN FORCE: the resolver is the `toolFamilies.presetFor` service (projection → remembered `agent-preset/selected` → creation header, the last fallback), and the registration is deferred — on `agent/created` and again on the root `agent-preset/selected` event the previous set is disposed through the `tools.register` disposers before the new one is registered, so a seat chosen on a blank session is honoured before the first request header. A gate never throws: an exception in `agent/created` cancels the session creation. `analysis_*` and `delegate_task` stay gated by the root lineage, not by preset. |
 | `@cc/dsh-proof-guard` | one `tools/pre-execute` waterfall on `write`/`edit`. A path matching the test conventions needs a `PROOF:` header (`Behavior:`, `Fails when:`, `Production path:`); a legacy file that already carries one is allowed. `mode: deny` is the default, `warn` the trial. Friction, not proof: a shell write and a fake header are outside it |
-| `@cc/dsh-state-feed` | L1/L2 delivery of the project state. At `agent/created` of a ROOT session with `state/views/digest.md` it injects one user message (`digest.md`, `plan.yaml`, the architecture page capped at 12288 B, `snapshot.md`); at `agent/pre-step` of step 1 it injects one aggregated delta (≤ 1200 B, or the architecture section when that changed) only when the state hash (digest+board+snapshot+plan+the raw architecture page, tagged `.absent`/`.empty`) changed, never twice in one turn. A delegated worker (depth > 0 / parentSession / origin subagent) and a workspace without `state/` get nothing. `agent.inject()` makes the message a journal `user/message` with `source.kind: state-feed`; it does not wake an idle driver and is lost on cancel. Tests: `node --test plugins/state-feed/test/*.test.mjs`. |
-| `@cc/dsh-project-state` | the state core, published as `ccProjectState` (no model tool). It is the single writer of `state/`: REQ/DECISION/TASK/TEST markdown with YAML frontmatter, typed IDs allocated under `state/.lock`, links storing the sha256 of their target, CAS transitions (`revision_conflict` on a stale `expectedRevision`, nothing written), append-only `state/events.jsonl` with `replay()` comparing bytes, `snapshot()` and a read-only `verify()` (`frontmatter_invalid`, `link_broken`, `link_stale`, `req_criteria_missing`, `task_req_missing` unless chore+reason, `orphan`, `status_invalid`, `id_mismatch`, `id_duplicate`). Tests: `node --test plugins/project-state/test/*.test.mjs`. |
-| `@cc/dsh-project-state-panel` | one **read-only** panel, four modes over one selection: business requirements, the task board, the design map and tests/traceability. It reads `state/views/index.json` for the link contract and `state/<kind>/<ID>.md` frontmatter only for title/criteria/body/command/revision — never the markdown projections. Selecting a requirement filters Board and Tests; a task shows its requirement and tests; a test shows its requirement and evidence references; a map node shows the requirements traced to its analysis `componentId`, and following one switches to Requirements. The map is designmap's exported `SceneCanvas` (React Flow, scene geometry untouched); the panel's own badge overlay is positioned from the scene's node coordinates. It executes no write command (designmap's read-only `views` op only) and has no create/close/run action. Client-only host row; package packed by `scripts/pack-plugin.mjs --dir plugins/project-state-panel`. |
+| `@cc/dsh-state-feed` | **Disabled in this profile.** L1/L2 delivery of the project state. At `agent/created` of a ROOT session with `state/views/digest.md` it injects one user message (`digest.md`, `plan.yaml`, the architecture page capped at 12288 B, `snapshot.md`); at `agent/pre-step` of step 1 it injects one aggregated delta (≤ 1200 B, or the architecture section when that changed) only when the state hash (digest+board+snapshot+plan+the raw architecture page, tagged `.absent`/`.empty`) changed, never twice in one turn. A delegated worker (depth > 0 / parentSession / origin subagent) and a workspace without `state/` get nothing. `agent.inject()` makes the message a journal `user/message` with `source.kind: state-feed`; it does not wake an idle driver and is lost on cancel. Tests: `node --test plugins/state-feed/test/*.test.mjs`. |
+| `@cc/dsh-project-state` | **Disabled in this profile.** The old state core, published as `ccProjectState` (no model tool). It owns the old `state/` journal except `state/workspace/` (which belongs to `@cc/dsh-workspace-plan`); it is not the sole owner of all of `state/`. It is the single writer of that journal: REQ/DECISION/TASK/TEST markdown with YAML frontmatter, typed IDs allocated under `state/.lock`, links storing the sha256 of their target, CAS transitions (`revision_conflict` on a stale `expectedRevision`, nothing written), append-only `state/events.jsonl` with `replay()` comparing bytes, `snapshot()` and a read-only `verify()` (`frontmatter_invalid`, `link_broken`, `link_stale`, `req_criteria_missing`, `task_req_missing` unless chore+reason, `orphan`, `status_invalid`, `id_mismatch`, `id_duplicate`). Tests: `node --test plugins/project-state/test/*.test.mjs`. |
+| `@cc/dsh-workspace-plan` | the project panel (event timeline, topic tree, HTML overview and the Rules editor), opened from the session header button «Plan». **The kit's 30th package; enabled in `profile/cordis.patch.yml` and `plugins/inventory.json` (`mounted: true`)**; the nine previous project plugins stay disabled. Applying the working profile and restarting DSH are the owner's steps. The Plan views only read the workspace files. The Rules editor opens as **Plan → Rules → Save**, works only for the currently open live session and is absent from the standalone report; Save writes `.dsh/rules.md` through `/project-rules`. `workspace_event` writes only `state/workspace/events.json`, subject to the session's role and permissions. Client rebuild uses the six sources in `src/` and includes `plugins/project-rules/client.js`; `--check`: [README](../README.md). |
+| `@cc/dsh-project-state-panel` | **Disabled in this profile.** One **read-only** panel, four modes over one selection: business requirements, the task board, the design map and tests/traceability. It reads `state/views/index.json` for the link contract and `state/<kind>/<ID>.md` frontmatter only for title/criteria/body/command/revision — never the markdown projections. Selecting a requirement filters Board and Tests; a task shows its requirement and tests; a test shows its requirement and evidence references; a map node shows the requirements traced to its analysis `componentId`, and following one switches to Requirements. The map is designmap's exported `SceneCanvas` (React Flow, scene geometry untouched); the panel's own badge overlay is positioned from the scene's node coordinates. It executes no write command (designmap's read-only `views` op only) and has no create/close/run action. Client-only host row; package packed by `scripts/pack-plugin.mjs --dir plugins/project-state-panel`. |
 | `scripts/state-migrate.mjs` | fills `state/` from `docs/analysis/*.json` (→ REQ), `.dsh/taskboard.json` (→ TASK) and `docs/cases/*.json` (→ TEST), then regenerates the projections. Read-only on the sources; idempotent by source key (`analysisRef`, `boardId`, `caseId`), so a second run creates nothing and leaves `state/` byte-identical (`--dry-run` reports the plan). A TASK without `reqId` stays without one and is reported as `task_req_missing`; no justification is invented. `--refresh-tasks` is the surgical companion: it fills the EXISTING TASKs with the concrete task fields (`scope`, `nonScope`, `acceptance`, role/owner, `sessions`, the result) from the same ledger, creates nothing, leaves title/status/body and `updatedAt` alone, and a second run changes nothing. `--sync-status` reconciles title/status of the same rows against the board by `boardId` (the board is the source for a row that names its board), creates nothing, preserves `updatedAt`, and is idempotent; it is how a state row closed in another session stops reading as `active`. |
 | `scripts/check-glossary.mjs` | FR14 gate in `make verify`: every heading of the report template in the root policy (Итог, Цель, Изменения, Доказательства, Решения, Риски, Дальше) must be defined in `docs/TERMINOLOGY.md`, and the template must still be present in `plugins/orchestrator/orchestrator.mjs`. Fails both when a new report section ships undefined and when the template and the check drift apart. |
 | `scripts/outline-bench.mjs`, `scripts/outline-audit.mjs` | bench and journal audit for the outline saving: full read vs outline vs outline+symbol body on real kit sources (`--find` runs the find-one-function negative control), and per-session `outline` calls and `read` bytes with/without an outline. Not part of `make verify` (they read the machine and journals). |
@@ -48,9 +50,9 @@ The upstream harness plus 30 plugins, all pinned and installed from one kit repo
 | `scripts/schema-lint.mjs` | FR5 gate in `make verify`: statically measures the description bytes of every tool (43 tools over the kit plugins), sums them per preset from the tool-families allow rows, WARN above 600 B per description and RED above 1200 (preset sums WARN 45 000 / RED 90 000); RED exits 1. It caught `analysis_upsert` at 2885 B before the diet. |
 | `scripts/check-preset-configs.mjs` | gate in `make verify`: parses the profile, resolves every preset plugin module from the installed harness (or the kit inventory for `@cc` packages) and validates each row's `config` against the module's own schemastery `Config` without booting. A required field missing refuses the row (`$.allowParallelInProgress missing required value`) instead of letting the preset mount nothing silently; a module without a schema is reported unverifiable, not failed. Measured 2026-11-27: 147 rows validated, 1 unverifiable (`command-goal`), 0 refused; the same check on a profile with the devops `tool-todo` config removed refuses it. |
 | `scripts/waiver-proof.mjs` | FR8 proof (not a gate): every lifecycle refusal (`req_required`, `steps_incomplete`, `test_req_required`, `evidence_required`) is observed refusing, refusing `waiver_required` on a malformed waiver, and passing with `{reason, by:'human'}` plus its journal line; `decision_superseded` refuses a decision without a successor and a reason. 17 checks. |
-| `@cc/dsh-delegation-brief` | root-only tools that render a delegation brief from the register and validate the return. `delegation_brief` returns deterministic bytes and `briefHash` over the accepted REQ (criteria verbatim with stable `REQ-…-Cnn` ids, related decisions, mandatory TESTs with commands, non-scope, return format); `delegation_return` rerenders and refuses `brief_stale` when the criteria changed and `return_unmapped` when a criterion is unknown/duplicated/omitted. Refusals: `cold_start_required` (no core or no `state/views/index.json`), `feature_required` (REQ missing or not accepted), `criteria_missing`. Registers a short static prompt section for the root preset only. Tests: `node --test plugins/delegation-brief/test/*.test.mjs`. |
-| `@cc/dsh-taskboard` | the workspace task ledger and the Tasks panel. One `.dsh/taskboard.json` per workspace holds objective, scope, non-scope, acceptance, status, owner, results and a timeline; `task_create`/`task_get`/`task_list`/`task_update` (CAS)/`task_note`/`task_link` share one Host service with the `/taskboard` command. The client half reads through `workspaceFiles`, writes through `commands`, registers `main` key `tasks`, the `sidebar.panellist` entry and the `subagent-catalog` header cell. It replaces the subagent catalog; `@deepseek-ai/dsh-client-ui-subagent` is disabled in the profile so the header has one cell, and child sessions open from the task detail. Pause/Resume, **Stop child**, Close and Remove are lifecycle actions: pause/cancel/close interrupt linked children through `ctx.subagents` (the hook passes the runtime's tagged `{kind:'ancestor',agent}` or `{kind:'user',parentSessionId}` authority, so the orchestrator and the owner both can stop a child; a refused interrupt fails closed), `task_stop` force-stops a task's children or one session without changing the status, close marks done (with an optional result in the same call) and interrupts, remove deletes the ledger row and leaves children running. Each workspace keeps persistent `agents[]` roles (one child per role), and each linked child records the role plus active/sleeping/paused state for the panel roster. **A chat has its own board**: every task records `chatId`, the root session of the lineage that created it, so a delegated child's task lands on the parent chat's board; reads default to the caller's chat and `task_list` scope `workspace` (or the panel's All chats toggle) reads the whole history. A chatless row (written before `chatId`) is visible only in the workspace scope and writable only by the human; an agent write from another chat is refused with `other_chat` |
-| `@cc/dsh-orchestrator` | root-only policy section (`deployment:orchestrator-policy`), child-only section (`deployment:specialist-policy`) and a root-only `delegate_task` tool. The tool creates the task, renders a self-contained brief (objective, scope, non-scope, inputs, acceptance, output, proof, timebox), starts a child on the configured child route (flash by default) with `agentOptions`, and links the child id. `provider`/`model` are accepted only for a route enabled in Subagent model selection, so delegation can move to the Kimi workhorse when the default route is throttled; an unavailable route fails the call before the task row is written. The task is created before the child, so a failed start leaves a visible blocked task |
+| `@cc/dsh-delegation-brief` | **Disabled in this profile.** Root-only tools that render a delegation brief from the register and validate the return. `delegation_brief` returns deterministic bytes and `briefHash` over the accepted REQ (criteria verbatim with stable `REQ-…-Cnn` ids, related decisions, mandatory TESTs with commands, non-scope, return format); `delegation_return` rerenders and refuses `brief_stale` when the criteria changed and `return_unmapped` when a criterion is unknown/duplicated/omitted. Refusals: `cold_start_required` (no core or no `state/views/index.json`), `feature_required` (REQ missing or not accepted), `criteria_missing`. Registers a short static prompt section for the root preset only. Tests: `node --test plugins/delegation-brief/test/*.test.mjs`. |
+| `@cc/dsh-taskboard` | **Disabled in this profile.** The workspace task ledger and the Tasks panel. One `.dsh/taskboard.json` per workspace holds objective, scope, non-scope, acceptance, status, owner, results and a timeline; `task_create`/`task_get`/`task_list`/`task_update` (CAS)/`task_note`/`task_link` share one Host service with the `/taskboard` command. The client half reads through `workspaceFiles`, writes through `commands`, registers `main` key `tasks`, the `sidebar.panellist` entry and the `subagent-catalog` header cell. It replaces the subagent catalog; `@deepseek-ai/dsh-client-ui-subagent` is disabled in the profile so the header has one cell, and child sessions open from the task detail. Pause/Resume, **Stop child**, Close and Remove are lifecycle actions: pause/cancel/close interrupt linked children through `ctx.subagents` (the hook passes the runtime's tagged `{kind:'ancestor',agent}` or `{kind:'user',parentSessionId}` authority, so the orchestrator and the owner both can stop a child; a refused interrupt fails closed), `task_stop` force-stops a task's children or one session without changing the status, close marks done (with an optional result in the same call) and interrupts, remove deletes the ledger row and leaves children running. Each workspace keeps persistent `agents[]` roles (one child per role), and each linked child records the role plus active/sleeping/paused state for the panel roster. **A chat has its own board**: every task records `chatId`, the root session of the lineage that created it, so a delegated child's task lands on the parent chat's board; reads default to the caller's chat and `task_list` scope `workspace` (or the panel's All chats toggle) reads the whole history. A chatless row (written before `chatId`) is visible only in the workspace scope and writable only by the human; an agent write from another chat is refused with `other_chat` |
+| `@cc/dsh-orchestrator` | **Disabled in this profile** (the `preset-orchestrator` preset is separate and remains available). Root-only policy section (`deployment:orchestrator-policy`), child-only section (`deployment:specialist-policy`) and a root-only `delegate_task` tool. The tool creates the task, renders a self-contained brief (objective, scope, non-scope, inputs, acceptance, output, proof, timebox), starts a child on the configured child route (flash by default) with `agentOptions`, and links the child id. `provider`/`model` are accepted only for a route enabled in Subagent model selection, so delegation can move to the Kimi workhorse when the default route is throttled; an unavailable route fails the call before the task row is written. The task is created before the child, so a failed start leaves a visible blocked task |
 | `@cc/dsh-codex-signin` | the ChatGPT Plus/Pro (OpenAI Codex) device-code sign-in the web Models page does not expose: orchestrator-only `codex_signin_start` (returns the verification URL and user code, keeps the flow in the background), `codex_signin_status` (pending/authorized/cancelled/failed, falls back to the stored grant) and `codex_signin_cancel`. The pi-ai authorization flow owns the grant write to `llm-pi-ai/openai-codex`; the tools never read, return or log a token |
 | `@cc/dsh-papers` | the paper-research tool family: `papers_search` (arXiv Atom + Hugging Face JSON, one source can fail while the other returns), `papers_trending` (HF daily papers) and `papers_download` (arXiv PDF into `.dsh/papers/`, capped at 30 MB, `pdftotext` when installed). No key; 20 s timeout with one retry; the literature-review skill calls these tools |
 | `@deepseek-ai/dsh-client-ui-subagent` | shipped client package, **disabled** in this profile: its `subagent-catalog` header cell is replaced by the taskboard's Tasks trigger. Its right-pane child chat tab and `@` reference source are not mounted; child sessions open from the task detail. Re-enable it and use a fresh header id if the lineage popover is needed more than the one-cell replacement |
@@ -59,7 +61,7 @@ The harness owns the request pipeline and the user interface, but this kit now a
 a role roster and a deployment policy on top of it. `@deepseek-ai/dsh-agent-preset` declarations
 give each role its persona and its tool list; `@cc/dsh-orchestrator` registers a root policy
 section and a child specialist section on `agent/created`; `@cc/dsh-skills` registers twenty
-runtime skills; `@cc/dsh-flash-guard` refuses a delegated child's disallowed model route. **The orchestrator's root policy carries the development rules, not a skill.** Owner, 2026-11-27: nine defects of the "rule lives in two places" or "the tool exists, the behaviour does not change" class were found in one day by running the product, and none by reading the diff. The `## Orchestration policy` section states the rules where every step pays for them: **a rule lives in ONE owner** (a second copy drifts, and the copy nobody reads wins); **a registered tool, config row or default is not a behaviour** until the caller path, the activation and the effect are observed (the missing required `tool-todo` config mounted no preset at all, and the roster simply lost it); **prove by running**, with the command and its output, and name what was not run; take **the smallest complete change** and never cut validation at a trust boundary, error handling, security or accessibility; and **say what you skipped** at the end. The `ponytail` skill stays as the long form, but a rule that must be in force in every session cannot depend on someone loading a skill.
+runtime skills; the `@cc/dsh-flash-guard` profile row is disabled; the delegated child's route is decided by the orchestrator's route owner `childRouteFor`, which refuses only a half route. **The orchestrator's root policy carries the development rules, not a skill.** Owner, 2026-11-27: nine defects of the "rule lives in two places" or "the tool exists, the behaviour does not change" class were found in one day by running the product, and none by reading the diff. The `## Orchestration policy` section states the rules where every step pays for them: **a rule lives in ONE owner** (a second copy drifts, and the copy nobody reads wins); **a registered tool, config row or default is not a behaviour** until the caller path, the activation and the effect are observed (the missing required `tool-todo` config mounted no preset at all, and the roster simply lost it); **prove by running**, with the command and its output, and name what was not run; take **the smallest complete change** and never cut validation at a trust boundary, error handling, security or accessibility; and **say what you skipped** at the end. The `ponytail` skill stays as the long form, but a rule that must be in force in every session cannot depend on someone loading a skill.
 
 The
 earlier "no plugin contributes prompt text" stance is retired deliberately. A repository's
@@ -78,44 +80,40 @@ request, which is why the budget stays bounded and the mode is `normal`, not `al
 
 ### 1.0 The role presets — tool sets, not prompts
 
-Twelve `@deepseek-ai/dsh-agent-preset` declarations sit in the profile patch, and
-`@deepseek-ai/dsh-agent-preset-registry` defaults new sessions to it:
-`preset-orchestrator`, `preset-architect`, `preset-ux`, `preset-presenter`, `preset-backend`,
-`preset-devops`, `preset-research`, `preset-gatherer`, `preset-reviewer`, `preset-tester`,
-`preset-critic`, `preset-docs`. **The reasoning default is High, and that is a policy, not a model quirk (owner, 2026-11-27).** `@deepseek-ai/dsh-agent-default-model` names `deepseek-official/deepseek-flash` at `reasoningEffort: high` for a fresh session that picks no model, and `@cc/dsh-role-model` pins every working preset to its own route at High: the architect stays on `openai-codex/gpt-6.2-sol` at High with a `deepseek-flash` fallback at High, and backend, devops, docs, ux, presenter, research, gatherer, reviewer, critic and tester name `deepseek-flash` at High. The delegated child is started with `reasoningEffort: 'high'` in its `agentOptions` as well, so a child cannot inherit a different budget from its parent. A model the human picks in the composer still wins (`model/selection` recorded since the plugin loaded), and the installed `agent-default-model` row is machine-owned: `kit-update --keep-model-config` never rewrites it, so a machine that wants a different provider/model/effort edits that row itself.
+In the profile patch, `@deepseek-ai/dsh-agent-preset-registry` selects `preset-architect` for new chats.
+Existing chats keep their preset. Model settings by role belong to `@cc/dsh-role-model`.
 
-A preset is the persona AND the tool list, so
-the isolation is
-registration, not a brief: the orchestrator reads and writes (`read`, `readImage`, `write`,
-`edit`) but has no `bash` or `pwsh` at all - it can change a file and cannot run anything, so a
-change whose acceptance is a command's output is delegated or handed to a role that owns the
-binary; the research role has no shell and cannot surgically edit; the reviewer can run
-and read, and its `write`/`edit` tools are disabled - but it HAS `tool-bash`, and **a shell
-can write**: "cannot write" means "cannot use the write/edit tools", not "cannot change a
-file". The same is true of the critic, whose `tool-fs` now carries `write: false` and
-`edit: false` for the same reason (its persona says never fix). The backend, ux and docs roles
-have the full shell and filesystem.
+The profile sets `blockCodexFast: true` on the `role-model` row: a guard on `llm/stream` refuses Fast, Ultrafast and `priority` on every `openai-codex` request with `CODEX_SPEED_BLOCKED`, while standard speed and the selected reasoning effort stay available. The guard leaves reasoning effort unchanged, does not affect other providers or the Codex CLI, and runs in this harness process rather than on the provider's server.
 
-**`architect` is the system designer on the expensive route, and it exists to be small.** The
-owner opens a chat on it, or the orchestrator delegates one design question; every step is paid at
-`openai-codex/gpt-6.2-sol`, so the preset is the decision surface only: `read`, `glob`, `grep`,
-`outline`, `web_fetch` / `web_search`, `map_list` / `map_read` / `map_lint` / `map_edit` /
-`map_render`,
-`delegate_task`, `task_note` and the three Hindsight read tools. It has no shell, no
-`write`/`edit`, no case tools and **no `skill-filesystem`/`tool-skill`** — `tool-skill` emits the skill catalog
-only together with its own tool, so dropping the tool drops the catalog, which measured 30 304 B
-of the 34 188 B of reminders in a session before this change. Context arrives one of two ways:
-as a ROOT the role delegates a `GATHERER` (`delegate_task` is registered on root agents only), and
-as a CHILD it reads the brief the orchestrator wrote and names what is missing instead of
-surveying the tree. `@cc/dsh-role-model` gives it its route and the fallback
-(`deepseek-official/deepseek-flash` at High effort) when the subscription is out of quota, and
-`tool-families` keeps its surface at twelve tools. The role is NOT in `store.mjs` `readOnly`:
-it changes the design map, so an L1/L2 delegation to it needs the Analysis Record like any other.
+The architect can design changes, edit code and run commands.
+`preset-orchestrator` remains a separate preset, even though the old `@cc/dsh-orchestrator` plugin is disabled.
+The root architect uses the harness tools `list_subagent_models` and `subagent` for one level of delegation
+(`maxDepth: 1`). Its targets are `preset-ux`, `preset-presenter`, `preset-backend`, `preset-devops`,
+`preset-research`, `preset-gatherer`, `preset-tester` and `preset-docs`, not `orchestrator`.
+
+When checking an installation, distinguish the four built-in presets from project roles.
+The entries under each preset’s `plugins` describe its composition, not separate host plugins.
+
+- `preset-minimal` uses a persistent shell. Its `@deepseek-ai/dsh-tool-fs` entry enables image reading only.
+- `preset-standard` and `preset-ptc` include `@deepseek-ai/dsh-tool-office`. The latter runs tools through `@deepseek-ai/dsh-tool-executor-ptc`.
+- `preset-cordis` adds `@deepseek-ai/dsh-tool-cordis`. Its `@deepseek-ai/dsh-plugin-manager/tools` and `@deepseek-ai/dsh-plugin-market/tools` require a profile context. Standard disables the market tools; PTC disables both.
+
+For Standard, PTC and Cordis, check the following entries if a capability is missing:
+
+| Capability | Preset entries |
+|---|---|
+| Agent instructions and time | `@deepseek-ai/dsh-persona`, `@deepseek-ai/dsh-agent-instructions`, `@deepseek-ai/dsh-time-context` |
+| Shell and file search | `@deepseek-ai/dsh-tool-pwsh` on Windows, `@deepseek-ai/dsh-tool-bash` elsewhere; `@deepseek-ai/dsh-tool-fs-search` |
+| Background jobs and scheduling | `@deepseek-ai/dsh-tool-jobs`, `@deepseek-ai/dsh-tool-schedule` |
+| Discover and load skills | `@deepseek-ai/dsh-skill-filesystem`, `@deepseek-ai/dsh-tool-skill` |
+| Set a goal and track work | `@deepseek-ai/dsh-command-goal`, `@deepseek-ai/dsh-tool-goal`, `@deepseek-ai/dsh-tool-todo` |
+| Ask the user, research and share files | `@deepseek-ai/dsh-tool-ask-user`, `@deepseek-ai/dsh-tool-web`, `@deepseek-ai/dsh-tool-present` |
+
+The role descriptions below refer to the previous plugin configuration.
 
 **`presenter` makes an idea land for a person outside the subject.** It is the visual
-storyteller: a deck when the order matters, a board when the numbers matter, a diagram when the
-relationships matter — built with the kit's own renderers (`presentation`, `dashboard`,
-`diagram`) and proved slide by slide in a browser. It is NOT a second `ux`: ux designs an
+storyteller: a deck when the order matters, a board when the numbers matter — built with the
+kit's own renderers (`presentation`, `dashboard`) and proved slide by slide in a browser. It is NOT a second `ux`: ux designs an
 interface and proves it with an accessibility pass, the presenter designs an explanation and
 proves it by making a non-specialist repeat the idea; they share the style system, not the job.
 Its persona is a discipline, not a preference: storyboard every frame as anchor/change/caption,
@@ -123,7 +121,7 @@ one idea per slide, a title that states the conclusion, the "before" kept on scr
 "after" arrives, accent colour meaning one thing, no decorative motion, and every term a reader
 outside the field would not know explained in one clause on the slide where it first appears.
 The seat carries `bash` (to verify and to bundle), the file tools, web research, the Playwright
-browser, `presentation`, `dashboard` and `diagram` (the last one was extended to this preset),
+browser, `presentation` and `dashboard`,
 and PTC so the edit/look/fix loop stays out of the conversation. It has no `designmap_*` (it does
 not design the system) and no Godot bridge. The OutputRule: **a deck that needs an explanation in
 chat has failed, and a slide nobody looked at is not finished.**
@@ -142,31 +140,33 @@ citations, separates seen from inferred, and asks for one compact report instead
 understanding is missing, delegate one `CONTEXT` brief with the exact question and design from its
 report - the tool calls stay in the child's context and are not replayed by the root. The same
 read-only composition is what exempts it from the Analysis Record gate (`store.mjs` `readOnly`
-set: `research`, `gatherer`, `reviewer`, `critic`), so reconnaissance never needs an L1/L2
+set: `research`, `gatherer`, `reviewer`), so reconnaissance never needs an L1/L2
 document. Its `tool-families` row is an allow list of ten tools (read/glob/grep/bash/skill/
 task_get/task_note/todo_write/working_directory/read_image): the gatherer reads code, it does
 not drive an interface, and Playwright is not in its row.
 
-**`critic` is the eighth child role, and it is a different job from `reviewer`.** The reviewer judges a
-diff and does not write; the critic attacks a RUNNING behaviour - a service, a CLI, an
+**`tester` is the ONE acceptance seat, and it is a different job from `reviewer`.** The reviewer
+judges a diff and does not write; the tester writes the acceptance case and its driver, measures
+the wrong-product red and the green, and attacks a RUNNING behaviour - a service, a CLI, an
 algorithm - with realistic non-trivial inputs and sequences, on a disposable copy (`/tmp`, a
-scratch checkout, a copy of the data), and reports the smallest reproducible failure or what
-it tried and what stayed untested. It never fixes and never touches production data, and its
-preset carries no browser: UI crash testing stays with `ux`. `delegate_task` maps CRITIC and
-CRITIC-GENERAL to `critic`, TESTER and QA to `tester`, CONTEXT/GATHERER to `gatherer`, and REVIEWER/REVIEW to
+scratch checkout, a copy of the data), reporting the smallest reproducible failure or what
+it tried and what stayed untested. It never fixes and never touches production data; its
+preset carries the Playwright browser for reconnaissance, no Godot and no PTC, and UI crash
+testing stays with `ux`. `delegate_task` maps TESTER, QA and the old CRITIC and
+CRITIC-GENERAL spellings to `tester`, CONTEXT/GATHERER to `gatherer`, and REVIEWER/REVIEW to
 `reviewer`. **AUDIT maps to
 neither**: it was the one name that meant both jobs, and the ledger collapsed the two rows that
 wore it (measured 2026-11-11 in `~/tasks/autolabel_pipeline`: `AUDIT [reviewer]` and
 `AUDIT [critic]` became one row whose preset the second delegation silently overwrote).
 `delegate_task` refuses AUDIT as a role name (with or without a preset) and answers with the
-choice - REVIEWER to judge a change, CRITIC to attack a running behaviour.
+choice - REVIEWER to judge a change, TESTER to measure and attack a running behaviour.
 `delegate_task` maps a role name to its preset and passes `agentPreset` in the start request; a
 provider without `capabilities.agentPreset` is refused before a child exists, because the child
 would silently inherit the orchestrator composition and the brief would promise work it cannot
 do. Kit tools that only one role should see gate on the same recorded id through `agent/created`
 plus `agent.ctx.tools.register`: `papers_*` to research,
-`diagram` to the orchestrator and ux, and the five designmap page tools
-(`map_list`/`map_read`/`map_lint`/`map_edit`/`map_render`) to the **orchestrator and
+the three designmap read tools
+(`map_list`/`map_read`/`map_lint`) to the **orchestrator and
 architect**. `standard` stays in the picker as the
 hands-on escape hatch, and a session with no recorded preset keeps every capability-gated tool,
 so an unknown composition is never silently degraded - except the designmap tools, which fail
@@ -203,10 +203,10 @@ child's tool header looks far wider than its role:
 | --- | --- | --- |
 | the eleven presets | a per-preset plugin row set (persona, instructions, time, shell where allowed, fs, fs-search, jobs, skills, skill tool, compaction, todo, web, present) | its role's tool set |
 | the host profile (`$DSH_HOME/cordis.patch.yml`, written by `scripts/dsh-mcp-sync.mjs`) | `mcp-client-godot-mcp` (`mcp__godot__*`), `mcp-client-playwright-mcp` (`mcp__playwright__*`), `hindsight` | inherited by every preset, including the reviewer |
-| kit rows mounted at the host | taskboard, test-cases, skills, research-first, proof-guard, rtk, tool-families | inherited, but each gates its own role-only tools by `agent/preset` (`papers_*` research, `map_*` orchestrator+architect, `diagram` orchestrator+ux) |
+| kit rows mounted at the host | taskboard, test-cases, skills, research-first, proof-guard, rtk, tool-families | inherited, but each gates its own role-only tools by `agent/preset` (`papers_*` research, `map_*` orchestrator+architect) |
 
 Measured 2026-11-11 from the root session's child headers: backend 105 tools, ux 107,
-reviewer/critic/research 103, a legacy run-code-only role 1. The eleven presets declare a per-preset plugin row set, so the difference is host-mounted, not role-granted. **The child policy now says
+reviewer/research 103, a legacy run-code-only role 1. The eleven presets declare a per-preset plugin row set, so the difference is host-mounted, not role-granted. **The child policy now says
 this in one line**, so a specialist knows an `mcp__*` tool in its header came from the host and
 is not licence to do a job its role was given no tool for. Moving the MCP rows INTO the presets
 is technically possible (a preset is a plugin list) but each mounted MCP row starts its own
@@ -230,21 +230,22 @@ the boundary where it can:
 
 | Artefact | Agent side | Human side | Enforced by |
 |---|---|---|---|
-| `designmap/pages/*.excalidraw` (the design map) | **orchestrator and architect** - the five page tools (`map_list`/`map_read`/`map_lint`/`map_edit`/`map_render`) are granted to those two presets; a specialist child gets none | **yes** - **Project state → Map**, a full page editor | registration: a tool a child never received cannot be talked into existence by a brief. `standard`/unknown presets get no tool (fail closed). **This is registration-level, not a shell jail**: a role with `bash` can still edit `designmap/pages/*.excalidraw` directly, exactly as it can edit `.dsh/rules.md`; the gate is which tools the role was given |
-| `.dsh/rules.md` (project rules) | **nobody** - `write`/`edit` and `bash`/`pwsh` naming the file are refused with `rules_human_only` | **yes** - **Rules** panel via `/project-rules` | a `tools/pre-execute` guard on resolved paths and on the shell command text. A guardrail, not a jail: an obfuscated or symlinked path is outside it, and the panel command is a different registry so the human keeps the pen |
+| `designmap/pages/*.excalidraw` (the design map) | **read-only** - `map_list`/`map_read`/`map_lint` are granted to the orchestrator and the architect; no preset carries `map_edit` or `map_render`, and a specialist child gets none | **yes, the owner alone** - **Project state → Map**, a full page editor | registration: a tool a child never received cannot be talked into existence by a brief. `standard`/unknown presets get no tool (fail closed). **This is registration-level, not a shell jail**: a role with `bash` can still edit `designmap/pages/*.excalidraw` directly, exactly as it can edit `.dsh/rules.md`; the gate is which tools the role was given |
+| `.dsh/rules.md` (project rules) | **nobody** - `write`/`edit` and `bash`/`pwsh` naming the file are refused with `rules_human_only` | **yes** - **Plan → Rules → Save** via `/project-rules` (currently open live session only; not the standalone report) | a `tools/pre-execute` guard on resolved paths and on the shell command text. A guardrail, not a jail: an obfuscated or symlinked path is outside it, and the editor command is a different registry so the human keeps the pen |
 | `.dsh/taskboard.json` (the task ledger) | any agent in its own chat, through `task_create`/`task_update`/…; another chat's row is refused `other_chat` | **yes**, for the whole board | the taskboard service (chat scoping and the lifecycle invariants) |
 | `docker`/MCP/network state | no role preset carries it; the harness's own tools decide | **yes** | the harness's tool registration |
 
-The rule the human set: **the design map is edited by the orchestrator, the architect and the human; the
-project rules are edited by the human alone.** Neither is offered to a child by any persona or
+The rule the human set: **the design map is drawn by the human alone, and the architect reads it and
+reports the change; the project rules are edited by the human alone.** Neither is offered to a child by any persona or
 prompt section, and a child that reaches for one gets a named refusal it can quote.
 
 **Never edit `$DSH_HOME/profiles/web/cordis.patch.yml` while `dsh web` is running.** The Loader
 watches the profile layer and re-composes preset declarations on save: a live turn lost its
 registered preset tools mid-session and the host was left half-mounted (measured 2026-11-10 —
 every session then failed with `tools: at least one tool must have defer_loading=false`).
-Change the kit's `profile/cordis.patch.yml`, then restart: `KIT_UPDATE=0 ./start.sh`, or
-`./start.sh` to converge first.
+Change the kit's `profile/cordis.patch.yml`, then restart. `KIT_UPDATE=0 ./start.sh` skips the
+start script's own check, but the installed `dsh` wrapper it starts still applies drift when the
+profile port is free and refuses while a server runs; `DSH_KIT_BOOT=0` skips the wrapper.
 
 **A plain `dsh web` converges too, since 2026-11-11.** The installer puts a wrapper at
 `$DSH_HOME/bin/dsh` (canonical source `scripts/dsh-wrapper.sh`) after the nvm/npm PATH lines, so
@@ -254,7 +255,7 @@ it wins over the npm bin. Before the harness boots it runs
 profile. The Windows wrapper reports that dsh is already running when nothing is pending, and
 with work pending asks once, stops the server on the requested port, applies, and boots the new
 version. It refuses when the wrapper itself runs inside a `dsh web` server, so an agent cannot
-kill the session that hosts it; the POSIX wrapper still skips with one line while a server runs;
+kill the session that hosts it; the POSIX wrapper refuses to boot while a server runs when drift is pending;
 (2) it preserves the machine's
 `agent-default-model` row, so an automatic update cannot change provider/model/reasoning effort;
 (3) it does not install the optional external binaries; `node scripts/kit-update.mjs --apply`
@@ -579,12 +580,13 @@ and 58 `tool-removal` blocks, the SDK in the system prompt, and no `INVALID_REQU
 still costs one full prefix miss (20 998 uncached tokens against 640 cached), so prefer a new chat
 for the flip; a mid-session switch is accepted, not free.
 
-**Waves 1–3 enabled: `gatherer`, `reviewer`, `backend`, `ux`, `critic`, `docs`.** Wave 1 (`preset-gatherer`,
+**PTC presets: `gatherer`, `reviewer`, `backend`, `ux`, `docs` and `presenter`.** Wave 1 (`preset-gatherer`,
 `preset-reviewer`) went first because both are read-only over files (`write:false`,
 `edit:false`), need no human input and have no plan mode; the gatherer is the purest "many reads →
 one report" case, the reviewer runs a change and reads its diff as one program. Wave 2 added
 `preset-backend` and `preset-ux` (rows at `profile/cordis.patch.yml:827` and `:752`, each after
-`present`). Wave 3 added `preset-critic` and `preset-docs` (rows at `:1137` and `:1212`). Each
+`present`). Wave 3 added `preset-docs` and the acceptance seat's preset, since absorbed into
+`preset-tester`. Each
 preset carries one `tool-executor-ptc` row inside its own declaration; the host still mounts the
 native executor, the nearest executor for these six presets is PTC, and every other preset stays
 native. `preset-orchestrator` and `preset-research` do NOT migrate: a PTC
@@ -609,8 +611,8 @@ many calls.
 **Wave-3 measurements (2026-11-17).** Fresh sessions, each with a preset chosen before the first
 message, tool-families 0.1.8 in the overlay: gatherer header `["run_code"]`, SDK 59 bindings, 0
 `mcp__playwright__*`, answer `24`; reviewer SDK 65, 0 playwright, `verdict: PASS — 6 passed, 0
-failed`; critic SDK 65, 0 playwright, answer `42`; docs SDK 67, 0 playwright, the same PASS
-verdict. `INVALID_REQUEST` and `CODE_RUN_FAILED` — 0 in all four. The gatherer/reviewer re-check is
+failed`; docs SDK 67, 0 playwright, the same PASS
+verdict. `INVALID_REQUEST` and `CODE_RUN_FAILED` — 0 in all three. The gatherer/reviewer re-check is
 the tool-families 0.1.8 proof: wave 1 could not show a deterministic 0 playwright in their SDK,
 now it does. Price of the fixed outline-selftest task for docs: 18 161 miss / 43 520 hit / 232 out
 = $0.00326, between native backend ($0.00195) and PTC backend ($0.00471) — the PTC-vs-PTC gap is
@@ -634,8 +636,8 @@ Proof: `node scripts/tool-families-proof.mjs` (62/62), tarball
 
 **2026-11-18 — 0.1.14: the allow row reaches per-agent registrations.** `tools.restrict` masks
 only global and ancestor registrations, so the kit plugins that register their tools into the
-agent's own layer (test-cases, delegation-brief, diagrams) bypassed the allow row entirely: the
-root header carried 54 tools, 8 of them (`case_*`, `delegation_*`, `diagram`) the row never named.
+agent's own layer (test-cases, delegation-brief and the drawing plugin since removed) bypassed the allow row entirely: the
+root header carried 54 tools, 8 of them the row never named (`case_*`, `delegation_*` and the drawing tool).
 The row now publishes `toolFamilies.allows(agent, name)`, and those plugins ask it before
 registering; the orchestrator row was retuned from 127 root sessions (9082 tool calls) — zero-use
 tools left (`designmap_export/open/scan/render`, `task_link/pause/resume/remove`,
@@ -668,15 +670,6 @@ its own `ptc` preset (`id: ptc`, order 2) for experiments; it is untouched. Meas
 disposable second server and fresh sessions, or on a new chat, never by flipping a preset that
 existing sessions resume into without knowing the prefix cost.
 
-**Skills that grow — `@cc/dsh-skill-evolve` (in the profile, nothing to start).** Writes
-`<name>/SKILL.md` under `$DSH_HOME/skills`, which the harness's own `skill-filesystem`
-provider already scans and hot-reloads. Skills written this way appear in a running
-session's catalog without a restart. Keep the previous body in `.history/`, retreat to
-`.archive/` for `skill_forget`, and never overwrite a hand-authored skill unless
-`replace: true` is passed on purpose. Because the library is plain files, making it shared
-between machines is `git init` in that directory — that is the "collective" half of
-SkillClaw without a server.
-
 **A description is a context budget, not documentation.** `MAX_DESCRIPTION` is 250
 characters: the harness renders one description line per skill into the catalog that sits in
 EVERY agent's system prefix on every request, so a paragraph there is paid by every role and
@@ -692,7 +685,7 @@ library content. The library is NOT scoped to a machine, so a skill must name it
 assumptions in the body: a procedure that lists `%APPDATA%` or PowerShell commands is wrong on
 Linux, and a shared library that hides that fact teaches the next machine the wrong command.
 
-**Marp, Mermaid CLI, D2 — deck export and diagram rendering (binaries only).** Provisioning
+**Marp, Mermaid CLI, D2 — deck export and vector figure rendering (binaries only).** Provisioning
 installs all three: the two npm CLIs (`marp`, `mmdc`) through the global npm, and d2 from its
 release archive, whose name carries the project's own tokens — `d2-<tag>-<windows|macos|linux>-<amd64|arm64>.tar.gz`,
 so `macos` (not `darwin`) and Windows archives are `.tar.gz`. Mermaid is installed with
@@ -759,7 +752,7 @@ but the overlay carries absolute paths and the kit owns the spec: regenerate it 
 the checkout or after a kit update that changes the spec or a profile file.
 
 **All roles, one surface.** The overlay inserts root-level loader rows, not a preset row, so
-every role on that instance — orchestrator, backend, research, reviewer, critic, docs, ux and
+every role on that instance — orchestrator, backend, research, reviewer, tester, docs, ux and
 standard — receives the same static routing section and the same `mcp__serena__*` /
 `mcp__octocode__*` tools. No preset lists them, and a preset cannot hide them. Measured on a
 standard headless session: 36 offered tools including all eight code-search tools
@@ -804,10 +797,9 @@ calls and +694,212 prompt tokens, with +31.2 s log wall; the instance also offer
 tools (8 code-search, 3 MCP-resource) and 17,752 bytes of schema, plus the indexing cost
 above. With one run per task that is descriptive, not causal, and it is not evidence that the
 pack saves tokens or time. Evidence and the full tables:
-[reports/code-search/report.md](../reports/code-search/report.md),
-[adoption/comparison.json](../reports/code-search/adoption/comparison.json) and
-[integration.md](../reports/code-search/integration.md) (local run artifacts; `reports/` is
-gitignored, so these links exist in this checkout, not in an installed copy).
+`reports/code-search/report.md`, `reports/code-search/adoption/comparison.json` and
+`reports/code-search/integration.md` (local run artifacts; `reports/` is gitignored, so they
+exist in this checkout, not in an installed copy).
 
 **The role toolchain — eleven presets, nine pinned binaries, and two roles that cannot run them.**
 Provisioning also installs the CLIs the role personas name. Each pin is the project's own latest
@@ -850,8 +842,8 @@ carries `@deepseek-ai/dsh-client-ui-settings-general` (welcome notice suppressed
 2026-10-26, which made `kit-update --check` report profile drift forever: the managed-seed rule
 correctly refuses to overwrite a hand-edited patch, so the kit and the machine could never
 converge. They are now kit state, because the deployment's model policy already assumed them
-(`@cc/dsh-flash-guard` refuses a child's route unless it is listed; the root keeps the
-human's choice). A machine that wants a different default edits these rows in the kit, not
+(`childRouteFor` accepts any complete provider/model pair and refuses a half route; the root
+keeps the human's choice). A machine that wants a different default edits these rows in the kit, not
 in `$DSH_HOME`.
 
 ## 2. Fresh machine
@@ -864,8 +856,16 @@ cd ~/dsh-kit
 ```
 
 `install.sh` / `install.ps1` are idempotent: Node check → pinned `npm i -g
-@deepseek-ai/dsh@0.2.2-rc.5` → profile files under `$DSH_HOME/profiles/web` → every
-`plugins/*.tgz` installed into that profile → `$DSH_HOME/DEPLOYMENT.md`.
+@deepseek-ai/dsh@0.2.2-rc.5` → profile files under `$DSH_HOME/profiles/web` → the archives
+listed by `scripts/lib/plugin-archives.mjs` (legacy in `plugins/`, packer output in
+`dist/plugins/`; one current version per package, while old `localPin` archives stay at the
+path recorded in inventory (`plugins/` or `dist/plugins/`) for existing profiles' `file:` links and
+are not installed) plus the pinned specs in
+`profile/external-plugins.json`, installed into that profile → `$DSH_HOME/DEPLOYMENT.md`.
+Convergence (`kit-update.mjs --apply`, which the launcher
+runs before every boot) installs the same set and rewrites `dsh.profile.bundles` from the kit's
+list plus the external plugins that declare a bundle, so a plugin added to that file survives
+every update and one removed from it is dropped from the profile.
 
 Every MANDATORY step in that list is followed by an exit-code check, because Windows
 PowerShell does not treat a native program's non-zero exit code as an error: a failed
@@ -888,21 +888,28 @@ node "$KIT/scripts/kit-update.mjs" --apply                  # converge, then rec
 ```
 
 - `--check --fetch` asks git for new commits first; `--json` is the machine-readable form.
-- `--apply` writes the canonical profile files and `DEPLOYMENT.md`, reinstalls every drifted
-  plugin tarball with the pinned pnpm (dropping the profile lockfile and pruning the store
-  first, because pnpm keys a `file:` dependency by its path string), installs the pinned
-  harness when it differs, provisions every missing external binary (see §1.2), then records
-  what it applied. `--no-harness` and `--no-tools` skip those last two steps.
+- `--apply` writes the canonical profile files and `DEPLOYMENT.md`, updates plugins with the
+  pinned pnpm, installs the pinned harness when it differs and provisions missing external
+  binaries (§1.2). It then records what it applied. `--no-harness` and `--no-tools` skip the
+  harness and external tools respectively.
+- For an existing kit that already has the full set, new archives and replacements with changed
+  filenames are installed with one `pnpm add`; the external versions stay as installed. A missing
+  current replacement is refused without falling back to the old archive. It does not reapply the
+  external pins, prune the store or delete the lockfile. A failed addition stops without a clean
+  reinstall. Same-filename replacements follow the existing update path; reusing an archive
+  filename can force a lockfile drop and store prune; always bump the package version before
+  repacking.
 - A machine that disagrees with the kit cannot look converged: `--check` reports the
   differing files in `drift` and the work in `plan` (use `--json` for the machine-readable
   form). Every `--apply` first keeps the patch and the MCP server list in
   `$DSH_HOME/.dsh-kit-backups/<stamp>/` and prints that path; §4 is the rollback procedure.
-- Restart `dsh web` afterwards — the profile is composed once, at boot. **A restart through
-  `./start.sh` does NOT converge by itself:** with no interactive stdin it prints
-  "no interactive stdin; booting without applying the kit update" and boots whatever the profile
-  already holds, so a machine can be restarted any number of times with a fix sitting unapplied
-  in the kit. Either answer `y` at its prompt, or run `node "$KIT/scripts/kit-update.mjs --apply"`
-  explicitly (stopping the server first) and then start it. Proof that the right build is live:
+- Restart `dsh web` afterwards — the profile is composed once, at boot. The installed launcher
+  (`$DSH_HOME/bin/dsh`, generated from `scripts/dsh-wrapper.sh`) applies drift before boot when
+  the profile port is free and refuses while a server is running; `./start.sh` starts that same
+  launcher. Its prompt is an additional apply path: with no interactive stdin it prints
+  "no interactive stdin; booting without applying the kit update" and the wrapper still converges.
+  `DSH_KIT_BOOT=0` skips the wrapper; an explicit `node "$KIT/scripts/kit-update.mjs --apply"` is
+  for a wrapper that is missing or disabled. Proof that the right build is live:
   `node "$KIT/scripts/kit-update.mjs" --check --json` reports no drift.
 - **Do not run `--apply` against a live server that is watching its own profile.** The web
   app reloads when the profile changes, and `--apply` changes the profile files FIRST and
@@ -928,6 +935,8 @@ the pid the check reported, waits for the port, converges when the kit differs, 
 stops the boot instead of running the previous profile (`DSH_KIT_BOOT=0` is the escape hatch), and
 every decision is appended to `$DSH_HOME/kit-boot.log`. The manual `--apply` above is for a machine
 whose wrapper is missing or disabled — not the normal update path.
+
+**The measured Web fixes survive reinstalls and updates.** `node scripts/harness-web-ui.mjs --check` writes nothing and reports `patched` (exit 0), `unpatched` (exit 3) or `busy`/`unsupported`/`absent` (exit 1). Run `--apply` or `--restore` only while DSH is stopped; a running server or agent session makes them return `busy`. `install.sh`, `install.ps1` and `kit-update --apply` (when it may change the harness, i.e. no `--no-harness`) reapply the fixes, and both wrappers check them at every start; `DSH_KIT_BOOT=0` skips that check and does not reapply. An unrecognized build is reported `unsupported` and left alone — it is neither edited nor re-measured; measure and review it before adding a recipe.
 
 **A pull that touches `state/`.** `state/` is the project ledger, shared by every machine that
 clones this repository, so a pull can stop on the same row number claimed by both sides and on
@@ -999,7 +1008,7 @@ MCP server list — before it overwrites them:
 
 ```bash
 node "$KIT/scripts/kit-update.mjs" --apply
-# ... backup.created path=/home/<you>/.npm/dsh/.dsh-kit-backups/20261120-150039
+# ... backup.created path=/home/<you>/.dsh/.dsh-kit-backups/20261120-150039
 ```
 
 Every `--apply` prints that path (`backup.created`); a machine with no profile patch yet
@@ -1120,15 +1129,19 @@ live profile.
 9. **Never resolve a `state/` conflict by choosing a side.** `git checkout --ours/--theirs --
    state/` deletes the other machine's rows and leaves the journal unable to replay; run
    `node scripts/state-merge.mjs`, read its collision report, then commit (section 3).
+10. **A check of a new live version runs on another port, never by stopping the working
+    instance.** The instance on `:3080` never stops for a check. Run the candidate on a separate
+    instance on an alternative port with its own throwaway `DSH_HOME` and profile (section 9),
+    and after the check stop only the temporary process.
 
 ## 7. First-run checks (1 minute, human-visible)
 
 ```bash
-dsh --profile web --dump-config | grep -E "id: (notify|diagrams|subagent|godot-mcp)"   # every row mounted
+dsh --profile web --dump-config | grep -E "id: (notify|subagent|godot-mcp)"   # every row mounted
 ```
 
 Then open the token URL `dsh web` printed, and confirm the chat renders, a shell command
-runs, and a file edit appears in the sidebar. Ask an agent for a `diagram` — it must write a standalone `.html` file that the sidebar preview renders.
+runs, and a file edit appears in the sidebar. The only drawing surface is the owner's Excalidraw map in the panel: no agent tool creates or edits a map page.
 Two failures worth recognising: a missing plugin row means the patch layer was overwritten,
 and an agent with no `mcp__godot__*` / `mcp__playwright__*` tools means the MCP rows were not
 written — both are fixed by re-installing the profile files (§3).
@@ -1146,21 +1159,21 @@ written — both are fixed by re-installing the profile files (§3).
 | A repacked tarball had no effect | its version was not bumped (§6.2) |
 | An update broke the machine | roll back to the previous kit commit, then prove no drift (§4.1); a single overwritten file comes back with `--restore <stamp>` (§4.2) |
 | A command you read here no longer exists | the kit moved on: `node $KIT/scripts/check-documentation.mjs` fails on a named script or plugin that is missing, so run it before trusting the prose |
-| A non-Flash model is dispatched for a delegated child | `@cc/dsh-flash-guard` should rewrite or refuse it; check that the row is active and that the child is going through DSH's LLM. An external ACP/SDK/Claude Code provider bypasses `agent/request` by design. The root agent is deliberately not forced (`enforceRoot: false`) |
+| A non-Flash model is dispatched for a delegated child | expected: the route owner `childRouteFor` accepts any complete provider/model pair for any preset and refuses a half route. The `@cc/dsh-flash-guard` profile row is `disabled: true` in `profile/cordis.patch.yml`; an external ACP/SDK/Claude Code provider bypasses the seam by design. The root agent keeps the human's model choice |
 | A chat fails on every turn with `ENOENT … session.v4.jsonl.zstd` | the home that server uses does not hold that chat's log, and the harness never recreates a log on resume — so the chat stays dead. `node scripts/session-backup.mjs check` names every log the live home lacks; when a snapshot holds it, `restore <stamp> --apply` puts it back (§8.1). A chat no snapshot holds is gone: start a new one. If the home itself vanished, also confirm the deletion guard is running and read `.cache\guard\session-guard.log` |
 
 ### 8.1 When the chats are gone: one home, a deletion guard, and snapshots
 
 The harness keeps one log per chat under `%USERPROFILE%\.dsh\sessions\<workspace>\<session>\session.v<N>.jsonl.zstd`.
 The kit names that one path in [install.ps1](../install.ps1), [start.ps1](../start.ps1) and
-[scripts/dsh-wrapper.ps1](dsh-wrapper.ps1). There is no existence test and no legacy `~/.npm/dsh`
-fallback: a missing home is recreated at the same path instead of a fresh one being adopted
-elsewhere. `$env:DSH_HOME` remains only as the explicit override for an isolated run.
+[scripts/dsh-wrapper.ps1](../scripts/dsh-wrapper.ps1). The canonical home is `~/.dsh`; the legacy
+`~/.npm/dsh` is a fallback only when `~/.dsh` has no `profiles/`. A missing home is recreated at the
+same path instead of a fresh one being adopted elsewhere. `$env:DSH_HOME` remains the explicit override.
 
 The persistence seam never deletes a log and never recreates one that vanished — a resume whose
 log is absent fails the turn with `ENOENT`. Two independent controls now stand in front of that.
 
-**1. Deletion guard.** [scripts/session-guard.ps1](session-guard.ps1) holds a read handle on every
+**1. Deletion guard.** [scripts/session-guard.ps1](../scripts/session-guard.ps1) holds a read handle on every
 `session.v*.jsonl*` and on the files of the **newest** snapshot **without delete sharing**. Older
 snapshots are released so rotation can remove them; holding all of them made every prune fail and
 the vault grow without bound. The harness can still append
@@ -1178,7 +1191,7 @@ Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" |
   Select-Object ProcessId, CommandLine
 ```
 
-**2. Snapshots outside the profile.** [scripts/session-backup.mjs](session-backup.mjs) writes to
+**2. Snapshots outside the profile.** [scripts/session-backup.mjs](../scripts/session-backup.mjs) writes to
 `<kit>\.cache\session-backups` (seven kept; an unchanged log is hard-linked, not copied). The
 wrapper runs `check` and then `snapshot` against that vault before every launch, so the launch
 that switches the home is also the one that names what the live store lacks.
@@ -1213,8 +1226,9 @@ pgrep -af 'session-watch.mjs'
 tail -n 20 <kit>/.cache/watch/session-watch.lock 2>/dev/null || true
 ```
 
-`install.sh` pins `~/.dsh` (no `~/.npm/dsh` fallback) and takes a snapshot before it writes a
-profile, so updating the harness on a Linux device leaves `sessions/` untouched and recoverable.
+`install.sh` follows the unified home rule (`~/.dsh`, legacy `~/.npm/dsh` only when `~/.dsh` has no
+`profiles/`) and takes a snapshot before it writes a profile, so updating the harness on a Linux
+device leaves `sessions/` untouched and recoverable.
 
 
 ### 8.2 Destructive actions: the one home and the rules that keep it
@@ -1288,17 +1302,17 @@ What the kit owns:
 - **The host name is refreshed on every boot.** The installed profile's `connection` row names the
   machine's current tailnet name in `trustedHosts`. Both launchers run
   `node scripts/kit-update.mjs --tailnet-row --home <home> --profile web` before the server
-  composes (Windows [dsh-wrapper.ps1](dsh-wrapper.ps1), Linux [dsh-wrapper.sh](dsh-wrapper.sh)),
+  composes (Windows [dsh-wrapper.ps1](../scripts/dsh-wrapper.ps1), Linux [dsh-wrapper.sh](../scripts/dsh-wrapper.sh)),
   so a reboot, a node rename or a Tailscale reinstall cannot leave an old host name.
   `install.ps1`/`install.sh` and `kit-update --apply` do the same.
-- **Windows starts the harness after Tailscale is up.** [start-harness-at-login.ps1](start-harness-at-login.ps1)
+- **Windows starts the harness after Tailscale is up.** [start-harness-at-login.ps1](../scripts/start-harness-at-login.ps1)
   waits up to 90 seconds for `BackendState: Running`, refreshes the row, and starts
   the `dsh web` wrapper hidden when port 3080 is free (the same command the owner types). The Startup entry
   `dsh-session-protection.cmd` calls it together with the session guard and watcher.
 - **The token is written by the launcher and by the web app itself.** The panel token exists
   only in the server process. Both the `dsh web` wrapper and `start.ps1` pipe the boot line into
   `$DSH_HOME/web-url.txt` (the Linux wrapper does the same), and the pinned web app writes the
-  same file at the moment it prints the line ([scripts/harness-web-token.mjs](harness-web-token.mjs),
+  same file at the moment it prints the line ([scripts/harness-web-token.mjs](../scripts/harness-web-token.mjs),
   re-applied by `kit-update` after every harness upgrade). An empty file means no token, never a
   stale one. `~/.dsh/bin/dsh.cmd` is the cmd.exe shim into the same wrapper. If the phone gets 401 after a restart, take the `?token=` query from the current
   `web-url.txt` (or the `dsh web: …` console line) and open it on the tailnet authority, then use

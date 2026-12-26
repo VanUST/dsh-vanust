@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 1,
+  "id": "compact-task-update-close-by-run-reference-no-case-run-in-th",
+  "title": "Compact task_update, close by run reference, no case_run in the root",
+  "requirement": "task_update answers with the compact row, task_close accepts case-library run references and keeps its refusal text, and the root orchestrator allow row grants no case_run (R-CLOSE; the same proof also guards R-PROSE AC-1: one refusal sentence from tool and board).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/taskboard/test/update-compact-close-ref.test.mjs",
+  "runCommand": "node --test plugins/taskboard/test/update-compact-close-ref.test.mjs",
+  "human": {
+    "what": "Правка задачи отвечает коротко, закрытие принимает ссылку на прогон и не переписывает отказ, у корня нет лишнего инструмента",
+    "why": "Волна сжала ответы и убрала лишний инструмент у оркестратора",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "закрытие по ссылке и короткие ответы доски"
+  },
+  "steps": [
+    "node --test plugins/taskboard/test/update-compact-close-ref.test.mjs in the repository root",
+    "exercises task_update compact reply, task_close with {caseId, runId, coveredCriterionIds}, the verbatim refusal message and the root profile allow row"
+  ],
+  "expected": "exit 0: compact task_update, close by reference without rewriting the refusal, and no case_run in the root allow row",
+  "tags": [
+    "rclose",
+    "taskboard",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+    },
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-CLOSE",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "864e9cc72a3659402f1a1b74fbbf73e037e78d0a9abe889599523b6f104a18f2",
+  "failsWhen": "task_update carries the whole row again, the close drops the run references or paraphrases the refusal, or case_run returns to the root allow list.",
+  "trigger": "node --test plugins/taskboard/test/update-compact-close-ref.test.mjs at the repository root: task_update on a long row, task_close with a refused run reference, and the root profile allow row.",
+  "oracle": "R-CLOSE and R-PROSE AC-1: the taskboard contract for compact update and close by run reference, and one refusal sentence for the same code.",
+  "realism": "The wave's taskboard contract (R-CLOSE, R-PROSE) and the taskboard tool surface a user reaches; the proof runs the real taskboard and profile.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T14:49:29Z",
+  "revision": 11,
+  "createdAt": "2026-12-14T14:51:43.750Z",
+  "updatedAt": "2026-12-16T09:42:34.974Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T14:52:39.808Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T14:52:49.272Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:20.159Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard, plugins/orchestrator, profile/cordis.patch.yml"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:01:26.291Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:01:26.291Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Compact task_update, close by run reference, no case_run in the root",
+        "requirement": "task_update answers with the compact row, task_close accepts case-library run references and keeps its refusal text, and the root orchestrator allow row grants no case_run (R-CLOSE; the same proof also guards R-PROSE AC-1: one refusal sentence from tool and board).",
+        "expected": "exit 0: compact task_update, close by reference without rewriting the refusal, and no case_run in the root allow row",
+        "steps": [
+          "node --test plugins/taskboard/test/update-compact-close-ref.test.mjs in the repository root",
+          "exercises task_update compact reply, task_close with {caseId, runId, coveredCriterionIds}, the verbatim refusal message and the root profile allow row"
+        ],
+        "automated": true,
+        "testPath": "plugins/taskboard/test/update-compact-close-ref.test.mjs",
+        "runCommand": "node --test plugins/taskboard/test/update-compact-close-ref.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:25:56.414Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:28:00.720Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:34:29.330Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:38:35.028Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:42:34.974Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/taskboard/test/update-compact-close-ref.test.mjs",
+      "output": "green run mxpxu4fo-v3kk7-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:34.963Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxne6byh-pumfs-1",
+      "at": "2026-12-14T14:52:39.798Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 448,
+      "commandSha256": "e535d742a72afdbce570de7b562dfaefed50a1754c8e49a780284839a63638a9",
+      "testHash": "6cc8a9737df0572fa144c45f29d41115244ebadc965de3d352534665775fd749",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "36f89dd7f39e3274776753644e56a5007cd19e57c4e8c28cf36bd2aba0e295e2"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "338958facfe24bb85db4e098f2db1484207a810a17c3c4f5c428bcb50aa0fb40"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "3baa3d22798996c8606944dd35293b377923e998612dda2d80a91aa6682e39cb"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "30970c116eb61be97baa1d9427c6bb3da3d15758",
+      "dirty": false,
+      "stdout": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxne6byh-pumfs-1/stdout.log",
+      "stderr": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxne6byh-pumfs-1/stderr.log",
+      "summary": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxne6byh-pumfs-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxne6j7f-e7h1s-1",
+      "at": "2026-12-14T14:52:49.256Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 506,
+      "commandSha256": "e535d742a72afdbce570de7b562dfaefed50a1754c8e49a780284839a63638a9",
+      "testHash": "6cc8a9737df0572fa144c45f29d41115244ebadc965de3d352534665775fd749",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0c418e25ecdeecc7c17be77921aa67032836add00658ae90e7451aa7512374bd"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "98e22f508f6d6570f7c80f00c9b4a0a9163b0aef75bb30abf061740167cfad6f"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bbeb80e0ca50c743d086e726322ceb9098e32e0f4f22e974ee5905f82387affb"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxne6j7f-e7h1s-1/stdout.log",
+      "stderr": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxne6j7f-e7h1s-1/stderr.log",
+      "summary": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxne6j7f-e7h1s-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwicqv-0awbf-1",
+      "at": "2026-12-16T09:01:26.272Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 553,
+      "commandSha256": "e535d742a72afdbce570de7b562dfaefed50a1754c8e49a780284839a63638a9",
+      "testHash": "6cc8a9737df0572fa144c45f29d41115244ebadc965de3d352534665775fd749",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b4e8bfa9b63854904795f56c40672549f59e9895c831b5f8dc9e5b4c31f3cf29"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpwicqv-0awbf-1/stdout.log",
+      "stderr": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpwicqv-0awbf-1/stderr.log",
+      "summary": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpwicqv-0awbf-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxdv0p-vpvt9-1",
+      "at": "2026-12-16T09:25:56.399Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxncqlse-g3ygbb"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 668,
+      "commandSha256": "e535d742a72afdbce570de7b562dfaefed50a1754c8e49a780284839a63638a9",
+      "testHash": "864e9cc72a3659402f1a1b74fbbf73e037e78d0a9abe889599523b6f104a18f2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxdv0p-vpvt9-1/stdout.log",
+      "stderr": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxdv0p-vpvt9-1/stderr.log",
+      "summary": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxdv0p-vpvt9-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxgj12-xjbuu-1",
+      "at": "2026-12-16T09:28:00.706Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxncqlse-g3ygbb"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 560,
+      "commandSha256": "e535d742a72afdbce570de7b562dfaefed50a1754c8e49a780284839a63638a9",
+      "testHash": "864e9cc72a3659402f1a1b74fbbf73e037e78d0a9abe889599523b6f104a18f2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxgj12-xjbuu-1/stdout.log",
+      "stderr": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxgj12-xjbuu-1/stderr.log",
+      "summary": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxgj12-xjbuu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxouxi-o07ld-1",
+      "at": "2026-12-16T09:34:29.319Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxncqlse-g3ygbb"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 497,
+      "commandSha256": "e535d742a72afdbce570de7b562dfaefed50a1754c8e49a780284839a63638a9",
+      "testHash": "864e9cc72a3659402f1a1b74fbbf73e037e78d0a9abe889599523b6f104a18f2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "ccccb7df7155ed4e459c17f108fd3c4bfa310a405f241a540eeb1007a8f7cbe6"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "c40207f2a36fab8a78ccb2c7ee4a35bfd229ce06a9ba4fadc8f10eaf0f37debf"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "3baa3d22798996c8606944dd35293b377923e998612dda2d80a91aa6682e39cb"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxouxi-o07ld-1/stdout.log",
+      "stderr": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxouxi-o07ld-1/stderr.log",
+      "summary": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxouxi-o07ld-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxu4fo-v3kk7-1",
+      "at": "2026-12-16T09:38:35.011Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxncqlse-g3ygbb"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 586,
+      "commandSha256": "e535d742a72afdbce570de7b562dfaefed50a1754c8e49a780284839a63638a9",
+      "testHash": "864e9cc72a3659402f1a1b74fbbf73e037e78d0a9abe889599523b6f104a18f2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxu4fo-v3kk7-1/stdout.log",
+      "stderr": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxu4fo-v3kk7-1/stderr.log",
+      "summary": "docs/cases/runs/compact-task-update-close-by-run-reference-no-case-run-in-th/mxpxu4fo-v3kk7-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:35.028Z",
+    "command": "node --test plugins/taskboard/test/update-compact-close-ref.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxu4fo-v3kk7-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxncqlse-g3ygbb"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "linkedTaskId": "task-mxncqlse-g3ygbb",
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:29.330Z",
+    "runId": "mxpxouxi-o07ld-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/taskboard/test/update-compact-close-ref.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "f0aa0bc647a5855c9a58456307f8cf7e0ad28a37e73b6aa7245bba49824f6528",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxncqlse-g3ygbb"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CLOSE",
+      "taskId": "task-mxncqlse-g3ygbb",
+      "caseId": "compact-task-update-close-by-run-reference-no-case-run-in-th",
+      "runId": "mxpxu4fo-v3kk7-1",
+      "passed": true,
+      "checked": "Fresh green run of case compact-task-update-close-by-run-reference-no-case-run-in-th: task_update answers briefly, close accepts a run reference, the root has no case_run tool.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:34.963Z",
+      "source": "case_verify"
+    }
+  ]
+}

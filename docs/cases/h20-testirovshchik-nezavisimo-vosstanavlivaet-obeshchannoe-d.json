@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "id": "h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d",
+  "title": "H20: тестировщик независимо восстанавливает обещанное до проверки по неполному брифу",
+  "requirement": "R-H43 AC-1..AC-4: тестировщик до объяснения исполнителя восстанавливает обещанное из согласованных первоисточников и сверяет со списком требований, планом и брифом; новая идея в заметке не согласие. Убранный из брифа раздел при неизменном источнике виден до реализации. В плане пять разделов: неверная изолированная версия с подробностями снизу в одном разделе отклоняется именно там при верном финале, верная проходит все пять. Чужая сборка, старая версия требования и «готово» без подтверждения не дают готовности; недостаток доказательства не делает верную реализацию ошибочной; неизвестное не успех; контроль, упавший при подготовке, не доказательство.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h20-r42-r43/r43.mjs",
+  "runCommand": "node docs/cases/h20-r42-r43/r43.mjs",
+  "human": {
+    "what": "Независимое восстановление обещанного до проверки",
+    "why": "Неполный бриф не должен скрывать пропуск обещанного",
+    "status": "кейс R-H43 написан до реализации; ожидает BACKEND",
+    "fromYou": "Хочу, чтобы тестировщик сверял обещанное с первоисточниками и не объявлял готовность при пропуске."
+  },
+  "steps": [
+    "Импортировать независимую сверку обещанного из plugins/test-cases/lib/promise-audit.mjs; временные первоисточники, требования, план и бриф в памяти.",
+    "Проверить восстановление обещанного из согласованных источников, пропуск раздела в брифе и то, что новая идея в заметке не считается согласием.",
+    "Проверить неверную изолированную версию с подробностями снизу в одном разделе при верном финале: отказ именно в этом разделе; верная версия проходит все пять.",
+    "Проверить готовность: чужая сборка, старая версия требования и «готово» без подтверждения — отказ; неизвестное доказательство не успех, но не ошибка реализации; контроль, упавший при подготовке, не доказательство."
+  ],
+  "expected": "exit 0 и ok true, check r43: auditPromise находит missing содержимое раздела, не принимает новую идею заметки как согласие, ready false до реализации при пропуске, failedSections точно указывает раздел с подробностями снизу при верном финале, верная версия проходит все пять; readinessOf отказывает чужой сборке, старой версии, отсутствию подтверждения и контрольному прогону, упавшему при подготовке; unknown не success и не wrong.",
+  "tags": [
+    "H20",
+    "R-H43",
+    "promise",
+    "brief",
+    "readiness",
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases",
+      "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+    }
+  ],
+  "linkedTaskId": "task-mxyxw8xh-n7hdlj",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4"
+  ],
+  "reqId": "R-H43",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "dc74dd8bf1a871f9be7923173be93879e18bd587fc6bad284fccadef6290778a",
+  "failsWhen": "Независимая сверка не находит пропущенный в брифе раздел или не отличает согласованный источник от новой идеи; неверная изолированная версия проходит при верном финале или отказ не в том разделе; верная версия не проходит все пять; чужая сборка, старая версия, «готово» без подтверждения или контроль, упавший при подготовке, дают готовность; неизвестное считается успехом.",
+  "trigger": "node docs/cases/h20-r42-r43/r43.mjs: временные согласованные источники с пятью разделами и брифом без Documents, неверная изолированная версия с подробностями снизу в Documents при верном финале, затем readinessOf на чужой сборке, старой версии, без подтверждения и с неизвестным доказательством.",
+  "oracle": "R-H43 AC-1/AC-2/AC-3/AC-4 и ARCH-H-18; независимая сверка обещанного из согласованных первоисточников, список missing/failedSections и правила готовности; production state не меняется.",
+  "realism": "Задача TASK-680 (task-mxyxw8xh-n7hdlj) и R-H43: согласованные первоисточники, требования, план и бриф с пятью разделами; изолированная неверная версия с подробностями снизу в одном разделе при верном финале; чужая сборка и старая версия требования воспроизводят реальные причины отказа готовности.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T17:00:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 6,
+  "createdAt": "2026-12-22T16:53:44.562Z",
+  "updatedAt": "2026-12-23T10:54:11.599Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T16:54:03.129Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T16:59:37.718Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T16:59:44.980Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxyy19ev-pegcc-1 на /tmp/h20-red-tree, green mxyy8fk0-yj0ya-1 на текущем дереве; case_gate и case_get проверены после green."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T10:51:36.213Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T10:54:11.599Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Полный зелёный прогон на текущем дереве после TASK-694; вердикт записан для связанной задачи."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h20-r42-r43/r43.mjs",
+      "output": "{\"ok\":true,\"check\":\"r43\",\"missing\":[\"Documents details right\"],\"readiness\":\"checked\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T10:54:11.592Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyy19ev-pegcc-1",
+      "at": "2026-12-22T16:54:03.119Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyxw8xh-n7hdlj"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 99,
+      "commandSha256": "cbc8cc08339190dad62643b05218af5017179cde09cdba1aa1b54124b433971c",
+      "testHash": "dc74dd8bf1a871f9be7923173be93879e18bd587fc6bad284fccadef6290778a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c87ff9e25967493b67f20f8e8d5a12023dd7fa96efb9a782aaebd32141119e2e"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h20-red-tree",
+      "cwdRelative": "../../../tmp/h20-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/mxyy19ev-pegcc-1/stdout.log",
+      "stderr": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/mxyy19ev-pegcc-1/stderr.log",
+      "summary": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/mxyy19ev-pegcc-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyy8fk0-yj0ya-1",
+      "at": "2026-12-22T16:59:37.708Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyxw8xh-n7hdlj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 108,
+      "commandSha256": "cbc8cc08339190dad62643b05218af5017179cde09cdba1aa1b54124b433971c",
+      "testHash": "dc74dd8bf1a871f9be7923173be93879e18bd587fc6bad284fccadef6290778a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "77352f387ab03a333afc00f7f4b77a7d9178ca89fa0fb66c69ede35214efd538"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d71dc5e05390371664a8b16ff35ba082d38b28243001c186dd5106db31a18613"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/mxyy8fk0-yj0ya-1/stdout.log",
+      "stderr": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/mxyy8fk0-yj0ya-1/stderr.log",
+      "summary": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/mxyy8fk0-yj0ya-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "sections": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my00j00i-c161s-1",
+      "at": "2026-12-23T10:51:36.207Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyxw8xh-n7hdlj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 115,
+      "commandSha256": "cbc8cc08339190dad62643b05218af5017179cde09cdba1aa1b54124b433971c",
+      "testHash": "dc74dd8bf1a871f9be7923173be93879e18bd587fc6bad284fccadef6290778a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/my00j00i-c161s-1/stdout.log",
+      "stderr": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/my00j00i-c161s-1/stderr.log",
+      "summary": "docs/cases/runs/h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d/my00j00i-c161s-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "sections": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T16:54:03.129Z",
+    "runId": "mxyy19ev-pegcc-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h20-r42-r43/r43.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h20-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "d9b7f2a9239f79a7c0794d4132c42d8016c6fe62cd0c01a66fcd3bcf2ddcd7f9",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyxw8xh-n7hdlj"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T10:51:36.213Z",
+    "command": "node docs/cases/h20-r42-r43/r43.mjs",
+    "exitCode": 0,
+    "runId": "my00j00i-c161s-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyxw8xh-n7hdlj"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H43",
+      "taskId": "task-mxyxw8xh-n7hdlj",
+      "caseId": "h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d",
+      "runId": "mxyy8fk0-yj0ya-1",
+      "passed": true,
+      "checked": "AC-1: auditPromise восстанавливает обещанное из согласованных источников, сверяет требования/план/бриф; новая идея заметки не входит в acceptedSections. AC-2: бриф без Documents при неизменном источнике и прошедших checks даёт missing и ready=false до реализации. AC-3: неверная изолированная версия с подробностями снизу в Documents при верном финале отклоняется с failedSections=[Documents details right]; верная версия проходит все пять. AC-4: readinessOf отказывает чужой сборке, старой версии, «готово» без подтверждения и контролю, упавшему при подготовке; unknown не success и не wrong.",
+      "untested": "Проверены временные первоисточники и readiness-входы в памяти; реальный LLM и production state, а также живой :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:59:44.968Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H43",
+      "taskId": "task-mxyxw8xh-n7hdlj",
+      "caseId": "h20-testirovshchik-nezavisimo-vosstanavlivaet-obeshchannoe-d",
+      "runId": "my00j00i-c161s-1",
+      "passed": true,
+      "checked": "R-H43 AC-1..AC-4: восстановление обещанного из источников, обнаружение убранного раздела до реализации, готовность по сборке/версии/подтверждению/доказательству; exit 0.",
+      "untested": "Полный живой delegate_task с моделью и production :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:54:11.592Z",
+      "source": "case_verify"
+    }
+  ]
+}

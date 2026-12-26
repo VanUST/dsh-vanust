@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "id": "h15-pereschet-ogranicheniy-tool-families-pri-novykh-instrume",
+  "title": "H15: пересчёт ограничений tool-families при новых инструментах MCP",
+  "requirement": "R-H59: ограничение tool-families пересчитывается при появлении новых инструментов; инструменты вне allow не попадают в набор и запрос к модели; сессия без project.godot и без allow на mcp__godot__* не получает Godot-инструменты и не может вызвать живой редактор; PTC-режим без строки политики не ограничивается.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h15-tool-families/fingerprint.mjs",
+  "runCommand": "node docs/cases/h15-tool-families/fingerprint.mjs",
+  "human": {
+    "what": "Ограничение tool-families пересчитывается при новых инструментах MCP",
+    "why": "Новый MCP-инструмент не должен обходить allow-лист сессии и попадать в запрос к модели",
+    "status": "кейс H15 измеряется на текущем дереве и прошлой версии",
+    "fromYou": "Устрани утечку инструментов MCP в сессии без разрешения."
+  },
+  "steps": [
+    "Запустить node docs/cases/h15-tool-families/fingerprint.mjs в корне дерева под проверкой.",
+    "В тестовом реестре tool-families применить ограничение backend с allow read и набором read/bash/mcp__godot__scene_open; проверить, что Godot-инструмент запрещён, не виден и service.allows его не допускает при отсутствии project.godot.",
+    "Добавить новый глобальный инструмент mcp__late_bridge__new вне allow и вызвать agent/pre-step: ограничение пересчитывается, старый disposer снят, новый deny включает новый инструмент, он не виден и не вызывается.",
+    "Проверить, что новый инструмент, попадающий под allow mcp__ok__*, после пересчёта остаётся видимым.",
+    "Проверить сессию preset ptc без строки политики: ограничений нет, старый запрет не снимается, поверхность инструментов полная.",
+    "Прогнать тест продукта plugins/tool-families/test/tool-families.test.mjs через node --test."
+  ],
+  "expected": "exit 0 и строка ok true, check h15-tool-families: recomputed secondDeny больше firstDeny, lifted >= 1, lateToolDenied true, allowedToolVisible true, godotAbsentWithoutMarker true, ptcRestrictions 0; CASE_SUMMARY пишет metrics ok 1 и coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+  "tags": [
+    "H15",
+    "R-H59",
+    "tool-families",
+    "MCP",
+    "godot",
+    "PTC",
+    "independent"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts/tool-families-proof.mjs",
+      "sha256": "0659ec7061ba3a86dc0929634e2b0969d704ade17e5653bfa2d196859f17bc33"
+    },
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+    }
+  ],
+  "linkedTaskId": "task-mxyop93r-hfvtlk",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H59",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+  "purpose": "acceptance",
+  "testHash": "acdd9e105d50625284f161fb2e25c0e658465aadee76c4efe38389d1656ac11d",
+  "failsWhen": "После применения allow-ограничения новый глобальный инструмент вне allow остаётся видимым и вызывается, старое ограничение не снимается при пересчёте, сессия без project.godot и без allow на mcp__godot__* получает Godot-инструменты, либо PTC-сессия без строки политики начинает ограничиваться.",
+  "trigger": "node docs/cases/h15-tool-families/fingerprint.mjs: apply() tool-families с families/backend allow read, projectMarkers mcp__godot__* → project.godot; events agent/created, agent/pre-step после addTool; проверка service.allows и PTC-сессии.",
+  "oracle": "R-H59 AC-1/AC-2/AC-3 из docs/analysis/harness-evolution.json; контракт plugins/tool-families/tool-families.mjs (applyTo, restrictableNames fingerprint, projectMarkers, toolFamilies.allows) и plugins/tool-families/lib/policy.mjs; профиль projectMarkers в profile/cordis.patch.yml.",
+  "realism": "R-H59 task-mxyop93r-hfvtlk; реальный apply tool-families и реальный policy-контракт на тестовом реестре инструментов; временный cwd без project.godot; сессия backend с allow и сессия PTC без строки политики.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T12:40:36.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-22T12:40:49.226Z",
+  "updatedAt": "2026-12-22T12:41:21.449Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T12:41:04.217Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T12:41:10.178Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T12:41:21.449Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h15-tool-families/fingerprint.mjs",
+      "output": "{\"ok\":true,\"check\":\"h15-tool-families\",\"recomputed\":{\"firstDeny\":2,\"secondDeny\":3,\"lifted\":1},\"lateToolDenied\":true,\"allowedToolVisible\":true,\"godotAbsentWithoutMarker\":true,\"ptcRestrictions\":0}",
+      "exitCode": 0,
+      "at": "2026-12-22T12:41:21.448Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyozx9d-kdagm-1",
+      "at": "2026-12-22T12:41:04.213Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyop93r-hfvtlk"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 136,
+      "commandSha256": "d334aff40367ce69f0097eff0dc695251c87fecf3af843c288a21bcced357e81",
+      "testHash": "acdd9e105d50625284f161fb2e25c0e658465aadee76c4efe38389d1656ac11d",
+      "surfaceFiles": [
+        {
+          "path": "scripts/tool-families-proof.mjs",
+          "sha256": "0659ec7061ba3a86dc0929634e2b0969d704ade17e5653bfa2d196859f17bc33"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "396e066f680cea6763a039b175dd91f7c00682bf972c5921d2fea5fcfd3d609e"
+        }
+      ],
+      "cwd": "/tmp/h15-red-families",
+      "cwdRelative": "../../../tmp/h15-red-families",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h15-pereschet-ogranicheniy-tool-families-pri-novykh-instrume/mxyozx9d-kdagm-1/stdout.log",
+      "stderr": "docs/cases/runs/h15-pereschet-ogranicheniy-tool-families-pri-novykh-instrume/mxyozx9d-kdagm-1/stderr.log",
+      "summary": "docs/cases/runs/h15-pereschet-ogranicheniy-tool-families-pri-novykh-instrume/mxyozx9d-kdagm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyp01mn-9pil6-1",
+      "at": "2026-12-22T12:41:10.176Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyop93r-hfvtlk"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 418,
+      "commandSha256": "d334aff40367ce69f0097eff0dc695251c87fecf3af843c288a21bcced357e81",
+      "testHash": "acdd9e105d50625284f161fb2e25c0e658465aadee76c4efe38389d1656ac11d",
+      "surfaceFiles": [
+        {
+          "path": "scripts/tool-families-proof.mjs",
+          "sha256": "0659ec7061ba3a86dc0929634e2b0969d704ade17e5653bfa2d196859f17bc33"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h15-pereschet-ogranicheniy-tool-families-pri-novykh-instrume/mxyp01mn-9pil6-1/stdout.log",
+      "stderr": "docs/cases/runs/h15-pereschet-ogranicheniy-tool-families-pri-novykh-instrume/mxyp01mn-9pil6-1/stderr.log",
+      "summary": "docs/cases/runs/h15-pereschet-ogranicheniy-tool-families-pri-novykh-instrume/mxyp01mn-9pil6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T12:41:04.217Z",
+    "runId": "mxyozx9d-kdagm-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h15-tool-families/fingerprint.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h15-red-families",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "55fd64a588a08595787df6c66fb82bd0b46924e35647b628c33f72e7ad1e20c6",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyop93r-hfvtlk"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-22T12:41:10.178Z",
+    "command": "node docs/cases/h15-tool-families/fingerprint.mjs",
+    "exitCode": 0,
+    "runId": "mxyp01mn-9pil6-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyop93r-hfvtlk"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H59",
+      "taskId": "task-mxyop93r-hfvtlk",
+      "caseId": "h15-pereschet-ogranicheniy-tool-families-pri-novykh-instrume",
+      "runId": "mxyp01mn-9pil6-1",
+      "passed": true,
+      "checked": "AC-1: после ограничения backend allow read и появления нового глобального инструмента mcp__late_bridge__new следующий agent/pre-step пересчитал ограничение (restricts 1→2, lifted 1), старый disposer снят, новый deny включает новый инструмент, он не виден и не вызывается; новый инструмент под allow mcp__ok__* остаётся видимым. AC-2: в сессии без project.godot и без allow на mcp__godot__* инструмент mcp__godot__scene_open запрещён, отсутствует в видимом наборе, toolFamilies.allows возвращает false; разрешённый read остаётся видимым. AC-3: проверка идёт через реальный apply tool-families и тестовый реестр, продукт-тест plugins/tool-families/test/tool-families.test.mjs прошёл; сессия preset ptc без строки политики не получила ограничений (restricts 0, lifted 0) и сохранила полную поверхность инструментов.",
+      "untested": "Живой редактор Godot и фактический MCP-мост не запускались: проверка идёт на тестовом реестре инструментов и реальном apply tool-families; PTC проверен только на отсутствии строки политики, без запуска PTC-запроса к модели.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T12:41:21.448Z",
+      "source": "case_verify"
+    }
+  ]
+}

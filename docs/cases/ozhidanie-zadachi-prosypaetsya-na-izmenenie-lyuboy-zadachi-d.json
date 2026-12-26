@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "id": "ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d",
+  "title": "Ожидание задачи просыпается на изменение любой задачи доски и называет изменившуюся",
+  "requirement": "Ожидание задачи просыпается на изменение любой задачи на доске, а не только названной: соседняя задача, завершившаяся во время ожидания, возвращается с названием изменившейся задачи и переходом. Критерий R-WAIT AC-1.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/acceptance-task-wait.test.mjs",
+  "runCommand": "node --test tests/acceptance-task-wait.test.mjs",
+  "human": {
+    "what": "Ожидание задачи просыпается, когда меняется любая задача на доске, и называет изменившуюся",
+    "why": "Владелец не пропускает соседнюю задачу, пока ждёт названную",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "привязывать ожидание к изменению состояния задач, а не к одной задаче"
+  },
+  "steps": [
+    "node --test tests/acceptance-task-wait.test.mjs в корне репозитория.",
+    "Драйвер монтирует реальные taskboard и orchestrator во временном рабочем каталоге, берёт инструмент task_wait у agent/created.",
+    "Запускает ожидание на работающей названной задаче и завершает соседнюю задачу через 400 мс; ожидание возвращается до таймаута с changed, называющим соседнюю задачу, её статус и statusFrom.",
+    "Закрывает названную задачу и ждёт её: state done и результат; ожидание медленной задачи с таймаутом 1 с даёт timedOut, state running и заметку, ребёнок остаётся активным."
+  ],
+  "expected": "exit 0: ожидание просыпается от изменения соседней задачи до таймаута и называет её, завершённая названная задача отдаёт результат, таймаут возвращает состояние и не останавливает ребёнка.",
+  "tags": [
+    "acceptance",
+    "R-WAIT"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+    }
+  ],
+  "linkedTaskId": "task-mxn215sa-tm896c",
+  "reqId": "R-WAIT",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "49b04f54869856d6c7d40d81dbdda690097ecbdb23fa63ee81d518a4ee36a614",
+  "failsWhen": "Ожидание просыпается только на названную задачу и пропускает изменение соседней, не называет изменившуюся задачу и переход, завершённая названная задача не отдаёт результат или таймаут останавливает ребёнка.",
+  "trigger": "node --test tests/acceptance-task-wait.test.mjs: task_wait на работает названной задачи, завершение соседней через 400 мс, закрытие названной задачи, таймаут 1 с.",
+  "oracle": "Критерий R-WAIT AC-1 в docs/analysis/harness-workflow.json: ожидание возвращается с изменившейся соседней задачей (changed, status, statusFrom), а не только по названной.",
+  "realism": "Реальные taskboard и orchestrator во временном рабочем каталоге, инструмент task_wait у agent/created; сценарий владельца: соседняя задача закрывается, пока корень ждёт другую.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T10:45:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-16T10:49:07.209Z",
+  "updatedAt": "2026-12-16T10:51:52.250Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T10:50:11.540Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T10:50:39.175Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T10:51:52.250Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/acceptance-task-wait.test.mjs",
+      "output": "green run mxq0erhd-uzp32-1 exit 0; neighbour_woke_before_timeout=1, changed_names_neighbour=1, changed_count_includes_named=0, named_wait_state_done=1, named_wait_returns_result=1, timeout_returns_state=1, timeout_keeps_child_active=1",
+      "exitCode": 0,
+      "at": "2026-12-16T10:51:52.239Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq0e7u9-193ly-1",
+      "at": "2026-12-16T10:50:11.517Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn215sa-tm896c"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 310,
+      "commandSha256": "0f0e4cf5ec20bfc3d2c6f1f2bc52a9af267829e7e85eef9f9900630b8258da79",
+      "testHash": "49b04f54869856d6c7d40d81dbdda690097ecbdb23fa63ee81d518a4ee36a614",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "0675512d061f80726c717dc62b378f9da61344c9ac266fa5b8dae4366828bb13"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "ccccb7df7155ed4e459c17f108fd3c4bfa310a405f241a540eeb1007a8f7cbe6"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d/mxq0e7u9-193ly-1/stdout.log",
+      "stderr": "docs/cases/runs/ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d/mxq0e7u9-193ly-1/stderr.log",
+      "summary": "docs/cases/runs/ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d/mxq0e7u9-193ly-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0erhd-uzp32-1",
+      "at": "2026-12-16T10:50:39.162Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn215sa-tm896c"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2502,
+      "commandSha256": "0f0e4cf5ec20bfc3d2c6f1f2bc52a9af267829e7e85eef9f9900630b8258da79",
+      "testHash": "49b04f54869856d6c7d40d81dbdda690097ecbdb23fa63ee81d518a4ee36a614",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d/mxq0erhd-uzp32-1/stdout.log",
+      "stderr": "docs/cases/runs/ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d/mxq0erhd-uzp32-1/stderr.log",
+      "summary": "docs/cases/runs/ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d/mxq0erhd-uzp32-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "neighbour_woke_before_timeout": 1,
+        "changed_names_neighbour": 1,
+        "changed_count_includes_named": 0,
+        "wake_elapsed_ms": 1009,
+        "named_wait_state_done": 1,
+        "named_wait_returns_result": 1,
+        "named_wait_evidence_count": 1,
+        "named_close_ok": 1,
+        "timeout_returns_state": 1,
+        "timeout_keeps_child_active": 1,
+        "timeout_elapsed_ms": 1003
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T10:50:11.540Z",
+    "runId": "mxq0e7u9-193ly-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/acceptance-task-wait.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+    "dirty": true,
+    "fingerprint": "4a6b9675c532d3a19a2b00ba7105f9ffa76ad021dafbd460d458c2a156bfa04d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn215sa-tm896c"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "criterionId": "AC-1",
+  "lastVerified": {
+    "at": "2026-12-16T10:50:39.175Z",
+    "command": "node --test tests/acceptance-task-wait.test.mjs",
+    "exitCode": 0,
+    "runId": "mxq0erhd-uzp32-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn215sa-tm896c"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-WAIT",
+      "taskId": "task-mxn215sa-tm896c",
+      "caseId": "ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d",
+      "runId": "mxq0erhd-uzp32-1",
+      "passed": true,
+      "checked": "One run: task_wait wakes on a change of a neighbouring task (changed names it, status and statusFrom), still returns a finished named task's result and times out with the state without stopping the child. Wrong-product red on /tmp/wrong-old exit 1 (mxq0e7u9-193ly-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T10:51:52.240Z",
+      "source": "case_verify"
+    }
+  ]
+}

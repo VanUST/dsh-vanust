@@ -1,0 +1,74 @@
+{
+  "panelSha": "832dcddcdf1671db60da581452eaca62ee1eaf7bf53eaeca4f22a720a4003387",
+  "checks": [
+    {
+      "name": "Refresh in flight: exactly one indicator",
+      "pass": false,
+      "detail": "[]"
+    },
+    {
+      "name": "card opened inside the refresh: no second indicator",
+      "pass": false,
+      "detail": "{\"open\":false,\"reading\":[],\"loaders\":[\"Reloading the projections…\"]}"
+    },
+    {
+      "name": "the indicators never overlap",
+      "pass": true,
+      "detail": "{\"during\":false,\"duringCard\":false}"
+    },
+    {
+      "name": "after the settle: one indicator gone, case data drawn",
+      "pass": false,
+      "detail": "{\"loaders\":0,\"caseBlock\":\"\"}"
+    },
+    {
+      "name": "the card did not move the row",
+      "pass": true,
+      "detail": "{\"before\":3462,\"after\":3462}"
+    }
+  ],
+  "samples": {
+    "before": {
+      "loaders": [],
+      "reading": [],
+      "loadersOverlap": false,
+      "cardOpen": false,
+      "caseBlock": null,
+      "rowOffset": 3462
+    },
+    "during": {
+      "loaders": [],
+      "reading": [],
+      "loadersOverlap": false,
+      "cardOpen": false,
+      "caseBlock": null,
+      "rowOffset": 3462
+    },
+    "duringCard": {
+      "loaders": [
+        {
+          "text": "Reloading the projections…",
+          "top": 58,
+          "left": 613,
+          "width": 212,
+          "height": 31
+        }
+      ],
+      "reading": [],
+      "loadersOverlap": false,
+      "cardOpen": false,
+      "caseBlock": null,
+      "rowOffset": null
+    },
+    "after": {
+      "loaders": [],
+      "reading": [],
+      "loadersOverlap": false,
+      "cardOpen": true,
+      "caseBlock": "",
+      "rowOffset": 3462
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

@@ -5,6 +5,12 @@
  *   the engine version, the rule catalog size, the scanned targets and the findings. It is a
  *   separate `make design-audit` target, NOT part of `make verify`: verify stays offline, while
  *   this target needs the provisioned engine (and may scan a URL later).
+ * INPUTS
+ *   Kit UI sources and the provisioned impeccable engine; optional URL target.
+ * OUTPUTS
+ *   One JSON document with engine version, rule catalog size, targets and findings; exit 1 on failure.
+ * KEYWORDS
+ *   design audit, impeccable, UI sources, JSON, separate target
  *
  * WHAT IT SCANS
  *   Source files, not the generated bundles: `plugins/designmap/client/*.jsx` and `*.js` (the
@@ -24,7 +30,6 @@ import { homedir } from 'node:os'
 import { delimiter, join } from 'node:path'
 
 const KIT = process.cwd()
-
 function enginePath() {
   const explicit = process.argv.indexOf('--engine')
   if (explicit >= 0 && process.argv[explicit + 1] !== undefined) return process.argv[explicit + 1]
@@ -43,7 +48,6 @@ function enginePath() {
   }
   return null
 }
-
 function defaultTargets() {
   const targets = []
   try {
@@ -56,16 +60,13 @@ function defaultTargets() {
   if (existsSync(join(KIT, 'plugins', 'project-state-panel', 'client.js'))) targets.push(join('plugins', 'project-state-panel', 'client.js'))
   return targets
 }
-
 const engine = enginePath()
 const cliTargets = process.argv.slice(2).filter((arg, index, all) => !arg.startsWith('--') && all[index - 1] !== '--engine')
 const targets = cliTargets.length > 0 ? cliTargets : defaultTargets()
-
 if (engine === null || !existsSync(engine)) {
   console.log(JSON.stringify({ ok: false, code: 'engine_missing', message: 'impeccable engine not found; run `make provision-apply` (or set IMPECCABLE_BIN)' }, null, 2))
   process.exit(1)
 }
-
 const run = (args) => execFileSync(engine, args, { cwd: KIT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
 let version = ''
 try { version = run(['--version']).trim() } catch { version = '' }
@@ -79,7 +80,6 @@ try {
 } catch (error) {
   failed = error instanceof Error ? error.message : String(error)
 }
-
 const bySeverity = {}
 const byRule = {}
 for (const finding of Array.isArray(findings) ? findings : []) {

@@ -1,0 +1,85 @@
+{
+  "panelSha": "de13d36380669aa292b06169d20bdd879d065e6619a08e19a3ec8e1752c0ffdc",
+  "checks": [
+    {
+      "name": "Defer sends the decision op with date and reason",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"decision\",\"opName\":\"decision\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"id\":\"R-3\",\"status\":\"deferred\",\"reason\":\"Ждём решения владельца по оболочке\",\"expiresAt\":\"2027-03-01\",\"ownerQuote\":\"Ждём решения владельца по оболочке\",\"requirements\":null,\"steps\":null}]"
+    },
+    {
+      "name": "no upsert guards the decision",
+      "pass": true,
+      "detail": "[\"decision\"]"
+    },
+    {
+      "name": "after Save case the block shows Edit case and Delete case again",
+      "pass": true,
+      "detail": "{\"edit\":1,\"del\":1}"
+    },
+    {
+      "name": "the case delete asks for a reason and sends deprecate first",
+      "pass": true,
+      "detail": "[{\"name\":\"test-cases\",\"op\":\"update\",\"opName\":\"update\",\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"requirements\":null,\"steps\":7},{\"name\":\"test-cases\",\"op\":\"deprecate\",\"opName\":\"deprecate\",\"expectedRevision\":9,\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"reason\":\"кейс устарел\",\"requirements\":null,\"steps\":null},{\"name\":\"test-cases\",\"op\":\"remove\",\"opName\":\"remove\",\"expectedRevision\":9,\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"requirements\":null,\"steps\":null}]"
+    },
+    {
+      "name": "the removal appears only after the deprecate and then sends remove",
+      "pass": true,
+      "detail": "{\"remove\":1,\"ops\":[\"update\",\"deprecate\",\"remove\"]}"
+    }
+  ],
+  "service": [
+    {
+      "name": "analysis",
+      "op": "decision",
+      "opName": "decision",
+      "initiative": "panel-owner-view",
+      "expectedRev": 82,
+      "id": "R-3",
+      "status": "deferred",
+      "reason": "Ждём решения владельца по оболочке",
+      "expiresAt": "2027-03-01",
+      "ownerQuote": "Ждём решения владельца по оболочке",
+      "requirements": null,
+      "steps": null
+    },
+    {
+      "name": "test-cases",
+      "op": "update",
+      "opName": "update",
+      "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+      "requirements": null,
+      "steps": 7
+    },
+    {
+      "name": "test-cases",
+      "op": "deprecate",
+      "opName": "deprecate",
+      "expectedRevision": 9,
+      "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+      "reason": "кейс устарел",
+      "requirements": null,
+      "steps": null
+    },
+    {
+      "name": "test-cases",
+      "op": "remove",
+      "opName": "remove",
+      "expectedRevision": 9,
+      "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+      "requirements": null,
+      "steps": null
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "steps": {
+    "afterSave": {
+      "edit": 1,
+      "del": 1
+    },
+    "afterDeprecate": {
+      "remove": 1,
+      "notice": "Deprecated with a reason. Remove it now?"
+    }
+  }
+}

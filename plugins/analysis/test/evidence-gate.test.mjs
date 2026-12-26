@@ -21,7 +21,7 @@ import { join } from 'node:path'
 import { createStateService } from '../../project-state/lib/core.mjs'
 import { apply } from '../analysis.mjs'
 import { precheckEvidence } from '../mirror.mjs'
-import { runVerdictOf } from '../../test-cases/lib/acceptance.mjs'
+import { requirementVerdictOf, runVerdictOf } from '../../test-cases/lib/acceptance.mjs'
 import { independentRun, ownerDocument } from './proof-fixture.mjs'
 
 const clock = () => '2026-01-07T00:00:00.000Z'
@@ -49,7 +49,7 @@ async function harness() {
       if (name === 'ccProjectState') return core
       // CT-INDEPENDENCE: the analysis adapter asks the case library for this exact run; the fixture
       // writes a real case and run, and the implementer of the record is `backend`.
-      if (name === 'cases') return { runVerdict: (cwd, query) => runVerdictOf(cwd, { ...query, implementerPreset: 'backend' }) }
+      if (name === 'cases') return { runVerdict: (cwd, query) => runVerdictOf(cwd, { ...query, implementerPreset: 'backend' }), requirementVerdict: (cwd, query) => requirementVerdictOf(cwd, query) }
       return undefined
     },
     on(event, handler) { if (event === 'agent/created') handlers.push(handler) },
@@ -115,7 +115,7 @@ test('a TEST with a red failure and a green pass closes the REQ', async () => {
   await core.create('test', { human: HUMAN_FIXTURE, title: 'red then green', reqId: req.id, authorRole: 'orchestrator', evidenceRefs: ['run-1:red:fail', 'run-2:green:pass'] })
   // CT-INDEPENDENCE: the direct door is the independent run, not the status. The fixture writes the
   // case and its green run; the requirement carries the owner document the run proves.
-  independentRun(cwd, { taskId: 'TASK-1' })
+  independentRun(cwd, { taskId: 'TASK-1', analysisRecord: 'evidence', requirementId: 'FR-1' })
   const proofRuns = [{ requirementId: 'FR-1', taskId: 'TASK-1', caseId: 'CASE-1', runId: 'RUN-1' }]
   const result = await tool.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, initiative: 'evidence', proofRuns, patch: { requirements: [requirement({ source: ownerDocument(cwd) })], trace: [{ requirementId: 'FR-1', status: 'planned', tasks: [{ taskId: 'TASK-1', evidence: [] }] }] } }, exec)
   assert.equal(result.ok, true, JSON.stringify(result))

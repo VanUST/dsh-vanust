@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "id": "one-case-verify-stores-a-requirement-verdict-per-requirement",
+  "title": "One case_verify stores a requirement verdict per requirement, stamped by the harness",
+  "requirement": "case_verify on the observation record stores a critic verdict per requirement (analysisRecord, requirementId, taskId, caseId, runId), stamped by the harness, so the verdict the close gate reads is the one the critic wrote (R-CLOSE AC-1).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/test-cases/test/requirement-verdict.test.mjs",
+  "runCommand": "node --test plugins/test-cases/test/requirement-verdict.test.mjs",
+  "human": {
+    "what": "Один вызов записи наблюдения сохраняет вердикт критика по требованию, заверенный самим инструментом",
+    "why": "Вердикт критика должен попадать на запись наблюдения без ручной подделки",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "вердикт критика — часть записи наблюдения"
+  },
+  "steps": [
+    "node --test plugins/test-cases/test/requirement-verdict.test.mjs in the repository root",
+    "calls case_verify once and reads the stored verdict from the observation record"
+  ],
+  "expected": "exit 0: one case_verify stores a verdict per requirement, stamped by the harness",
+  "tags": [
+    "rclose",
+    "verdict",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases",
+      "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+    },
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "REQ-008",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "c0bffc7c68612cfd04f4e19cadc8f6d749d49f9eb867f06be125945da166f024",
+  "failsWhen": "case_verify does not store a per-requirement verdict on the observation record or leaves it for the caller to stamp.",
+  "trigger": "node --test plugins/test-cases/test/requirement-verdict.test.mjs at the repository root: one case_verify call and a read of the stored verdict.",
+  "oracle": "R-CLOSE (REQ-008) AC-1: the requirement's close needs a critic verdict naming it; the verdict is recorded through the observation path.",
+  "realism": "The owner's R-CLOSE decision and the test-cases observation path the tester reachable through case_verify; on the previous tree the acceptance module lacks the verdict export.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T15:53:00Z",
+  "revision": 11,
+  "createdAt": "2026-12-14T15:52:47.678Z",
+  "updatedAt": "2026-12-16T09:43:01.932Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T15:52:53.184Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T15:52:58.948Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:21.061Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/test-cases, plugins/analysis"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:02:17.614Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:02:17.614Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "One case_verify stores a requirement verdict per requirement, stamped by the harness",
+        "requirement": "case_verify on the observation record stores a critic verdict per requirement (analysisRecord, requirementId, taskId, caseId, runId), stamped by the harness, so the verdict the close gate reads is the one the critic wrote (R-CLOSE AC-1).",
+        "expected": "exit 0: one case_verify stores a verdict per requirement, stamped by the harness",
+        "steps": [
+          "node --test plugins/test-cases/test/requirement-verdict.test.mjs in the repository root",
+          "calls case_verify once and reads the stored verdict from the observation record"
+        ],
+        "automated": true,
+        "testPath": "plugins/test-cases/test/requirement-verdict.test.mjs",
+        "runCommand": "node --test plugins/test-cases/test/requirement-verdict.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:27:19.425Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:29:21.721Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:35:20.359Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:39:28.207Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:43:01.932Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/test-cases/test/requirement-verdict.test.mjs",
+      "output": "green run mxpxv9n9-h5ipz-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:43:01.921Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxngbs78-tn112-1",
+      "at": "2026-12-14T15:52:53.176Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 264,
+      "commandSha256": "a37ccb6dae74e50696072071443f043617f22d03f00d446ac23bd8db64f4973c",
+      "testHash": "9170d4c89676592def0493ecaf60cf43c9c7e62aa51ca36332a3ebe3b4e48b50",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c0e41b60de721cf981145b6834d0ce7b170e66bcccb03eb126f43a710beec4b1"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "6342906e85b2d0b770f6de6a8a50c044bdae224c9aa204c0bf2159d04a69e7d2"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "7c0104758c2fed0b73a9b451cbd5edb758e574b5",
+      "dirty": false,
+      "stdout": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxngbs78-tn112-1/stdout.log",
+      "stderr": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxngbs78-tn112-1/stderr.log",
+      "summary": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxngbs78-tn112-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxngbwjx-ltvpc-1",
+      "at": "2026-12-14T15:52:58.926Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 357,
+      "commandSha256": "a37ccb6dae74e50696072071443f043617f22d03f00d446ac23bd8db64f4973c",
+      "testHash": "9170d4c89676592def0493ecaf60cf43c9c7e62aa51ca36332a3ebe3b4e48b50",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "08f1f3d902b69afb36806ab7fa0427d6dca23771e488b55c182e30e737070df9"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "ac4e12368647940d7840e909384d0bf19e2c8c9a9a94772b2c182e12873de08d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxngbwjx-ltvpc-1/stdout.log",
+      "stderr": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxngbwjx-ltvpc-1/stderr.log",
+      "summary": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxngbwjx-ltvpc-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwjg0c-1cgon-1",
+      "at": "2026-12-16T09:02:17.600Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1002,
+      "commandSha256": "a37ccb6dae74e50696072071443f043617f22d03f00d446ac23bd8db64f4973c",
+      "testHash": "9170d4c89676592def0493ecaf60cf43c9c7e62aa51ca36332a3ebe3b4e48b50",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "89ca4b2067d038d062ba15c894e94ffaffa22826584e41f1f5e041c8b6e44310"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpwjg0c-1cgon-1/stdout.log",
+      "stderr": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpwjg0c-1cgon-1/stderr.log",
+      "summary": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpwjg0c-1cgon-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxfnca-9v4ho-1",
+      "at": "2026-12-16T09:27:19.412Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 327,
+      "commandSha256": "a37ccb6dae74e50696072071443f043617f22d03f00d446ac23bd8db64f4973c",
+      "testHash": "c0bffc7c68612cfd04f4e19cadc8f6d749d49f9eb867f06be125945da166f024",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxfnca-9v4ho-1/stdout.log",
+      "stderr": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxfnca-9v4ho-1/stderr.log",
+      "summary": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxfnca-9v4ho-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxi9ps-sc5po-1",
+      "at": "2026-12-16T09:29:21.692Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 301,
+      "commandSha256": "a37ccb6dae74e50696072071443f043617f22d03f00d446ac23bd8db64f4973c",
+      "testHash": "c0bffc7c68612cfd04f4e19cadc8f6d749d49f9eb867f06be125945da166f024",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxi9ps-sc5po-1/stdout.log",
+      "stderr": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxi9ps-sc5po-1/stderr.log",
+      "summary": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxi9ps-sc5po-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpyhk-z4odu-1",
+      "at": "2026-12-16T09:35:20.348Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 265,
+      "commandSha256": "a37ccb6dae74e50696072071443f043617f22d03f00d446ac23bd8db64f4973c",
+      "testHash": "c0bffc7c68612cfd04f4e19cadc8f6d749d49f9eb867f06be125945da166f024",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "e8b5b23223d50da373739f7451fdae86c5d977bbdee692789446167796dfcdf6"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "495d86e5a165038a751b377708ce5f266c6370eb08ac3f88c178d88418e9f085"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxpyhk-z4odu-1/stdout.log",
+      "stderr": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxpyhk-z4odu-1/stderr.log",
+      "summary": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxpyhk-z4odu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxv9n9-h5ipz-1",
+      "at": "2026-12-16T09:39:28.184Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 342,
+      "commandSha256": "a37ccb6dae74e50696072071443f043617f22d03f00d446ac23bd8db64f4973c",
+      "testHash": "c0bffc7c68612cfd04f4e19cadc8f6d749d49f9eb867f06be125945da166f024",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxv9n9-h5ipz-1/stdout.log",
+      "stderr": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxv9n9-h5ipz-1/stderr.log",
+      "summary": "docs/cases/runs/one-case-verify-stores-a-requirement-verdict-per-requirement/mxpxv9n9-h5ipz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:28.207Z",
+    "command": "node --test plugins/test-cases/test/requirement-verdict.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxv9n9-h5ipz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "linkedTaskId": "task-mxnfqme6-nd2mt9",
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:35:20.359Z",
+    "runId": "mxpxpyhk-z4odu-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/test-cases/test/requirement-verdict.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "f7923522f1fde16b487e526ec90018e243785f4e0a8e7c1868b0cf266cf416d3",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CLOSE",
+      "taskId": "task-mxnfqme6-nd2mt9",
+      "caseId": "one-case-verify-stores-a-requirement-verdict-per-requirement",
+      "runId": "mxpxv9n9-h5ipz-1",
+      "passed": true,
+      "checked": "Fresh green run of case one-case-verify-stores-a-requirement-verdict-per-requirement: case_verify stores a verdict per requirement (analysisRecord, requirementId, taskId, caseId, runId) stamped by the harness.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:43:01.921Z",
+      "source": "case_verify"
+    }
+  ]
+}

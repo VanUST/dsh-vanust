@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets",
+  "title": "Общий блок документации в промптах профиля генерируется из одного источника",
+  "requirement": "У общих правил документации в промптах пресетов один источник: копии в профиле генерируются из него, и проверка ловит их расхождение. Критерии R-DOCSRC AC-1 и AC-2.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "scripts/emit-shared-doc-block.mjs",
+  "runCommand": "node scripts/emit-shared-doc-block.mjs --check",
+  "human": {
+    "what": "Копии общих правил документации в профиле совпадают с единственным источником, ручная правка ловится проверкой",
+    "why": "Владелец не получает расхождение правил между пресетами",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "у общих правил документации один источник"
+  },
+  "steps": [
+    "node scripts/emit-shared-doc-block.mjs --check в корне репозитория.",
+    "Скрипт сравнивает копии блока документации в каждом пресете профиля с единственным текстом-владельцем SHARED_DOC_BLOCK побайтно; расхождение или пропажа копии даёт именованное замечание и exit 1; без --check скрипт пересобирает копии из источника."
+  ],
+  "expected": "exit 0: копии в профиле совпадают с источником побайтно; на неверном продукте с изменённой копией проверка падает именованно (architect: the shared documentation block differs from SHARED_DOC_BLOCK) с exit 1.",
+  "tags": [
+    "acceptance",
+    "R-DOCSRC"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    },
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+    }
+  ],
+  "linkedTaskId": "task-mxoj1sxk-b94d50",
+  "reqId": "R-DOCSRC",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "3be17656171116fcca198469a95c1ea7e63cdaac89115e0572b30c4d231ab337",
+  "failsWhen": "Копия блока документации в профиле расходится с SHARED_DOC_BLOCK или пропадает, а проверка этого не замечает; либо генератор не пересобирает копии из источника.",
+  "trigger": "node scripts/emit-shared-doc-block.mjs --check: сравнение копий в profile/cordis.patch.yml с SHARED_DOC_BLOCK; без --check скрипт пересобирает копии.",
+  "oracle": "Критерии R-DOCSRC AC-1 и AC-2 в docs/analysis/harness-workflow.json: копии совпадают с текстом-владельцем побайтно, проверка падает при расхождении, генератор пересобирает копии.",
+  "realism": "Профиль профиля кита и владелец SHARED_DOC_BLOCK в plugins/orchestrator/lib/orch-policy.mjs; проверка входит в make verify; сценарий: ручная правка копии или генерация профиля.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T10:45:00.000Z",
+  "revision": 5,
+  "createdAt": "2026-12-16T10:49:27.806Z",
+  "updatedAt": "2026-12-16T10:58:01.453Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T10:50:15.193Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T10:50:41.941Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T10:51:52.316Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T10:51:52.316Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Общий блок документации в промптах профиля генерируется из одного источника",
+        "requirement": "У общих правил документации в промптах пресетов один источник: копии в профиле генерируются из него, и проверка ловит их расхождение. Критерии R-DOCSRC AC-1 и AC-2.",
+        "expected": "exit 0: копии в профиле совпадают с источником побайтно; на неверном продукте с изменённой копией проверка падает именованно (architect: the shared documentation block differs from SHARED_DOC_BLOCK) с exit 1.",
+        "steps": [
+          "node scripts/emit-shared-doc-block.mjs --check в корне репозитория.",
+          "Скрипт сравнивает копии блока документации в каждом пресете профиля с единственным текстом-владельцем SHARED_DOC_BLOCK побайтно; расхождение или пропажа копии даёт именованное замечание и exit 1; без --check скрипт пересобирает копии из источника."
+        ],
+        "automated": true,
+        "testPath": "scripts/emit-shared-doc-block.mjs",
+        "runCommand": "node scripts/emit-shared-doc-block.mjs --check",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxoj1sxk-b94d50"
+      }
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node scripts/emit-shared-doc-block.mjs --check",
+      "output": "green run mxq0evf0-g95x3-1 exit 0; emit-shared-doc-block: preset copies match SHARED_DOC_BLOCK",
+      "exitCode": 0,
+      "at": "2026-12-16T10:51:52.295Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq0earn-9c88c-1",
+      "at": "2026-12-16T10:50:15.156Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxoj1sxk-b94d50"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 160,
+      "commandSha256": "50571e80e66c1e6161e9718c6b0ef28a555c609c7bcdffb14c1db76edf75e663",
+      "testHash": "3be17656171116fcca198469a95c1ea7e63cdaac89115e0572b30c4d231ab337",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "b3171df5fff8d36e6f5a2c3cd9c0a4587e2ec1aabcd2a137b25001f394760ca0"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/tmp/wrong-debt",
+      "cwdRelative": "../../../tmp/wrong-debt",
+      "head": "1b015198ae97b04f407559f84072f41f08bae954",
+      "dirty": true,
+      "stdout": "docs/cases/runs/obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets/mxq0earn-9c88c-1/stdout.log",
+      "stderr": "docs/cases/runs/obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets/mxq0earn-9c88c-1/stderr.log",
+      "summary": "docs/cases/runs/obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets/mxq0earn-9c88c-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0evf0-g95x3-1",
+      "at": "2026-12-16T10:50:41.917Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxoj1sxk-b94d50"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 163,
+      "commandSha256": "50571e80e66c1e6161e9718c6b0ef28a555c609c7bcdffb14c1db76edf75e663",
+      "testHash": "3be17656171116fcca198469a95c1ea7e63cdaac89115e0572b30c4d231ab337",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets/mxq0evf0-g95x3-1/stdout.log",
+      "stderr": "docs/cases/runs/obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets/mxq0evf0-g95x3-1/stderr.log",
+      "summary": "docs/cases/runs/obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets/mxq0evf0-g95x3-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T10:50:15.193Z",
+    "runId": "mxq0earn-9c88c-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node scripts/emit-shared-doc-block.mjs --check",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-debt",
+    "head": "1b015198ae97b04f407559f84072f41f08bae954",
+    "dirty": true,
+    "fingerprint": "1bd5d9025ff28496fabe8595c97a7bb2731dcd4e894bead30ba515f2f2185883",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxoj1sxk-b94d50"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T10:50:41.941Z",
+    "command": "node scripts/emit-shared-doc-block.mjs --check",
+    "exitCode": 0,
+    "runId": "mxq0evf0-g95x3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxoj1sxk-b94d50"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOCSRC",
+      "taskId": "task-mxoj1sxk-b94d50",
+      "caseId": "obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets",
+      "runId": "mxq0evf0-g95x3-1",
+      "passed": true,
+      "checked": "One run: --check compares every preset's documentation block copy in profile/cordis.patch.yml with SHARED_DOC_BLOCK byte-for-byte and names a missing or differing copy; without --check the script rewrites the copies from the source. Wrong-product red on /tmp/wrong-debt where a profile copy differs: exit 1 with 'architect: the shared documentation block differs from SHARED_DOC_BLOCK' (mxq0earn-9c88c-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T10:51:52.296Z",
+      "source": "case_verify"
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ]
+}

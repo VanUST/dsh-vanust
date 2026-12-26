@@ -4,6 +4,12 @@
  *   FR8 proof: every lifecycle gate refuses first, refuses `waiver_required` on a malformed
  *   waiver, and PASSES with an explicit {reason, by:'human'} — leaving a journal record that
  *   names the code, the reason and the human. Also proves decision_superseded.
+ * INPUTS
+ *   The lifecycle gates and waiver API of the state core; no arguments.
+ * OUTPUTS
+ *   Check results for refusals, waivers and decision_superseded; exit 1 on a failed check.
+ * KEYWORDS
+ *   waiver, proof, lifecycle, human, superseded
  *
  * USAGE
  *   node scripts/waiver-proof.mjs
@@ -45,7 +51,6 @@ async function taskboardHarness() {
   })
   return { cwd, core, board, pending }
 }
-
 // 1. req_required
 {
   const { cwd, board, pending } = await taskboardHarness()
@@ -60,7 +65,6 @@ async function taskboardHarness() {
   record('req_required journal', trail.length === 1 ? `${trail[0].code}/${trail[0].by}` : String(trail.length), 'req_required/human')
   console.log('  journal record:', JSON.stringify(trail[0]))
 }
-
 // 2. steps_incomplete
 {
   const { cwd, board, pending } = await taskboardHarness()
@@ -75,7 +79,6 @@ async function taskboardHarness() {
   const trail = (await journalLines(cwd)).filter((event) => event.kind === 'waiver' && event.code === 'steps_incomplete')
   record('steps_incomplete journal', trail.length === 1 ? `${trail[0].code}/${trail[0].by}` : String(trail.length), 'steps_incomplete/human')
 }
-
 // 3. test_req_required
 {
   const cwd = await mkdtemp(join(tmpdir(), 'waiver-case-'))
@@ -92,7 +95,6 @@ async function taskboardHarness() {
   const trail = (await journalLines(cwd)).filter((event) => event.kind === 'waiver' && event.code === 'test_req_required')
   record('test_req_required journal', trail.length === 1 ? `${trail[0].code}/${trail[0].by}` : String(trail.length), 'test_req_required/human')
 }
-
 // 4. evidence_required
 {
   const { precheckEvidence } = await import('../plugins/analysis/mirror.mjs')
@@ -107,7 +109,6 @@ async function taskboardHarness() {
   const trail = (await journalLines(cwd)).filter((event) => event.kind === 'waiver' && event.code === 'evidence_required')
   record('evidence_required journal', trail.length === 1 ? `${trail[0].code}/${trail[0].by}` : String(trail.length), 'evidence_required/human')
 }
-
 // 5. decision_superseded
 {
   const cwd = await mkdtemp(join(tmpdir(), 'waiver-decision-'))
@@ -121,7 +122,6 @@ async function taskboardHarness() {
   const waived = await core.update(first.id, { expectedRevision: 1, status: 'superseded', supersededBy: second.id, reason: 'YAML is the workspace format' })
   record('decision_superseded accepted', waived.ok === true ? 'superseded' : waived.code, 'superseded')
 }
-
 const failed = results.filter((row) => !row.ok)
 console.log(`\n${results.length - failed.length}/${results.length} checks passed`)
 process.exit(failed.length === 0 ? 0 : 1)

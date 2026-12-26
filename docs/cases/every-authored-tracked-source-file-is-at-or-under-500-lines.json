@@ -1,0 +1,946 @@
+{
+  "schemaVersion": 1,
+  "id": "every-authored-tracked-source-file-is-at-or-under-500-lines",
+  "title": "Every authored tracked source file is at or under 500 lines",
+  "requirement": "A maintainer can open any source file in the kit and read it in one sitting: every authored tracked source file under plugins, scripts and tests is at most 500 lines, with generated bundles excepted (R-NAV AC-1; also R-NAV3 AC-1).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/acceptance-nav-source-size.test.mjs",
+  "runCommand": "node --test tests/acceptance-nav-source-size.test.mjs",
+  "human": {
+    "what": "Любой исходный файл кита не длиннее 500 строк, сгенерированные сборки не считаются",
+    "why": "Волна разнесла монолиты на модули по швам",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "любой исходник читается за один присест"
+  },
+  "steps": [
+    "node --test tests/acceptance-nav-source-size.test.mjs in the repository root",
+    "lists tracked plugged sources under plugins/, scripts/, tests/ with git (generated bundles excluded), counts lines and asserts none exceeds 500"
+  ],
+  "expected": "exit 0: no authored tracked source file over 500 lines; longest under the ceiling",
+  "tags": [
+    "rnav",
+    "extraction",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+    },
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+    },
+    {
+      "path": "plugins/test-cases",
+      "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-NAV",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "95b0d135b72ae33aba401154d63df45da410160781c87ee9a5284cf375e23f7c",
+  "failsWhen": "An authored tracked source file is over 500 lines; on HEAD 0d7efad taskboard.mjs was 5268 and analysis store.mjs 4429 lines.",
+  "trigger": "node --test tests/acceptance-nav-source-size.test.mjs at the repository root: git ls-files under plugins, scripts and tests, line-count every authored source.",
+  "oracle": "R-NAV AC-1: every source file in the kit is at most 500 lines or is a named exception.",
+  "realism": "The owner's extraction wave (R-NAV) and the real tracked source tree; the same driver fails on the previous tree where the monoliths were intact.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T15:10:00Z",
+  "checks": [
+    {
+      "name": "over ceiling 0",
+      "metric": "over_ceiling",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "max lines <= 500",
+      "metric": "max_lines",
+      "op": "<=",
+      "threshold": 500
+    },
+    {
+      "name": "files measured > 0",
+      "metric": "files_measured",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-14T14:56:35.802Z",
+  "updatedAt": "2026-12-16T09:42:44.631Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T14:57:39.799Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T14:58:07.761Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:21.006Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts, plugins/orchestrator, plugins/taskboard, plugins/analysis, plugins/project-state-panel, plugins/test-cases"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:01:57.581Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:01:57.581Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Every authored tracked source file is at or under 500 lines",
+        "requirement": "A maintainer can open any source file in the kit and read it in one sitting: every authored tracked source file under plugins, scripts and tests is at most 500 lines, with generated bundles excepted (R-NAV AC-1; also R-NAV3 AC-1).",
+        "expected": "exit 0: no authored tracked source file over 500 lines; longest under the ceiling",
+        "steps": [
+          "node --test tests/acceptance-nav-source-size.test.mjs in the repository root",
+          "lists tracked plugged sources under plugins/, scripts/, tests/ with git (generated bundles excluded), counts lines and asserts none exceeds 500"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-nav-source-size.test.mjs",
+        "runCommand": "node --test tests/acceptance-nav-source-size.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "over ceiling 0",
+            "metric": "over_ceiling",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "max lines <= 500",
+            "metric": "max_lines",
+            "op": "<=",
+            "threshold": 500
+          },
+          {
+            "name": "files measured > 0",
+            "metric": "files_measured",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:26:31.232Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:28:52.089Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:34:49.507Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:38:58.993Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:42:44.631Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/acceptance-nav-source-size.test.mjs",
+      "output": "green run mxpxun3g-ce9dz-1 exit 0; over_ceiling=0, max_lines=499, files_measured=393",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:44.580Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxnecrgw-2wiwu-1",
+      "at": "2026-12-14T14:57:39.740Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 351,
+      "commandSha256": "e79ffba2266a9230fca78fcbdacb87a15b6bb06863189615e339e9f3f372b179",
+      "testHash": "8ad8a242b8775bddc93de9fd24f6a97addb314c53b90732e3ab712a41ed4ca67",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "625427ae4620db5a27f11f745417b085b2fd875eddf5693d58eec8e6051c1db2"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "338958facfe24bb85db4e098f2db1484207a810a17c3c4f5c428bcb50aa0fb40"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "36f89dd7f39e3274776753644e56a5007cd19e57c4e8c28cf36bd2aba0e295e2"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "567de781436a9a0220e4331c3d5c5e5f1fe97eeae2a021428aaa3036d4b22b24"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "fa3dfe8b9ae7349d280db71a3dda01b14149ef5ef44637827d63d0f3fe1f1ef3"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "5e53c17568acc94c049b289417b813bb8c68783df0874ab6aa6d67e89f03bf63"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "45c7bb15b4a2f697c7ad24a49bf6be867c6cb029",
+      "dirty": false,
+      "stdout": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxnecrgw-2wiwu-1/stdout.log",
+      "stderr": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxnecrgw-2wiwu-1/stderr.log",
+      "summary": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxnecrgw-2wiwu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 411,
+        "max_lines": 5268,
+        "over_ceiling": 38,
+        "longest_is_allowed": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "over ceiling 0",
+          "metric": "over_ceiling",
+          "op": "==",
+          "measured": 38,
+          "threshold": 0,
+          "pass": false,
+          "reason": "38 is not == 0"
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 5268,
+          "threshold": 500,
+          "pass": false,
+          "reason": "5268 is not <= 500"
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 411,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxnedd1y-5u6po-1",
+      "at": "2026-12-14T14:58:07.713Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 333,
+      "commandSha256": "e79ffba2266a9230fca78fcbdacb87a15b6bb06863189615e339e9f3f372b179",
+      "testHash": "8ad8a242b8775bddc93de9fd24f6a97addb314c53b90732e3ab712a41ed4ca67",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "4f3370be77080da9e8cdc9954e5903dc0430a48b0b52bc17558d5c6d14937a74"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "98e22f508f6d6570f7c80f00c9b4a0a9163b0aef75bb30abf061740167cfad6f"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0c418e25ecdeecc7c17be77921aa67032836add00658ae90e7451aa7512374bd"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "897ac044315d290b88de2cb2fdc827e6c2fdfeadf12b01e635dba8a12009ae8c"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "f146db30605ff8f3fee4cdb93936ae1b2927c8d93375012c7d6126c31ae342d9"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "97bb6b36f6b15305978074e8fba5895255fa89ce95490bd488586d7781a04658"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxnedd1y-5u6po-1/stdout.log",
+      "stderr": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxnedd1y-5u6po-1/stderr.log",
+      "summary": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxnedd1y-5u6po-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 394,
+        "max_lines": 499,
+        "over_ceiling": 0,
+        "longest_is_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "over ceiling 0",
+          "metric": "over_ceiling",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 394,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwj11h-u9keb-1",
+      "at": "2026-12-16T09:01:57.529Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 318,
+      "commandSha256": "e79ffba2266a9230fca78fcbdacb87a15b6bb06863189615e339e9f3f372b179",
+      "testHash": "8ad8a242b8775bddc93de9fd24f6a97addb314c53b90732e3ab712a41ed4ca67",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "4ecaa5b2ff2fc7bf4b8f084c0c11a89b2ca7e08186dcbf9a6a5a750689502c0e"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b4e8bfa9b63854904795f56c40672549f59e9895c831b5f8dc9e5b4c31f3cf29"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "89ca4b2067d038d062ba15c894e94ffaffa22826584e41f1f5e041c8b6e44310"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpwj11h-u9keb-1/stdout.log",
+      "stderr": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpwj11h-u9keb-1/stderr.log",
+      "summary": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpwj11h-u9keb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 393,
+        "max_lines": 499,
+        "over_ceiling": 0,
+        "longest_is_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "over ceiling 0",
+          "metric": "over_ceiling",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 393,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxem0k-07xne-1",
+      "at": "2026-12-16T09:26:31.173Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn5jr5y-ejazsg"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 397,
+      "commandSha256": "e79ffba2266a9230fca78fcbdacb87a15b6bb06863189615e339e9f3f372b179",
+      "testHash": "95b0d135b72ae33aba401154d63df45da410160781c87ee9a5284cf375e23f7c",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxem0k-07xne-1/stdout.log",
+      "stderr": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxem0k-07xne-1/stderr.log",
+      "summary": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxem0k-07xne-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 393,
+        "max_lines": 499,
+        "over_ceiling": 0,
+        "longest_is_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "over ceiling 0",
+          "metric": "over_ceiling",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 393,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhmt5-qutwj-1",
+      "at": "2026-12-16T09:28:52.035Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn5jr5y-ejazsg"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 325,
+      "commandSha256": "e79ffba2266a9230fca78fcbdacb87a15b6bb06863189615e339e9f3f372b179",
+      "testHash": "95b0d135b72ae33aba401154d63df45da410160781c87ee9a5284cf375e23f7c",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxhmt5-qutwj-1/stdout.log",
+      "stderr": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxhmt5-qutwj-1/stderr.log",
+      "summary": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxhmt5-qutwj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 393,
+        "max_lines": 499,
+        "over_ceiling": 0,
+        "longest_is_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "over ceiling 0",
+          "metric": "over_ceiling",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 393,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpall-mxtyh-1",
+      "at": "2026-12-16T09:34:49.453Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn5jr5y-ejazsg"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 324,
+      "commandSha256": "e79ffba2266a9230fca78fcbdacb87a15b6bb06863189615e339e9f3f372b179",
+      "testHash": "95b0d135b72ae33aba401154d63df45da410160781c87ee9a5284cf375e23f7c",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "90649ed3b3ac74fb1d9f95171a321a45d4ec36c63da948ec03ea43135d29bf2c"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "c40207f2a36fab8a78ccb2c7ee4a35bfd229ce06a9ba4fadc8f10eaf0f37debf"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "ccccb7df7155ed4e459c17f108fd3c4bfa310a405f241a540eeb1007a8f7cbe6"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "495d86e5a165038a751b377708ce5f266c6370eb08ac3f88c178d88418e9f085"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "3a0578b70559da57dd79c534e9a3ba5cd4d55d9d007c683dce44fbee403da001"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "e8b5b23223d50da373739f7451fdae86c5d977bbdee692789446167796dfcdf6"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxpall-mxtyh-1/stdout.log",
+      "stderr": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxpall-mxtyh-1/stderr.log",
+      "summary": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxpall-mxtyh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 401,
+        "max_lines": 5268,
+        "over_ceiling": 39,
+        "longest_is_allowed": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "over ceiling 0",
+          "metric": "over_ceiling",
+          "op": "==",
+          "measured": 39,
+          "threshold": 0,
+          "pass": false,
+          "reason": "39 is not == 0"
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 5268,
+          "threshold": 500,
+          "pass": false,
+          "reason": "5268 is not <= 500"
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 401,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxun3g-ce9dz-1",
+      "at": "2026-12-16T09:38:58.935Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn5jr5y-ejazsg"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 327,
+      "commandSha256": "e79ffba2266a9230fca78fcbdacb87a15b6bb06863189615e339e9f3f372b179",
+      "testHash": "95b0d135b72ae33aba401154d63df45da410160781c87ee9a5284cf375e23f7c",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxun3g-ce9dz-1/stdout.log",
+      "stderr": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxun3g-ce9dz-1/stderr.log",
+      "summary": "docs/cases/runs/every-authored-tracked-source-file-is-at-or-under-500-lines/mxpxun3g-ce9dz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 393,
+        "max_lines": 499,
+        "over_ceiling": 0,
+        "longest_is_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "over ceiling 0",
+          "metric": "over_ceiling",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 393,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:58.993Z",
+    "command": "node --test tests/acceptance-nav-source-size.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxun3g-ce9dz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn5jr5y-ejazsg"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "linkedTaskId": "task-mxn5jr5y-ejazsg",
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:49.507Z",
+    "runId": "mxpxpall-mxtyh-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/acceptance-nav-source-size.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "55c1441d105d7b1b29bae9a700aab24d74c6c27e699897f3147d3912090ab8db",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn5jr5y-ejazsg"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-NAV",
+      "taskId": "task-mxn5jr5y-ejazsg",
+      "caseId": "every-authored-tracked-source-file-is-at-or-under-500-lines",
+      "runId": "mxpxun3g-ce9dz-1",
+      "passed": true,
+      "checked": "Fresh green run of case every-authored-tracked-source-file-is-at-or-under-500-lines: every authored tracked source is at or under 500 lines, generated builds are not counted.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:44.580Z",
+      "source": "case_verify"
+    }
+  ]
+}

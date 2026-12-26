@@ -1,15 +1,14 @@
 /*
-PROOF: a delegation that declares architectureImpact does not start without the architect's
-  decision in the Analysis Record - the flag decides, not the derived class
+PROOF: a delegation that changes architecture, data or a contract does not start without the
+  architect's decision in the Analysis Record - the declared flag or a scope-derived L2 signal
 Behavior: delegate_task refuses with `architect_consult_required` and a message naming what to
   record (an ARCH- entry in decisions[], with components, invariants, checks and rollback) when
-  architectureImpact is true and the record holds no such decision, whether changeClass is L2, L1
-  or omitted (the record's gate answers "L1" for an omitted class); the same delegation passes
-  when the decision is there; L0, L1 and L2 without architectureImpact keep their previous
-  behaviour; the root policy states the rule before any refusal.
-Fails when: the gate lets an unconsulted architectural change through - including one that omits
-  changeClass or declares L1 - the refusal loses the code or the message that says what to write,
-  a legal delegation is blocked, or the policy says nothing about the rule.
+  architectureImpact is true OR the scope touches a contract/data/architecture path, whether
+  changeClass is L2, L1 or omitted; the same delegation passes when the decision is there; a
+  single local file (L0) without flag or derived signal delegates; the root policy states the rule.
+Fails when: the gate lets an unconsulted architectural change through - declared or derived - the
+  refusal loses the code or the message that says what to write, a legal local edit is blocked,
+  or the policy says nothing about the rule.
 Production path: plugins/orchestrator/orchestrator.mjs - architectConsultation and the check in
   the delegate_task execute body after the analysis gate; the root policy bullet (DEC-002).
 Control: CASE_NEGATIVE_CONTROL=expect-pre-fix asserts the pre-fix source has no such gate.
@@ -26,12 +25,11 @@ import * as plugin from '../orchestrator.mjs'
 
 const { apply } = plugin
 const architectConsultation = plugin.architectConsultation
-const SOURCE = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 
 test('negative control expect-pre-fix has no architect gate', () => {
   if (control !== 'expect-pre-fix') return
-  assert.doesNotMatch(SOURCE, /architect_consult_required/)
+  assert.equal(plugin.architectConsultation, undefined)
 })
 
 /**
@@ -159,20 +157,21 @@ test('the same L2 change passes when the record carries the architect decision',
   assert.equal(calls.startActivation.length, 1)
 })
 
-test('L0, L1 and L2 without architectureImpact are unaffected', async () => {
-  const l0 = harness({ decisions: [] })
-  assert.notEqual((await l0.delegate(base({ changeClass: 'L0' })))?.ok, false, 'L0 delegates without a record')
-
-  const l1 = harness({ decisions: [] })
-  assert.notEqual((await l1.delegate(base({ changeClass: 'L1' })))?.ok, false, 'L1 needs no architect decision')
-
-  const l2plain = harness({ decisions: [] })
-  assert.notEqual((await l2plain.delegate(base({ changeClass: 'L2' })))?.ok, false, 'L2 without architectureImpact needs no architect decision')
+test('a scope touching a contract/data/architecture path consults without the flag; a local edit does not', async () => {
+  const derived = harness({ decisions: [] })
+  const refused = await derived.delegate(base({ changeClass: 'L2', scope: ['docs/ARCHITECTURE.md'] }))
+  assert.equal(refused?.ok, false, 'a derived architectural scope was not refused')
+  assert.equal(refused?.code, 'architect_consult_required')
+  assert.equal(derived.calls.create.length, 0)
+  const local = harness({ decisions: [] })
+  assert.notEqual((await local.delegate(base({ changeClass: 'L0', scope: ['plugins/orchestrator/lib/orch-policy.mjs'] })))?.ok, false, 'a local edit without flag or derived signal consults')
+  const plain = harness({ decisions: [] })
+  assert.notEqual((await plain.delegate(base({ changeClass: 'L2', scope: ['plugins/orchestrator/lib/orch-policy.mjs'] })))?.ok, false, 'a non-architectural scope needs no architect decision')
 })
 
-test('the flag decides, not the class: an omitted or low changeClass with architectureImpact is refused', async () => {
-  // The critic's finding: the gate used to test the DERIVED class, so a delegation with the flag
-  // and no changeClass got the record's "L1" answer and walked past the consultation.
+test('the declared flag still consults: an omitted or low changeClass with architectureImpact is refused', async () => {
+  // G1 keeps the declared flag as a trigger beside the scope-derived signal (the old flag-only rule
+  // was replaced, not dropped).
   const unclassified = harness({ decisions: [] })
   const noClass = await unclassified.delegate(base({ architectureImpact: true }))
   assert.equal(noClass?.ok, false, 'a flagged delegation without changeClass was not refused')
@@ -194,43 +193,40 @@ test('the flag decides, not the class: an omitted or low changeClass with archit
 })
 
 test('the root policy states the rule before any refusal', () => {
-  assert.match(SOURCE, /architect_consult_required/)
-  assert.match(SOURCE, /An architecture change is consulted before it starts/)
+  assert.match(plugin.ROOT_POLICY, /architect_consult_required/)
+  assert.match(plugin.ROOT_POLICY, /An architecture change is consulted before it starts/)
 })
 
 test('a real Analysis Record read by the real store refuses without an ARCH- decision and passes with one', async () => {
   const { createService } = await import(pathToFileURL(join(process.cwd(), 'plugins', 'analysis', 'store.mjs')).href)
-  const cwd = process.cwd()
-  const initiative = 'architect-gate-and-plan-view'
-  assert.equal(createService({}, { warn() {} }).gate(cwd, { changeClass: 'L2', initiative, requirementIds: ['R1'], architectureImpact: true, role: 'BACKEND', preset: 'backend' }).ok, true, 'the real record must be ready for this case')
-  // Both halves run on COPIES of the workspace record: the first without any ARCH- decision, the
-  // second with one. The workspace record is never edited by a test, and a legitimate ARCH- entry
-  // written by the orchestrator does not turn this test red.
-  const scratch = mkdtempSync(join(tmpdir(), 'architect-gate-'))
+  const cwd = mkdtempSync(join(tmpdir(), 'architect-gate-'))
   try {
-    mkdirSync(join(scratch, 'docs', 'analysis'), { recursive: true })
-    const record = JSON.parse(readFileSync(join(cwd, 'docs', 'analysis', `${initiative}.json`), 'utf8'))
-    const path = join(scratch, 'docs', 'analysis', `${initiative}.json`)
-    const requirementId = record.requirements[0].id
-    record.decisions = [{ id: 'D-1', decision: 'a local choice', rationale: 'cheap' }]
-    writeFileSync(path, JSON.stringify(record, null, 2))
-    const refused = architectConsultation(createService({}, { warn() {} }), scratch, initiative, [requirementId])
+    const service = createService({}, { warn() {} })
+    const initiative = 'architect-gate-and-plan-view'
+    const human = { what: 'fixture record', why: 'the gate needs a ready record', status: 'in progress', fromYou: 'none' }
+    const requirement = (id) => ({ id, kind: 'FR', text: 'The change keeps the seam.', acceptance: ['a measured check'], capability: 'The owner can delegate the change.', status: 'unverified', criteria: [{ id: 'AC-' + id, text: 'checked' }] })
+    const made = service.upsert(cwd, { initiative, human, patch: {
+      title: 'Architect gate', requestedSolution: 'one gate', businessOutcome: { problem: 'p', outcome: 'o', successMetrics: [] },
+      process: { current: [{ id: 'P-1', name: 'delegate', actors: ['root'] }], target: [] },
+      architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 'seam', responsibility: 'gate', owner: 'BACKEND', owns: [], dependsOn: [] }] },
+      sizing: { class: 'L2', reasons: ['one seam'] }, requirements: [requirement('R1'), requirement('R2')],
+      trace: [{ requirementId: 'R1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] }, { requirementId: 'R2', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] }],
+      status: 'ready',
+    } })
+    assert.equal(made.ok, true, JSON.stringify(made))
+    assert.equal(service.gate(cwd, { changeClass: 'L2', initiative, requirementIds: ['R1'], architectureImpact: true, role: 'BACKEND', preset: 'backend' }).ok, true, 'the temp record must be ready')
+    const refused = architectConsultation(service, cwd, initiative, ['R1'])
     assert.equal(refused.ok, false)
     assert.equal(refused.code, 'architect_consult_required')
-
     // An ARCH- decision that names ANOTHER requirement of the same record is not this delegation's.
-    const other = record.requirements[1]?.id ?? 'R-OTHER'
-    record.decisions = [{ id: 'ARCH-1', decision: 'another requirement', rationale: 'other work', requirementIds: [other] }]
-    writeFileSync(path, JSON.stringify(record, null, 2))
-    const foreign = architectConsultation(createService({}, { warn() {} }), scratch, initiative, [requirementId])
-    assert.equal(foreign.ok, false, 'an ARCH- decision for another requirement passed this delegation')
-
-    record.decisions = [{ id: 'ARCH-1', decision: 'the gate reads the record it already gates', rationale: 'one place, no new field', alternatives: ['a second config file'], requirementIds: [requirementId] }]
-    writeFileSync(path, JSON.stringify(record, null, 2))
-    const passed = architectConsultation(createService({}, { warn() {} }), scratch, initiative, [requirementId])
-    assert.deepEqual(passed, { ok: true, decisionId: 'ARCH-1' })
+    const foreign = await service.upsert(cwd, { initiative, expectedRev: made.rev, human, patch: { decisions: [{ id: 'ARCH-1', decision: 'another requirement', rationale: 'other work', requirementIds: ['R2'] }] } })
+    assert.equal(foreign.ok, true, JSON.stringify(foreign))
+    assert.equal(architectConsultation(service, cwd, initiative, ['R1']).ok, false, 'an ARCH- decision for another requirement passed this delegation')
+    const passed = await service.upsert(cwd, { initiative, expectedRev: foreign.rev, human, patch: { decisions: [{ id: 'ARCH-1', decision: 'the gate reads the record it already gates', rationale: 'one place, no new field', alternatives: ['a second config file'], requirementIds: ['R1'] }] } })
+    assert.equal(passed.ok, true, JSON.stringify(passed))
+    assert.deepEqual(architectConsultation(service, cwd, initiative, ['R1']), { ok: true, decisionId: 'ARCH-1' })
   } finally {
-    rmSync(scratch, { recursive: true, force: true })
+    rmSync(cwd, { recursive: true, force: true })
   }
 })
 

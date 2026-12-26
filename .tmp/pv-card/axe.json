@@ -1,0 +1,21 @@
+{
+  "axe": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 3,
+      "target": [
+        ".ps-reqeditor-meta > .proven.ps-status",
+        ".ps-criterion-edit:nth-child(1) > .ps-cover.yes"
+      ]
+    }
+  ],
+  "keyboard": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "cardRegion": {
+    "role": "region",
+    "label": "Requirement R-3",
+    "text": "Requirement · panel-owner-viewR-3CollapseprovenmustBasisDocumentdocs/OWNER-BRIEF.mdSection## Подписи панели (8 декабря 2026)Stated bythe owner«Подписи на английском.»Requirement textВладелец правит требование и работает с планом на одном экране: текст, вес и критерии сохраняются одним действием, оболочка на английском, текст записи — на языке записи, а список и план не перекрыты модальной карточко"
+  }
+}

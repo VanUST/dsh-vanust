@@ -7,15 +7,15 @@
  *   canned SSE. The report gives the system-prompt blocks in order with their fingerprints,
  *   every tool schema in full, the messages, the body length and sha256, and the first byte
  *   where one run diverges from another.
- *
  * INPUTS
  *   None. Runs the installed @deepseek-ai/dsh headless app under a temporary DSH_HOME three
  *   times: the same prompt twice, then once with one factor changed.
- *
  * OUTPUTS
  *   .tmp/request-snapshot/report.json and a printed summary; captured bodies stay under
  *   .tmp/request-snapshot/<scenario>/call-NN.json. Exit 0 when the repeat is byte-identical and
  *   the changed factor moves only the named section; exit 1 otherwise.
+ * KEYWORDS
+ *   request snapshot, headers, body, transport stub, provider spend
  *
  * WHAT IT CANNOT SEE
  *   The body is what the DeepSeek adapter serialized, not the HTTP bytes: the stub returns

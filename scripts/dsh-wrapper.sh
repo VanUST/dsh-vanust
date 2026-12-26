@@ -13,7 +13,10 @@
 #   kit" and "does a server answer on the profile port" - and then takes exactly
 #   one of three paths:
 #     no drift            -> exec the harness (fast, touches nothing)
-#     drift, port free    -> --apply --no-harness --no-tools --keep-model-config, then exec
+#     drift, port free    -> --apply --no-tools --keep-model-config, then exec. The
+#                            harness is skipped (--no-harness) unless the check's plan
+#                            names install-harness: a kit that pins another harness is
+#                            one drift a boot cannot survive.
 #     drift, server live  -> REFUSE (exit 1): booting now would run the profile the
 #                            machine already had, which is the failure this file
 #                            exists to prevent. `dsh web --restart` does the whole
@@ -44,7 +47,13 @@ if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
   exit 1
 fi
 KIT="${DSH_KIT_DIR:-@KIT_DIR@}"
-HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
+if [ -n "${DSH_HOME:-}" ]; then
+  HOME_DIR="$DSH_HOME"
+elif [ ! -d "$HOME/.dsh/profiles" ] && [ -d "$HOME/.npm/dsh/profiles" ]; then
+  HOME_DIR="$HOME/.npm/dsh"
+else
+  HOME_DIR="$HOME/.dsh"
+fi
 # The harness ENTRY is the JavaScript file behind the npm shim named dsh. Never call that name
 # here: this file is installed as dsh and would recurse. The shim sits next to node when node
 # belongs to the npm prefix; otherwise take the first dsh on PATH that is not this file.
@@ -132,9 +141,9 @@ log_line "launch: pid $$ args '$*' port ${PORT:-default}"
 # evidence of drift, so the boot proceeds and says so.
 STATUS=$(
   if [ -n "$PORT" ]; then
-    "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --port "$PORT" 2>/dev/null
+    "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" --port "$PORT" 2>/dev/null
   else
-    "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" 2>/dev/null
+    "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" 2>/dev/null
   fi |
   "$NODE" -e '
     let raw = ""
@@ -145,9 +154,10 @@ STATUS=$(
         const report = JSON.parse(raw)
         const server = report.server ?? {}
         const pids = Array.isArray(server.pids) ? server.pids.join(",") : ""
-        process.stdout.write([report.drift ? "drift" : "clean", server.running ? "up" : "down", pids, server.port ?? ""].join("\t"))
+        const pending = Array.isArray(report.plan) && report.plan.some((row) => row && row.action === "install-harness") ? "harness" : "harness-ok"
+        process.stdout.write([report.drift ? "drift" : "clean", server.running ? "up" : "down", pids, server.port ?? "", pending].join("\t"))
       } catch {
-        process.stdout.write("unknown\t\t\t")
+        process.stdout.write("unknown\t\t\t\t")
       }
     })
   '
@@ -156,13 +166,32 @@ STATE=$(printf '%s' "$STATUS" | cut -f1)
 SERVER=$(printf '%s' "$STATUS" | cut -f2)
 PIDS=$(printf '%s' "$STATUS" | cut -f3)
 SERVER_PORT=$(printf '%s' "$STATUS" | cut -f4)
+HARNESS_PENDING=$(printf '%s' "$STATUS" | cut -f5)
+
+# One apply for both paths. "full" lets kit-update install the pinned harness; "profile"
+# skips it (the fast path). The harness is the one step kit-update refuses while any server
+# runs, so both callers below are reached only after the port check says "down".
+apply_kit() {
+  HARNESS_ARG="--no-harness"
+  [ "$1" = "full" ] && HARNESS_ARG=""
+  if [ -n "$PORT" ]; then
+    "$NODE" "$KIT/scripts/kit-update.mjs" --apply $HARNESS_ARG --no-tools --keep-model-config --kit "$KIT" --home "$HOME_DIR" --port "$PORT" >>"$LOG" 2>&1
+  else
+    "$NODE" "$KIT/scripts/kit-update.mjs" --apply $HARNESS_ARG --no-tools --keep-model-config --kit "$KIT" --home "$HOME_DIR" >>"$LOG" 2>&1
+  fi
+}
 
 converge() {
-  log_line "converge start (drift, server ${1})"
-  if [ -n "$PORT" ]; then
-    "$NODE" "$KIT/scripts/kit-update.mjs" --apply --no-harness --no-tools --keep-model-config --kit "$KIT" --port "$PORT" >>"$LOG" 2>&1
+  log_line "converge start (drift, server ${1}, harness ${HARNESS_PENDING:-unknown})"
+  # THE LAUNCHER SAYS IT IS WORKING. Every line of the convergence goes to the log, so a
+  # plugin install that waits on the network for minutes looked exactly like a command that
+  # hung: measured 2026-12-19, over two minutes of silence on the terminal while pnpm retried.
+  # One line, before the work, names the wait and where to watch it.
+  echo "dsh: the kit changed, converging now - progress in $LOG" >&2
+  if [ "$HARNESS_PENDING" = "harness" ]; then
+    apply_kit full
   else
-    "$NODE" "$KIT/scripts/kit-update.mjs" --apply --no-harness --no-tools --keep-model-config --kit "$KIT" >>"$LOG" 2>&1
+    apply_kit profile
   fi
   if [ $? -eq 0 ]; then
     log_line "converge ok"
@@ -188,9 +217,9 @@ stop_running_server() {
     tries=$((tries + 1))
     still=$(
       if [ -n "$PORT" ]; then
-        "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --port "$PORT" 2>/dev/null
+        "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" --port "$PORT" 2>/dev/null
       else
-        "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" 2>/dev/null
+        "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" 2>/dev/null
       fi |
       "$NODE" -e '
         let raw = ""
@@ -241,7 +270,7 @@ if [ "$SERVER" = "up" ]; then
   fi
   # Already running and already converged: this launch has nothing to do. Log it once per
   # few seconds, not once per retry, so a supervisor loop cannot fill the log or the disk.
-  REFUSAL_STAMP="${DSH_HOME:-$HOME/.dsh}/kit-boot.last-served"
+  REFUSAL_STAMP="${DSH_HOME:-$HOME_DIR}/kit-boot.last-served"
   NOW=$(date +%s)
   LAST=0
   [ -f "$REFUSAL_STAMP" ] && LAST=$(cat "$REFUSAL_STAMP" 2>/dev/null || echo 0)
@@ -293,6 +322,29 @@ case "$STATE" in
     log_line "unknown kit state; booting as-is"
     ;;
 esac
+
+# THE HARNESS PIN IS THE ONE DRIFT A BOOT CANNOT SURVIVE. A profile written for the pinned
+# harness booted on the previous one loses rows in a way that looks like a broken kit, so a
+# pin mismatch converges here too - before the exec, with the port free. The plan is
+# kit-update's answer (the single owner of the version comparison), and it is visible only
+# because the check above runs without --no-harness.
+if [ "$HARNESS_PENDING" = "harness" ] && [ "$STATE" = "clean" ]; then
+  log_line "harness pin pending; full convergence"
+  if apply_kit full; then
+    log_line "harness pin installed"
+  else
+    log_line "harness pin convergence FAILED"
+    echo "dsh: the kit pins a harness this machine does not have, and installing it failed - see $LOG" >&2
+    echo "dsh: refusing to boot the previous profile. Fix the kit, or run 'DSH_KIT_BOOT=0 dsh web' to boot it anyway." >&2
+    exit 1
+  fi
+fi
+
+# Repair Web assets after a same-version npm reinstall too. Never restart a server here.
+if [ -f "$KIT/scripts/harness-web-ui.mjs" ]; then
+  "$NODE" "$KIT/scripts/harness-web-ui.mjs" --apply --port "${PORT:-3080}" >>"$LOG" 2>&1 ||
+    echo "dsh: Web UI optimization not applied; see $LOG" >&2
+fi
 
 # EGRESS HOOK: a machine can need the harness's model traffic to leave by a specific path -
 # here a selective proxy whose OpenAI/ChatGPT destinations go through a VPN the rest of the
@@ -353,7 +405,7 @@ if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
 if [ -f "$KIT/scripts/kit-update.mjs" ]; then
   "$NODE" "$KIT/scripts/kit-update.mjs" --tailnet-row --home "$HOME_DIR" --profile web >>"$LOG" 2>&1 || true
 fi
-VAULT="$KIT/.cache/session-backups"
+VAULT="$HOME/.cache/dsh-kit/session-backups"
 SESSION_BACKUP="$KIT/scripts/session-backup.mjs"
 if [ -f "$SESSION_BACKUP" ]; then
   "$NODE" "$SESSION_BACKUP" restore-latest --home "$HOME_DIR" --backup "$VAULT" --quiet >>"$LOG" 2>&1 || true

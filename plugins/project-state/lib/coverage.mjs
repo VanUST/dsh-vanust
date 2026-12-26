@@ -28,7 +28,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { readFile, readdir } from 'node:fs/promises'
+import { readFile, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse } from './format.mjs'
 import { runFingerprint } from './run-fingerprint.mjs'
@@ -141,6 +141,38 @@ function mirrorReader(bytes, name) {
   return { ok: true, value: { id, pair, error: pair === null, message: pair === null ? 'analysisRef is missing or empty' : '' } }
 }
 
+/** Whether one artifact path exists, without throwing for a missing file. */
+async function fileExists(path) {
+  try {
+    return (await stat(path)).isFile()
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The material of one accepted run. The run record the case library itself reads
+ * (`docs/cases/runs/<case>/<run>/run.json`) is the base artifact; `runs[].artifacts[]` are the
+ * extra outputs. No accepted run means no artifact (unknown); any missing file is "missing"; every
+ * file present is "available". Availability never changes the run's verdict or the requirement's
+ * status (CT-INDEPENDENCE).
+ */
+async function materialOf(cwd, record, run) {
+  const caseId = String(record?.id ?? '')
+  const runId = String(run?.runId ?? '')
+  if (run === null || caseId === '' || runId === '') return { material: 'unknown', missing: [] }
+  const paths = ['docs/cases/runs/' + caseId + '/' + runId + '/run.json']
+  for (const artifact of Array.isArray(run.artifacts) ? run.artifacts : []) {
+    const path = typeof artifact === 'string'
+      ? artifact
+      : (artifact !== null && typeof artifact === 'object' && typeof artifact.path === 'string' ? artifact.path : '')
+    if (path !== '' && !paths.includes(path)) paths.push(path)
+  }
+  const missing = []
+  for (const path of paths) if (!(await fileExists(join(cwd, path)))) missing.push(path)
+  return { material: missing.length === 0 ? 'available' : 'missing', missing }
+}
+
 /** Read the three inputs the matrix is derived from. Never throws for a missing directory. */
 export async function collectCoverage(cwd) {
   const [analysis, cases, mirrors] = await Promise.all([
@@ -152,10 +184,18 @@ export async function collectCoverage(cwd) {
   // makes the projection incomplete. A READABLE mirror with a bad analysisRef is not a read
   // failure: its cases appear in unresolved and the rest of the matrix stays trustworthy.
   const problems = [...analysis.problems, ...cases.problems, ...mirrors.problems]
+  // THE MATERIAL OF EACH CASE'S LAST ACCEPTED RUN, read here because only this function has the
+  // workspace root. It is a fact beside the verdict: a missing output file never edits the run.
+  const materials = {}
+  for (const record of cases.records) {
+    const run = lastAcceptedRunOf(record)
+    materials[String(record?.id ?? '')] = run === null ? { material: 'unknown', missing: [] } : await materialOf(cwd, record, run)
+  }
   return {
     analysis: analysis.records,
     cases: cases.records,
     mirrors: mirrors.records,
+    materials,
     inputs: { analysis: analysis.digest, cases: cases.digest, mirrors: mirrors.digest },
     complete: problems.length === 0,
     problems,
@@ -169,6 +209,15 @@ function lastRunOf(record) {
     const run = runs[index]
     if (run.mode === 'refused' || run.refused === true || run.started === false) continue
     return run
+  }
+  return null
+}
+
+/** The last ACCEPTED run: the one whose output file is the material of the proof. */
+function lastAcceptedRunOf(record) {
+  const runs = (Array.isArray(record?.runs) ? record.runs : []).filter((run) => run !== null && typeof run === 'object' && typeof run.runId === 'string' && run.runId !== '')
+  for (let index = runs.length - 1; index >= 0; index -= 1) {
+    if (runStateOf(runs[index]) === 'passed') return runs[index]
   }
   return null
 }
@@ -231,12 +280,13 @@ export function coveredIdsOf(record) {
  *   unambiguous criteria the pair declares). A shared id such as AC-1 is not among them, so the
  *   row cannot report it as covered. `null` means the case is bound to this pair itself.
  */
-function rowOf(pair, record, state, reason, meta, linkedOnly = null) {
+function rowOf(pair, record, state, reason, meta, linkedOnly = null, materials = {}) {
   const run = record === null ? null : lastRunOf(record)
   const allCoveredIds = record === null ? [] : coveredIdsOf(record)
   const coveredIds = linkedOnly === null ? allCoveredIds : allCoveredIds.filter((id) => linkedOnly.has(id))
   const covered = new Set(coveredIds)
   const caseId = record === null ? '' : String(record.id ?? '')
+  const material = record === null ? { material: 'unknown', missing: [] } : (materials[caseId] ?? { material: 'unknown', missing: [] })
   return {
     initiative: pair.initiative,
     requirementId: pair.requirementId,
@@ -245,6 +295,10 @@ function rowOf(pair, record, state, reason, meta, linkedOnly = null) {
     run: run === null ? '' : run.runId,
     runState: runStateOf(run),
     fingerprint: run === null ? 'unknown' : (runFingerprint(run)?.hash ?? 'unknown'),
+    // THE MATERIAL IS A FACT BESIDE THE VERDICT (PV-AC-5): which artifact of the last accepted run
+    // is gone. `state`, `runState` and the requirement's status are computed without it.
+    material: material.material,
+    materialMissing: material.missing,
     reason,
     // CT-CRITERIA (ARCH-LINKS-1): every criterion of the requirement, whether this row's case
     // covers it, and the decision ids of the record that named the requirement.
@@ -288,6 +342,8 @@ function linkOf(record, pairs, mirrors) {
 export function coverageProjection(input, options = {}) {
   const requirements = []
   const pairs = new Map()
+  // The material of each case's last accepted run, collected with the filesystem above.
+  const materials = input?.materials !== null && typeof input?.materials === 'object' ? input.materials : {}
   // Per pair: the requirement's criteria and the decisions of the record that name it.
   const meta = new Map()
   // Criterion id -> the pairs that declare it. A name declared by two pairs (a shared AC-1) is
@@ -344,9 +400,9 @@ export function coverageProjection(input, options = {}) {
     const records = (bound.get(key) ?? []).slice().sort((left, right) => String(left.id).localeCompare(String(right.id)))
     const active = records.filter((record) => !CLOSED.has(String(record.status ?? 'unverified')))
     const history = records.filter((record) => CLOSED.has(String(record.status ?? '')))
-    if (active.length === 0) rows.push(rowOf(pair, null, 'uncovered', 'no active case', pairMeta))
-    for (const record of active) rows.push(rowOf(pair, record, String(record.status ?? 'unverified'), '', pairMeta))
-    for (const record of history) rows.push(rowOf(pair, record, 'history: ' + String(record.status), 'retired case', pairMeta))
+    if (active.length === 0) rows.push(rowOf(pair, null, 'uncovered', 'no active case', pairMeta, null, materials))
+    for (const record of active) rows.push(rowOf(pair, record, String(record.status ?? 'unverified'), '', pairMeta, null, materials))
+    for (const record of history) rows.push(rowOf(pair, record, 'history: ' + String(record.status), 'retired case', pairMeta, null, materials))
   }
 
   // CT-CRITERIA (ARCH-LINKS-1): a case may name criteria of the OTHER pair (a shared suite that
@@ -373,7 +429,7 @@ export function coverageProjection(input, options = {}) {
         const linkKey = owner + '|' + String(record.id ?? '')
         if (linked.has(linkKey)) continue
         linked.add(linkKey)
-        rows.push(rowOf(pairs.get(owner), record, 'covered', 'criterion link', meta.get(owner), ids))
+        rows.push(rowOf(pairs.get(owner), record, 'covered', 'criterion link', meta.get(owner), ids, materials))
       }
     }
   }

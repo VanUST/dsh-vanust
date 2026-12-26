@@ -5,8 +5,8 @@
  *   The project ledger is one ledger: when `git pull` stops on `state/`, an agent runs this
  *   command and the machine's rows and the remote rows both survive — numbered apart where two
  *   rows claimed one number, merged where one row was known under two numbers, with the journal
- *   unioned and `seq` reassigned.
- *
+ *   unioned and `seq` reassigned. For state/workspace only the journal is merged:
+ *   both continuations remain open, and manual files are never staged here.
  * INPUTS
  *   --cwd <dir>      workspace (default: the current directory)
  *   --ours <ref>     ours side (default HEAD during a merge)
@@ -17,24 +17,24 @@
  *   --report <path>  write the JSON report there (default .dsh/state-merge-report.json)
  *   --no-report      do not write the report file
  *   --no-stage       write the files but do not `git add` them
- *   --commit         finish the merge when nothing outside state/ is unmerged
+ *   --commit         finish the merge when no paths remain unmerged
  *   --message <text> the commit message used with --commit
- *
  * OUTPUTS
  *   The report lists every collision it resolved: rows renumbered because two records shared a
  *   number, rows merged because one record had two numbers, rows edited on both sides with the
  *   side that was kept. Exit 0 when the state is coherent, 1 when something still needs the
  *   human (a conflict outside state/, or replay refusing the result), 2 on a hard error.
+ * KEYWORDS
+ *   state merge, git, ledger, conflicts, renumber, views
  *
  * WHAT IT DOES NOT DO
  *   It never resolves a conflict outside `state/` and never picks a side for a row's MEANING:
  *   two different edits to one row keep the later `updatedAt` and are reported, not merged.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { ENTITY_PATH_RE, JOURNAL_PATH, mergeStates } from '../plugins/project-state/lib/merge.mjs'
-import { createStateService } from '../plugins/project-state/lib/core.mjs'
+import { ENTITY_PATH_RE, JOURNAL_PATH, mergeStates } from '../plugins/host-kit/lib/merge.mjs'
 
 const args = process.argv.slice(2)
 const has = (name) => args.includes(name)
@@ -125,11 +125,31 @@ function unmerged(scope) {
   return String(result.stdout).split('\n').filter((line) => line.trim() !== '')
 }
 
+const workspacePath = 'state/workspace/events.json'
+async function currentWorkspace() {
+  if (!existsSync(join(cwd, workspacePath))) return null
+  const { restore } = await import('../plugins/workspace-plan/history.cjs')
+  const { transact } = await import('../plugins/workspace-plan/storage.cjs')
+  return transact(cwd, ({ plan, events }) => {
+    const { heads } = restore(plan, events)
+    const conflicts = []
+    for (const [work, steps] of heads) if (steps.length > 1) conflicts.push({ work, heads: steps.map(step => step.id) })
+    return { result: { total: events.length, conflicts } }
+  })
+}
+function journalFailure(error) {
+  fail('workspace journal: ' + (error.code ?? 'not merged') + '; inspect both versions', 1)
+}
 const explicitOurs = arg('--ours')
 const explicitTheirs = arg('--theirs')
 const inMerge = git(['rev-parse', '-q', '--verify', 'MERGE_HEAD']).status === 0
 if (explicitOurs === undefined && explicitTheirs === undefined && !inMerge) {
-  console.log('state-merge: no merge in progress; pass --ours <ref> --theirs <ref> to merge two refs')
+  const workspace = await currentWorkspace().catch(journalFailure)
+  if (json) console.log(JSON.stringify({ merge: false, workspace }))
+  else {
+    console.log('state-merge: no merge in progress; pass --ours <ref> --theirs <ref> to merge two refs')
+    if (workspace) printWorkspace(workspace)
+  }
   process.exit(0)
 }
 if ((explicitOurs === undefined) !== (explicitTheirs === undefined)) fail('--ours and --theirs are given together')
@@ -141,9 +161,65 @@ if (baseRef === undefined) {
   baseRef = base.status === 0 ? String(base.stdout).trim() : ''
 }
 
-const merged = mergeStates({ base: baseRef === '' ? new Map() : readRef(baseRef), ours: readRef(oursRef), theirs: readRef(theirsRef) })
+// The authored plan/overview are never staged by the legacy resolver. Only a
+// genuine Git conflict on this one append-only journal is ours to resolve.
+async function workspaceMerge(checkOnly) {
+  const stages = git(['ls-files', '-u', '-z', '--', workspacePath])
+  if (stages.status !== 0) fail('cannot read workspace journal stages')
+  if (!stages.stdout) return inMerge && !unmerged('state/workspace').length ? currentWorkspace() : null
+  if (!inMerge || explicitOurs || explicitTheirs || arg('--base')) fail('resolve the actual workspace merge without ref overrides', 1)
+  const sources = [null, null, null]
+  for (const row of stages.stdout.split('\0').filter(Boolean)) {
+    const [mode, oid, stage] = row.split('\t')[0].split(' ')
+    if (mode !== '100644' || !/^[1-3]$/.test(stage)) fail('unsupported workspace journal stage', 1)
+    const file = git(['cat-file', 'blob', oid], { encoding: null, maxBuffer: 512 * 1024 + 1 })
+    if (file.status !== 0 || file.stdout.length > 512 * 1024) fail('cannot read bounded workspace journal', 1)
+    try { sources[Number(stage) - 1] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(file.stdout)) }
+    catch { fail('invalid JSON or UTF-8 in workspace journal', 1) }
+  }
+  if (!sources[1] || !sources[2]) fail('workspace journal deleted on one side; resolve explicitly', 1)
+  const automatic = git(['show', 'AUTO_MERGE:' + workspacePath], { maxBuffer: 512 * 1024 + 1 })
+  const { mergeJournal } = await import('../plugins/workspace-plan/history.cjs')
+  const { reconcile } = await import('../plugins/workspace-plan/storage.cjs')
+  const answer = await reconcile(cwd, ({ plan, prior }) => {
+    const { journal, conflicts } = mergeJournal(plan, ...sources)
+    const text = JSON.stringify(journal, null, 2) + '\n'
+    if (Buffer.byteLength(text) > 512 * 1024) throw Object.assign(Error(), { code: 'too_large' })
+    if (prior !== text && (automatic.status !== 0 || automatic.stdout !== prior)) {
+      throw Object.assign(Error(), { code: 'keep_worktree_edits' })
+    }
+    const result = { text, conflicts, total: journal.events.length }
+    return { result, ...(!checkOnly && prior !== text && { replacement: journal }) }
+  }, !checkOnly)
+  if (!checkOnly && !has('--no-stage')) {
+    // Stage the exact validated bytes, not any later edit made by another session.
+    const saved = git(['hash-object', '-w', '--stdin'], { input: answer.text })
+    if (saved.status !== 0 || git(['ls-files', '-u', '-z', '--', workspacePath]).stdout !== stages.stdout ||
+        git(['update-index', '--add', '--cacheinfo', '100644', saved.stdout.trim(), workspacePath]).status !== 0) {
+      fail('workspace journal index changed; inspect it before staging', 1)
+    }
+  }
+  return { total: answer.total, conflicts: answer.conflicts }
+}
+
+const sources = { base: baseRef === '' ? new Map() : readRef(baseRef), ours: readRef(oursRef), theirs: readRef(theirsRef) }
+const legacy = Object.values(sources).some(files => files.size > 0)
+// The legacy writer is unnecessary for a preview or a workspace-only merge.
+// Resolve it before either journal changes; a missing writer must fail early.
+const { createStateService } = legacy && !checkOnly ? await import('../plugins/project-state/lib/core.mjs') : {}
+const merged = mergeStates(sources)
 if (merged.ok === false) fail(`${merged.code}: ${merged.message}`)
 const { report, entities, events } = merged
+const workspace = await workspaceMerge(checkOnly).catch(journalFailure)
+if (workspace) {
+  report.workspace = workspace
+  if (workspace.conflicts.length) report.clean = false
+}
+
+function printWorkspace(workspace) {
+  console.log('  workspace: ' + workspace.total + ' events, divergent work: ' + workspace.conflicts.length)
+  for (const item of workspace.conflicts) console.log('    ' + item.work + ': ' + item.heads.join(', ') + ' (all retained)')
+}
 
 function printReport() {
   console.log(`state-merge: ${oursRef} <- ${theirsRef}${baseRef === '' ? ' (no base)' : ` (base ${baseRef.slice(0, 7)})`}`)
@@ -165,6 +241,7 @@ function printReport() {
     for (const entry of report.keptDeleted) console.log(`    ${entry.id}  ${entry.kind} "${entry.title}"  (missing from ${entry.missingFrom})`)
   }
   console.log(`  link hashes recomputed: ${report.linksRehashed}`)
+  if (workspace) printWorkspace(workspace)
   if (report.clean) console.log('  no collisions')
 }
 
@@ -205,21 +282,22 @@ async function applyState() {
 }
 
 if (checkOnly) {
-  printReport()
   const conflicted = unmerged('state')
+  if (json) { console.log(JSON.stringify({ report, unmerged: conflicted })); process.exit(conflicted.length ? 1 : 0) }
+  printReport()
   console.log(conflicted.length === 0 ? 'state-merge: state/ is not conflicted' : `state-merge: ${conflicted.length} unmerged path(s) under state/ need this command`)
   process.exit(conflicted.length === 0 ? 0 : 1)
 }
 
-const service = await withStateLock(() => applyState())
-const verify = await service.verify()
-const replay = await service.replay()
+const service = legacy ? await withStateLock(() => applyState()) : null
+const verify = service ? await service.verify() : { ok: true }
+const replay = service ? await service.replay() : { ok: true }
 const findings = Array.isArray(verify?.findings) ? verify.findings : []
 const codes = {}
 for (const finding of findings) codes[finding.code] = (codes[finding.code] ?? 0) + 1
 
-if (!has('--no-stage')) {
-  const staged = git(['add', '-A', '--', 'state'])
+if (legacy && !has('--no-stage')) {
+  const staged = git(['add', '-A', '--', 'state', ':(exclude)state/workspace'])
   if (staged.status !== 0) fail(`git add state/ failed: ${String(staged.stderr).trim()}`)
 }
 if (!has('--no-report')) {
@@ -242,7 +320,7 @@ let left = unmerged()
 if (has('--commit')) {
   if (left.length > 0) {
     if (json) console.log(JSON.stringify({ ...result, unmerged: left }))
-    else console.error(`state-merge: state/ is resolved, but ${left.length} path(s) outside state/ still conflict: ${left.slice(0, 5).join(', ')}; resolve them, then git commit`)
+    else console.error(`state-merge: state/ is resolved, but ${left.length} path(s) still conflict: ${left.slice(0, 5).join(', ')}; resolve them, then git commit`)
     process.exit(1)
   }
   const message = arg('--message') ?? `Resolve the project state: ${report.renamed.length} renumbered, ${report.aliased.length} merged by identity, ${report.editedBothSides.length} edited on both sides`
@@ -253,5 +331,7 @@ if (has('--commit')) {
 }
 result.unmerged = left
 if (json) console.log(JSON.stringify(result))
-else console.log(left.length === 0 ? 'state-merge: resolved and staged; finish the merge with git commit' : `state-merge: state/ is resolved and staged; ${left.length} path(s) outside state/ still conflict`)
+else if (left.length) console.log(`state-merge: ${left.length} path(s) still conflict; inspect the worktree and index`)
+else if (has('--no-stage')) console.log('state-merge: files written, not staged')
+else console.log('state-merge: resolved and staged; finish the merge with git commit')
 process.exit(left.length === 0 ? 0 : 1)

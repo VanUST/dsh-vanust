@@ -1,3 +1,4 @@
+import { ROOT_POLICY } from '../orchestrator.mjs'
 /*
 PROOF: one live deployment task per chat, refused by delegate_task
 Behavior: a delegation that resolves to the devops preset is refused with devops_lane_busy while
@@ -157,8 +158,8 @@ test('a delegated child is started at High reasoning effort', async () => {
 })
 
 test('the refusal names the lane rule in the source and the tool contract', () => {
-  assert.match(SOURCE, /devops_lane_busy/)
-  assert.match(SOURCE, /ONE live deployment task per chat/)
+  assert.match(ROOT_POLICY, /devops_lane_busy/)
+  assert.match(ROOT_POLICY, /one live deployment task per chat/i)
   const { tools } = harness([])
   const description = String(tools.get('delegate_task').description)
   assert.match(description, /DEVOPS owns the running deployment/)

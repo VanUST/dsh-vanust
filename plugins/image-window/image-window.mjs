@@ -1,9 +1,7 @@
 /**
  * PURPOSE
- *   Keep the number of images in a session's request surface at or below a small
- *   window by offloading the image that falls out of it the moment a new one arrives.
- *
- * WHY. The harness offloads images REACTIVELY: an adapter rejects a request whose
+ *   Keep the number of images in a session's request surface at or below a small *   window by offloading the image that falls out of it the moment a new one arrives.
+ *   WHY. The harness offloads images REACTIVELY: an adapter rejects a request whose
  *   image bytes exceed the route budget with IMAGE_OFFLOAD_REQUIRED, and
  *   @deepseek-ai/dsh-compaction-image-offload then removes the OLDEST occurrences and
  *   retries. Removing an old message rewrites the request prefix at that position, and
@@ -11,32 +9,33 @@
  *   2026-11-10 (session-1cb0708d, kimi-coding, 532K-token context): six such offloads
  *   re-billed 1,783,829 of that session's 2,260,222 fresh input tokens, each collapse
  *   leaving only the first ~75K tokens cached.
- *
  *   The cost of a rewrite is the size of the suffix AFTER the changed position, so the
  *   fix is to change a position near the TAIL: a sliding window drops the image that
  *   just fell out (one or two messages back) instead of the first image of the session
  *   (hundreds of thousands of tokens back).
- *
  * INPUTS
  *   Config:
- *     keepImages - how many of the newest images stay in the request. Default 1: a
- *                  coding agent reads a screenshot to answer, and the previous one is
- *                  stale. Raise it for work that compares several images.
- *     enabled    - false turns the plugin off. Default true.
- *
+ *   keepImages - how many of the newest images stay in the request. Default 1: a
+ *   coding agent reads a screenshot to answer, and the previous one is
+ *   stale. Raise it for work that compares several images.
+ *   enabled    - false turns the plugin off. Default true.
  * OUTPUTS
  *   One image/offload session event per arrival that pushes an older image out of the
  *   window, using the projection @deepseek-ai/dsh-compaction-image-offload registers.
  *   No tool, no prompt section, no service.
+ * KEYWORDS
+ *   image window, offload, vision, session context, image budget
  *
  * BEHAVIOUR ON EDGE CASES
  *   - The projection is not registered (that harness plugin is disabled): append
- *     throws, the error is logged ONCE, and the session continues untouched.
+ *   throws, the error is logged ONCE, and the session continues untouched.
  *   - An already-offloaded image is skipped; offloading it twice would throw.
  *   - A route that still rejects (one image larger than the whole byte budget) falls
- *     back to the harness's own offload, which stays mounted.
+ *   back to the harness's own offload, which stays mounted.
  *   - Only user/message and tool/result events can carry input images; assistant
- *     output is never touched.
+ *   output is never touched.
+ * ACCEPTS: R-CHATLOAD
+ * PROOF: none
  */
 export const name = 'image-window'
 

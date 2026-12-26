@@ -1,0 +1,1222 @@
+{
+  "schemaVersion": 1,
+  "id": "kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove",
+  "title": "Каждый модуль объявляет назначение четырьмя полями, проверка держит замороженный baseline",
+  "requirement": "Every exported class and function states its purpose, inputs, outputs and keywords above it, and the outline surfaces the purpose without the body (R-INLINE).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/inline.test.mjs",
+  "runCommand": "node --test tests/cases/inline.test.mjs",
+  "human": {
+    "what": "Каждый модуль объявляет назначение, входы, выходы и ключевые слова, outline показывает назначение без тела, проверка держит замороженный baseline",
+    "why": "Читатель видит назначение символа, не разворачивая тело",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "модуль говорит, что он делает"
+  },
+  "steps": [
+    "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2) запускает plugins/outline/test/purpose.test.mjs и scripts/check-inline-docs.mjs по текущему дереву.",
+    "Драйвер проверяет, что check-inline-docs есть в make verify, что в выводе baseline без устаревших строк, и запускает check-inline-docs --root на временном дереве с модулем без четырёх полей (ожидает exit 1 и агрегированный счётчик)."
+  ],
+  "expected": "Outline прикрепляет заявленное назначение символа без тела; модуль без одного из четырёх полей валит проверку с агрегированным счётчиком; check-inline-docs стоит в make verify и держит замороженный baseline без устаревших строк. Метрики inline_purpose_exit, inline_check_exit равны 0, inline_baseline_stale равна 0, inline_verify_registered, inline_missing_exit, inline_missing_aggregated равны 1.",
+  "tags": [
+    "acceptance",
+    "R-INLINE",
+    "batch-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    }
+  ],
+  "linkedTaskId": "task-mxorpywo-k11m0h",
+  "criterionId": "AC-1",
+  "reqId": "R-INLINE",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "15dcbf1b8fb93816991d168ee94803d61e4db820d341167f0399c7e67b1013c4",
+  "failsWhen": "Outline возвращает тело вместо назначения или теряет назначение, модуль без одного из четырёх полей проходит проверку, check-inline-docs выпадает из make verify или baseline содержит устаревшие строки.",
+  "trigger": "Запрос outline по модулю с блоком назначения; прогон check-inline-docs по текущему дереву и по временному корню с модулем без четырёх полей.",
+  "oracle": "Текст требования R-INLINE и его критерии AC-1 (outline прикрепляет назначение без тела) и AC-2 (модуль без одного из четырёх полей валит проверку с агрегированным счётчиком) в docs/analysis/harness-workflow.json.",
+  "realism": "Текущее дерево кита: plugins/outline/test/purpose.test.mjs, scripts/check-inline-docs.mjs, Makefile verify и scripts/inline-docs-baseline.json; прогон на прошлой версии (git clone 1418c5b) красный.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T14:20:00.000Z",
+  "checks": [
+    {
+      "name": "purpose.test.mjs exit 0",
+      "metric": "inline_purpose_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "check-inline-docs по дереву exit 0",
+      "metric": "inline_check_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "устаревших строк baseline 0",
+      "metric": "inline_baseline_stale",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "check-inline-docs в make verify",
+      "metric": "inline_verify_registered",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "новый модуль без блока валит проверку",
+      "metric": "inline_missing_exit",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "агрегированный счётчик пропуска",
+      "metric": "inline_missing_aggregated",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 14,
+  "createdAt": "2026-12-15T14:19:36.083Z",
+  "updatedAt": "2026-12-16T09:42:44.458Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T14:19:48.821Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T14:19:48.821Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Каждый модуль объявляет назначение четырьмя полями, проверка держит замороженный baseline",
+        "requirement": "Every exported class and function states its purpose, inputs, outputs and keywords above it, and the outline surfaces the purpose without the body (R-INLINE).",
+        "expected": "Outline прикрепляет заявленное назначение символа без тела; модуль без одного из четырёх полей валит проверку с агрегированным счётчиком; check-inline-docs стоит в make verify и держит замороженный baseline без устаревших строк. Метрики inline_purpose_exit, inline_check_exit равны 0, inline_baseline_stale равна 0, inline_verify_registered, inline_missing_exit, inline_missing_aggregated равны 1.",
+        "steps": [
+          "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2) запускает plugins/outline/test/purpose.test.mjs и scripts/check-inline-docs.mjs по текущему дереву.",
+          "Драйвер проверяет, что check-inline-docs есть в make verify, что в выводе baseline без устаревших строк, и запускает check-inline-docs --root на временном дереве с модулем без четырёх полей (ожидает exit 1 и агрегированный счётчик)."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/requirements-batch2.test.mjs",
+        "runCommand": "CASE_COVERED=AC-1,AC-2 node --test tests/cases/requirements-batch2.test.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "purpose.test.mjs exit 0",
+            "metric": "inline_purpose_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "check-inline-docs по дереву exit 0",
+            "metric": "inline_check_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "устаревших строк baseline 0",
+            "metric": "inline_baseline_stale",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "check-inline-docs в make verify",
+            "metric": "inline_verify_registered",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "новый модуль без блока валит проверку",
+            "metric": "inline_missing_exit",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "агрегированный счётчик пропуска",
+            "metric": "inline_missing_aggregated",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxosdcvr-ucvxa0"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T14:21:09.661Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T14:21:15.893Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-15T14:29:27.575Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Красный прогон: git clone 1418c5b, exit 1 (purpose 1, check 1, verify_registered 0); зелёный на текущем дереве: exit 0."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:00:21.035Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:02:05.243Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:02:05.243Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Каждый модуль объявляет назначение четырьмя полями, проверка держит замороженный baseline",
+        "requirement": "Every exported class and function states its purpose, inputs, outputs and keywords above it, and the outline surfaces the purpose without the body (R-INLINE).",
+        "expected": "Outline прикрепляет заявленное назначение символа без тела; модуль без одного из четырёх полей валит проверку с агрегированным счётчиком; check-inline-docs стоит в make verify и держит замороженный baseline без устаревших строк. Метрики inline_purpose_exit, inline_check_exit равны 0, inline_baseline_stale равна 0, inline_verify_registered, inline_missing_exit, inline_missing_aggregated равны 1.",
+        "steps": [
+          "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2) запускает plugins/outline/test/purpose.test.mjs и scripts/check-inline-docs.mjs по текущему дереву.",
+          "Драйвер проверяет, что check-inline-docs есть в make verify, что в выводе baseline без устаревших строк, и запускает check-inline-docs --root на временном дереве с модулем без четырёх полей (ожидает exit 1 и агрегированный счётчик)."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/inline.test.mjs",
+        "runCommand": "node --test tests/cases/inline.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "purpose.test.mjs exit 0",
+            "metric": "inline_purpose_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "check-inline-docs по дереву exit 0",
+            "metric": "inline_check_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "устаревших строк baseline 0",
+            "metric": "inline_baseline_stale",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "check-inline-docs в make verify",
+            "metric": "inline_verify_registered",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "новый модуль без блока валит проверку",
+            "metric": "inline_missing_exit",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "агрегированный счётчик пропуска",
+            "metric": "inline_missing_aggregated",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxosdcvr-ucvxa0"
+      }
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:26:08.342Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:28:08.245Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:34:36.771Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:38:43.147Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:42:44.458Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/inline.test.mjs",
+      "output": "green run mxpxualv-upac4-1 exit 0; inline_purpose_exit=0, inline_check_exit=0, inline_baseline_stale=0, inline_verify_registered=1, inline_missing_exit=1, inline_missing_aggregated=1",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:44.441Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxosfvko-saafh-1",
+      "at": "2026-12-15T14:19:48.788Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3299,
+      "commandSha256": "31777e213d8b711e06c698643ca5030a48e31dd391256d1bd4bdeb7ea89fbb5f",
+      "testHash": "315b3a17017356fdd807966749030ff6385e8dc8be2b05040c403dc253bfd26b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "74b207cf12ae2dd82b4ee646d33be3c7733ee6bd6a10a3aaf6ab85e4f9ce350f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxosfvko-saafh-1/stdout.log",
+      "stderr": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxosfvko-saafh-1/stderr.log",
+      "summary": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxosfvko-saafh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 1,
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 0,
+        "planexec_spec_modules": 0,
+        "doctruth_markers": 4,
+        "inline_baseline_frozen": 2,
+        "inline_baseline_stale": 0,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "purpose.test.mjs exit 0",
+          "metric": "inline_purpose_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs по дереву exit 0",
+          "metric": "inline_check_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "устаревших строк baseline 0",
+          "metric": "inline_baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs в make verify",
+          "metric": "inline_verify_registered",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый модуль без блока валит проверку",
+          "metric": "inline_missing_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "агрегированный счётчик пропуска",
+          "metric": "inline_missing_aggregated",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxosho2v-agifq-1",
+      "at": "2026-12-15T14:21:09.646Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 560,
+      "commandSha256": "a60f68941ee1d75d34e7d016220f880c7e934861be090b769c05429b8e4970d8",
+      "testHash": "1bdc26444226fd99d4a7d64a2cfc627ba8540efefd13de2f332b3602d117c89b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "ffed04d6d01cbb84e03d482dc550b48817a87c61af153e4dac61d55c008803eb"
+        }
+      ],
+      "cwd": "/tmp/red-batch2",
+      "cwdRelative": "../../../tmp/red-batch2",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxosho2v-agifq-1/stdout.log",
+      "stderr": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxosho2v-agifq-1/stderr.log",
+      "summary": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxosho2v-agifq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "inline_purpose_exit": 1,
+        "inline_check_exit": 1,
+        "inline_baseline_frozen": -1,
+        "inline_baseline_stale": -1,
+        "inline_verify_registered": 0,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "purpose.test.mjs exit 0",
+          "metric": "inline_purpose_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "check-inline-docs по дереву exit 0",
+          "metric": "inline_check_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "устаревших строк baseline 0",
+          "metric": "inline_baseline_stale",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        },
+        {
+          "name": "check-inline-docs в make verify",
+          "metric": "inline_verify_registered",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "новый модуль без блока валит проверку",
+          "metric": "inline_missing_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "агрегированный счётчик пропуска",
+          "metric": "inline_missing_aggregated",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoshstk-bqq4o-1",
+      "at": "2026-12-15T14:21:15.872Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 632,
+      "commandSha256": "a60f68941ee1d75d34e7d016220f880c7e934861be090b769c05429b8e4970d8",
+      "testHash": "1bdc26444226fd99d4a7d64a2cfc627ba8540efefd13de2f332b3602d117c89b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "74b207cf12ae2dd82b4ee646d33be3c7733ee6bd6a10a3aaf6ab85e4f9ce350f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxoshstk-bqq4o-1/stdout.log",
+      "stderr": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxoshstk-bqq4o-1/stderr.log",
+      "summary": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxoshstk-bqq4o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 0,
+        "inline_baseline_frozen": 2,
+        "inline_baseline_stale": 0,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "purpose.test.mjs exit 0",
+          "metric": "inline_purpose_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs по дереву exit 0",
+          "metric": "inline_check_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "устаревших строк baseline 0",
+          "metric": "inline_baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs в make verify",
+          "metric": "inline_verify_registered",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый модуль без блока валит проверку",
+          "metric": "inline_missing_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "агрегированный счётчик пропуска",
+          "metric": "inline_missing_aggregated",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwj6o0-gyu6i-1",
+      "at": "2026-12-16T09:02:05.206Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 715,
+      "commandSha256": "a60f68941ee1d75d34e7d016220f880c7e934861be090b769c05429b8e4970d8",
+      "testHash": "1bdc26444226fd99d4a7d64a2cfc627ba8540efefd13de2f332b3602d117c89b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "4ecaa5b2ff2fc7bf4b8f084c0c11a89b2ca7e08186dcbf9a6a5a750689502c0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpwj6o0-gyu6i-1/stdout.log",
+      "stderr": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpwj6o0-gyu6i-1/stderr.log",
+      "summary": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpwj6o0-gyu6i-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 0,
+        "inline_baseline_frozen": 0,
+        "inline_baseline_stale": 0,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "purpose.test.mjs exit 0",
+          "metric": "inline_purpose_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs по дереву exit 0",
+          "metric": "inline_check_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "устаревших строк baseline 0",
+          "metric": "inline_baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs в make verify",
+          "metric": "inline_verify_registered",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый модуль без блока валит проверку",
+          "metric": "inline_missing_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "агрегированный счётчик пропуска",
+          "metric": "inline_missing_aggregated",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxe44s-bl611-1",
+      "at": "2026-12-16T09:26:08.295Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorpywo-k11m0h"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 751,
+      "commandSha256": "a60f68941ee1d75d34e7d016220f880c7e934861be090b769c05429b8e4970d8",
+      "testHash": "15dcbf1b8fb93816991d168ee94803d61e4db820d341167f0399c7e67b1013c4",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxe44s-bl611-1/stdout.log",
+      "stderr": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxe44s-bl611-1/stderr.log",
+      "summary": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxe44s-bl611-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 0,
+        "inline_baseline_frozen": 0,
+        "inline_baseline_stale": 0,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "purpose.test.mjs exit 0",
+          "metric": "inline_purpose_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs по дереву exit 0",
+          "metric": "inline_check_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "устаревших строк baseline 0",
+          "metric": "inline_baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs в make verify",
+          "metric": "inline_verify_registered",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый модуль без блока валит проверку",
+          "metric": "inline_missing_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "агрегированный счётчик пропуска",
+          "metric": "inline_missing_aggregated",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxgoo2-4tstu-1",
+      "at": "2026-12-16T09:28:08.222Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorpywo-k11m0h"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 757,
+      "commandSha256": "a60f68941ee1d75d34e7d016220f880c7e934861be090b769c05429b8e4970d8",
+      "testHash": "15dcbf1b8fb93816991d168ee94803d61e4db820d341167f0399c7e67b1013c4",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxgoo2-4tstu-1/stdout.log",
+      "stderr": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxgoo2-4tstu-1/stderr.log",
+      "summary": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxgoo2-4tstu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 0,
+        "inline_baseline_frozen": 0,
+        "inline_baseline_stale": 0,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "purpose.test.mjs exit 0",
+          "metric": "inline_purpose_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs по дереву exit 0",
+          "metric": "inline_check_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "устаревших строк baseline 0",
+          "metric": "inline_baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs в make verify",
+          "metric": "inline_verify_registered",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый модуль без блока валит проверку",
+          "metric": "inline_missing_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "агрегированный счётчик пропуска",
+          "metric": "inline_missing_aggregated",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxp0g8-kf8kj-1",
+      "at": "2026-12-16T09:34:36.751Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorpywo-k11m0h"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 705,
+      "commandSha256": "a60f68941ee1d75d34e7d016220f880c7e934861be090b769c05429b8e4970d8",
+      "testHash": "15dcbf1b8fb93816991d168ee94803d61e4db820d341167f0399c7e67b1013c4",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "90649ed3b3ac74fb1d9f95171a321a45d4ec36c63da948ec03ea43135d29bf2c"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxp0g8-kf8kj-1/stdout.log",
+      "stderr": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxp0g8-kf8kj-1/stderr.log",
+      "summary": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxp0g8-kf8kj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 1,
+        "inline_baseline_frozen": -1,
+        "inline_baseline_stale": -1,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "purpose.test.mjs exit 0",
+          "metric": "inline_purpose_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs по дереву exit 0",
+          "metric": "inline_check_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "устаревших строк baseline 0",
+          "metric": "inline_baseline_stale",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        },
+        {
+          "name": "check-inline-docs в make verify",
+          "metric": "inline_verify_registered",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый модуль без блока валит проверку",
+          "metric": "inline_missing_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "агрегированный счётчик пропуска",
+          "metric": "inline_missing_aggregated",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxualv-upac4-1",
+      "at": "2026-12-16T09:38:43.130Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorpywo-k11m0h"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 703,
+      "commandSha256": "a60f68941ee1d75d34e7d016220f880c7e934861be090b769c05429b8e4970d8",
+      "testHash": "15dcbf1b8fb93816991d168ee94803d61e4db820d341167f0399c7e67b1013c4",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxualv-upac4-1/stdout.log",
+      "stderr": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxualv-upac4-1/stderr.log",
+      "summary": "docs/cases/runs/kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove/mxpxualv-upac4-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 0,
+        "inline_baseline_frozen": 0,
+        "inline_baseline_stale": 0,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "purpose.test.mjs exit 0",
+          "metric": "inline_purpose_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs по дереву exit 0",
+          "metric": "inline_check_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "устаревших строк baseline 0",
+          "metric": "inline_baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-inline-docs в make verify",
+          "metric": "inline_verify_registered",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый модуль без блока валит проверку",
+          "metric": "inline_missing_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "агрегированный счётчик пропуска",
+          "metric": "inline_missing_aggregated",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:43.147Z",
+    "command": "node --test tests/cases/inline.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxualv-upac4-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxorpywo-k11m0h"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-INLINE",
+      "taskId": "task-mxosdcvr-ucvxa0",
+      "caseId": "kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove",
+      "runId": "mxoshstk-bqq4o-1",
+      "passed": true,
+      "checked": "plugins/outline/test/purpose.test.mjs exit 0 (назначение символа без тела); check-inline-docs exit 0 (baseline 2, stale 0), check-inline-docs в make verify, модуль без четырёх полей во временном корне валит проверку exit 1 с агрегированным счётчиком.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T14:29:27.549Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-INLINE",
+      "taskId": "task-mxorpywo-k11m0h",
+      "caseId": "kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove",
+      "runId": "mxpxualv-upac4-1",
+      "passed": true,
+      "checked": "Fresh green run of case kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove: every module declares purpose, inputs, outputs and keywords, outline shows the purpose without the body, the check keeps the frozen baseline.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:44.441Z",
+      "source": "case_verify"
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T09:34:36.771Z",
+    "runId": "mxpxp0g8-kf8kj-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/inline.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "45c0d30368d9bb2057c96c11d9e12403c990f3c853e9809e5925f1759aa2f58a",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxorpywo-k11m0h"
+    }
+  }
+}

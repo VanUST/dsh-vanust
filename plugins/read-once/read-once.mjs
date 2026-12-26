@@ -30,11 +30,9 @@
  *   `content` replaced by one text block; otherwise it returns the decision it received,
  *   unchanged. `parseReference` and `resolveConfig` are exported so the behaviour can be
  *   exercised without a running harness.
- *
  * KEYWORDS
  *   read, read-once, repeat read, reference line, spill file, tools/post-execute, context
  *   budget, session
- *
  * BEHAVIOUR ON EDGE CASES
  *   - Only `read` is touched. Any other tool, a failed result (`isError`), a blocked
  *     decision, a decision that replaced `value` or `content`, an aborted call and a
@@ -52,6 +50,8 @@
  *     `parseReference` reads the full-text path out of it.
  *   - The listener never throws into the turn: its own work is wrapped, logged once per
  *     failure kind, and the decision from `next()` is returned.
+ * ACCEPTS: R-CHATLOAD
+ * PROOF: node plugins/read-once/proof/proof.mjs
  */
 
 import { createHash } from 'node:crypto'

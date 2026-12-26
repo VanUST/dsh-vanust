@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "id": "r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r",
+  "title": "R-BUG-5: API задач и кейсов согласован — task_batch, delegate, redFirst, subdir case_run и case_repin",
+  "requirement": "R-BUG-5 AC-1/AC-2: task_batch принимает поля как task_create; acceptance строки и title у delegate; measured wrong-product red не переписывается; case_run работает из подкаталога; case_repin массово перепроверяет и сбрасывает verified/redFirst с историей; case_repin в allow-list tester.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h27-b4/check.mjs",
+  "runCommand": "node docs/cases/h27-b4/check.mjs",
+  "human": {
+    "what": "API задач и кейсов согласован",
+    "why": "Владелец вызывает API без расхождения схем и потери измерений",
+    "status": "кейс написан в ходе исправления API",
+    "fromYou": "Согласовать API задач и кейсов."
+  },
+  "steps": [
+    "Зарегистрировать taskboard/delegate инструменты и проверить схемы task_batch, task_create, delegate_task.",
+    "На временной библиотеке кейсов записать кейс, измерить wrong-product red, перезаписать ручным наблюдением и запустить case_run из подкаталога.",
+    "Изменить общий драйвер и выполнить case_repin; проверить testHash, stale, redFirst и историю.",
+    "Загрузить эффективный рабочий профиль через prepareProfile и проверить case_repin в tester allow-list."
+  ],
+  "expected": "exit 0 и ok true; batch fields, redPreserved, subdir и repin true; tester allow-list содержит case_repin.",
+  "tags": [
+    "H27",
+    "R-BUG-5",
+    "B4"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "f91add3507b780893f86b179d97b2d3545457603ddb3b07010a1497613d38049"
+    }
+  ],
+  "linkedTaskId": "task-my07c9oq-ii862v",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-BUG-5",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "9c1185d5cd626e6b0bd7d27871a0c4fe0ad9c828b864d31f6c1ed40f3d3df532",
+  "failsWhen": "task_batch не принимает поля task_create, acceptance/title расходятся, case_verify затирает redFirst, case_run зависит от cwd, case_repin не сбрасывает состояние или отсутствует в allow-list.",
+  "trigger": "node docs/cases/h27-b4/check.mjs: реальные регистрации taskboard/delegate/test-cases и временная библиотека в /tmp.",
+  "oracle": "R-BUG-5 AC-1/AC-2; схемы инструментов, redFirst source wrong-product/redSource runner, status stale и repin history, effective tester allow-list.",
+  "realism": "Задача task-my07c9oq-ii862v; реальные инструменты и prepareProfile на временном DSH_HOME; production state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T14:20:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-23T14:10:37.213Z",
+  "updatedAt": "2026-12-23T14:10:57.688Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T14:10:50.449Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T14:10:53.115Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T14:10:57.688Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red на прошлой копии по схеме task_batch, green на текущем дереве: все семь проверок пройдены."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h27-b4/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h27-b4\",\"batch\":[\"verification\",\"changeClass\",\"human\"],\"redPreserved\":true,\"subdir\":true,\"repin\":true}",
+      "exitCode": 0,
+      "at": "2026-12-23T14:10:57.681Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "1f3a6f0b2e89ecac643c451a007b4be77093bde577110fbd80fc6120e23682de",
+  "runs": [
+    {
+      "runId": "my07n7wr-5g5jv-1",
+      "at": "2026-12-23T14:10:50.433Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my07c9oq-ii862v"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 203,
+      "commandSha256": "1d8045fdb3556ca68892c96c6ea6c0702d52638acb4d96961129752954a6908a",
+      "testHash": "9c1185d5cd626e6b0bd7d27871a0c4fe0ad9c828b864d31f6c1ed40f3d3df532",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r/my07n7wr-5g5jv-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r/my07n7wr-5g5jv-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r/my07n7wr-5g5jv-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "1f3a6f0b2e89ecac643c451a007b4be77093bde577110fbd80fc6120e23682de",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my07n9r4-1qxtz-1",
+      "at": "2026-12-23T14:10:53.110Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my07c9oq-ii862v"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 497,
+      "commandSha256": "1d8045fdb3556ca68892c96c6ea6c0702d52638acb4d96961129752954a6908a",
+      "testHash": "9c1185d5cd626e6b0bd7d27871a0c4fe0ad9c828b864d31f6c1ed40f3d3df532",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "f91add3507b780893f86b179d97b2d3545457603ddb3b07010a1497613d38049"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r/my07n9r4-1qxtz-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r/my07n9r4-1qxtz-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r/my07n9r4-1qxtz-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "1f3a6f0b2e89ecac643c451a007b4be77093bde577110fbd80fc6120e23682de",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T14:10:50.449Z",
+    "runId": "my07n7wr-5g5jv-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h27-b4/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "8be5629da910565106507054d71bbbb86aeec0e1c0d0e67f591b644064731534",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my07c9oq-ii862v"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T14:10:53.115Z",
+    "command": "node docs/cases/h27-b4/check.mjs",
+    "exitCode": 0,
+    "runId": "my07n9r4-1qxtz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my07c9oq-ii862v"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-bugfix-design",
+      "requirementId": "R-BUG-5",
+      "taskId": "task-my07c9oq-ii862v",
+      "caseId": "r-bug-5-api-zadach-i-keysov-soglasovan-task-batch-delegate-r",
+      "runId": "my07n9r4-1qxtz-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: task_batch и task_create принимают acceptance строками и verification/changeClass/human; delegate_task принимает acceptance строками и title не обязателен; case_verify сохраняет measured wrong-product red; case_run работает из подкаталога; case_repin меняет testHash, ставит stale, очищает redFirst и пишет repin history; effective tester allow-list содержит case_repin.",
+      "untested": "Живой вызов task_create/task_batch/delegate_task с записью доски не выполнялся; проверены реальные схемы инструментов и temp-библиотека кейсов; установленный профиль не проверялся на case_repin, проверен рабочий.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T14:10:57.682Z",
+      "source": "case_verify"
+    }
+  ]
+}

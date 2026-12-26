@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "name": "case: the block asks for a reason",
+      "pass": true,
+      "detail": "{\"hasDel\":1,\"reasonCount\":1}"
+    },
+    {
+      "name": "case: deprecate carries expectedRevision and the reason",
+      "pass": true,
+      "detail": "[[\"deprecate\",9,\"кейс устарел\"],[\"remove\",9,\"\"]]"
+    },
+    {
+      "name": "case: remove carries a revision (from the deprecate answer or the record)",
+      "pass": true,
+      "detail": "[{\"name\":\"test-cases\",\"op\":\"remove\",\"opName\":\"remove\",\"expectedRevision\":9,\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"requirements\":null,\"steps\":null}]"
+    },
+    {
+      "name": "requirement: the delete reaches requirement.remove",
+      "pass": true,
+      "detail": "[[\"decision\",82],[\"requirement.remove\",82]]"
+    }
+  ],
+  "service": [
+    {
+      "name": "test-cases",
+      "op": "deprecate",
+      "opName": "deprecate",
+      "expectedRevision": 9,
+      "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+      "reason": "кейс устарел",
+      "requirements": null,
+      "steps": null
+    },
+    {
+      "name": "test-cases",
+      "op": "remove",
+      "opName": "remove",
+      "expectedRevision": 9,
+      "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+      "requirements": null,
+      "steps": null
+    },
+    {
+      "name": "analysis",
+      "op": "decision",
+      "opName": "decision",
+      "initiative": "panel-owner-view",
+      "expectedRev": 82,
+      "id": "R-3",
+      "status": "rejected",
+      "reason": "решение владельца",
+      "ownerQuote": "решение владельца",
+      "requirements": null,
+      "steps": null
+    },
+    {
+      "name": "analysis",
+      "op": "requirement.remove",
+      "opName": "requirement.remove",
+      "initiative": "panel-owner-view",
+      "expectedRev": 82,
+      "id": "R-3",
+      "reason": "владелец удалил требование",
+      "requirements": null,
+      "steps": null
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}

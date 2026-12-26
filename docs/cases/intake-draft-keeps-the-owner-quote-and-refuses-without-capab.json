@@ -1,0 +1,666 @@
+{
+  "schemaVersion": 1,
+  "id": "intake-draft-keeps-the-owner-quote-and-refuses-without-capab",
+  "title": "Intake draft keeps the owner quote and refuses without capability or acceptance",
+  "requirement": "One owner message drafts a requirement with its verbatim quote; a draft without capability or acceptance is refused and writes nothing; confirmation keeps the quote (R-INTAKE, the wave's intake behaviour: M1 redirect, M2 plan-item proposal and owner-only fields, G1 derived consultation; the test also proves the owner fields stay verbatim).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b13/intake.test.mjs",
+  "runCommand": "node --test tests/b13/intake.test.mjs",
+  "human": {
+    "what": "Черновик требования из одного сообщения хранит цитату владельца, а без возможности и критериев отказ ничего не пишет",
+    "why": "Волна добавила приём документов и предложение пунктов плана",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "приём документа даёт черновик с цитатой владельца"
+  },
+  "steps": [
+    "node --test tests/b13/intake.test.mjs in the repository root",
+    "drafts a requirement through the analysis store, asserts the quote, capability and acceptance rules, confirmation and archive"
+  ],
+  "expected": "exit 0: the draft stores the verbatim quote, capability and acceptance, refusal without them writes nothing, confirmation keeps the quote",
+  "tags": [
+    "rintake",
+    "intake",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-INTAKE",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+  "failsWhen": "A draft is written without a quote, capability or acceptance, the quote is not verbatim, confirmation loses the quote, or an archive removes a proven row.",
+  "trigger": "node --test tests/b13/intake.test.mjs at the repository root: the analysis store's draftRequirement, confirmRequirement and archiveStale through their public calls.",
+  "oracle": "R-INTAKE (REQ-005) and the wave's intake contract: owner-only fields are stored verbatim and a missing capability or acceptance is refused.",
+  "realism": "The owner's intake path (a pasted document becomes a draft requirement) and the wave's R-INTAKE; the test calls the real analysis store.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T14:49:29Z",
+  "revision": 15,
+  "createdAt": "2026-12-14T14:51:44.613Z",
+  "updatedAt": "2026-12-16T09:42:44.482Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T14:52:41.138Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T14:52:50.572Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:21.015Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:00:21.015Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Intake draft keeps the owner quote and refuses without capability or acceptance",
+        "requirement": "One owner message drafts a requirement with its verbatim quote; a draft without capability or acceptance is refused and writes nothing; confirmation keeps the quote (R-INTAKE, the wave's intake behaviour: M1 redirect, M2 plan-item proposal and owner-only fields, G1 derived consultation; the test also proves the owner fields stay verbatim).",
+        "expected": "exit 0: the draft stores the verbatim quote, capability and acceptance, refusal without them writes nothing, confirmation keeps the quote",
+        "steps": [
+          "node --test tests/b13/intake.test.mjs in the repository root",
+          "drafts a requirement through the analysis store, asserts the quote, capability and acceptance rules, confirmation and archive"
+        ],
+        "automated": true,
+        "testPath": "tests/b13/intake.test.mjs",
+        "runCommand": "node --test tests/b13/intake.test.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:03:11.954Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:03:11.954Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Intake draft keeps the owner quote and refuses without capability or acceptance",
+        "requirement": "One owner message drafts a requirement with its verbatim quote; a draft without capability or acceptance is refused and writes nothing; confirmation keeps the quote (R-INTAKE, the wave's intake behaviour: M1 redirect, M2 plan-item proposal and owner-only fields, G1 derived consultation; the test also proves the owner fields stay verbatim).",
+        "expected": "exit 0: the draft stores the verbatim quote, capability and acceptance, refusal without them writes nothing, confirmation keeps the quote",
+        "steps": [
+          "node --test tests/b13/intake.test.mjs in the repository root",
+          "drafts a requirement through the analysis store, asserts the quote, capability and acceptance rules, confirmation and archive"
+        ],
+        "automated": true,
+        "testPath": "tests/b13/intake.test.mjs",
+        "runCommand": "node --test tests/b13/intake.test.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:04:58.754Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:05:51.770Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:05:51.770Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Intake draft keeps the owner quote and refuses without capability or acceptance",
+        "requirement": "One owner message drafts a requirement with its verbatim quote; a draft without capability or acceptance is refused and writes nothing; confirmation keeps the quote (R-INTAKE, the wave's intake behaviour: M1 redirect, M2 plan-item proposal and owner-only fields, G1 derived consultation; the test also proves the owner fields stay verbatim).",
+        "expected": "exit 0: the draft stores the verbatim quote, capability and acceptance, refusal without them writes nothing, confirmation keeps the quote",
+        "steps": [
+          "node --test tests/b13/intake.test.mjs in the repository root",
+          "drafts a requirement through the analysis store, asserts the quote, capability and acceptance rules, confirmation and archive"
+        ],
+        "automated": true,
+        "testPath": "tests/b13/intake.test.mjs",
+        "runCommand": "node --test tests/b13/intake.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:26:10.351Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:28:43.926Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:34:38.478Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:38:50.759Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-16T09:42:44.482Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/b13/intake.test.mjs",
+      "output": "green run mxpxugnq-xib2o-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:44.476Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxne6d2p-uib5d-1",
+      "at": "2026-12-14T14:52:41.133Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 334,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "39648da9cedd920b024fad0b87e96f678f12c18571559a8efad85594db74297d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "567de781436a9a0220e4331c3d5c5e5f1fe97eeae2a021428aaa3036d4b22b24"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "30970c116eb61be97baa1d9427c6bb3da3d15758",
+      "dirty": false,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxne6d2p-uib5d-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxne6d2p-uib5d-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxne6d2p-uib5d-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxne6kb7-y0ixz-1",
+      "at": "2026-12-14T14:52:50.566Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 371,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "39648da9cedd920b024fad0b87e96f678f12c18571559a8efad85594db74297d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "897ac044315d290b88de2cb2fdc827e6c2fdfeadf12b01e635dba8a12009ae8c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxne6kb7-y0ixz-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxne6kb7-y0ixz-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxne6kb7-y0ixz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwkmf7-b1k2a-1",
+      "at": "2026-12-16T09:03:11.948Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 396,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "dc697e26575702d0329275bcb133c2fc6214f4dedc22ce5d73d11c4645a84bd7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwkmf7-b1k2a-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwkmf7-b1k2a-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwkmf7-b1k2a-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwmwrv-dejzb-1",
+      "at": "2026-12-16T09:04:58.747Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 432,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwmwrv-dejzb-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwmwrv-dejzb-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwmwrv-dejzb-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwnt2u-uz5sp-1",
+      "at": "2026-12-16T09:05:51.762Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11600,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwnt2u-uz5sp-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwnt2u-uz5sp-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpwnt2u-uz5sp-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxe5yl-esssm-1",
+      "at": "2026-12-16T09:26:10.344Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxncq96b-fh43ni"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 432,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxe5yl-esssm-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxe5yl-esssm-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxe5yl-esssm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhggw-1p3vy-1",
+      "at": "2026-12-16T09:28:43.918Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxncq96b-fh43ni"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 422,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxhggw-1p3vy-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxhggw-1p3vy-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxhggw-1p3vy-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxp215-o6i1j-1",
+      "at": "2026-12-16T09:34:38.464Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxncq96b-fh43ni"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 437,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "495d86e5a165038a751b377708ce5f266c6370eb08ac3f88c178d88418e9f085"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxp215-o6i1j-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxp215-o6i1j-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxp215-o6i1j-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxugnq-xib2o-1",
+      "at": "2026-12-16T09:38:50.752Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxncq96b-fh43ni"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 471,
+      "commandSha256": "0188e32ff55b39d8b7fb923ac5c5eaac1a5ff119e71962730ee58139fa377a8f",
+      "testHash": "61728092668e38f329f8240b8661dfb0941b8f8fd6a1c156f9d22d5d142ad4cd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxugnq-xib2o-1/stdout.log",
+      "stderr": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxugnq-xib2o-1/stderr.log",
+      "summary": "docs/cases/runs/intake-draft-keeps-the-owner-quote-and-refuses-without-capab/mxpxugnq-xib2o-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:50.759Z",
+    "command": "node --test tests/b13/intake.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxugnq-xib2o-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxncq96b-fh43ni"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:38.478Z",
+    "runId": "mxpxp215-o6i1j-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b13/intake.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "ed61179ef7dbbff0ee8bc962bc76eb91c53f9e2e82e3ab4ffd36cea43a644785",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxncq96b-fh43ni"
+    }
+  },
+  "linkedTaskId": "task-mxncq96b-fh43ni",
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-INTAKE",
+      "taskId": "task-mxncq96b-fh43ni",
+      "caseId": "intake-draft-keeps-the-owner-quote-and-refuses-without-capab",
+      "runId": "mxpxugnq-xib2o-1",
+      "passed": true,
+      "checked": "Fresh green run of case intake-draft-keeps-the-owner-quote-and-refuses-without-capab: one owner message drafts a requirement with its verbatim quote, a draft without capability or acceptance is refused and writes nothing, confirmation keeps the quote.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:44.476Z",
+      "source": "case_verify"
+    }
+  ]
+}

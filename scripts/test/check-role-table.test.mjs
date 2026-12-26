@@ -72,11 +72,11 @@ test('the real profile gives every role the case verbs the map promises', () => 
 })
 
 test('a profile row that loses a promised case verb is refused, by role and verb', () => {
-  const preFix = withProfile(withoutBackendCaseRepair(readFileSync(PROFILE, 'utf8'), ['case_update', 'case_verify', 'case_suite']))
+  const preFix = withProfile(withoutBackendCaseRepair(readFileSync(PROFILE, 'utf8'), ['case_verify', 'case_suite']))
   try {
     const result = run(preFix.path)
-    assert.equal(result.code, 1, 'the checker accepted a row that lost case_update')
-    assert.match(result.stderr, /profile row backend: profile is missing case_update/)
+    assert.equal(result.code, 1, 'the checker accepted a row that lost case_verify and case_suite')
+    assert.match(result.stderr, /profile row backend: profile is missing case_verify, profile is missing case_suite/)
   } finally {
     preFix.cleanup()
   }
@@ -84,7 +84,7 @@ test('a profile row that loses a promised case verb is refused, by role and verb
 
 test('negative control expect-no-profile-check: the pre-fix checker passed the drifted row', () => {
   if (control !== 'expect-no-profile-check') return
-  const preFix = withProfile(withoutBackendCaseRepair(readFileSync(PROFILE, 'utf8'), ['case_update', 'case_verify', 'case_suite']))
+  const preFix = withProfile(withoutBackendCaseRepair(readFileSync(PROFILE, 'utf8'), ['case_verify', 'case_suite']))
   try {
     const result = run(preFix.path)
     assert.equal(result.code, 0, 'the profile is read now; the pre-fix checker ignored it')

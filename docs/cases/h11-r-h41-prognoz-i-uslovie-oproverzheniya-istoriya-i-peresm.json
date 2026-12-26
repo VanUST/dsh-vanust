@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 1,
+  "id": "h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm",
+  "title": "H11/R-H41: прогноз и условие опровержения, история и пересмотр с причиной",
+  "requirement": "R-H41: до работы в записи требования/решения есть forecast и falsification; неизвестное остаётся «не измерено», не нулём; агент через публичный upsert пересматривает forecast/falsification решения с причиной, история сохраняет before/after; изменение остальных полей решения агентом требует владельца; старый прогноз сохраняется в истории.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h18-h11/forecast.mjs",
+  "runCommand": "node docs/cases/h18-h11/forecast.mjs",
+  "human": {
+    "what": "Прогноз и условие опровержения записываются до работы, агент может пересмотреть прогноз решения, остальные поля решения остаются владельцу",
+    "why": "Владелец заранее видит обещанный результат и причину пересмотра",
+    "status": "кейс H11 перепроверен после исправления агентского пересмотра решения",
+    "fromYou": "До работы архитектор записывает прогноз результата решения и условие опровержения."
+  },
+  "steps": [
+    "Запустить node docs/cases/h18-h11/forecast.mjs в корне дерева под проверкой.",
+    "Создать через публичную запись временную запись анализа с требованием и решением, у которых есть forecast и falsification; проверить поля в сохранённой записи.",
+    "Проверить, что отсутствующий прогноз остаётся отсутствующим, а неизвестное значение хранится строкой «не измерено», не нулём.",
+    "Агентом изменить прогноз требования с причиной; прочитать историю: before/after содержат старый и новый forecast и falsification, причина записана.",
+    "Агентом изменить forecast и falsification решения с той же причиной; проверить history.decisionChanges с before/after и причиной и сохранность более ранней истории требования.",
+    "Агентом попытаться изменить текст решения при том же прогнозе; запись должна отказать, решение, прогноз и ревизия остаются прежними.",
+    "Вернуть exit 0 и CASE_SUMMARY с metrics ok 1 и coveredCriterionIds AC-1..AC-3."
+  ],
+  "expected": "exit 0 и строка ok true, check h18-h11-forecast: сохранённые forecast/falsification требования и решения, агентский пересмотр решения с before/after и причиной, отказ owner_only_field на смену текста решения, старое значение в истории, неизвестное «не измерено: базовый замер ещё не снят»; CASE_SUMMARY metrics ok 1, coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+  "tags": [
+    "H11",
+    "T1",
+    "R-H41",
+    "forecast",
+    "falsification",
+    "history",
+    "independent"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "bcbe9ce5d93470f631b8963afcff3f7fdcd24114f01252cef7db46197da186dc"
+    }
+  ],
+  "linkedTaskId": "task-mxym6gwk-kikvp3",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H41",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+  "purpose": "acceptance",
+  "testHash": "ecdb08758fddaadfb88ce95133b92278f101a409e5b999c257c6b69d680b3410",
+  "failsWhen": "запись требования или решения не принимает forecast/falsification; агент не может пересмотреть прогноз решения или может изменить остальные поля решения без владельца; старый прогноз не сохраняется в истории; пересмотр не записывает причину; неизвестное заменяется нулём.",
+  "trigger": "node docs/cases/h18-h11/forecast.mjs: публичная запись записи анализа создаёт требование и решение с forecast/falsification; агент пересматривает прогноз требования, затем forecast/falsification решения с reason; затем агент пытается изменить текст решения; чтение истории и отказа.",
+  "oracle": "R-H41 AC-1/AC-2/AC-3 из docs/analysis/harness-evolution.json; TASK-627 (H11/T1); AGENT_DECISION_KEYS разрешает агенту forecast/falsification решения, остальные поля решения — владельца; history.changes/decisionChanges хранят before/after и reason.",
+  "realism": "task-mxym6gwk-kikvp3 H11/T1 и H11/T4-fix; реальный публичный путь plugins/analysis/store.mjs createService.upsert и временная запись анализа в /tmp; агентский пересмотр прогноза решения после факта и отказ на владельческое поле.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T13:56:51.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 8,
+  "createdAt": "2026-12-22T13:56:58.866Z",
+  "updatedAt": "2026-12-22T14:05:03.476Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T13:57:39.965Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T13:57:47.947Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T13:58:15.699Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T13:58:15.699Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H11/R-H41: прогноз и условие опровержения, история и пересмотр с причиной",
+        "requirement": "R-H41: до работы в записи требования/решения есть forecast и falsification; неизвестное остаётся «не измерено», не нулём; пересмотр после факта записывает причину, а старый прогноз сохраняется в истории.",
+        "expected": "exit 0 и строка ok true, check h18-h11-forecast: сохранённые forecast/falsification требования и решения, старое значение в истории, причина пересмотра, неизвестное «не измерено: базовый замер ещё не снят»; CASE_SUMMARY metrics ok 1, coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+        "steps": [
+          "Запустить node docs/cases/h18-h11/forecast.mjs в корне дерева под проверкой.",
+          "Создать через публичную запись временную запись анализа с требованием и решением, у которых есть forecast и falsification; проверить поля в сохранённой записи.",
+          "Проверить, что отсутствующий прогноз остаётся отсутствующим, а неизвестное значение хранится строкой «не измерено», не нулём.",
+          "Агентом изменить прогноз требования с причиной; прочитать историю: before/after содержат старый и новый forecast и falsification, причина записана.",
+          "Владельцем изменить прогноз решения с той же причиной; проверить историю решения и сохранность более ранней истории требования.",
+          "Вернуть exit 0 и CASE_SUMMARY с metrics ok 1 и coveredCriterionIds AC-1..AC-3."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h18-h11/forecast.mjs",
+        "runCommand": "node docs/cases/h18-h11/forecast.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxym6gwk-kikvp3"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-22T14:04:46.124Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-22T14:04:51.690Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-22T14:05:03.476Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h18-h11/forecast.mjs",
+      "output": "{\"ok\":true,\"check\":\"h18-h11-forecast\",\"requirementForecast\":\"6 h; сверка с фактом первого результата\",\"oldRequirementForecast\":\"≤ 4 h; первый результат покажет время решения\",\"decisionForecast\":\"история хранит оба прогноза\",\"oldDecisionForecast\":\"один вызов называет все поля\",\"reason\":\"сверка с фактом: первый результат занял 6 h; прогноз пересмотрен, старый сохранён\",\"agentOtherFieldRefusal\":\"owner_only_field\",\"unknown\":\"не измерено: базовый замер ещё не снят\"}",
+      "exitCode": 0,
+      "at": "2026-12-22T14:05:03.471Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyrqfdb-hnerj-1",
+      "at": "2026-12-22T13:57:39.958Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxym6gwk-kikvp3"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 131,
+      "commandSha256": "d5a170b6c300cfcb056d0849663deb18b7a306e77a67d0cfe2df6f6bea8d8347",
+      "testHash": "60795a79693203eb7be1c6ae8399e9423ed40f0074f1b5fb281c3d3457494a31",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "fc533b646f4d4521ed1f845a278bf98edda4775be8027cf2d704fbf04a797155"
+        }
+      ],
+      "cwd": "/tmp/h18-h11-red-tree",
+      "cwdRelative": "../../../tmp/h18-h11-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrqfdb-hnerj-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrqfdb-hnerj-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrqfdb-hnerj-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyrqlh0-c3zck-1",
+      "at": "2026-12-22T13:57:47.941Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxym6gwk-kikvp3"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 182,
+      "commandSha256": "d5a170b6c300cfcb056d0849663deb18b7a306e77a67d0cfe2df6f6bea8d8347",
+      "testHash": "60795a79693203eb7be1c6ae8399e9423ed40f0074f1b5fb281c3d3457494a31",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "3d645823435af1cf47ecc66fab51bdf05ae115a494e0cc556dfd90d69b133983"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrqlh0-c3zck-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrqlh0-c3zck-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrqlh0-c3zck-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "requirementHistory": 1,
+        "decisionHistory": 1,
+        "oldForecastPreserved": 1,
+        "reasonRecorded": 1,
+        "unknownNotZero": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyrzk6u-6wlwj-1",
+      "at": "2026-12-22T14:04:46.115Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxym6gwk-kikvp3"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 133,
+      "commandSha256": "d5a170b6c300cfcb056d0849663deb18b7a306e77a67d0cfe2df6f6bea8d8347",
+      "testHash": "ecdb08758fddaadfb88ce95133b92278f101a409e5b999c257c6b69d680b3410",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "fc533b646f4d4521ed1f845a278bf98edda4775be8027cf2d704fbf04a797155"
+        }
+      ],
+      "cwd": "/tmp/h18-h11-red-tree",
+      "cwdRelative": "../../../tmp/h18-h11-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrzk6u-6wlwj-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrzk6u-6wlwj-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrzk6u-6wlwj-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyrzogo-i7zhc-1",
+      "at": "2026-12-22T14:04:51.684Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxym6gwk-kikvp3"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 156,
+      "commandSha256": "d5a170b6c300cfcb056d0849663deb18b7a306e77a67d0cfe2df6f6bea8d8347",
+      "testHash": "ecdb08758fddaadfb88ce95133b92278f101a409e5b999c257c6b69d680b3410",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "bcbe9ce5d93470f631b8963afcff3f7fdcd24114f01252cef7db46197da186dc"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrzogo-i7zhc-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrzogo-i7zhc-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm/mxyrzogo-i7zhc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "requirementHistory": 1,
+        "agentDecisionHistory": 1,
+        "otherDecisionFieldRefused": 1,
+        "oldForecastPreserved": 1,
+        "reasonRecorded": 1,
+        "unknownNotZero": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-22T14:04:51.690Z",
+    "command": "node docs/cases/h18-h11/forecast.mjs",
+    "exitCode": 0,
+    "runId": "mxyrzogo-i7zhc-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxym6gwk-kikvp3"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H41",
+      "taskId": "task-mxym6gwk-kikvp3",
+      "caseId": "h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm",
+      "runId": "mxyrqlh0-c3zck-1",
+      "passed": true,
+      "checked": "AC-1: запись требования и решения принимает и хранит forecast и falsification; отсутствующий прогноз остаётся отсутствующим. AC-2: пересмотр прогноза требования агентом и прогноза решения владельцем записан с причиной; history.changes и history.decisionChanges хранят before/after старого и нового прогноза. AC-3: неизвестное хранится строкой «не измерено», не нулём; старые прогнозы остаются в истории после следующего пересмотра. Red на прошлой версии 24b1d004 отказал unknown key forecast/falsification, green на текущем дереве прошёл.",
+      "untested": "Кейс не проверяет пересмотр прогноза решения агентом: отдельный воспроизведённый вызов upsert с by=agent и изменённым decisions[0].forecast вернул owner_confirm_required; это дефект H11/T1, переданный реализатору. Запись в реальной рабочей state не проверялась; работали на временном каталоге в /tmp.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T13:58:15.694Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H41",
+      "taskId": "task-mxym6gwk-kikvp3",
+      "caseId": "h11-r-h41-prognoz-i-uslovie-oproverzheniya-istoriya-i-peresm",
+      "runId": "mxyrzogo-i7zhc-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: запись требования и решения хранит forecast и falsification; агент через публичный upsert пересматривает forecast/falsification требования и решения с причиной; history.changes/decisionChanges сохраняют before/after; попытка агента изменить текст решения отклонена (owner_only_field), решение, прогноз и ревизия не изменились. AC-3: неизвестное хранится строкой «не измерено», не нулём; старый прогноз сохраняется после следующего пересмотра. Red на 24b1d004 отказал unknown_key forecast/falsification; green на текущем дереве прошёл, исправление агентского пересмотра подтверждено.",
+      "untested": "Проверен публичный путь store.upsert во временном каталоге /tmp; реальная рабочая запись анализа и панель редактирования решения не проверялись. История ограничена 50 записями и отбрасывание старых записей этим кейсом не проверялось.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T14:05:03.471Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-22T14:04:46.124Z",
+    "runId": "mxyrzk6u-6wlwj-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h18-h11/forecast.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h18-h11-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "ba187a045c6ba75c09cfc456f283ec31fd1060b4b8f00793068a5c3117a2080d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxym6gwk-kikvp3"
+    }
+  }
+}

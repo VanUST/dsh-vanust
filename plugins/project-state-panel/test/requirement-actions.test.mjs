@@ -1,10 +1,10 @@
 /*
 PROOF: the owner's three actions build the right commands and keep the record revision
-Behavior: intakeDraftRequest builds one /analysis intake draft with the owner's quote;
-  taskStartRequest links the task to the mirror REQ and carries the Analysis Record revision;
-  startRequirementWork sends exactly one /taskboard create.
-Fails when: a draft loses the quote, a task loses reqId or the revision, or starting work
-  sends more than one command.
+Behavior: intakeDraftRequest builds one /analysis intake draft with the owner's quote; taskStartRequest
+  links the task to the mirror REQ, carries the Analysis Record revision in constraints, and sends
+  only the fields the taskboard create reads; startRequirementWork sends exactly one /taskboard create.
+Fails when: a draft loses the quote, a task loses reqId or the revision, a task carries a field the
+  taskboard has no schema for, or starting work sends more than one command.
 Production path: plugins/project-state-panel/client.js - intakeDraftRequest, taskStartRequest,
   startRequirementWork; plugins/analysis/analysis.mjs serves the intake op.
 */
@@ -45,8 +45,8 @@ test('starting work links the task to the REQ and the record revision', async ()
   assert.equal(op.op, 'create')
   assert.equal(op.task.reqId, 'REQ-001')
   assert.deepEqual(op.task.reqIds, ['REQ-001'])
-  assert.equal(op.task.analysisId, 'init-panel')
-  assert.equal(op.task.analysisRev, 7)
+  assert.deepEqual(Object.keys(op.task).sort(), ['constraints', 'objective', 'priority', 'reqId', 'reqIds', 'role', 'title', 'verification'])
+  assert.deepEqual([op.task.analysisId, op.task.analysisRev], [undefined, undefined])
   assert.match(op.task.constraints[0], /init-panel@rev:7/)
   const calls = []
   const remote = { commands: { execute: async (sessionId, text) => { calls.push(text); return { ok: true, value: { result: { kind: 'success', text: JSON.stringify({ ok: true, task: { id: 'TASK-1' } }) } } } } } }

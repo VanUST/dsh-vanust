@@ -34,10 +34,8 @@
  *   One `tools/pre-execute` decision, one `tools/result` observer, one
  *   `research_waive` tool and one system-prompt section. The section is re-read
  *   on every assembly; the observed state is per session and dies with it.
- *
  * KEYWORDS
  *   research, current docs, version drift, pre-execute, guard, waiver, prompt section
- *
  * BEHAVIOUR ON EDGE CASES
  *   - No session identity on the call: the state falls back to a process-wide
  *     bucket, so a machine cannot evade the rule by calling from an odd context.
@@ -47,6 +45,8 @@
  *   - A denied call never mutates the target and never throws.
  *   - `mode: "warn"` still records research normally, so a trial run produces the
  *     same signal as the enforced one.
+ * ACCEPTS: NONE
+ * PROOF: node scripts/research-first-allowpaths-proof.mjs
  */
 
 import { existsSync } from 'node:fs'

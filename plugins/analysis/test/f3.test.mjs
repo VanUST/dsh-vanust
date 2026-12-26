@@ -13,7 +13,6 @@ import { test } from 'node:test'
 const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
-import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fingerprintOf } from '../store.mjs'
@@ -66,5 +65,5 @@ test('a caller cannot widen a one-criterion case to a proof of four criteria', a
   assert.deepEqual(out.proven, [], JSON.stringify(out))
   const after = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', 'f3.json'), 'utf8'))
   assert.equal(after.requirements[0].status, 'unverified')
-  assert.equal(after.trace[0].tasks[0].evidence[0].coveredCriterionIds.join(','), 'AC-1')
+  assert.equal(after.trace[0].tasks[0].evidence[0].coveredCriterionIds.join(','), 'FR1#AC-1')
 })

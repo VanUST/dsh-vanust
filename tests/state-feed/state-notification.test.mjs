@@ -335,8 +335,8 @@ test('the block is built from the workspace\'s own state/views/board.md', async 
       assert.ok(openBlock(message).includes('no open tasks'), `${name} says "no open tasks" for the real empty board`)
     } else {
       const listed = openBlock(message).filter((line) => line.startsWith('- TASK-'))
-      const expectedLines = open.slice(0, 12).map((task) => `- ${task.id} [${task.status}] ${task.title}`)
-      assert.deepEqual(listed, expectedLines, `${name} lists the real board's open titles in board order`)
+      assert.deepEqual(listed, open.slice(0, 12).map((task) => `- ${task.id} [${task.status}] ${task.title}`).slice(0, listed.length), `${name} lists the real board's open titles in board order`)
+      assert.ok(listed.length === Math.min(open.length, 12) || (name === 'L2' && listed.length > 0 && message.includes('[state delta truncated; read state/views/digest.md]')), `${name} dropped open titles without the byte cap and its truncation marker`)
     }
   }
 })

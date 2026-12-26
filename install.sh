@@ -5,7 +5,7 @@
 #   1. checks Node >= 24.9.0 (the pinned harness declares engines node >= 24.9.0),
 #   2. installs the pinned harness version globally (`npm i -g`),
 #   3. creates $DSH_HOME/profiles/web from the kit's canonical profile files,
-#   4. installs every plugin tarball in plugins/ into the profile (see
+#   4. installs the shipped plugin archives into the profile (see
 #      plugins/inventory.json for the set),
 #   5. installs the DEPLOYMENT.md procedure to $DSH_HOME,
 #
@@ -30,7 +30,13 @@ if [ -z "${DSH_VERSION}" ]; then
   exit 1
 fi
 PNPM_VERSION="11.7.0"           # matches the harness workspace toolchain
-DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
+if [ -z "${DSH_HOME:-}" ]; then
+  if [ ! -d "$HOME/.dsh/profiles" ] && [ -d "$HOME/.npm/dsh/profiles" ]; then
+    DSH_HOME="$HOME/.npm/dsh"
+  else
+    DSH_HOME="$HOME/.dsh"
+  fi
+fi
 
 echo "== dsh-kit installer (harness ${DSH_VERSION}) =="
 
@@ -86,6 +92,10 @@ if [ -f "${KIT_DIR}/scripts/harness-web-token.mjs" ]; then
     || echo "   WARN: the web token patch was not applied; the wrapper still captures the URL on a dsh web launch." >&2
 fi
 
+# Rebuild the known Web fixes only while DSH is stopped.
+node "${KIT_DIR}/scripts/harness-web-ui.mjs" --apply --json \
+  || echo "   WARN: Web UI optimization not applied; check the DSH build and running servers." >&2
+
 # The four agent presets compact deepseek-flash at the plugin default (0.8) until this patch
 # writes 0.5; a harness upgrade restores the presets, so reapply it after every install.
 if [ -f "${KIT_DIR}/scripts/harness-compaction-flash.mjs" ]; then
@@ -126,7 +136,11 @@ node "${KIT_DIR}/scripts/kit-update.mjs" --tailnet-row --home "${DSH_HOME}" --pr
 echo "   installing the kit plugins (see plugins/inventory.json)..."
 (
   cd "${DSH_HOME}/profiles/web"
-  corepack pnpm@${PNPM_VERSION} add "${KIT_DIR}"/plugins/*.tgz
+  archive_list=$(node "${KIT_DIR}/scripts/lib/plugin-archives.mjs")
+  archives=()
+  while IFS= read -r file; do archives+=("${KIT_DIR}/$file"); done <<< "$archive_list"
+  corepack pnpm@${PNPM_VERSION} add "${archives[@]}" \
+    $(node -e "try{const s=require(process.argv[1]);process.stdout.write(s.join(' '))}catch(e){}" "${KIT_DIR}/profile/external-plugins.json")
 )
 
 # 5. The operating procedure, installed so a machine without the kit checked out can still

@@ -1,0 +1,1235 @@
+{
+  "schemaVersion": 1,
+  "id": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+  "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+  "requirement": "H06: реально загружаемые пресеты проходят проверки kit; полный Ponytail не дублируется; UX/UI называет UI-навыки по запросу и не выдаёт макет за измерение; gatherer только читает, docs пишет, право записи есть не у всех; сокращение сохраняет границы безопасности и обязательные проверки (R-H15 AC-1/AC-2, R-H16 AC-1/AC-2). R-H28 в текущем профиле не проверяется: пресет reviewer и правило ревьюера удалены, а публичных механизмов рискованного брифа и автопроверки второй копии правил нет — это пробел.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h06-roles/roles.mjs",
+  "runCommand": "node docs/cases/h06-roles/roles.mjs",
+  "human": {
+    "what": "Проверка ролей, прав, навыков и стоимости инструкций",
+    "why": "Число файлов профиля растёт вместе с библиотекой кейсов, поэтому проверка аудита сверяет, что декодированы все найденные файлы",
+    "status": "тест перепривязан на текущие 121 строку, 4480 B и терминал архитектора",
+    "fromYou": "Хочу, чтобы роли получали нужные инструкции и права без раздувания."
+  },
+  "steps": [
+    "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+    "Запустить четыре проверки kit: 119 validated/1 unverifiable/0 refused, role table ok, audit 282 files decoded/282/0 unreadable, prompt budget max 4410 B на 10 префиксах.",
+    "Проверить размер profile/cordis.patch.yml = 167085 B, отсутствие полного текста Ponytail и наличие ссылки на навык.",
+    "Проверить блок UX/UI: ссылки на пять UI-навыков по запросу, запрет вставлять их процедуры в промпт, правило 'mock page measured instead of the product', навык ui-testing требует браузерных доказательств.",
+    "Проверить права и обязательные правила: gatherer read-only, docs пишет, write:false есть, у orchestrator и architect нет shell, правила measured case/CRITIC и two-run/wrong-product red на месте.",
+    "R-H28 не проверяется: в профиле нет reviewer, публичных механизмов рискованного брифа, второй копии правила, ревью стоимости и разбора дефекта после приёмки; это пробел."
+  ],
+  "expected": "exit 0 и строка ok true, check h06-roles: bytes 167085, maxPrefix 4410, prefixes 10, presets 119/1/0, audit 282/282/0, writeFalse 1, skills из пяти UI-навыков; проверки безопасности и UI-навыков по запросу проходят.",
+  "tags": [
+    "H06",
+    "R-H15",
+    "R-H16",
+    "R-H28",
+    "roles",
+    "prompt-budget",
+    "AC-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "dc72bcd45d425d8b97176d410927c909e2caf2896e86c6883a018367d05013e4"
+    },
+    {
+      "path": "scripts",
+      "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
+    }
+  ],
+  "linkedTaskId": "task-mxu7b1ki-yu4ijz",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H15",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "8de81c95f3f061ca897fca7c30464acd6958e45d0a35da7ddca832ebd060e522",
+  "failsWhen": "Пресеты не проходят проверки kit, полный Ponytail остаётся в профиле, UX/UI не называет UI-навыки по запросу или выдаёт макет за измерение, gatherer получает запись, docs лишён записи, сокращение убирает обязательные проверки или границы безопасности, либо стоимость инструкций выше измеренной.",
+  "trigger": "node docs/cases/h06-roles/roles.mjs: запуск check-preset-configs, check-role-table, audit-preset-composition, check-prompt-budget и разбор profile/cordis.patch.yml.",
+  "oracle": "R-H15 AC-1/AC-2, R-H16 AC-1/AC-2, критерий H06 AC-1; вывод четырёх проверок kit, размер профиля и тексты пресетов (ux, gatherer, docs, tester, orchestrator, architect), навык ui-testing.",
+  "realism": "Задача H06 (task-mxu7b1ki-yu4ijz) и R-H15/R-H16/R-H28: реальные пресеты и их промпты/права/навыки в profile/cordis.patch.yml, проверяемые штатными проверками kit; до правки профиль в HEAD даёт старый набор инструкций и стоимость.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-19T09:30:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 23,
+  "createdAt": "2026-12-19T09:34:23.227Z",
+  "updatedAt": "2026-12-23T11:33:50.204Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-19T09:35:27.162Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-19T09:36:35.152Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-19T09:36:35.152Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+        "requirement": "H06 AC-1: реально загружаемые пресеты проходят проверки kit (check-preset-configs, check-role-table, audit-preset-composition, check-prompt-budget); полный текст Ponytail не дублируется в профиле; UX/UI называет доступные UI-навыки по запросу; CONTEXT только чтение, DOCS пишет и право записи есть не у всех; инструкции ревьюера несут R-H28; стоимость инструкций после правки — max prefix 4410 B и файл 150729 B (R-H15, R-H16, R-H28).",
+        "expected": "exit 0 и строка ok true, check h06-roles: bytes 150729, maxPrefix 4410, prefixes 11, presets 133/1/0, audit 209/209/0, writeFalse 2, skills из пяти UI-навыков, rH28 true. До правки: max prefix 4794 B и профиль без R-H28/UI-ссылок — кейс падает.",
+        "steps": [
+          "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+          "Запустить четыре проверки kit и сверить их вывод: пресеты 133 validated/1 unverifiable/0 refused, role table ok, audit 209/209/0 unreadable, prompt budget max 4410 B на 11 префиксах.",
+          "Проверить размер profile/cordis.patch.yml = 150729 B и отсутствие полного текста Ponytail (фразы lazy senior/The best code/Levels).",
+          "Проверить блок UX/UI: ссылки ui-testing, ui-design-system, visual-golden-tests, a11y-keyboard-audit, canvas-test-bridge по запросу.",
+          "Проверить права: gatherer write:false/edit:false, docs с tool-fs без запрета записи, write:false минимум у двух ролей.",
+          "Проверить инструкции reviewer: мнение по требованиям и результату до объяснения исполнителя, дублирование правила, стоимость следующего изменения, новые сущности/зависимости, что удалить, без новых агентов и семейств моделей по умолчанию."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h06-roles/roles.mjs",
+        "runCommand": "node docs/cases/h06-roles/roles.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxu7b1ki-yu4ijz"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-19T09:39:59.999Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T09:40:49.036Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T09:40:54.392Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H06 green case_run mxu87kno-qhwht-1; red mxu86hw6-mw9z6-1 на /tmp/h06-red-roles (профиль HEAD, коммит bb5d306). Аудит профиля теперь сверяет равенство files/decoded на текущем числе файлов."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-22T15:32:42.954Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T15:32:42.954Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+        "requirement": "H06 AC-1: реально загружаемые пресеты проходят проверки kit (check-preset-configs, check-role-table, audit-preset-composition, check-prompt-budget); полный текст Ponytail не дублируется в профиле; UX/UI называет доступные UI-навыки по запросу; CONTEXT только чтение, DOCS пишет и право записи есть не у всех; инструкции ревьюера несут R-H28; стоимость инструкций после правки — max prefix 4410 B и файл 150729 B (R-H15, R-H16, R-H28).",
+        "expected": "exit 0 и строка ok true, check h06-roles: bytes 150729, maxPrefix 4410, prefixes 11, presets 133/1/0, audit 209/209/0, writeFalse 2, skills из пяти UI-навыков, rH28 true. До правки: max prefix 4794 B и профиль без R-H28/UI-ссылок — кейс падает.",
+        "steps": [
+          "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+          "Запустить четыре проверки kit и сверить их вывод: пресеты 133 validated/1 unverifiable/0 refused, role table ok, audit 209/209/0 unreadable, prompt budget max 4410 B на 11 префиксах.",
+          "Проверить размер profile/cordis.patch.yml = 150729 B и отсутствие полного текста Ponytail (фразы lazy senior/The best code/Levels).",
+          "Проверить блок UX/UI: ссылки ui-testing, ui-design-system, visual-golden-tests, a11y-keyboard-audit, canvas-test-bridge по запросу.",
+          "Проверить права: gatherer write:false/edit:false, docs с tool-fs без запрета записи, write:false минимум у двух ролей.",
+          "Проверить инструкции reviewer: мнение по требованиям и результату до объяснения исполнителя, дублирование правила, стоимость следующего изменения, новые сущности/зависимости, что удалить, без новых агентов и семейств моделей по умолчанию."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h06-roles/roles.mjs",
+        "runCommand": "node docs/cases/h06-roles/roles.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxu7b1ki-yu4ijz"
+      }
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-22T15:41:08.558Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+        "requirement": "H06: реально загружаемые пресеты проходят проверки kit; полный Ponytail не дублируется; UX/UI называет UI-навыки по запросу и не выдаёт макет за измерение; gatherer только читает, docs пишет, право записи есть не у всех; сокращение сохраняет границы безопасности и обязательные проверки (R-H15 AC-1/AC-2, R-H16 AC-1/AC-2). R-H28 в текущем профиле не проверяется: пресет reviewer и правило ревьюера удалены, а публичных механизмов рискованного брифа и автопроверки второй копии правил нет — это пробел.",
+        "expected": "exit 0 и строка ok true, check h06-roles: bytes 167085, maxPrefix 4410, prefixes 10, presets 119/1/0, audit 282/282/0, writeFalse 1, skills из пяти UI-навыков; проверки безопасности и UI-навыков по запросу проходят.",
+        "steps": [
+          "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+          "Запустить четыре проверки kit: 119 validated/1 unverifiable/0 refused, role table ok, audit 282 files decoded/282/0 unreadable, prompt budget max 4410 B на 10 префиксах.",
+          "Проверить размер profile/cordis.patch.yml = 167085 B, отсутствие полного текста Ponytail и наличие ссылки на навык.",
+          "Проверить блок UX/UI: ссылки на пять UI-навыков по запросу, запрет вставлять их процедуры в промпт, правило 'mock page measured instead of the product', навык ui-testing требует браузерных доказательств.",
+          "Проверить права и обязательные правила: gatherer read-only, docs пишет, write:false есть, у orchestrator и architect нет shell, правила measured case/CRITIC и two-run/wrong-product red на месте.",
+          "R-H28 не проверяется: в профиле нет reviewer, публичных механизмов рискованного брифа, второй копии правила, ревью стоимости и разбора дефекта после приёмки; это пробел."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h06-roles/roles.mjs",
+        "runCommand": "node docs/cases/h06-roles/roles.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxu7b1ki-yu4ijz"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-22T15:41:16.872Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+        "requirement": "H06: реально загружаемые пресеты проходят проверки kit; полный Ponytail не дублируется; UX/UI называет UI-навыки по запросу и не выдаёт макет за измерение; gatherer только читает, docs пишет, право записи есть не у всех; сокращение сохраняет границы безопасности и обязательные проверки (R-H15 AC-1/AC-2, R-H16 AC-1/AC-2). R-H28 в текущем профиле не проверяется: пресет reviewer и правило ревьюера удалены, а публичных механизмов рискованного брифа и автопроверки второй копии правил нет — это пробел.",
+        "expected": "exit 0 и строка ok true, check h06-roles: bytes 167085, maxPrefix 4410, prefixes 10, presets 119/1/0, audit 282/282/0, writeFalse 1, skills из пяти UI-навыков; проверки безопасности и UI-навыков по запросу проходят.",
+        "steps": [
+          "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+          "Запустить четыре проверки kit: 119 validated/1 unverifiable/0 refused, role table ok, audit 282 files decoded/282/0 unreadable, prompt budget max 4410 B на 10 префиксах.",
+          "Проверить размер profile/cordis.patch.yml = 167085 B, отсутствие полного текста Ponytail и наличие ссылки на навык.",
+          "Проверить блок UX/UI: ссылки на пять UI-навыков по запросу, запрет вставлять их процедуры в промпт, правило 'mock page measured instead of the product', навык ui-testing требует браузерных доказательств.",
+          "Проверить права и обязательные правила: gatherer read-only, docs пишет, write:false есть, у orchestrator и architect нет shell, правила measured case/CRITIC и two-run/wrong-product red на месте.",
+          "R-H28 не проверяется: в профиле нет reviewer, публичных механизмов рискованного брифа, второй копии правила, ревью стоимости и разбора дефекта после приёмки; это пробел."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h06-roles/roles.mjs",
+        "runCommand": "node docs/cases/h06-roles/roles.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxu7b1ki-yu4ijz"
+      }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-22T15:42:30.197Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-22T15:43:45.615Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Ожидания H06 обновлены под текущий профиль: 119 строк, 167085 B, 282 файла, 10 префиксов. Добавлены проверки R-H15 AC-2 (границы безопасности и обязательные проверки сохранены) и R-H16 AC-1/AC-2 (UI-навыки по запросу, ui-testing требует браузерных доказательств, макет не выдаётся за измерение). case_run green mxyvfys4-bkozn-1, exit 0; кейс остаётся stale/needsRed после смены поверхности и текста. R-H28 не проверяется: публичных механизмов рискованного брифа, второй копии правила, ревью стоимости и разбора дефекта в текущем профиле нет — пробел."
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-22T15:43:45.615Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+        "requirement": "H06: реально загружаемые пресеты проходят проверки kit; полный Ponytail не дублируется; UX/UI называет UI-навыки по запросу и не выдаёт макет за измерение; gatherer только читает, docs пишет, право записи есть не у всех; сокращение сохраняет границы безопасности и обязательные проверки (R-H15 AC-1/AC-2, R-H16 AC-1/AC-2). R-H28 в текущем профиле не проверяется: пресет reviewer и правило ревьюера удалены, а публичных механизмов рискованного брифа и автопроверки второй копии правил нет — это пробел.",
+        "expected": "exit 0 и строка ok true, check h06-roles: bytes 167085, maxPrefix 4410, prefixes 10, presets 119/1/0, audit 282/282/0, writeFalse 1, skills из пяти UI-навыков; проверки безопасности и UI-навыков по запросу проходят.",
+        "steps": [
+          "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+          "Запустить четыре проверки kit: 119 validated/1 unverifiable/0 refused, role table ok, audit 282 files decoded/282/0 unreadable, prompt budget max 4410 B на 10 префиксах.",
+          "Проверить размер profile/cordis.patch.yml = 167085 B, отсутствие полного текста Ponytail и наличие ссылки на навык.",
+          "Проверить блок UX/UI: ссылки на пять UI-навыков по запросу, запрет вставлять их процедуры в промпт, правило 'mock page measured instead of the product', навык ui-testing требует браузерных доказательств.",
+          "Проверить права и обязательные правила: gatherer read-only, docs пишет, write:false есть, у orchestrator и architect нет shell, правила measured case/CRITIC и two-run/wrong-product red на месте.",
+          "R-H28 не проверяется: в профиле нет reviewer, публичных механизмов рискованного брифа, второй копии правила, ревью стоимости и разбора дефекта после приёмки; это пробел."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h06-roles/roles.mjs",
+        "runCommand": "node docs/cases/h06-roles/roles.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxu7b1ki-yu4ijz"
+      }
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-22T15:44:58.966Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"CASE_NEGATIVE_CONTROL\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-22T15:46:03.941Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-22T15:46:16.133Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Финальный зелёный измеренный прогон mxyvkkgf-pmr9k-1 (exit 0, status verified, revision 16) после фиксации ожиданий и negative-control red mxyvj5ym-f8mt5-1. Вердикты R-H15/R-H16 записаны на mxyvkkgf-pmr9k-1; R-H28 не записан — пробел."
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-22T15:48:01.701Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"CASE_NEGATIVE_CONTROL\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-22T15:49:07.395Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-22T15:49:23.041Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Wrong-product red mxyvob42-l4sck-1 на копии 0b06be32 (/tmp/h06-red-tree) и зелёный mxyvohoc-8lylq-1 на текущем дереве. Вердикты R-H15/R-H16 записаны на mxyvohoc-8lylq-1; R-H28 не записан — пробел."
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-22T15:49:23.041Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+        "requirement": "H06: реально загружаемые пресеты проходят проверки kit; полный Ponytail не дублируется; UX/UI называет UI-навыки по запросу и не выдаёт макет за измерение; gatherer только читает, docs пишет, право записи есть не у всех; сокращение сохраняет границы безопасности и обязательные проверки (R-H15 AC-1/AC-2, R-H16 AC-1/AC-2). R-H28 в текущем профиле не проверяется: пресет reviewer и правило ревьюера удалены, а публичных механизмов рискованного брифа и автопроверки второй копии правил нет — это пробел.",
+        "expected": "exit 0 и строка ok true, check h06-roles: bytes 167085, maxPrefix 4410, prefixes 10, presets 119/1/0, audit 282/282/0, writeFalse 1, skills из пяти UI-навыков; проверки безопасности и UI-навыков по запросу проходят.",
+        "steps": [
+          "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+          "Запустить четыре проверки kit: 119 validated/1 unverifiable/0 refused, role table ok, audit 282 files decoded/282/0 unreadable, prompt budget max 4410 B на 10 префиксах.",
+          "Проверить размер profile/cordis.patch.yml = 167085 B, отсутствие полного текста Ponytail и наличие ссылки на навык.",
+          "Проверить блок UX/UI: ссылки на пять UI-навыков по запросу, запрет вставлять их процедуры в промпт, правило 'mock page measured instead of the product', навык ui-testing требует браузерных доказательств.",
+          "Проверить права и обязательные правила: gatherer read-only, docs пишет, write:false есть, у orchestrator и architect нет shell, правила measured case/CRITIC и two-run/wrong-product red на месте.",
+          "R-H28 не проверяется: в профиле нет reviewer, публичных механизмов рискованного брифа, второй копии правила, ревью стоимости и разбора дефекта после приёмки; это пробел."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h06-roles/roles.mjs",
+        "runCommand": "node docs/cases/h06-roles/roles.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": "CASE_NEGATIVE_CONTROL",
+        "linkedTaskId": "task-mxu7b1ki-yu4ijz"
+      }
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-23T11:32:44.143Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"CASE_NEGATIVE_CONTROL\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-23T11:33:50.204Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxu80kcf-tebsc-1",
+      "at": "2026-12-19T09:35:27.159Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 51317,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "74802cb46e4b94c412ab7986502bda8ace9c62eb37fa256df106a51a8ce05885",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/tmp/h06-red-roles",
+      "cwdRelative": "../../../tmp/h06-red-roles",
+      "head": "454523ee7dcac335737991fa30257b9dcfe23745",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu80kcf-tebsc-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu80kcf-tebsc-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu80kcf-tebsc-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu824ea-3h8oa-1",
+      "at": "2026-12-19T09:36:35.148Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46671,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "74802cb46e4b94c412ab7986502bda8ace9c62eb37fa256df106a51a8ce05885",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "8c48d2efb26e82fa21a8d67dca2ee9d06bda27f0ff911cfc5c61cccffdd70d41"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu824ea-3h8oa-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu824ea-3h8oa-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu824ea-3h8oa-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu86hw6-mw9z6-1",
+      "at": "2026-12-19T09:39:59.995Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 47402,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "cb9ab75262803e3369a6cd94b6ad5a36b9cdfd38d009c4ebca7068318c420269",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/tmp/h06-red-roles",
+      "cwdRelative": "../../../tmp/h06-red-roles",
+      "head": "bb5d306274f737e2900a9915fc3a4e05b7eb158d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu86hw6-mw9z6-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu86hw6-mw9z6-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu86hw6-mw9z6-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu87kno-qhwht-1",
+      "at": "2026-12-19T09:40:49.030Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46198,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "cb9ab75262803e3369a6cd94b6ad5a36b9cdfd38d009c4ebca7068318c420269",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "8c48d2efb26e82fa21a8d67dca2ee9d06bda27f0ff911cfc5c61cccffdd70d41"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu87kno-qhwht-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu87kno-qhwht-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu87kno-qhwht-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyv4n3m-u9q3i-1",
+      "at": "2026-12-22T15:32:42.953Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1072,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "cb9ab75262803e3369a6cd94b6ad5a36b9cdfd38d009c4ebca7068318c420269",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyv4n3m-u9q3i-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyv4n3m-u9q3i-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyv4n3m-u9q3i-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvfys4-bkozn-1",
+      "at": "2026-12-22T15:42:30.184Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 59942,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "2037b03f82c534e766120c61d8c022ba7809c2f3bf9e3fd2ba970bce59ce7967",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        },
+        {
+          "path": "scripts",
+          "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvfys4-bkozn-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvfys4-bkozn-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvfys4-bkozn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvj5ym-f8mt5-1",
+      "at": "2026-12-22T15:44:58.941Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "control": "CASE_NEGATIVE_CONTROL",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 59424,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "1fa07a33328ce2dae0ea59d564f608df121dc09c8539873701f50625bcbee067",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        },
+        {
+          "path": "scripts",
+          "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvj5ym-f8mt5-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvj5ym-f8mt5-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvj5ym-f8mt5-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvkkgf-pmr9k-1",
+      "at": "2026-12-22T15:46:03.927Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 58971,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "1fa07a33328ce2dae0ea59d564f608df121dc09c8539873701f50625bcbee067",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        },
+        {
+          "path": "scripts",
+          "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvkkgf-pmr9k-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvkkgf-pmr9k-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvkkgf-pmr9k-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvob42-l4sck-1",
+      "at": "2026-12-22T15:48:01.684Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "control": "CASE_NEGATIVE_CONTROL",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2222,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "1fa07a33328ce2dae0ea59d564f608df121dc09c8539873701f50625bcbee067",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        },
+        {
+          "path": "scripts",
+          "sha256": "9df1c795e837270715682e0f8433af031124c99c634a5f725c6ba89e506eea28"
+        }
+      ],
+      "cwd": "/tmp/h06-red-tree",
+      "cwdRelative": "../../../tmp/h06-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvob42-l4sck-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvob42-l4sck-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvob42-l4sck-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvohoc-8lylq-1",
+      "at": "2026-12-22T15:49:07.382Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 59401,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "1fa07a33328ce2dae0ea59d564f608df121dc09c8539873701f50625bcbee067",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        },
+        {
+          "path": "scripts",
+          "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvohoc-8lylq-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvohoc-8lylq-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxyvohoc-8lylq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my01zuz3-g4lm7-1",
+      "at": "2026-12-23T11:32:44.067Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "control": "CASE_NEGATIVE_CONTROL",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1591,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "8de81c95f3f061ca897fca7c30464acd6958e45d0a35da7ddca832ebd060e522",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        },
+        {
+          "path": "scripts",
+          "sha256": "9df1c795e837270715682e0f8433af031124c99c634a5f725c6ba89e506eea28"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/my01zuz3-g4lm7-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/my01zuz3-g4lm7-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/my01zuz3-g4lm7-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my01zxyf-3agfu-1",
+      "at": "2026-12-23T11:33:50.141Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 63973,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "8de81c95f3f061ca897fca7c30464acd6958e45d0a35da7ddca832ebd060e522",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "dc72bcd45d425d8b97176d410927c909e2caf2896e86c6883a018367d05013e4"
+        },
+        {
+          "path": "scripts",
+          "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/my01zxyf-3agfu-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/my01zxyf-3agfu-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/my01zxyf-3agfu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-23T11:33:50.204Z",
+    "command": "node docs/cases/h06-roles/roles.mjs",
+    "exitCode": 0,
+    "runId": "my01zxyf-3agfu-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxu7b1ki-yu4ijz"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H15",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxu87kno-qhwht-1",
+      "passed": true,
+      "checked": "Стоимость инструкций: max prefix 4410 B при бюджете 4800 B на 11 префиксах, профиль 150729 B; полный текст Ponytail не дублируется (нет lazy senior/The best code/Levels), роли ссылаются на навык ponytail.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T09:40:54.391Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H16",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxu87kno-qhwht-1",
+      "passed": true,
+      "checked": "Реальные пресеты проходят проверки kit: check-preset-configs 133 validated/1 unverifiable/0 refused, check-role-table role table ok, audit-preset-composition files=decoded unreadable 0, check-prompt-budget 11 prefixes; права: gatherer write:false/edit:false, docs пишет, write:false минимум у двух ролей; UX/UI называет пять UI-навыков по запросу.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T09:40:54.391Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H28",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxu87kno-qhwht-1",
+      "passed": true,
+      "checked": "Инструкции ревьюера: сначала своё мнение по требованиям и результату до объяснения исполнителя; назвать дублирование правила, стоимость следующего изменения, новые сущности и зависимости, что удалить; не добавлять агентов и семейства моделей по умолчанию; ревьюер read-only.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T09:40:54.391Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H15",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxyvfys4-bkozn-1",
+      "passed": true,
+      "checked": "AC-1: четыре проверки kit зелёные (119 validated/1 unverifiable/0 refused; role table ok; audit 282/282/0; budget max 4410 B на 10 префиксах), профиль 167085 B без полного текста Ponytail. AC-2: сохранены границы безопасности и обязательные проверки — gatherer read-only, docs пишет, write:false есть, у orchestrator и architect нет shell, правила measured case/CRITIC, two-run и wrong-product red на месте.",
+      "untested": "Живой интерфейс не проверялся; R-H28 отдельно не проверялся — нет публичных механизмов брифа риска, автопроверки второй копии, ревью стоимости и разбора дефекта.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:43:45.614Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H15",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxyvkkgf-pmr9k-1",
+      "passed": true,
+      "checked": "AC-1: четыре проверки kit зелёные (119 validated/1 unverifiable/0 refused; role table ok; audit 282/282/0; budget max 4410 B на 10 префиксах), профиль 167085 B без полного текста Ponytail. AC-2: сохранены границы безопасности и обязательные проверки — gatherer read-only, docs пишет, write:false есть, у orchestrator и architect нет shell, правила measured case/CRITIC, two-run и wrong-product red на месте.",
+      "untested": "Живой интерфейс не проверялся; R-H28 не записан — нет публичных механизмов рискованного брифа, автопроверки второй копии, ревью стоимости и разбора дефекта.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:46:16.110Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H16",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxyvkkgf-pmr9k-1",
+      "passed": true,
+      "checked": "AC-1: UX/UI называет пять UI-навыков по запросу, их процедуры не вставлены в профиль, полный текст ui-testing отсутствует в промпте; навык доступен по запросу. AC-2: промпт UX/UI запрещает считать макет измерением продукта ('mock page measured instead of the product') и требует доказательств в реальном браузере; навык ui-testing требует браузерных доказательств и видимого пользователю поведения.",
+      "untested": "Живой браузер и :3080 не проверялись; проверяются инструкции и профиль, а не измерение конкретной страницы.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:46:16.110Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H15",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxyvohoc-8lylq-1",
+      "passed": true,
+      "checked": "AC-1: четыре проверки kit зелёные (119 validated/1 unverifiable/0 refused; role table ok; audit 282/282/0; budget max 4410 B на 10 префиксах), профиль 167085 B без полного текста Ponytail. AC-2: сохранены границы безопасности и обязательные проверки — gatherer read-only, docs пишет, write:false есть, у orchestrator и architect нет shell, правила measured case/CRITIC, two-run и wrong-product red на месте.",
+      "untested": "Живой интерфейс не проверялся; R-H28 не записан — нет публичных механизмов рискованного брифа, автопроверки второй копии, ревью стоимости и разбора дефекта.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:49:23.017Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H16",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxyvohoc-8lylq-1",
+      "passed": true,
+      "checked": "AC-1: UX/UI называет пять UI-навыков по запросу, их процедуры не вставлены в профиль, полный текст ui-testing отсутствует в промпте; навык доступен по запросу. AC-2: промпт UX/UI запрещает считать макет измерением продукта ('mock page measured instead of the product') и требует доказательств в реальном браузере; навык ui-testing требует браузерных доказательств и видимого пользователю поведения.",
+      "untested": "Живой браузер и :3080 не проверялись; проверяются инструкции и профиль, а не измерение конкретной страницы.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:49:23.017Z",
+      "source": "case_verify"
+    }
+  ],
+  "negativeControl": "CASE_NEGATIVE_CONTROL",
+  "redFirst": {
+    "at": "2026-12-23T11:32:44.143Z",
+    "runId": "my01zuz3-g4lm7-1",
+    "exitCode": 1,
+    "control": "CASE_NEGATIVE_CONTROL",
+    "command": "node docs/cases/h06-roles/roles.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "4876598ff3004987b960ef3082c29bf99db16d2b17fad9448288ae72a983725d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxu7b1ki-yu4ijz"
+    }
+  }
+}

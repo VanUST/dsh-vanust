@@ -1,0 +1,905 @@
+{
+  "schemaVersion": 1,
+  "id": "zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe",
+  "title": "Задача уходит на приёмку только после объявленного завершения работника, ручная остановка уведомляет корень",
+  "requirement": "Задача становится review только когда работник объявил завершение и вернул сообщение; прерванная, упавшая или потерянная при перезапуске задача остаётся в работе; при ручной остановке корневая сессия получает уведомление (R-LIFECYCLE).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/requirements-batch.test.mjs",
+  "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+  "human": {
+    "what": "Задача уходит на приёмку только после объявленного завершения работника, а ручная остановка уведомляет корень",
+    "why": "Владелец не получает на приёмку брошенную или упавшую работу",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "задача закрыта, только если работник сам сказал"
+  },
+  "steps": [
+    "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки жизненного цикла: plugins/taskboard/test/child-end-rule.test.mjs и scripts/taskboard-role-proof.mjs.",
+    "Драйвер пишет CASE_SUMMARY с метриками lifecycle_child_exit и lifecycle_role_exit и падает, если любой продуктовый прогон не exit 0."
+  ],
+  "expected": "Задача переходит в review только после объявленного завершения работника с сообщением; прерванная, упавшая или потерянная при перезапуске остаётся в работе; ручная остановка уведомляет корневую сессию. Метрики lifecycle_child_exit и lifecycle_role_exit равны 0.",
+  "tags": [
+    "acceptance",
+    "R-LIFECYCLE",
+    "batch-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+    },
+    {
+      "path": "plugins/state-feed",
+      "sha256": "96060409e7e4e157773f454494afe136393481459006d68a0557a5ff888ac80b"
+    }
+  ],
+  "linkedTaskId": "task-mxokowy4-1vlzz4",
+  "criterionId": "AC-1",
+  "reqId": "R-LIFECYCLE",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+  "failsWhen": "Задача попадает в review после прерванного, упавшего или потерянного при перезапуске работника, либо ручная остановка не уведомляет корневую сессию.",
+  "trigger": "Завершение, падение, потеря при перезапуске и ручная остановка дочернего работника в задачах доски.",
+  "oracle": "Текст требования R-LIFECYCLE и его критерии в docs/analysis/harness-workflow.json: review только по объявленному завершению с сообщением; ручная остановка уведомляет корень.",
+  "realism": "Текущее дерево кита: поведенческие проверки child-end-rule.test.mjs и продуктовый proof scripts/taskboard-role-proof.mjs; прогон на прошлой версии (HEAD 0d7efad) красный.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T13:12:00.000Z",
+  "checks": [
+    {
+      "name": "жизненный цикл: поведенческие проверки exit 0",
+      "metric": "lifecycle_child_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "жизненный цикл: proof-скрипт exit 0",
+      "metric": "lifecycle_role_exit",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-15T13:10:39.127Z",
+  "updatedAt": "2026-12-16T09:42:44.535Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T13:11:19.964Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T13:12:00.627Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T13:12:18.283Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный прогон: git checkout 1418c5b, exit 1, 0/10; зелёный: exit 0, 10/10."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T13:12:34.242Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:00:21.759Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard, plugins/state-feed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:02:46.090Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:02:46.090Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Задача уходит на приёмку только после объявленного завершения работника, ручная остановка уведомляет корень",
+        "requirement": "Задача становится review только когда работник объявил завершение и вернул сообщение; прерванная, упавшая или потерянная при перезапуске задача остаётся в работе; при ручной остановке корневая сессия получает уведомление (R-LIFECYCLE).",
+        "expected": "Задача переходит в review только после объявленного завершения работника с сообщением; прерванная, упавшая или потерянная при перезапуске остаётся в работе; ручная остановка уведомляет корневую сессию. Метрики lifecycle_child_exit и lifecycle_role_exit равны 0.",
+        "steps": [
+          "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки жизненного цикла: plugins/taskboard/test/child-end-rule.test.mjs и scripts/taskboard-role-proof.mjs.",
+          "Драйвер пишет CASE_SUMMARY с метриками lifecycle_child_exit и lifecycle_role_exit и падает, если любой продуктовый прогон не exit 0."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/requirements-batch.test.mjs",
+        "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "жизненный цикл: поведенческие проверки exit 0",
+            "metric": "lifecycle_child_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "жизненный цикл: proof-скрипт exit 0",
+            "metric": "lifecycle_role_exit",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxopvlme-nqllwo"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:26:16.239Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:28:49.439Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:34:48.039Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:38:56.333Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:42:44.535Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/requirements-batch.test.mjs",
+      "output": "green run mxpxuk08-dltz5-1 exit 0; lifecycle_child_exit=0, lifecycle_role_exit=0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:44.527Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxopzugu-9f3c9-1",
+      "at": "2026-12-15T13:11:19.953Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1604,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "71379e6246d4a4e8cc85e4a48879d610c4cce48522bafe2b813e3b5dfb0ff3dd"
+        },
+        {
+          "path": "plugins/state-feed",
+          "sha256": "6693966265805ae8a7d88887811ab7d2b63d93880f7356d5ca2465943113956f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxopzugu-9f3c9-1/stdout.log",
+      "stderr": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxopzugu-9f3c9-1/stderr.log",
+      "summary": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxopzugu-9f3c9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: поведенческие проверки exit 0",
+          "metric": "lifecycle_child_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: proof-скрипт exit 0",
+          "metric": "lifecycle_role_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq0q4x-pliaq-1",
+      "at": "2026-12-15T13:12:00.615Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1229,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b34883cff1b9271c8488a79f4f9d1a75862deca47c3fb58fac4fe7e3ce2696c1"
+        },
+        {
+          "path": "plugins/state-feed",
+          "sha256": "f8faf633d2e997accf608ecd5931fac278742b183ffe1b9f026e89cf5278dfb8"
+        }
+      ],
+      "cwd": "/tmp/red-batch1b",
+      "cwdRelative": "../../../tmp/red-batch1b",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxoq0q4x-pliaq-1/stdout.log",
+      "stderr": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxoq0q4x-pliaq-1/stderr.log",
+      "summary": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxoq0q4x-pliaq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 1,
+        "intake_exit": 1,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 1,
+        "brief_excerpt_exit": 1,
+        "lifecycle_child_exit": 1,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 1,
+        "verdict_close_exit": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "жизненный цикл: поведенческие проверки exit 0",
+          "metric": "lifecycle_child_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "жизненный цикл: proof-скрипт exit 0",
+          "metric": "lifecycle_role_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq1fpz-00iff-1",
+      "at": "2026-12-15T13:12:34.228Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1680,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "71379e6246d4a4e8cc85e4a48879d610c4cce48522bafe2b813e3b5dfb0ff3dd"
+        },
+        {
+          "path": "plugins/state-feed",
+          "sha256": "6693966265805ae8a7d88887811ab7d2b63d93880f7356d5ca2465943113956f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxoq1fpz-00iff-1/stdout.log",
+      "stderr": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxoq1fpz-00iff-1/stderr.log",
+      "summary": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxoq1fpz-00iff-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: поведенческие проверки exit 0",
+          "metric": "lifecycle_child_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: proof-скрипт exit 0",
+          "metric": "lifecycle_role_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwk1f7-xvgmi-1",
+      "at": "2026-12-16T09:02:46.073Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1728,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b4e8bfa9b63854904795f56c40672549f59e9895c831b5f8dc9e5b4c31f3cf29"
+        },
+        {
+          "path": "plugins/state-feed",
+          "sha256": "96060409e7e4e157773f454494afe136393481459006d68a0557a5ff888ac80b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpwk1f7-xvgmi-1/stdout.log",
+      "stderr": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpwk1f7-xvgmi-1/stderr.log",
+      "summary": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpwk1f7-xvgmi-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: поведенческие проверки exit 0",
+          "metric": "lifecycle_child_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: proof-скрипт exit 0",
+          "metric": "lifecycle_role_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxe9hf-jv35o-1",
+      "at": "2026-12-16T09:26:16.228Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxokowy4-1vlzz4"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1743,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/state-feed",
+          "sha256": "96060409e7e4e157773f454494afe136393481459006d68a0557a5ff888ac80b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxe9hf-jv35o-1/stdout.log",
+      "stderr": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxe9hf-jv35o-1/stderr.log",
+      "summary": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxe9hf-jv35o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "жизненный цикл: поведенческие проверки exit 0",
+          "metric": "lifecycle_child_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: proof-скрипт exit 0",
+          "metric": "lifecycle_role_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhjrf-relse-1",
+      "at": "2026-12-16T09:28:49.422Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxokowy4-1vlzz4"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1661,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/state-feed",
+          "sha256": "96060409e7e4e157773f454494afe136393481459006d68a0557a5ff888ac80b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxhjrf-relse-1/stdout.log",
+      "stderr": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxhjrf-relse-1/stderr.log",
+      "summary": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxhjrf-relse-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: поведенческие проверки exit 0",
+          "metric": "lifecycle_child_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: proof-скрипт exit 0",
+          "metric": "lifecycle_role_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxp8kk-ic888-1",
+      "at": "2026-12-16T09:34:48.029Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxokowy4-1vlzz4"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1533,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "ccccb7df7155ed4e459c17f108fd3c4bfa310a405f241a540eeb1007a8f7cbe6"
+        },
+        {
+          "path": "plugins/state-feed",
+          "sha256": "a215a581c2be799ee1871388ffba1b47229d2becbfe9d288b2563cf6dfc89ec2"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxp8kk-ic888-1/stdout.log",
+      "stderr": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxp8kk-ic888-1/stderr.log",
+      "summary": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxp8kk-ic888-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "жизненный цикл: поведенческие проверки exit 0",
+          "metric": "lifecycle_child_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: proof-скрипт exit 0",
+          "metric": "lifecycle_role_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxuk08-dltz5-1",
+      "at": "2026-12-16T09:38:56.316Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxokowy4-1vlzz4"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1690,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/state-feed",
+          "sha256": "96060409e7e4e157773f454494afe136393481459006d68a0557a5ff888ac80b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxuk08-dltz5-1/stdout.log",
+      "stderr": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxuk08-dltz5-1/stderr.log",
+      "summary": "docs/cases/runs/zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe/mxpxuk08-dltz5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: поведенческие проверки exit 0",
+          "metric": "lifecycle_child_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "жизненный цикл: proof-скрипт exit 0",
+          "metric": "lifecycle_role_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:56.333Z",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxuk08-dltz5-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxokowy4-1vlzz4"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-LIFECYCLE",
+      "taskId": "task-mxopvlme-nqllwo",
+      "caseId": "zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe",
+      "runId": "mxopzugu-9f3c9-1",
+      "passed": true,
+      "checked": "Задача уходит в review только после объявленного завершения работника с сообщением, прерванная/упавшая/потерянная остаётся в работе, ручная остановка уведомляет корневую сессию (child-end-rule.test.mjs, taskboard-role-proof.mjs, exit 0).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T13:12:18.283Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-LIFECYCLE",
+      "taskId": "task-mxokowy4-1vlzz4",
+      "caseId": "zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe",
+      "runId": "mxpxuk08-dltz5-1",
+      "passed": true,
+      "checked": "Fresh green run of case zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe: a task goes to review only after the worker declared completion and returned a message, a manual stop notifies the root.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:44.527Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:48.039Z",
+    "runId": "mxpxp8kk-ic888-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "1f32ed30db7b671cc4f31b8c32117d396272b53f9a0a6d039542aad1505a0a58",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxokowy4-1vlzz4"
+    }
+  }
+}

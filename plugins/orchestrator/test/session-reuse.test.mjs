@@ -180,23 +180,23 @@ test('an attach writes the call\'s contract onto the row and briefs the child wi
   }))
   assert.equal(result.reused, true, 'the recorded session carried the brief: ' + JSON.stringify(result).slice(0, 300))
 
+  // E-W4: AN ATTACH ADDS A REFERENCE, IT IS NOT A REWRITE. The call's title, objective and
+  // acceptance are brief context, not the row's contract, so the row keeps its own words.
   const patch = calls.update[0]?.patch ?? {}
-  assert.equal(patch.title, 'the new contract', 'the call title is written to the row')
-  assert.equal(patch.objective, 'measure the new contract, not the interrupted work', 'the call objective is written to the row')
-  assert.deepEqual(patch.acceptance, ['the interrupted result is measured', 'a new check on the new contract'], 'the call criteria are written to the row')
-
+  for (const key of ['title', 'objective', 'acceptance']) {
+    assert.equal(Object.prototype.hasOwnProperty.call(patch, key), false, 'the attach rewrote the row ' + key)
+  }
   const stored = taskboard.get(process.cwd(), SAME_TASK)
+  assert.equal(stored.title, 'interrupted work', 'the row title was overwritten')
   assert.deepEqual(stored.acceptance, [
     { text: 'the interrupted result is measured', done: true },
-    { text: 'a new check on the new contract', done: false },
-  ], 'the done flag of the unchanged criterion survives the update')
+    { text: 'the old second check', done: false },
+  ], 'the row acceptance was overwritten')
 
   const brief = String(calls.sendMessage[0]?.content?.[0]?.text ?? '')
-  assert.match(brief, /Task TASK-SAME: the new contract/, 'the child is briefed with the call title')
-  assert.match(brief, /measure the new contract, not the interrupted work/, 'the child is briefed with the call objective')
-  assert.doesNotMatch(brief, /finish the interrupted work/, 'the previous objective is not sent again')
-  assert.match(brief, /- the interrupted result is measured/, 'the unchanged criterion is still in the brief')
-  assert.match(brief, /- a new check on the new contract/, 'the new criterion is in the brief')
+  assert.match(brief, /Task TASK-SAME: interrupted work/, 'the child is briefed with the row title')
+  assert.match(brief, /- the interrupted result is measured/, 'the row criterion is in the brief')
+  assert.doesNotMatch(brief, /Task TASK-SAME: the new contract/, 'the call title was written into the row')
 })
 
 test('a role busy with another task still forks a new child and says why', async () => {

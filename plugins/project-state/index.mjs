@@ -4,19 +4,24 @@
  *   command the owner's own editing goes through. The row registers no MODEL tools: the
  *   REQ/TASK operations are consumers built on this service, and keeping the row tool-free is
  *   what lets it exist before them.
+ * INPUTS
+ *   Plugin config (stateDir, lock options) and service calls or commands through ccProjectState.
+ * OUTPUTS
+ *   The ccProjectState service, regenerated projections and /state command results (or state: CODE refusals).
+ * KEYWORDS
+ *   project state, service, /state command, projections, REQ, TASK, journal
  *
  * SERVICE SHAPE
  *   Every method takes the workspace `cwd` first, because one host row serves every workspace
  *   the UI opens. `open(cwd)` returns the cached core for one workspace, the rest delegate:
- *     create(cwd, kind, input)      get(cwd, id)          list(cwd, kind?)
- *     update(cwd, id, patch)        link(cwd, from, to)   issueId(cwd, kind)
- *     claim(cwd, id, {owner})       release(cwd, id)      complete(cwd, id, patch)
- *     journal(cwd, event)           snapshot(cwd)         replay(cwd)           verify(cwd)
- *     regenerateViews(cwd)
+ *   create(cwd, kind, input)      get(cwd, id)          list(cwd, kind?)
+ *   update(cwd, id, patch)        link(cwd, from, to)   issueId(cwd, kind)
+ *   claim(cwd, id, {owner})       release(cwd, id)      complete(cwd, id, patch)
+ *   journal(cwd, event)           snapshot(cwd)         replay(cwd)           verify(cwd)
+ *   regenerateViews(cwd)
  *   Each returns `{ ok: true, ... }` or `{ ok: false, code, message }`; nothing throws into a
  *   caller's turn.
- *
- * THE `/state` COMMAND
+ *   THE `/state` COMMAND
  *   The Project state panel has an Edit mode, and a panel may not write files: it runs
  *   `/state {"op":"edit", "id":"REQ-001", "expectedRevision":3, "patch":{...}, "release":[...]}`
  *   through the command Remote, exactly the way the Tasks panel reaches `/taskboard`. This row
@@ -27,33 +32,33 @@
  * CONFIG
  *   `stateDir` — directory name under the workspace (default `state`), kept for a future
  *   migration; `lockTimeoutMs`/`lockStaleMs` are passed through to the core.
+ * ACCEPTS: R-PLAN, R-CONTROL
+ * PROOF: node --test plugins/project-state/test/state-command.test.mjs
  */
 
 import { createStateService, resolveProjectRoot } from './lib/core.mjs'
-
+import { planRejectUpdate } from './lib/plan-fields.mjs'
+import { clipboardDocuments, overviewDocuments } from './lib/docs-handoff.mjs'
+import { createRequire } from 'node:module'
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { workingDir } = hostKit
 export const name = '@cc/dsh-project-state'
 /** The row owns no MODEL tool; it needs the command Remote for the panel's one write. */
 export const inject = ['commands']
-
-/** The workspace of the invoking session, or the host process directory. */
-function workingDir(agent) {
-  const cwd = agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
-}
-
-/**
- * A TASK's status is a board transition, not a state field.
- *
- * The state command used to accept `status` as a hand-editable TASK field, so
- * `/state {"op":"edit",...,"patch":{"status":"done"}}` closed a task the board's `task_close`
- * would refuse (needs_review / needs_result / needs_evidence). The rule is the board's own
- * `closeRefusal`: the command asks the taskboard service for it, the same function `closeOne`
- * uses. A row that would pass is still refused with `task_status_board_only`, because a
- * state-only status write would desync the mirror; the board owns the write.
- *
- * @returns {{code: string, message: string}|null} the refusal, or null when this is not a TASK
- *   status edit (the caller then proceeds normally).
- */
+/** A TASK's status is the board's (closeRefusal): return {code,message} or null for a non-TASK edit. */
 function taskStatusRefusal(ctx, task, patch) {
   if (typeof patch?.status !== 'string') return null
   if (patch.status !== 'done') {
@@ -62,13 +67,7 @@ function taskStatusRefusal(ctx, task, patch) {
       message: 'a TASK status is changed by the taskboard, not the state command; use /taskboard task_update (or task_close) so the transition passes the board checks',
     }
   }
-  const board = (() => {
-    try {
-      return ctx.get?.('taskboard')
-    } catch {
-      return undefined
-    }
-  })()
+  const board = (() => { try { return ctx.get?.('taskboard') } catch { return undefined } })()
   if (typeof board?.closeRefusal !== 'function') {
     return {
       code: 'taskboard_unavailable',
@@ -97,7 +96,6 @@ function taskStatusRefusal(ctx, task, patch) {
     message: 'this close would pass the board checks, but a TASK status is changed by the taskboard, not the state command; use /taskboard task_close',
   }
 }
-
 /**
  * Publish the service and the command.
  *
@@ -148,6 +146,14 @@ export function apply(ctx, config = {}) {
     // opens a ledger. Without this delegate state-feed sees no projectRoot and writes the start
     // event into the launch directory again.
     projectRoot: (cwd) => resolveProjectRoot(typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()),
+    docsClipboard: (cwd, input = {}) => clipboardDocuments({ workspace: cwd, ...input }),
+    docsOverview: (cwd) => overviewDocuments({ workspace: cwd }),
+    // The analysis completion gates ask the published service for the registry and plan fingerprints;
+    // the per-workspace core owns the calculation, so delegate to the same cached instance as open().
+    completionContext: (cwd, now) => {
+      const root = typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()
+      return open(root).completionContext(root, now)
+    },
     create: delegate('create'),
     get: delegate('get'),
     list: delegate('list'),
@@ -164,6 +170,10 @@ export function apply(ctx, config = {}) {
     // A conversation-level consumer (the taskboard's owner-status override) records a waiver
     // event here; without the delegate the trail silently disappears.
     journal: delegate('journal'),
+    recordReview: (cwd, event) => {
+      const root = typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()
+      return open(root).recordReview(event)
+    },
     snapshot: delegate('snapshot'),
     regenerateViews: delegate('regenerateViews'),
     replay: delegate('replay'),
@@ -172,6 +182,21 @@ export function apply(ctx, config = {}) {
   // THE PANEL'S ONE WRITE. `recordInput: false` keeps the entity text out of the command log:
   // the payload carries a requirement's wording or a test case's description, and the command
   // Remote's input record is not the place for it (the state journal already keeps the change).
+  if (typeof ctx.commands?.register === 'function') {
+    ctx.commands.register({
+      name: 'docs',
+      description: 'Prepare project documents: {"op":"clipboard","scope":"all"|"selected","selected":[...]} or {"op":"overview"}. Reads only; writes no file, journal or chat.',
+      recordInput: false,
+      handler: async (invocation) => {
+        let op
+        try { op = JSON.parse(invocation.rawInput) } catch { return { kind: 'error', text: 'docs: expected a JSON operation' } }
+        const cwd = workingDir(invocation.agent)
+        if (op?.op === 'clipboard') return { kind: 'success', text: JSON.stringify(clipboardDocuments({ workspace: cwd, scope: op.scope, selected: op.selected })) }
+        if (op?.op === 'overview') return { kind: 'success', text: JSON.stringify(overviewDocuments({ workspace: cwd })) }
+        return { kind: 'error', text: 'docs: unknown op; use clipboard or overview' }
+      },
+    })
+  }
   if (typeof ctx.commands?.register === 'function') {
     ctx.commands.register({
       name: 'state',
@@ -185,6 +210,24 @@ export function apply(ctx, config = {}) {
           return { kind: 'error', text: 'state: expected a JSON operation' }
         }
         const cwd = workingDir(invocation.agent)
+        // The edit is ON DISK; the projection is a convenience for the next paint, so a
+        // projection failure is reported in the answer but does not undo the write.
+        const finish = async (result) => {
+          if (result?.ok === false) {
+            const details = [result.code]
+            if (typeof result.message === 'string' && result.message !== '') details.push(result.message)
+            if (Number.isInteger(result.revision)) details.push(`current rev ${result.revision}`)
+            return { kind: 'error', text: `state: ${details.join('; ')}` }
+          }
+          let viewsError = null
+          try {
+            const views = await service.regenerateViews(cwd)
+            if (views?.ok === false) viewsError = views.message ?? views.code ?? 'views_failed'
+          } catch (error) {
+            viewsError = error instanceof Error ? error.message : String(error)
+          }
+          return { kind: 'success', text: JSON.stringify(viewsError === null ? result : { ...result, viewsError }) }
+        }
         try {
           // THE PANEL'S REFRESH. It runs the same command, from the same agent, with the same
           // permission path as an edit; only the projections are written, and a repeat without
@@ -198,7 +241,19 @@ export function apply(ctx, config = {}) {
             }
             return { kind: 'success', text: JSON.stringify(views) }
           }
-          if (op?.op !== 'edit') return { kind: 'error', text: `state: unknown op "${op?.op ?? ''}"; the panel sends "edit" or "regenerate"` }
+          if (op?.op === 'create' || op?.op === 'reject') {
+            if (op?.op === 'create') {
+              if (op?.kind !== undefined && op.kind !== 'plan') return { kind: 'error', text: `state: create supports kind plan only; got "${op.kind}"` }
+              const source = op?.input !== null && typeof op?.input === 'object' && !Array.isArray(op.input) ? op.input : op
+              const input = { ...source, origin: 'human' }
+              if (input.status === undefined) input.status = 'approved'
+              return finish(await service.create(cwd, 'plan', input))
+            }
+            const rejectId = typeof op.id === 'string' ? op.id.trim() : ''
+            if (rejectId === '') return { kind: 'error', text: 'state: reject needs id' }
+            return finish(await planRejectUpdate(cwd, rejectId, op, service))
+          }
+          if (op?.op !== 'edit') return { kind: 'error', text: `state: unknown op "${op?.op ?? ''}"; the panel sends "create", "edit", "reject" or "regenerate"` }
           const id = typeof op.id === 'string' ? op.id.trim() : ''
           if (id === '') return { kind: 'error', text: 'state: edit needs id' }
           // THE REVISION IS REQUIRED, never defaulted: a panel that lost track of the file must
@@ -213,6 +268,8 @@ export function apply(ctx, config = {}) {
           }
           if (typeof op.body === 'string') patch.body = op.body
           if (Array.isArray(op.release)) patch.release = op.release
+          if (op.change !== null && typeof op.change === 'object' && !Array.isArray(op.change)) patch.change = op.change
+          if (typeof op.reason === 'string' && patch.change === undefined) patch.change = { reason: op.reason }
           // ONE DOOR FOR A TASK TRANSITION. A human edit may touch a TASK's title, scope or
           // result; its status is the board's, and the board's close rule answers first.
           if (typeof patch.status === 'string') {
@@ -222,23 +279,7 @@ export function apply(ctx, config = {}) {
               if (refusal !== null) return { kind: 'error', text: `state: ${refusal.code}; ${refusal.message}` }
             }
           }
-          const result = await service.update(cwd, id, patch)
-          if (result?.ok === false) {
-            const details = [result.code]
-            if (typeof result.message === 'string' && result.message !== '') details.push(result.message)
-            if (Number.isInteger(result.revision)) details.push(`current rev ${result.revision}`)
-            return { kind: 'error', text: `state: ${details.join('; ')}` }
-          }
-          // The edit is ON DISK; the projection is a convenience for the next paint, so a
-          // projection failure is reported in the answer but does not undo the write.
-          let viewsError = null
-          try {
-            const views = await service.regenerateViews(cwd)
-            if (views?.ok === false) viewsError = views.message ?? views.code ?? 'views_failed'
-          } catch (error) {
-            viewsError = error instanceof Error ? error.message : String(error)
-          }
-          return { kind: 'success', text: JSON.stringify(viewsError === null ? result : { ...result, viewsError }) }
+          return finish(await service.update(cwd, id, patch))
         } catch (error) {
           return { kind: 'error', text: `state: ${error instanceof Error ? error.message : String(error)}` }
         }
@@ -249,5 +290,4 @@ export function apply(ctx, config = {}) {
   if (typeof provided === 'function') ctx.effect(() => provided)
   return service
 }
-
 export default { name, inject, apply }

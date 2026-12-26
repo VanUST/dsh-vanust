@@ -1,11 +1,13 @@
 /*
 PROOF: docs/INDEX.md is the write gate and the one stale calculation.
-Behavior: a registered domain document passes; an unregistered docs/ file and a root markdown
-  file are refused; an ephemeral name is refused without creating the file; a registry row does
-  not whitelist an ephemeral path; a broken link makes one stale reason; a state/views projection
-  is not a dependency and cannot make a document stale.
-Fails when: an unregistered or ephemeral file passes, a registered domain document is refused,
-  a broken link is silent, or a projection is treated as a source.
+Behavior: a registered domain document passes; an old unregistered document already tracked in
+  HEAD is an AUDIT line and the run passes; a new untracked docs/ file and a root markdown file
+  are refused; an ephemeral name is refused without creating the file; a registry row does not
+  whitelist an ephemeral path; a broken link makes one stale reason; a state/views projection is
+  not a dependency and cannot make a document stale.
+Fails when: an unregistered or ephemeral file passes, a new untracked document is only an audit
+  line, a registered domain document is refused, a broken link is silent, or a projection is
+  treated as a source.
 Production path: scripts/check-documentation.mjs --registry-only/--propose and
   plugins/project-state/lib/docs-registry.mjs docsProjection.
 */
@@ -56,6 +58,21 @@ test('an unregistered document under docs/ and one in the root are refused', () 
   const top = run(root, '--registry-only')
   assert.equal(top.code, 1, output(top))
   assert.match(output(top), /document_unregistered NOTES\.md/)
+})
+
+test('an old tracked unregistered document is an audit line, a new untracked one is refused', () => {
+  const root = fixture()
+  writeFileSync(join(root, 'docs', 'legacy.md'), '# Legacy\n\nДата проверки: ' + today + '\n')
+  execFileSync('git', ['init', '-q'], { cwd: root })
+  execFileSync('git', ['add', '.'], { cwd: root })
+  execFileSync('git', ['-c', 'user.email=test@local', '-c', 'user.name=test', 'commit', '-qm', 'fixture'], { cwd: root })
+  const audited = run(root, '--registry-only')
+  assert.equal(audited.code, 0, output(audited))
+  assert.match(output(audited), /\[AUDIT\] document_unregistered_audit docs\/legacy\.md/)
+  writeFileSync(join(root, 'docs', 'new.md'), '# New\n\nДата проверки: ' + today + '\n')
+  const refused = run(root, '--registry-only')
+  assert.equal(refused.code, 1, output(refused))
+  assert.match(output(refused), /document_unregistered docs\/new\.md/)
 })
 
 test('an ephemeral name is refused without creating the file', () => {

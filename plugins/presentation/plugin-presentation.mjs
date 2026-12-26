@@ -1,23 +1,44 @@
 /**
- * PURPOSE: Define the two presentation tools — `presentation` (a deck) and
- *          `dashboard` (a board) — each turning a JSON spec into one standalone
- *          HTML file in the session workspace, which the harness's Sidebar
- *          document preview already renders (`.html` is previewed in a
- *          script-enabled sandboxed frame).
- * INPUTS:  args.spec (string, JSON spec), args.out (string, optional file name);
- *          exec carries the session working directory.
- * OUTPUTS: JSON { ok, degraded, path, bytes, theme, …, errors, warnings } on
- *          success, and { ok: false, errors } when the spec cannot be parsed or
- *          nothing could be drawn. `ok` means a file was written and nothing
- *          more: validity lives in `errors`, and `degraded` is true exactly when
- *          `errors` is non-empty, so an ignored `errors` array cannot pass for a
- *          clean document.
- * KEYWORDS: presentation, deck, dashboard, slides, tool, html, standalone, theme.
- */
+ * PURPOSE
+ *   Define the two presentation tools — `presentation` (a deck) and *   `dashboard` (a board) — each turning a JSON spec into one standalone
+ *   HTML file in the session workspace, which the harness's Sidebar
+ *   document preview already renders (`.html` is previewed in a
+ *   script-enabled sandboxed frame).
+ * INPUTS
+ *   args.spec (string, JSON spec), args.out (string, optional file name);
+ *   exec carries the session working directory.
+ * OUTPUTS
+ *   JSON { ok, degraded, path, bytes, theme, …, errors, warnings } on
+ *   success, and { ok: false, errors } when the spec cannot be parsed or
+ *   nothing could be drawn. `ok` means a file was written and nothing
+ *   more: validity lives in `errors`, and `degraded` is true exactly when
+ *   `errors` is non-empty, so an ignored `errors` array cannot pass for a
+ *   clean document.
+ * KEYWORDS
+ *   presentation, deck, dashboard, slides, tool, html, standalone, theme.
+ * ACCEPTS: NONE
+ * PROOF: node scripts/presentation-proof.mjs */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { renderBoard } from './render-board.mjs'
 import { renderDeck, THEMES } from './render-deck.mjs'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { workingDir } = hostKit
 
 /** Default file names; a stable name keeps repeated renders at one path. */
 const DEFAULT_DECK = 'presentation.html'
@@ -25,16 +46,6 @@ const DEFAULT_BOARD = 'dashboard.html'
 
 /** The style sheet, read once: the document carries it inline, never as a file. */
 const CSS = readFileSync(new URL('./theme.css', import.meta.url), 'utf8')
-
-/**
- * Resolves the workspace directory a document is written into.
- * @param exec - Tool-exec context, possibly undefined.
- * @returns Absolute path of the session working directory, or of the process cwd.
- */
-function workingDir(exec) {
-  const cwd = exec?.agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
-}
 
 /**
  * Resolves the output path, refusing a name that is not a usable string.
@@ -80,7 +91,6 @@ function parseSpec(raw) {
     return { error: `spec: invalid JSON — ${error.message}` }
   }
 }
-
 /**
  * Writes one rendered document and builds the tool result.
  * @param args - Tool arguments.
@@ -97,7 +107,7 @@ function writeDocument(args, exec, build, fallback, describe) {
   if (result.html === null) {
     return lossless({ ok: false, errors: result.errors, warnings: result.warnings })
   }
-  const cwd = workingDir(exec)
+  const cwd = workingDir(exec?.agent)
   const target = targetPath(args?.out, cwd, fallback)
   if (target === null) {
     return lossless({ ok: false, errors: ['out: expected a usable file name'] })
@@ -128,7 +138,6 @@ function writeDocument(args, exec, build, fallback, describe) {
       + 'A board prints on one page.',
   })
 }
-
 /**
  * Builds both tool definitions.
  * @param defineTool - The harness's tool factory, injected by the caller.
@@ -160,7 +169,6 @@ export function presentationTools(defineTool) {
         (result) => ({ slides: result.slides })))
     },
   })
-
   const board = defineTool({
     name: 'dashboard',
     description: 'Render a board spec into ONE standalone HTML file in the workspace — a dense summary a person '
@@ -182,6 +190,5 @@ export function presentationTools(defineTool) {
         (result) => ({ tiles: result.tiles, charts: result.charts })))
     },
   })
-
   return [deck, board]
 }

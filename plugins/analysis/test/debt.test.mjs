@@ -40,7 +40,7 @@ async function workspace() {
 test('debt counts planned requirements with their initiative and stored date, oldest first', async () => {
   const { cwd, service } = await workspace()
   try {
-    const alpha = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', proofRuns: [{ ...independentRun(cwd, { taskId: 'TASK-9' }), requirementId: 'FR2' }], patch: {
+    const alpha = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', proofRuns: [{ ...independentRun(cwd, { taskId: 'TASK-9', analysisRecord: 'alpha', requirementId: 'FR2' }), requirementId: 'FR2' }], patch: {
       ...definition,
       title: 'Alpha',
       requirements: [
@@ -80,7 +80,7 @@ test('a draft requirement is not debt until the owner confirms it', async () => 
       requirements: [{ id: 'FR1', kind: 'FR', text: 'planned', acceptance: ['a'], capability: 'The owner can plan the first capability.', status: 'planned' }],
     } })
     assert.equal(made.ok, true, made.message)
-    const draft = await service.draftRequirement(cwd, { initiative: 'alpha', quote: 'владелец просит это', text: 'draft from the owner', source: ownerDocument(cwd), human: HUMAN_FIXTURE })
+    const draft = await service.draftRequirement(cwd, { initiative: 'alpha', quote: 'владелец просит это', text: 'draft from the owner', capability: 'The owner sees the drafted capability.', acceptance: ['the draft is observable'], source: ownerDocument(cwd), human: HUMAN_FIXTURE })
     assert.equal(draft.ok, true, JSON.stringify(draft))
     assert.equal(service.debt(cwd).count, 1, 'the draft waits for confirmation and is not owed')
     assert.equal(service.debt(cwd).items.some((item) => item.requirementId === 'REQ-002'), false)
@@ -95,7 +95,7 @@ test('a draft requirement is not debt until the owner confirms it', async () => 
 test('lastTracedClosure is the newest closed task the trace names, with whether it proved the requirement', async () => {
   const { cwd, service } = await workspace()
   try {
-    const made = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', proofRuns: [{ ...independentRun(cwd, { taskId: 'TASK-1' }), requirementId: 'FR1' }], patch: {
+    const made = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', proofRuns: [{ ...independentRun(cwd, { taskId: 'TASK-1', analysisRecord: 'alpha', requirementId: 'FR1' }), requirementId: 'FR1' }], patch: {
       ...definition,
       title: 'Alpha',
       requirements: [

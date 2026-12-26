@@ -1,9 +1,12 @@
 /**
  * PURPOSE
- *   Mirror the requirements of an Analysis Record into the project state as REQ entities, so the
- *   record is the JUSTIFICATION of a requirement and `state/req/` is its register. One REQ per
- *   requirement, found again by `analysisRef`; a repeat upsert updates that REQ and never adds a
- *   second one.
+ *   Mirror the requirements of an Analysis Record into the project state as REQ entities, so the *   record is the JUSTIFICATION of a requirement and `state/req/` is its register. One REQ per *   requirement, found again by `analysisRef`; a repeat upsert updates that REQ and never adds a *   second one.
+ * INPUTS
+ *   Analysis Record requirements, the ccProjectState service and the project-state core.
+ * OUTPUTS
+ *   REQ rows in state/req/ mirrored by analysisRef; refusals req_criteria_required and req_duplicate_candidates.
+ * KEYWORDS
+ *   analysis mirror, requirements, REQ, project state, duplicate candidates, criteria
  *
  * WHAT THIS MODULE DOES NOT DO
  *   It does not write the Analysis Record (the analysis service owns that) and it does not check
@@ -15,6 +18,8 @@
  * THE CORE IS OPTIONAL
  *   Without `ccProjectState` (a composition that does not mount project-state) every function is
  *   a no-op and the analysis behaviour is exactly the old one.
+ * ACCEPTS: R-INTAKE
+ * PROOF: node --test plugins/analysis/test/document-intake.test.mjs
  */
 
 import { readFileSync } from 'node:fs'
@@ -50,17 +55,14 @@ export function similarity(a, b) {
   for (const token of left) if (right.has(token)) shared += 1
   return shared / (left.size + right.size - shared)
 }
-
 /** The REQ already bound to one requirement of one record, or undefined. */
 export function findExisting(rows, initiative, requirementId) {
   return rows.find((row) => row?.analysisRef?.initiative === initiative && row?.analysisRef?.requirementId === requirementId)
 }
-
 /** The REQ text of a requirement: its text, trimmed to the 140-char title bound. */
 export function titleOf(requirement) {
   return String(requirement?.text ?? '').split('\n')[0].trim().slice(0, 140)
 }
-
 /**
  * Check the requirements of a patch BEFORE the record is written.
  *
@@ -113,7 +115,6 @@ export async function precheck(core, { cwd, initiative, requirements, allowDupli
   }
   return { ok: true }
 }
-
 /**
  * FR11: a requirement may only become `done` when at least one TEST of its REQ shows a passed
  * red→green pair. The evidence refs are the runner's own records (`<runId>:red:fail` and
@@ -134,7 +135,6 @@ function testCovers(cwd, test, reqId) {
     return false
   }
 }
-
 export async function precheckEvidence(core, { cwd, initiative, requirements, enforce = true }) {
   if (core === undefined || core === null) return { ok: true, skipped: 'no-core' }
   if (enforce === false) return { ok: true, skipped: 'not-enforced' }
@@ -182,7 +182,6 @@ export async function precheckEvidence(core, { cwd, initiative, requirements, en
   }
   return { ok: true }
 }
-
 /**
  * Write the REQ for every requirement of the record (create or update), then regenerate the
  * projections so `digest.md` and `index.json` reflect the new links.

@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "id": "ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri",
+  "title": "Исчезнувший исполнитель получает blocked по триггеру с причиной и сессией",
+  "requirement": "R-H52 (REQ-108, ARCH-H-23): исчезнувший исполнитель получает конечное состояние blocked с причиной и идентификатором сессии; reconcile запускается по триггеру, а не только при загрузке; пропавший исполнитель не оставляет задачу в active без объяснения.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h13-reliability/r52-vanished-executor.mjs",
+  "runCommand": "node docs/cases/h13-reliability/r52-vanished-executor.mjs",
+  "human": {
+    "what": "Пропавший исполнитель переводит задачу в blocked с причиной и сессией, reconcile идёт по триггеру",
+    "why": "Задача не висит в active, когда дочерняя сессия исчезла",
+    "status": "успешный на текущих исходниках, провальный на 0b06be32",
+    "fromYou": "нужен явный reconcile"
+  },
+  "steps": [
+    "node docs/cases/h13-reliability/r52-vanished-executor.mjs: createService(taskboard) над временным рабочим каталогом, задача с human и ролью, linkChild(S-VANISHED).",
+    "Первый get при живой дочерней сессии проводит загрузочный проход (задача active).",
+    "Лайвность меняется на gone; list и get в том же экземпляре сервиса — триггерный проход reconcile.",
+    "Проверяются: blocked, причина с S-VANISHED и 'vanished/without a returned message', child row sleeping, событие reconciled, задача не active с пустой причиной."
+  ],
+  "expected": "После триггерного чтения задача в статусе blocked, причина называет S-VANISHED и исчезновение без возвращённого сообщения, дочерняя строка settled (sleeping), в истории есть reconciled; задача не остаётся active без объяснения. Метрика passed >= 1.",
+  "tags": [
+    "acceptance",
+    "R-H52",
+    "H13",
+    "taskboard"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+    }
+  ],
+  "linkedTaskId": "task-mxxahhs9-vciz2z",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H52",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+  "purpose": "acceptance",
+  "testHash": "5fec1b6033fe7feca5f9ef1b57c44fa727423305a928f3019c98ddfcfe5dab71",
+  "failsWhen": "Исчезнувшая дочерняя сессия оставляет задачу active после триггерного чтения, либо blocked без причины/идентификатора сессии, либо reconcile срабатывает только при загрузке.",
+  "trigger": "Чтение доски (list/get) после того, как runtime признал связанную дочернюю сессию исчезнувшей (hooks.childLiveness -> gone), при том что первый проход загрузки уже прошёл.",
+  "oracle": "Критерии R-H52 AC-1..AC-3 в docs/analysis/harness-evolution.json (REQ-108) и ARCH-H-23: конечное состояние потерянного исполнителя blocked с причиной и сессией; reconcile по триггеру; задача не active без объяснения.",
+  "realism": "Сценарий владельца: дочерние сессии TESTER пропадают без закрывающего сообщения, задача остаётся active. Драйвер поднимает настоящий сервис taskboard над временной доской и переводит лайвность ребёнка из живой в gone.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-21T15:05:00.000Z",
+  "checks": [
+    {
+      "name": "драйвер прошёл критерии R-H52",
+      "metric": "passed",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "self-break",
+  "revision": 8,
+  "createdAt": "2026-12-21T15:06:46.656Z",
+  "updatedAt": "2026-12-21T15:26:59.895Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-21T15:07:29.202Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-21T15:07:40.287Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-21T15:08:18.733Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Красный измерен case_run mode red redSource wrong-product (runId mxxesd1e-rhego-1, exit 1) на worktree /tmp/h13-red (commit 0b06be32); зелёный case_run runId mxxesljj-2c3cr-1 exit 0."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-21T15:09:07.627Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-21T15:09:29.710Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-21T15:16:04.952Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторное наблюдение зелёного на текущих исходниках; кейс сохраняет измеренную проверку (red wrong-product mxxeugzt-3o2ml-1 в /tmp/h13-red, green mxxeuy03-tui77-1)."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-21T15:26:59.895Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h13-reliability/r52-vanished-executor.mjs",
+      "output": "{\"ok\":true,\"case\":\"R-H52\",\"status\":\"blocked\",\"reason\":\"reconciled: child S-VANISHED vanished from runtime without a returned message\",\"child\":\"S-VANISHED\"}",
+      "exitCode": 0,
+      "at": "2026-12-21T15:26:59.887Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxxesd1e-rhego-1",
+      "at": "2026-12-21T15:07:29.183Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxahhs9-vciz2z"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 217,
+      "commandSha256": "7976c0faf0d9eaca64cdef318287744082399a9c5bf7bcd8e35a322be8507801",
+      "testHash": "5fec1b6033fe7feca5f9ef1b57c44fa727423305a928f3019c98ddfcfe5dab71",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxesd1e-rhego-1/stdout.log",
+      "stderr": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxesd1e-rhego-1/stderr.log",
+      "summary": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxesd1e-rhego-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H52",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxesljj-2c3cr-1",
+      "at": "2026-12-21T15:07:40.270Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxahhs9-vciz2z"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 265,
+      "commandSha256": "7976c0faf0d9eaca64cdef318287744082399a9c5bf7bcd8e35a322be8507801",
+      "testHash": "5fec1b6033fe7feca5f9ef1b57c44fa727423305a928f3019c98ddfcfe5dab71",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxesljj-2c3cr-1/stdout.log",
+      "stderr": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxesljj-2c3cr-1/stderr.log",
+      "summary": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxesljj-2c3cr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H52",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxeugzt-3o2ml-1",
+      "at": "2026-12-21T15:09:07.619Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxahhs9-vciz2z"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 225,
+      "commandSha256": "7976c0faf0d9eaca64cdef318287744082399a9c5bf7bcd8e35a322be8507801",
+      "testHash": "5fec1b6033fe7feca5f9ef1b57c44fa727423305a928f3019c98ddfcfe5dab71",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxeugzt-3o2ml-1/stdout.log",
+      "stderr": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxeugzt-3o2ml-1/stderr.log",
+      "summary": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxeugzt-3o2ml-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H52",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxeuy03-tui77-1",
+      "at": "2026-12-21T15:09:29.694Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxahhs9-vciz2z"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 241,
+      "commandSha256": "7976c0faf0d9eaca64cdef318287744082399a9c5bf7bcd8e35a322be8507801",
+      "testHash": "5fec1b6033fe7feca5f9ef1b57c44fa727423305a928f3019c98ddfcfe5dab71",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxeuy03-tui77-1/stdout.log",
+      "stderr": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxeuy03-tui77-1/stderr.log",
+      "summary": "docs/cases/runs/ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri/mxxeuy03-tui77-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H52",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-21T15:09:07.627Z",
+    "runId": "mxxeugzt-3o2ml-1",
+    "exitCode": 1,
+    "control": "self-break",
+    "command": "node docs/cases/h13-reliability/r52-vanished-executor.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h13-red",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "6fe6413005ad9300b8d38f79c4e7f79ea2ccb042cd30110e354bd25257a79700",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+      "taskId": "task-mxxahhs9-vciz2z"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-21T15:09:29.710Z",
+    "command": "node docs/cases/h13-reliability/r52-vanished-executor.mjs",
+    "exitCode": 0,
+    "runId": "mxxeuy03-tui77-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+      "taskId": "task-mxxahhs9-vciz2z"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H52",
+      "taskId": "task-mxxahhs9-vciz2z",
+      "caseId": "ischeznuvshiy-ispolnitel-poluchaet-blocked-po-triggeru-s-pri",
+      "runId": "mxxeuy03-tui77-1",
+      "passed": true,
+      "checked": "Драйвер r52-vanished-executor.mjs измеряет AC-1..AC-3 R-H52: blocked с причиной и S-VANISHED после триггерного reconcile; зелёный run mxxeuy03-tui77-1, красный wrong-product mxxeugzt-3o2ml-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:26:59.888Z",
+      "source": "case_verify"
+    }
+  ]
+}

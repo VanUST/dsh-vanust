@@ -1,59 +1,52 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
 # written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 8
-initiativesListed: 8
-provenWithoutCapability: 0
-provenWithoutCapabilityListed: 0
+initiativesWithOpenWork: 3
+initiativesListed: 3
+provenWithoutCapability: 1
+provenWithoutCapabilityListed: 1
+planItems: 13
+planItemsListed: 6
+planApproved: 11
+planProposed: 2
+planRejected: 0
 work:
-  - id: "board-and-panel-extras"
-    title: "Доска и панель: задачи других чатов и реестр документов"
-    stage: "ready"
-    confirmed: 2
-    requirements: 3
-    openTasks: []
-  - id: "harness-child-wait"
-    title: "Ожидание делегированной задачи без опроса доски"
-    stage: "ready"
-    confirmed: 0
-    requirements: 1
-    openTasks: []
-  - id: "init-execution"
-    title: "INIT-EXECUTION: инструментарий ролей и вычислимый оракул"
-    stage: "ready"
-    confirmed: 0
-    requirements: 4
-    openTasks: []
-  - id: "init-wave3"
-    title: "INIT-WAVE3: приоритет, полосы, смена требования, миграции и…"
-    stage: "ready"
-    confirmed: 1
-    requirements: 4
-    openTasks: []
-  - id: "panel-owner-view"
-    title: "Панель состояния: владелец видит, действует ли доказательст…"
+  - id: "harness-bugfix-design"
+    title: "Исправления багов харнесса: проектирование"
     stage: "ready"
     confirmed: 5
-    requirements: 6
-    openTasks: []
-  - id: "panel-performance"
-    title: "Панель состояния: первая отрисовка не растёт с длиной истор…"
+    requirements: 5
+    openTasks: ["TASK-1629"]
+  - id: "harness-evolution"
+    title: "Разработка и приёмка продукта в dsh-kit"
     stage: "ready"
-    confirmed: 0
-    requirements: 1
-    openTasks: []
-  - id: "state-hygiene"
-    title: "Чистка журнала проекта: закрытая история не выглядит открыт…"
+    confirmed: 62
+    requirements: 64
+    openTasks: ["TASK-1580", "TASK-1581", "TASK-1582", "TASK-1583", "TASK-1584", "TASK-1585", "TASK-1586", "TASK-1587", "TASK-1591", "TASK-1592", "TASK-1593", "TASK-1595", "TASK-1598", "TASK-1602", "TASK-1604", "TASK-1607", "TASK-1608", "TASK-1611", "TASK-1613", "TASK-1635", "TASK-1637", "TASK-1651", "TASK-1652", "TASK-1653", "TASK-1654"]
+  - id: "harness-workflow"
+    title: "Harness refactor, dedupe, cleanup and workflow change"
     stage: "ready"
-    confirmed: 0
-    requirements: 1
+    confirmed: 28
+    requirements: 44
     openTasks: []
-  - id: "state-link-correction"
-    title: "Исправление связи в журнале: снятие связи"
-    stage: "ready"
-    confirmed: 0
-    requirements: 1
-    openTasks: []
+provenWithoutCapabilityItems:
+  - id: "harness-workflow/R-WAIT"
+items:
+  - { id: "PLAN-001", title: "Исходные замеры до оптимизации", status: "approved", order: 10, batchId: "", planned: false, requirements: 2, cases: 0, tasks: 0 }
+  - { id: "PLAN-002", title: "Модель проекта и переход", status: "approved", order: 20, batchId: "", planned: false, requirements: 3, cases: 0, tasks: 0 }
+  - { id: "PLAN-003", title: "Права, версии и согласие владельца", status: "approved", order: 30, batchId: "", planned: false, requirements: 4, cases: 0, tasks: 0 }
+  - { id: "PLAN-004", title: "Постоянный архитектор и возврат по существу", status: "approved", order: 40, batchId: "", planned: false, requirements: 10, cases: 0, tasks: 0 }
+  - { id: "PLAN-005", title: "Риск, независимость и каскад отказов", status: "approved", order: 50, batchId: "", planned: false, requirements: 6, cases: 0, tasks: 0 }
+  - { id: "PLAN-013", title: "Надёжность исполнения и честные отказы", status: "proposed", order: 55, batchId: "", planned: true, requirements: 5, cases: 0, tasks: 0 }
+  # +7 more plan items: state/views/plan.md
+groups:
+  - { batchId: "", order: 10, items: ["PLAN-001"] }
+  - { batchId: "", order: 20, items: ["PLAN-002"] }
+  - { batchId: "", order: 30, items: ["PLAN-003"] }
+  - { batchId: "", order: 40, items: ["PLAN-004"] }
+  - { batchId: "", order: 50, items: ["PLAN-005"] }
+  - { batchId: "", order: 55, items: ["PLAN-013"] }
+  # +7 more plan groups: state/views/plan.md
 decisions: 4
   - { id: "DEC-004", initiative: "request-cache", title: "Резерв под ответ на маршруте Codex — 32 768" }
   - { id: "DEC-003", initiative: "request-cache", title: "Правила контекста меняются только по замеру; оценка замер н…" }

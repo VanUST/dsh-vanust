@@ -4,14 +4,16 @@
  *   FR5: measure the BYTES each tool description costs, statically, before a session pays for
  *   them. The description is the free text the model reads on every request; a tool that grew a
  *   paragraph costs tokens in every preset that allows it.
- *
  *   Per tool: description bytes. Per plugin: total. Per preset: the sum of the descriptions the
  *   tool-families allow list mounts. WARN above the threshold, RED above twice it; RED exits 1,
  *   so `make verify` fails on a schema that has grown a second body.
- *
  * INPUTS
  *   plugins/**\/*.mjs, RECURSIVELY (tests, proofs and client bundles excluded), and
  *   profile/cordis.patch.yml (allow rows).
+ * OUTPUTS
+ *   Per-tool description bytes and per-plugin totals with problems; exit 1 on a finding.
+ * KEYWORDS
+ *   schema lint, tool descriptions, bytes, FR5, budgets
  *
  * REFUSALS
  *   Exit 1 with a named reason when there is nothing to measure: the description regex matched no
@@ -178,7 +180,6 @@ const result = {
   presets: presetRows,
   plugins: [...pluginTotals].sort((a, b) => b[1] - a[1]).map(([plugin, total]) => ({ plugin, descBytes: total })),
 }
-
 if (process.argv.includes('--json')) console.log(JSON.stringify(result, null, 2))
 else {
   for (const tool of [...tools].sort((a, b) => b.bytes - a.bytes)) console.log(`${tool.level.padEnd(4)} ${String(tool.bytes).padStart(5)} B  ${tool.plugin}/${tool.tool}`)
@@ -188,5 +189,4 @@ else {
   console.log(controlLine)
   if (refusal !== null) console.log(`refused: ${refusalReason}`)
 }
-
 process.exit(ok ? 0 : 1)

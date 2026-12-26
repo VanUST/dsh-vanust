@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "id": "h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus",
+  "title": "H02: старое чтение без записи, отклонённый не оживает, пропущенное поле не очищает",
+  "requirement": "R-H24 AC-1/AC-2: предложение не выдаётся за реализованное/согласованное, действующее описание меняется вместе с реализацией; правила совместимого перехода H02. R-H02 AC-1/AC-2: старый формат читается без записи, отсутствие пункта не удаляет, отклонённый не оживает, статус без поля не одобряет, предварительный перенос до подтверждения владельца ничего не пишет. Покрывает критерий задачи H02 AC-3.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h02-model/compat.mjs",
+  "runCommand": "node docs/cases/h02-model/compat.mjs",
+  "human": {
+    "what": "Старый формат читается без записи; отсутствие пункта не удаляет; отклонённый не оживает; статус без поля не одобряет; пропущенное поле не очищает",
+    "why": "Без этого переход может потерять решения владельца или выдать предложение за согласованное",
+    "status": "кейс исправлен и проверен на H02",
+    "fromYou": "Отсутствие пункта не удаляет, отклонённый не оживает, статус без поля не одобряет."
+  },
+  "steps": [
+    "node docs/cases/h02-model/compat.mjs в корне дерева под проверкой.",
+    "Копирует state/ и docs/analysis/ в отдельный временный каталог (старый проект) и хеширует исходные файлы без производных state/views/.",
+    "Читает старый формат через stateFor/state.get: хеши не меняются.",
+    "Предпросматривает новый пункт без поля status: он не должен стать approved; предпросмотр ничего не пишет.",
+    "Помечает существующий пункт rejected и пропускает его через перенос без поля status: статус остаётся rejected.",
+    "Передаёт существующий пункт с пропущенными title/body/links/completionCondition: сохранённые значения и ссылки не очищаются.",
+    "Опускает другой пункт из набора: он остаётся в журнале (в предпросмотре только removed), неизменённый пункт не пишется."
+  ],
+  "expected": "exit 0 и строка ok true, check h02-compat: absentStatus proposed, rejectedKept rejected, absentFieldsKept true, omittedItemKept PLAN-003. Исправление кейса: проверяется именно отсутствующий в наборе пункт (набор пуст), а не включённый неизменённый пункт; `keep` — строка плана, поэтому читается `keep.id`, а не `keep.row.id`.",
+  "tags": [
+    "H02",
+    "R-H24",
+    "compatible-read",
+    "rejected",
+    "preview",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state",
+      "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+    },
+    {
+      "path": "scripts",
+      "sha256": "18b74290fa1fd8d10fff6c73538d7c3fc1e11f1cd24bf9d60f644ac269ffe1b9"
+    }
+  ],
+  "linkedTaskId": "task-mxq90v1n-a7psr2",
+  "criterionId": "AC-3",
+  "coveredCriterionIds": [
+    "AC-3"
+  ],
+  "reqId": "R-H24",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "3ff0020558bf437081627e9d4bd1d4ef3b2a2e1e7b6b22bf9612b69d648a74ee",
+  "failsWhen": "Чтение старого формата или предпросмотр пишут файлы, пропущенный в разборе пункт удаляется, отклонённый пункт оживает, пункт без поля status одобряется или пропущенное поле/ссылки стирают сохранённое.",
+  "trigger": "node docs/cases/h02-model/compat.mjs: stateFor + planPreviewItems/commitPlanItems на копии старого state с пунктом без status, отвергнутым пунктом, пропущенными полями и опущенным пунктом.",
+  "oracle": "R-H24 AC-1/AC-2, R-H02 AC-1/AC-2, критерий задачи H02 AC-3, PLAN-002 и правила перехода решения архитектора (совместимое чтение без записи; отсутствие пункта не удаляет; отклонённый не оживает; статус без поля не одобряет; предварительный перенос до подтверждения владельца ничего не пишет).",
+  "realism": "Одноразовая копия реального state/ проекта в старом формате; штатные planPreviewItems/commitPlanItems и состояние пунктов H01/H02 из журнала.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T14:57:00.000Z",
+  "revision": 7,
+  "createdAt": "2026-12-16T14:55:50.214Z",
+  "updatedAt": "2026-12-16T15:12:55.838Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T14:55:50.214Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H02: старое чтение без записи, отклонённый не оживает, пропущенное поле не очищает",
+        "requirement": "R-H24 AC-1/AC-2: предложение не выдаётся за реализованное/согласованное, действующее описание меняется вместе с реализацией; правила совместимого перехода H02. R-H02 AC-1/AC-2: старый формат читается без записи, отсутствие пункта не удаляет, отклонённый не оживает, статус без поля не одобряет, предварительный перенос до подтверждения владельца ничего не пишет. Покрывает критерий задачи H02 AC-3.",
+        "expected": "exit 0 и строка ok true, check h02-compat; на текущей версии до H02 драйвер падает на «a plan item without a status field must not be approved by default» (exit 1).",
+        "steps": [
+          "node docs/cases/h02-model/compat.mjs в корне дерева под проверкой.",
+          "Копирует state/ и docs/analysis/ в отдельный временный каталог (старый проект) и хеширует исходные файлы без производных state/views/.",
+          "Читает старый формат через stateFor/state.get: хеши не меняются.",
+          "Предпросматривает новый пункт без поля status: он не должен стать approved; предпросмотр ничего не пишет.",
+          "Помечает существующий пункт rejected и пропускает его через перенос без поля status: статус остаётся rejected.",
+          "Передаёт существующий пункт с пропущенными title/body/links/completionCondition: сохранённые значения и ссылки не очищаются.",
+          "Опускает другой пункт из набора: он остаётся в журнале (в предпросмотре только removed), неизменённый пункт не пишется."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h02-model/compat.mjs",
+        "runCommand": "node docs/cases/h02-model/compat.mjs",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq90v1n-a7psr2"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T15:04:20.294Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T15:04:37.510Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T15:04:45.202Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон case_run mxq9hc2g-slxml-1; красный mxq9h1ec-s69pf-1 на базе 0b06be3. Исправлен только кейс: отсутствующий пункт проверяется на пустом наборе, строка плана читается как keep.id."
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T15:12:35.065Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T15:12:55.838Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный green после изменения поверхности scripts: case_run mxq9rkf1-rr93q-1; кейс исправлен ранее, теперь не менялся."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h02-model/compat.mjs",
+      "output": "{\"ok\":true,\"check\":\"h02-compat\",\"copied\":\"/tmp/h02-compat-fjaspN\",\"oldPlanItems\":10,\"absentStatus\":\"proposed\",\"rejectedKept\":\"rejected\",\"absentFieldsKept\":true,\"omittedItemKept\":\"PLAN-003\"}",
+      "exitCode": 0,
+      "at": "2026-12-16T15:12:55.805Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "lastVerified": {
+    "at": "2026-12-16T15:12:35.065Z",
+    "command": "node docs/cases/h02-model/compat.mjs",
+    "exitCode": 0,
+    "runId": "mxq9rkf1-rr93q-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxq90v1n-a7psr2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "runs": [
+    {
+      "runId": "mxq9h1ec-s69pf-1",
+      "at": "2026-12-16T15:04:20.268Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 917,
+      "commandSha256": "809a3e66a8112c90c720e7800cc1526bb8f0b4933c2bbed293d3e5aec6ab0dfe",
+      "testHash": "3ff0020558bf437081627e9d4bd1d4ef3b2a2e1e7b6b22bf9612b69d648a74ee",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "50f88358a3b88a922f9ec5e68fab477f768439e3ad93b0016f8a33964cb3f7c2"
+        },
+        {
+          "path": "scripts",
+          "sha256": "9df1c795e837270715682e0f8433af031124c99c634a5f725c6ba89e506eea28"
+        }
+      ],
+      "cwd": "/tmp/h02-red-mxq9fbh6",
+      "cwdRelative": "../../../tmp/h02-red-mxq9fbh6",
+      "head": "13c3bd5f9d11940f6b85586291de039c0392e607",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9h1ec-s69pf-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9h1ec-s69pf-1/stderr.log",
+      "summary": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9h1ec-s69pf-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq9hc2g-slxml-1",
+      "at": "2026-12-16T15:04:37.480Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4285,
+      "commandSha256": "809a3e66a8112c90c720e7800cc1526bb8f0b4933c2bbed293d3e5aec6ab0dfe",
+      "testHash": "3ff0020558bf437081627e9d4bd1d4ef3b2a2e1e7b6b22bf9612b69d648a74ee",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+        },
+        {
+          "path": "scripts",
+          "sha256": "39cb36724102e65a845c3e50b66bfd1aed3d3778196cfcbee8eb7d6c90d9692d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9hc2g-slxml-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9hc2g-slxml-1/stderr.log",
+      "summary": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9hc2g-slxml-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq9rkf1-rr93q-1",
+      "at": "2026-12-16T15:12:35.030Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4446,
+      "commandSha256": "809a3e66a8112c90c720e7800cc1526bb8f0b4933c2bbed293d3e5aec6ab0dfe",
+      "testHash": "3ff0020558bf437081627e9d4bd1d4ef3b2a2e1e7b6b22bf9612b69d648a74ee",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+        },
+        {
+          "path": "scripts",
+          "sha256": "18b74290fa1fd8d10fff6c73538d7c3fc1e11f1cd24bf9d60f644ac269ffe1b9"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9rkf1-rr93q-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9rkf1-rr93q-1/stderr.log",
+      "summary": "docs/cases/runs/h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus/mxq9rkf1-rr93q-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T15:04:20.294Z",
+    "runId": "mxq9h1ec-s69pf-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h02-model/compat.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h02-red-mxq9fbh6",
+    "head": "13c3bd5f9d11940f6b85586291de039c0392e607",
+    "dirty": true,
+    "fingerprint": "d7b7886cef8545e819ee59b8e7ac4c3674e632cf74d1c30b4c780072bed84f09",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxq90v1n-a7psr2"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxq90v1n-a7psr2",
+      "caseId": "h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus",
+      "runId": "mxq9hc2g-slxml-1",
+      "passed": true,
+      "checked": "Старый формат прочитан без записи (исходные файлы, кроме производных views, не изменились); пункт без status не одобрен (proposed); отклонённый остался rejected; пропущенные поля и ссылки не очищены; опущенный пункт PLAN-003 не удалён, предпросмотр показал его в removed, неизменённый набор ничего не записал.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:04:45.173Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxq90v1n-a7psr2",
+      "caseId": "h02-staroe-chtenie-bez-zapisi-otklonennyy-ne-ozhivaet-propus",
+      "runId": "mxq9rkf1-rr93q-1",
+      "passed": true,
+      "checked": "Старый формат прочитан без записи (исходные файлы, кроме производных views, не изменились); пункт без status не одобрен (proposed); отклонённый остался rejected; пропущенные поля и ссылки не очищены; опущенный пункт PLAN-003 не удалён, предпросмотр показал его в removed, неизменённый набор ничего не записал.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:12:55.805Z",
+      "source": "case_verify"
+    }
+  ]
+}

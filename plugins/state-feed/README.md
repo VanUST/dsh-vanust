@@ -3,19 +3,20 @@
 One host row that puts the project state into the CONVERSATION, not into the system prompt:
 
 - **L1** — at `agent/created` of a ROOT session whose workspace has `state/views/digest.md`, one
-  user message: `digest.md`, then the open tasks, then `state/plan.yaml` (when present), then
-  `docs/ARCHITECTURE.md` in a section capped at 12288 bytes (a whole-line fragment plus a marker
-  naming the file when it does not fit), then `snapshot.md`. It is composed once and never edited
-  or repeated.
+  user message: `digest.md`, the open tasks, `snapshot.md` when present, then a `## Pointers`
+  section naming `state/views/digest.md`, `state/views/plan.md`, `state/views/coverage.json`,
+  `state/views/snapshot.md` and `docs/ARCHITECTURE.md`. The architecture page and the plan view
+  are pointed at, never copied, so each copy stored in the session log stays small. It is
+  composed once and never edited or repeated.
 - **L2** — at a turn boundary (`agent/pre-step`, `step === 1`): if the state hash differs from the
   hash the session last received, one aggregated delta (≤ 1200 bytes) with the counts, the
   open-work bullets and the open tasks. The hash covers `digest.md + board.md + snapshot.md +
   plan.yaml + the raw architecture file` and carries an architecture tag (`…<sha256>.absent`,
   `…<sha256>.empty` or the page's own tag), so an empty page and a missing one are different
-  states. When the architecture changed, that one delta also carries the `## Architecture` section
-  whole (up to the 12288-byte cap), because a warm session must see the new page, not just a new
-  hash. A second change inside the same turn is not injected; the next turn picks the newest hash
-  up.
+  states. When the architecture changed, that one delta adds a short `## Architecture` section
+  naming `docs/ARCHITECTURE.md` (no page text), because a warm session must learn the page moved
+  and where to read it. A second change inside the same turn is not injected; the next turn picks
+  the newest hash up.
 - **Open tasks** — both messages carry one counter line with the three figures the owner named:
   `unclosed` (every task not done and not cancelled, blocked included), `active` (status
   `active`) and `agents` (the sessions the ledger records as still working, from the snapshot's
@@ -23,6 +24,14 @@ One host row that puts the project state into the CONVERSATION, not into the sys
   open tasks with their status, parsed from the `board.md` table: at most twelve titles, then a
   `+N more` line; a board with no open task says `no open tasks` instead of leaving the heading
   alone. Done and cancelled tasks are not listed.
+- **Child stopped** — when a delegated child stops between turns (the owner interrupts it from
+  the UI, it fails, or it runs out of room), one `notice` goes to the subagent tree root,
+  naming the child's model-facing name and the reason. An idle root is woken by `followup`; a
+  running root receives `steer`. A completed turn, a stop the root asked for, and shutdown stay
+  quiet. The harness itself notices only a *settled* activation (`notifySettlement` and
+  `subagent/end`). A manual interrupt that leaves parked inbox input keeps the child resident
+  (`watchLocalSettlement`: `settlementState` returns `wait`), so no harness notice is sent; the
+  feed reports that case, and stays quiet when the child settles to its direct root.
 - **Nothing** — a delegated worker (depth > 0, a `parentSession`, or `origin: subagent`) and a
   workspace without `state/views/digest.md` get no injection at all.
 - **The server's own start** — at readiness (`appReady.onReady`, and only for the `web` surface)
@@ -63,4 +72,13 @@ written by `@cc/dsh-project-state` (the journal's one writer), and `digest.md`, 
 
 `node --test plugins/state-feed/test/*.test.mjs` — L1 once, no state, worker exclusion, the
 delta entering the step decision with no session write in the hook, L2 by hash, aggregation
-within a turn, delta size cap with no dangling section header, and the L1 composition order.
+within a turn, delta size cap with no dangling section header, the L1 composition order, and
+the child-stopped notice to an idle or running root.
+
+The child-stopped notice listens to `session/event` for the child's durable `turn/end`
+(`dsh-agent-loop/lib/index.js:832-835`): a manual interrupt reaches it as `{kind: 'aborted',
+reason: {kind: 'user'}}` (`subagents.interruptByUser` cancels the turn only, not the activation
+— `dsh-subagent/lib/index.js:1393-1408`). The root comes from `ctx.subagents.rootOf` and the
+child's name from `namesOf`; delivery uses `followup` when the root is idle (it wakes the
+driver, `dsh-agent-loop/lib/index.js:579-581`) and `steer` while running, never `inject`
+(which does not wake).

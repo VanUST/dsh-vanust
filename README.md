@@ -4,6 +4,12 @@ Portable setup for **DeepSeek Harness (dsh)** plus the 30 plugins this
 deployment needs beyond upstream, across all your machines (2× Linux, 1× Windows).
 `plugins/inventory.json` is the single source of truth for the set:
 
+Five plugins come from npm beside the tarballs, pinned in
+[`profile/external-plugins.json`](profile/external-plugins.json) and installed by the same
+convergence: `dshmarket` (plugin market), `dsh-better-sidebar` (right sidebar workbench),
+`dsh-context` (context and cost insight), `cc-safety-net` (pre-execution command guard, beside
+the kit's own `tools.guard`), and `dsh-mobile-plugin` (mobile app access to a desktop profile).
+
 ## Start here
 
 | you want to… | read |
@@ -12,9 +18,9 @@ deployment needs beyond upstream, across all your machines (2× Linux, 1× Windo
 | work in the repository: layout, tools, presets, deployment, verification, traps | [docs/GUIDE.md](docs/GUIDE.md) |
 | install, update, roll back or operate a machine | [rules/DEPLOYMENT.md](rules/DEPLOYMENT.md) |
 | write a report or a task in the project's words | [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) |
-| know what a preset is supposed to prove | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §7 |
-| record or run an acceptance case | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §9, [docs/cases/README.md](docs/cases/README.md) |
-| draw or read the system design map | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §5 |
+| know what a preset is supposed to prove | [docs/GUIDE.md](docs/GUIDE.md) §4 |
+| record or run an acceptance case | [docs/GUIDE.md](docs/GUIDE.md) §7, [plugins/test-cases/README.md](plugins/test-cases/README.md) |
+| draw or read the system design map | [plugins/designmap/README.md](plugins/designmap/README.md) |
 
 New machine in one line: `./install.sh` then `./start.sh`. Before the first change in this
 repository, read `docs/GUIDE.md` §8-9: where the working rules live, and the traps that already
@@ -44,13 +50,6 @@ cost a retry.
   with argv-only arguments — no shell, and the text travels in environment variables on
   Windows — so it cannot block a turn, and a machine with no notifier loses the popup and
   nothing else. Silence it with `DSH_NOTIFY_DISABLED=1`.
-- **`@cc/dsh-diagrams`** — one tool, `diagram`, that turns a JSON diagram spec into a
-  standalone HTML document whose SVG is inline: flowcharts and algorithm illustrations,
-  layered system designs, sequence diagrams and state machines, over one contract. The
-  agent supplies nodes and relationships and the plugin computes every coordinate —
-  layered ranking, edge routing and label placement are its own dependency-free layout
-  engine — so a scheme is never handed a set of coordinates to maintain. Same reasoning
-  The Sidebar document preview renders the file, and the file prints as it looks.
 - **`@cc/dsh-presentation`** — two tools over one style system: `presentation` turns a JSON
   deck spec into a standalone HTML deck, `dashboard` turns a board spec into a KPI board.
   Both files carry their CSS, their charts and their player inline, so they open in the
@@ -59,46 +58,47 @@ cost a retry.
   (`ember`, `graphite`, `aurora`, `mono`, `paper`); the motion is CSS plus
   `requestAnimationFrame` — 150–320 ms ease-out, fragments on advance, count-up numbers,
   drawn chart lines — because a vendored animation library would add ~190 KB to every deck
-  for the same effect (`docs/ARCHITECTURE.md` §6 has the decision; the survey is in git history). The deck player
+  for the same effect (the survey is in git history). The deck player
   gives arrows/space, full screen, an overview grid, speaker notes and one printed slide
   per page; a click advances the slide, which is also how the previewed frame takes the
   keyboard.
-- **`@cc/dsh-designmap`** — the system design map as one Excalidraw page per map under
-  `designmap/pages/<slug>.excalidraw`, edited by the human in **Project state → Design map**
-  — always editable, full height, with a full-screen control — and by the orchestrator and
-  the architect through five host tools (`map_list`, `map_read`, `map_lint`, `map_edit`,
-  `map_render`). `map_edit` draws a whole scheme with the `diagram` op and `map_lint` names
-  every readability defect with a repair; `map_render` renders a page to a clean PNG/SVG
-  with Excalidraw itself in a headless browser. The page file is the only store — there is
-  no model, view, overlay, annotation or manifest behind it. The five tools are gated to the
-  orchestrator and architect presets, so a delegated specialist cannot rewrite the design it
-  was asked to work inside.
-- **`@cc/dsh-test-cases`** — the observed test-case library in `docs/cases/`. Twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one JSON file per case: compare-and-set edits keep history, an automated case records its test path, exact run command and the observed red/green runs, a documented-only case keeps steps, expected behaviour and the reason it cannot be a test. `case_run` executes the stored command through the host shell and records the measurement (exit code, duration, the declared checks evaluated over the driver's `CASE_SUMMARY`); a green run with no recorded red is a measurement, not a verification — the measured red is `case_run` with `mode:'red'` and a negative control. A changed surface file or a missing test marks a case stale instead of deleting the requirement; `case_gate` and the taskboard refuse to close a task whose linked automated case is not verified; the orchestrator gets the intake subset — `case_record`, `case_update`, `case_list`, `case_get`, `case_drift`, `case_gate` — so it records a human requirement, repairs its OWN records and reads the library, but never claims a verification and never retires a case: `case_deprecate` stays the library owner's. The rule is observe first, then persist — no speculative tests.
-- **`@cc/dsh-analysis`** — analysis before decomposition. One repo-tracked
+- **`@cc/dsh-designmap`** (shipped but **disabled** in this profile) — the system design map as one Excalidraw page per map under
+  `designmap/pages/<slug>.excalidraw`. **The owner alone draws it**, in **Project state →
+  Design map** — always editable, full height, with a full-screen control. The agent side is
+  read-only: `map_list`, `map_read` and `map_lint` are granted to the orchestrator and the
+  architect, `map_lint` names every readability defect with a repair, and a needed change is
+  reported to the owner. No preset carries `map_edit` or `map_render`, so a delegated
+  specialist cannot rewrite the design it was asked to work inside. The page file is the only
+  store — there is no model, view, overlay, annotation or manifest behind it.
+- **`@cc/dsh-test-cases`** (shipped but **disabled** in this profile) — the observed test-case library in `docs/cases/`. Twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one JSON file per case: compare-and-set edits keep history, an automated case records its test path, exact run command and the observed red/green runs, a documented-only case keeps steps, expected behaviour and the reason it cannot be a test. `case_run` executes the stored command through the host shell and records the measurement (exit code, duration, the declared checks evaluated over the driver's `CASE_SUMMARY`); a green run with no recorded red is a measurement, not a verification — the measured red is `case_run` with `mode:'red'` and a negative control. A changed surface file or a missing test marks a case stale instead of deleting the requirement; `case_gate` and the taskboard refuse to close a task whose linked automated case is not verified; the orchestrator gets the intake subset — `case_record`, `case_update`, `case_list`, `case_get`, `case_drift`, `case_gate` — so it records a human requirement, repairs its OWN records and reads the library, but never claims a verification and never retires a case: `case_deprecate` stays the library owner's. The rule is observe first, then persist — no speculative tests.
+- **`@cc/dsh-analysis`** (shipped but **disabled** in this profile) — analysis before decomposition. One repo-tracked
   `docs/analysis/<initiative>.json` per initiative keeps the business outcome **separate**
   from the requested solution, names the process, BR/FR/NFR with acceptance, architecture
   and data ownership, contract impact, invariants, decisions, open questions, the design-map
   revision and a trace of requirement → process → component → task → evidence. Writes are
   compare-and-set on `rev` and atomic; a semantic fingerprint catches a hand edit. Four
-  root-only tools (`analysis_read`, `analysis_upsert`, `analysis_check`, `analysis_impact`)
-  check completeness rather than JSON shape. `delegate_task` reads the service through
+  analysis tools (`analysis_read`, `analysis_upsert`, `analysis_check`, `analysis_impact`) are
+  granted by preset — the architect owns `analysis_upsert` and writes the record, the root reads
+  and checks — and they check completeness rather than JSON shape. `delegate_task` reads the service through
   `ctx.get('analysis')`, so a composition without the row keeps the legacy behaviour: an L0
   question/local fix passes without a document, while L1/L2 are refused `analysis_required`
   without a ready record and `analysis_stale` after an affected change or a moved design
-  map. A read-only **preset** (`RESEARCH`/`CONTEXT`/`REVIEWER`/`CRITIC`) and a `taskId` attach with explicit `legacyAttach:true` are exempt; a write-capable preset behind a read-only role label is gated. A
+  map. A read-only **preset** (`RESEARCH`/`CONTEXT`/`REVIEWER`) and a `taskId` attach with explicit `legacyAttach:true` are exempt; a write-capable preset behind a read-only role label is gated. A
   monotonic completion guard refuses `task_close` while a traced requirement is still planned
   and refuses `update_goal action:"complete"` while a linked `goalId` record is incomplete;
   adding/removing a requirement, a breaking architecture edit or a bare `designRef` bump
   reopens the record instead of silently clearing it. The trace lives only in the record; the
   taskboard schema is unchanged.
 - **`@cc/dsh-project-rules`** — one workspace rules file, `.dsh/rules.md`, rendered as
-  ONE system-prompt section for every agent and subagent and edited from a **Rules** panel
-  by the **human alone**. The file is read-only for agents: a `tools/pre-execute` guard
-  refuses `write`/`edit` on the resolved path and a `bash`/`pwsh` command that names it with
-  the code `rules_human_only`, while the panel's `/project-rules` command is a different
-  registry and keeps working. Guardrail, not jail - an obfuscated path is outside a string
-  match; the roles with no shell are the hard version. Typing is local; Save writes the file
-  through `/project-rules` and nothing else. The
+  ONE system-prompt section for every agent and subagent and edited inside the **Plan**
+  panel, under **Rules**, by the **human alone**. The editor is part of the single Plan
+  client; there is no separate Rules client or chat button, and the standalone report has no
+  editor. It works only for the currently open live session. The file is read-only for
+  agents: a `tools/pre-execute` guard refuses `write`/`edit` on the resolved path and a
+  `bash`/`pwsh` command that names it with the code `rules_human_only`, while the editor's
+  `/project-rules` command is a different registry and keeps working. Guardrail, not jail -
+  an obfuscated path is outside a string match; the roles with no shell are the hard version.
+  Typing is local; Save writes the file through `/project-rules` and nothing else. The
   section re-reads the file only at a turn boundary and keeps the previous string when the
   bytes are unchanged, so an edit mid-turn cannot invalidate the provider's cached prefix.
 - **`@cc/dsh-work-modes`** — shipped but **not mounted**. Its one job was a monotonic
@@ -107,6 +107,11 @@ cost a retry.
   2026-11-05 and lets the harness's own pool set the ceiling instead
   (`subagent.maxActiveSubagents: 64`). The package and tarball stay, so re-enabling it
   is one profile row, and `plugins/inventory.json` records `mounted: false`.
+- **`@cc/dsh-host-kit`** — shipped but **not mounted**: the one host adapter the kit's plugins
+  import — `presetOf`, `installPresetGate`, `surfaceAllows`, `workingDir` — so the preset in
+  force, the tool gate, the workspace and the surface allowance are decided in one place.
+  Twelve consumer manifests declare it, and `plugins/host-kit/README.md` names the nine copies
+  it replaced.
 - **`@cc/dsh-godot-mcp`** — keeps a deployment's MCP server list declarative so it
   transfers between machines instead of being configured per machine. The harness's own
   MCP client bridge does the connecting; this plugin owns the canonical list, resolves
@@ -116,21 +121,23 @@ cost a retry.
   `scripts/dsh-mcp-sync.mjs`, which imports the plugin's own row builder so the two
   cannot drift. It ships no MCP protocol code, by design: a second client implementation
   would diverge from the shipped one on precisely the details that are hard to get right.
-- **`@cc/dsh-skills`** — twenty runtime skills in one tarball: Ponytail's lazy-senior
+- **`@cc/dsh-skills`** — nineteen runtime skills in one tarball: Ponytail's lazy-senior
   discipline (its test paragraph patched to the proof rule), grill-me/grilling, Karpathy
-  clear-writing/explain-webpage/explain-diagram (the diagram skill adapted to the local
-  `diagram` tool), the UI builder loop, the proof-not-tests ruling, the literature
+  clear-writing/explain-webpage, the UI builder loop, the proof-not-tests ruling, the literature
   review procedure, and the 2026-11-09 UX/UI testing set: a gated canvas test bridge,
   Vitest/fast-check property tests, pixelmatch/Argos visual goldens, an axe/keyboard
   audit, Maestro mobile flows and a JSON-log/Playwright-trace failure bundle. They
   register through `ctx.skills.register`; no `$DSH_HOME/skills` copy.
-- **`@cc/dsh-flash-guard`** — one `agent/request` waterfall that REFUSES a delegated
-  child's disallowed model route before dispatch. It no longer rewrites: dsh freezes the
-  route before that hook and a mutation there throws inside the turn, so the guard keeps
-  the policy (allowed routes, `deniedModels`) and loses only the substitution. The old effort
-  cap is gone: dsh compares the reasoning effort as part of the same frozen selection, so
-  lowering it there threw the turn. This is the enforcement behind the Subagent
-  model-selection allowlist; external providers are the stated residual.
+- **`@cc/dsh-flash-guard`** — the child model-route guard; its profile row is **disabled**
+  (`disabled: true` in `profile/cordis.patch.yml`). The route rule has one owner, the
+  orchestrator's route owner `childRouteFor` (`plugins/orchestrator/lib/orch-route.mjs`): it
+  accepts any complete provider/model pair and refuses only a half route. The guard's
+  `allowedRoutes`/`deniedModels` lists are removed because they were a second copy of that
+  rule, and an empty config would fall back to an allow-list of flash-only — so the row must
+  not mount. It no longer rewrites: dsh freezes the route before that hook and a mutation
+  there throws inside the turn. The old effort cap is gone for the same reason: dsh compares
+  the reasoning effort as part of the same frozen selection. The harness's Subagent
+  model-selection allowlist is its own gate; external providers are the stated residual.
 - **`@cc/dsh-role-model`** — a role's own model route, and a fallback that keeps the turn
   alive: before a fresh session's first request the preset's configured route is selected
   (`agent/model.select`), and a `QUOTA`/`ACCOUNT_QUOTA` failure selects the fallback and
@@ -147,13 +154,13 @@ cost a retry.
   refused at call time. Measured on a BACKEND child: 76,959 B of 114,989 B of tool schema
   (67%) is a family the role never uses. `mcp__godot__*` is project-gated — kept only for a
   session whose cwd holds `project.godot` — and `hindsight_*` is in no row at all.
-- **`@cc/dsh-state-feed`** (mounted, no model tool) — delivery of the state into the
+- **`@cc/dsh-state-feed`** (shipped but **disabled** in this profile, no model tool) — delivery of the state into the
   conversation: one L1 user message on a root session (`digest.md` + `plan.yaml` + the last
   `snapshot.md`), then one aggregated L2 delta at a turn boundary only when the sha256 of
   `digest.md + board.md + snapshot.md` changed (≤ 1200 B). A delegated worker and a workspace
   without `state/` receive nothing. Every injection goes through `agent.inject()`, so the
   harness journals it as `user/message` (`source.kind: "state-feed"`).
-- **`@cc/dsh-project-state`** (mounted, no model tool) — the state core. One host row publishes
+- **`@cc/dsh-project-state`** (shipped but **disabled** in this profile, no model tool) — the state core. One host row publishes
   `ccProjectState`, the single writer of `state/` in a workspace: REQ/DECISION/TASK/TEST files
   with a YAML frontmatter and a body, typed sequential IDs allocated under `state/.lock`, links
   that store the sha256 of their target, compare-and-set transitions, an append-only
@@ -163,7 +170,7 @@ cost a retry.
   directory is the project's ledger across machines: `scripts/state-merge.mjs` resolves a
   `state/` conflict from git, renumbers the row that lost its number, merges one row known
   under two numbers and prints every collision it resolved (`make pull` runs it after a pull).
-- **`@cc/dsh-project-state-panel`** — one read-only panel over the generated projections,
+- **`@cc/dsh-project-state-panel`** (shipped but **disabled** in this profile) — one read-only panel over the generated projections,
   with four modes that share a selection: business requirements, the task board, the design
   map and tests/traceability. It reads `state/views/index.json` for the link contract and the
   entity frontmatter only for title/criteria/body; selecting a requirement filters the board
@@ -172,7 +179,8 @@ cost a retry.
   designmap's own React Flow scene renderer, so the panel owns no geometry; it executes no
   write command (designmap's `views` op only) and has no create, close or run action — those
   stay in the Tasks, Cases and Design map panels and in the state core.
-- **`@cc/dsh-delegation-brief`** (root-only tools) — renders a delegation brief from the state register (`delegation_brief`: REQ and acceptance criteria verbatim, related decisions, mandatory tests with commands, non-scope, return format; deterministic text and `briefHash`) and validates the worker's structured return against the current criteria (`delegation_return`: `brief_stale`, `return_unmapped`). Refusals: `cold_start_required`, `feature_required`, `criteria_missing`. Registers a short static prompt section for the root only.
+- **`@cc/dsh-workspace-plan`** (the 30th package, **enabled** in `profile/cordis.patch.yml`; `plugins/inventory.json` marks it `mounted: true`) — the project panel opens from the session header button «Plan» (title «Project plan») and shows the event timeline, the topic tree and the HTML overview, read from `state/workspace/` on open and on «Refresh»; a new record and a hand-made event appear on the same graph. The same client hosts the **Rules** editor: **Plan → Rules → Save**, for the currently open live session only; the standalone report has no editor. `workspace_event` writes only `state/workspace/events.json`. The nine previous project plugins stay disabled; applying the working profile and restarting DSH are the owner's steps. Rebuild with `node plugins/workspace-plan/build-client.mjs` from the six sources in `src/` plus `plugins/project-rules/client.js`; `node plugins/workspace-plan/build-client.mjs --check` exits 0 when the installed `client.js` matches those sources.
+- **`@cc/dsh-delegation-brief`** (shipped but **disabled** in this profile; root-only tools) — renders a delegation brief from the state register (`delegation_brief`: REQ and acceptance criteria verbatim, related decisions, mandatory tests with commands, non-scope, return format; deterministic text and `briefHash`) and validates the worker's structured return against the current criteria (`delegation_return`: `brief_stale`, `return_unmapped`). Refusals: `cold_start_required`, `feature_required`, `criteria_missing`. Registers a short static prompt section for the root only.
 
 ### Filling the register from the sources
 
@@ -186,7 +194,7 @@ key and skipped, so a second run creates nothing and leaves every byte in `state
 `--dry-run` reports what would be created. A TASK without `reqId` (all board tasks written before
 the requirement gate) is reported by `verify()` as `task_req_missing`; the migration does not
 invent a justification.
-- **`@cc/dsh-taskboard`** — the task ledger and the dashboard that replaces the subagent
+- **`@cc/dsh-taskboard`** (shipped but **disabled** in this profile) — the task ledger and the dashboard that replaces the subagent
   catalog. One `.dsh/taskboard.json` per workspace holds objective, scope, non-scope,
   acceptance, status, results and a timeline; model tools and a `/taskboard` command share
   one Host service, plus pause/resume/close/remove lifecycle actions. **The lifecycle is
@@ -205,7 +213,7 @@ invent a justification.
   fits, with active/sleeping/paused state. It reuses the `subagent-catalog` header id. The
   shipped `ui-subagent` client is disabled so the replacement is one cell, not two; child
   sessions are opened from the task detail.
-- **`@cc/dsh-orchestrator`** — a root-only policy section, a child-only specialist section,
+- **`@cc/dsh-orchestrator`** (shipped but **disabled** in this profile; the `orchestrator` **preset** remains available) — a root-only policy section, a child-only specialist section,
   and a root-only `delegate_task` tool. The tool creates the task, renders a self-contained
   brief (objective, scope, non-scope, inputs, acceptance, output, proof, timebox), starts a
   child on the role's **agent preset** and links the child id. It applies to every preset; no
@@ -217,10 +225,10 @@ invent a justification.
   `codex_signin_cancel` withdraws it. The pi-ai flow writes the grant; the tools never see a
   token.
 - **Role presets** — eleven `@deepseek-ai/dsh-agent-preset` declarations in
-  `profile/cordis.patch.yml`: `orchestrator`, `ux`, `presenter`, `backend`, `devops`,
-  `research`, `gatherer`, `reviewer`, `critic`, `tester`, `docs`. **`presenter`** makes an idea
+  `profile/cordis.patch.yml`: `orchestrator`, `architect`, `ux`, `presenter`, `backend`, `devops`,
+  `research`, `gatherer`, `reviewer`, `tester`, `docs`. **`presenter`** makes an idea
   land for a person outside the subject: it storyboards the explanation, renders it with
-  `presentation`/`dashboard`/`diagram` and proves every slide in a browser — the deck is
+  `presentation`/`dashboard` and proves every slide in a browser — the deck is
   the deliverable, and a slide nobody looked at is not finished. **`devops`** owns the running
   deployment: it deploys, switches the dev/prod version, rolls back and cleans up, one live
   deployment task per chat (`delegate_task` refuses a second with `devops_lane_busy`), and
@@ -228,27 +236,23 @@ invent a justification.
   A role is its persona and its tool list, not a request in the brief: the orchestrator has no
   shell, but it DOES carry `write`/`edit` (a small self-evident change is its own to make; a
   change whose proof is a command's output still goes to a role that can run one), research has
-  no shell, the reviewer and the critic have
-  their `write`/`edit` tools disabled (both keep `bash`, and a shell can write - the rule is
-  the tool surface, not a jail). **`gatherer`** (`CONTEXT`) is reconnaissance for the
-  orchestrator: read/grep/glob/bash with no write or edit tool, it maps the current
-  architecture and algorithm and returns one `file:line`-cited report, so the root designs from
-  the report instead of filling its own context with the reading. New
+  no shell, and the reviewer has its `write`/`edit` tools disabled (it keeps `bash`, and a
+  shell can write - the rule is the tool surface, not a jail). **`gatherer`** (`CONTEXT`) is
+  reconnaissance for the orchestrator: read/grep/glob/bash with no write or edit tool, it maps the
+  current architecture and algorithm and returns one `file:line`-cited report, so the root designs
+  from the report instead of filling its own context with the reading. New
   chats default to the orchestrator; `standard` stays in the picker as the hands-on escape
-  hatch. The kit's role-specific tools gate on the same id (`papers_*` research,
-  `diagram` for orchestrator + UX).
-  **`critic` is the adversary**: an adversarial general tester whose brief is to break a
-  running algorithm or service on a disposable copy, find realistic non-trivial inputs that
-  crash, hang, corrupt state or return a wrong answer, and report the smallest reproducible
-  failure — never a fix. It is not the reviewer (which judges a diff) and not UX/UI (which
-  tests an interface); `delegate_task` maps CRITIC / CRITIC-GENERAL to it.
-  **`tester` is the independent acceptance tester**: it writes the acceptance case and its
-  test/driver from the requirement and the task constraints, never from the implementation;
-  its `write`/`edit` tools are scoped to `docs/cases/` and the test roots by `proof-guard`
-  (`WRITE_SCOPE` otherwise), and it never fixes product code. A case records `failsWhen`,
-  `trigger`, `oracle` and `realism`; a red run is made against the previous version or a named
-  wrong implementation, not only against `CASE_NEGATIVE_CONTROL`. `delegate_task` maps
-  TESTER / QA / TEST to it.
+  hatch. The kit's role-specific tools gate on the same id (`papers_*` research).
+  **`tester` is the independent acceptance tester and the one acceptance seat**: it writes the
+  acceptance case and its test/driver from the requirement and the task constraints, never from
+  the implementation, and it attacks a running behaviour on a disposable copy — realistic
+  non-trivial inputs that crash, hang, corrupt state or return a wrong answer — reporting the
+  smallest reproducible failure, never a fix. It is not the reviewer (which judges a diff) and
+  not UX/UI (which tests an interface). Its `write`/`edit` tools are scoped to `docs/cases/` and
+  the test roots by `proof-guard` (`WRITE_SCOPE` otherwise), and it never fixes product code.
+  A case records `failsWhen`, `trigger`, `oracle` and `realism`; a red run is made against the
+  previous version or a named wrong implementation, not only against `CASE_NEGATIVE_CONTROL`.
+  `delegate_task` maps TESTER / QA / TEST / CRITIC / CRITIC-GENERAL to it.
 - **`@cc/dsh-papers`** — the literature-research tool family: `papers_search` across arXiv
   and Hugging Face, `papers_trending` for the HF daily list, and `papers_download` to save an
   arXiv PDF under `.dsh/papers/` with a `pdftotext` extraction. No API key; one source can
@@ -334,8 +338,8 @@ evidence: `reports/code-search/report.md`, a local report (the whole `reports/` 
 
 **Prompt, skills and model policy are now deployment surfaces.** The harness still owns the
 persona and the request pipeline, but this kit deliberately adds a root/child orchestration
-policy (`@cc/dsh-orchestrator`), twenty runtime skills (`@cc/dsh-skills`) and a flash-route
-guard (`@cc/dsh-flash-guard`). This is a change from the earlier "no plugin contributes
+policy (`@cc/dsh-orchestrator`), nineteen runtime skills (`@cc/dsh-skills`) and the route
+owner in the orchestrator; the `@cc/dsh-flash-guard` profile row is disabled. This is a change from the earlier "no plugin contributes
 prompt text" stance; `rules/DEPLOYMENT.md` §2 states the policy and the seams, and the
 model route still offers what the profile configures.
 
@@ -354,7 +358,7 @@ cd dsh-vanust               # the repository is dsh-vanust; the kit it contains 
 **What a clone alone gives you, stated exactly.** Everything the deployment
 installs is in the repository: the 30 plugin tarballs, the canonical profile, the
 procedure and the pinned version in both installers. Every plugin's source is here
-too — `plugins/notify/`, `plugins/diagrams/`,
+too — `plugins/notify/`,
 `plugins/work-modes/`, `plugins/godot-mcp/`, `plugins/skills/`, `plugins/flash-guard/`,
 `plugins/proof-guard/`, `plugins/taskboard/` and `plugins/orchestrator/`. Two things come from
 outside it, and both are steps the installer performs rather than files a clone could
@@ -378,16 +382,16 @@ dsh-kit/
 │                              #   session-analysis`: every session, in seconds per question)
 ├── scripts/kit-update.mjs     # update path: hash drift check + convergence for an existing machine
 ├── plugins/inventory.json     # the shipped plugin set (the source of truth)
-├── plugins/*.tgz              # plugin tarballs: 30 packages, including notify, diagrams, presentation,
-│                              #                  work-modes, godot-mcp, skills, flash-guard, role-model,
-│                              #                  proof-guard, taskboard, orchestrator
+├── plugins/*.tgz              # legacy tarballs; a bare localPin archive stays here for an
+│                              #                  existing profile's file: link, not installed
+├── dist/plugins/*.tgz         # packer output; a package's current archive, plus a localPin
+│                              #                  archive when inventory points under dist/plugins/
 ├── plugins/notify/            # source of @cc/dsh-notify (desktop notifications; packed above)
-├── plugins/diagrams/          # source of @cc/dsh-diagrams (scheme tool; own layout engine, no client half)
 ├── plugins/designmap/        # source of @cc/dsh-designmap (M4: YAML model → ELK scene → panel)
-├── plugins/project-rules/    # source of @cc/dsh-project-rules (one frozen rules section + editor panel)
+├── plugins/project-rules/    # source of @cc/dsh-project-rules (one frozen rules section; editor source included in workspace-plan)
 ├── plugins/work-modes/        # source of @cc/dsh-work-modes (packed into its tarball above)
 ├── plugins/godot-mcp/         # source of @cc/dsh-godot-mcp (packed into its tarball above)
-├── plugins/skills/            # source of @cc/dsh-skills (twenty runtime skills)
+├── plugins/skills/            # source of @cc/dsh-skills (nineteen runtime skills)
 ├── plugins/flash-guard/       # source of @cc/dsh-flash-guard (child model-route guard)
 ├── plugins/role-model/        # source of @cc/dsh-role-model (role route + quota fallback)
 ├── plugins/proof-guard/       # source of @cc/dsh-proof-guard (test-file PROOF header)
@@ -415,8 +419,14 @@ dsh-kit/
 session files as version-0 format with no compatibility promise — keep them
 per-machine (see `rules/DEPLOYMENT.md` §3).
 
-**Plugins** are installed from `plugins/*.tgz` by `install.sh`, which adds every tarball in that
-directory.
+**Plugins** are installed by `install.sh` and `install.ps1` from the 30 current archives listed by
+`scripts/lib/plugin-archives.mjs` across `plugins/` and `dist/plugins/`. The old archives named
+by `localPin` in `plugins/inventory.json` — one path or an array of paths, each a bare filename
+under `plugins/` or a `dist/plugins/...` path — stay at the paths it records for an existing
+profile's `file:` links; the installer excludes every listed path, and the packer does not remove
+them. The installers refuse a missing current
+replacement, any other duplicate archive name or any other second version of one package; there is
+no automatic fallback.
 
 **Keeping an installed machine current** is `scripts/kit-update.mjs`, which
 compares the kit's artifacts by content hash against a machine record
@@ -429,6 +439,10 @@ node scripts/kit-update.mjs --check            # report drift, change nothing
 node scripts/kit-update.mjs --check --fetch    # same, after asking git for new commits
 node scripts/kit-update.mjs --apply            # converge this machine, then record it
 ```
+
+A normal launch also checks: `./start.sh` starts the installed `dsh` wrapper
+(`scripts/dsh-wrapper.sh`), which applies drift before boot when the profile port is free and
+refuses while a server runs. `DSH_KIT_BOOT=0` skips convergence.
 
 `kit-update.mjs` is the update path for a machine that is already installed —
 including one where a plugin was added to the kit after that machine was set up
@@ -445,7 +459,7 @@ patch version, packs, leaves one tarball behind and prints the sha256.
 **Reviewing this kit.** The reviewable units, and where they are. The machine this was
 verified on and the procedure for reproducing that verification are `rules/DEPLOYMENT.md`.
 
-- **Plugin source** — `plugins/notify/`, `plugins/diagrams/`,
+- **Plugin source** — `plugins/notify/`,
   `plugins/work-modes/`, `plugins/godot-mcp/`, `plugins/skills/`, `plugins/flash-guard/`,
   `plugins/proof-guard/`, `plugins/taskboard/`, `plugins/orchestrator/`,
   `plugins/papers/`.

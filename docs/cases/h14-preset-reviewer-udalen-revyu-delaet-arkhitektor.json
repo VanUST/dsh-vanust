@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "id": "h14-preset-reviewer-udalen-revyu-delaet-arkhitektor",
+  "title": "H14: пресет reviewer удалён, ревью делает архитектор",
+  "requirement": "R-H56: пресет ревьюера удалён; в профиле и списке пресетов нет reviewer, роль REVIEWER отклоняется с понятной причиной; одиночное и пакетное ревью выполняет архитектор (preset architect), delegate_review адресует задачу ARCHITECT; план, архитектура, термины, документация и тесты оркестратора говорят о ревью архитектором.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h14-reviewer-removed/review.mjs",
+  "runCommand": "node docs/cases/h14-reviewer-removed/review.mjs",
+  "human": {
+    "what": "Пресет reviewer удалён, ревью делает только архитектор",
+    "why": "Один носитель ревью — архитектор; отдельный пресет и роль ревьюера не нужны",
+    "status": "кейс H14 измеряется на текущем дереве и прошлой версии",
+    "fromYou": "Удали пресет ревьювера, ревью делается только архитектором."
+  },
+  "steps": [
+    "Запустить node docs/cases/h14-reviewer-removed/review.mjs в корне дерева под проверкой.",
+    "Через штатный harness оркестратора вызвать delegate_task с ролью REVIEWER: отказ с причиной про архитектора, задача не создана.",
+    "Вызвать delegate_task с ролью ARCHITECT: созданная задача получает role ARCHITECT и preset architect.",
+    "Через createReviewTool вызвать обычное пакетное ревью и economy-ревью: оба передают role ARCHITECT, preset architect, economy — маршрут архитектора.",
+    "Проверить profile/cordis.patch.yml на отсутствие reviewer, PRESET_IDS без reviewer, presetForRole(REVIEWER) undefined и presetForRole(ARCHITECT) architect.",
+    "Проверить docs/ARCHITECTURE.md, HARNESS-PLAN.md, docs/TERMINOLOGY.md, docs/GUIDE.md и plugins/orchestrator/README.md на ревью архитектором.",
+    "Проверить обновлённые тесты оркестратора и запустить три файла node --test."
+  ],
+  "expected": "exit 0 и строка ok true, check h14-reviewer-removed: presets без reviewer, REVIEWER отклонён с причиной, singleReview и batchReview/economyReview — ARCHITECT/architect, profileReviewer false, docs true; CASE_SUMMARY пишет metrics ok 1 и coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+  "tags": [
+    "H14",
+    "R-H56",
+    "reviewer",
+    "architect",
+    "delegate_review",
+    "independent"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "ced43cac48d74f7fefe7bfa53e4e28c5e860f3265f7cf2e4ae8912381c0c388e"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "8cd962d7fcb58e602d382e8412fd0d5c1127cb10f9902d4aec68ba7750179d4e"
+    },
+    {
+      "path": "docs/TERMINOLOGY.md",
+      "sha256": "24bcc440eb4b4adb396edda198651b352c3ed7e9b378259bc40d2b0f64b71410"
+    },
+    {
+      "path": "docs/GUIDE.md",
+      "sha256": "57195e7f1cca9ddf85b9d28ca43b803b916eb80965ce126c186dbf0502596724"
+    },
+    {
+      "path": "HARNESS-PLAN.md",
+      "sha256": "4f9729577dd9a0f6fc725322b1c66a9dd9a77fea00b29e04e68303c0e10c37e4"
+    }
+  ],
+  "linkedTaskId": "task-mxyngvgk-kqc3zj",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H56",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+  "purpose": "acceptance",
+  "testHash": "bc7ba49593b57ce833cd7fbd14db50510bc2b0bac9a39d0105e8b5dba4862183",
+  "failsWhen": "В профиле или PRESET_IDS снова появляется пресет reviewer; роль REVIEWER принимается или отказ не называет архитектора; одиночное, пакетное или economy-ревью адресуется не ARCHITECT/architect; архитектура, план, термины, документация или тесты перестают говорить, что ревью делает архитектор.",
+  "trigger": "node docs/cases/h14-reviewer-removed/review.mjs: harness оркестратора вызывает delegate_task с REVIEWER и ARCHITECT, createReviewTool — обычное и economy-ревью, затем проверяются профиль, PRESET_IDS, presetForRole, документация, план и тесты оркестратора.",
+  "oracle": "R-H56 AC-1/AC-2/AC-3 из docs/analysis/harness-evolution.json; контракт delegate_task/delegate_review в plugins/orchestrator/lib/orch-delegate-phase-a.mjs, orch-apply-review.mjs, orch-roles.mjs; профиль profile/cordis.patch.yml; документация и тесты оркестратора.",
+  "realism": "R-H56 task-mxyngvgk-kqc3zj; живой профиль и реальные инструменты оркестратора через его тестовый harness; текущая документация, план и тесты репозитория; прошлая версия f447a0, где reviewer ещё есть.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T12:24:05.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 5,
+  "createdAt": "2026-12-22T12:24:29.474Z",
+  "updatedAt": "2026-12-22T12:26:58.759Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T12:24:29.474Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H14: пресет reviewer удалён, ревью делает архитектор",
+        "requirement": "R-H56: пресет ревьюера удалён; в профиле и списке пресетов нет reviewer, роль REVIEWER отклоняется с понятной причиной; одиночное и пакетное ревью выполняет архитектор (preset architect), delegate_review адресует задачу ARCHITECT; план, архитектура, термины, документация и тесты оркестратора говорят о ревью архитектором.",
+        "expected": "exit 0 и строка ok true, check h14-reviewer-removed: presets без reviewer, REVIEWER отклонён с причиной, singleReview и batchReview/economyReview — ARCHITECT/architect, profileReviewer false, docs true; CASE_SUMMARY пишет metrics ok 1 и coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+        "steps": [
+          "Запустить node docs/cases/h14-reviewer-removed/review.mjs в корне дерева под проверкой.",
+          "Через штатный harness оркестратора вызвать delegate_task с ролью REVIEWER: отказ с причиной про архитектора, задача не создана.",
+          "Вызвать delegate_task с ролью ARCHITECT: созданная задача получает role ARCHITECT и preset architect.",
+          "Через createReviewTool вызвать обычное пакетное ревью и economy-ревью: оба передают role ARCHITECT, preset architect, economy — маршрут архитектора.",
+          "Проверить profile/cordis.patch.yml на отсутствие reviewer, PRESET_IDS без reviewer, presetForRole(REVIEWER) undefined и presetForRole(ARCHITECT) architect.",
+          "Проверить docs/ARCHITECTURE.md, HARNESS-PLAN.md, docs/TERMINOLOGY.md, docs/GUIDE.md и plugins/orchestrator/README.md на ревью архитектором.",
+          "Проверить обновлённые тесты оркестратора и запустить три файла node --test."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h14-reviewer-removed/review.mjs",
+        "runCommand": "node docs/cases/h14-reviewer-removed/review.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxyngvgk-kqc3zj"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T12:26:15.221Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T12:26:43.246Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T12:26:58.759Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h14-reviewer-removed/review.mjs",
+      "output": "{\"ok\":true,\"check\":\"h14-reviewer-removed\",\"presets\":[\"architect\",\"ux\",\"presenter\",\"backend\",\"devops\",\"research\",\"gatherer\",\"tester\",\"docs\"],\"reviewerRefusal\":\"review is the architect's job - use ARCHITECT\",\"singleReview\":{\"role\":\"ARCHITECT\",\"preset\":\"architect\"},\"batchReview\":\"ARCHITECT/architect\",\"economyReview\":\"ARCHITECT/architect\",\"profileReviewer\":false,\"docs\":true}",
+      "exitCode": 0,
+      "at": "2026-12-22T12:26:58.750Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "lastVerified": {
+    "at": "2026-12-22T12:26:43.246Z",
+    "command": "node docs/cases/h14-reviewer-removed/review.mjs",
+    "exitCode": 0,
+    "runId": "mxyoh90m-i1b57-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyngvgk-kqc3zj"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "runs": [
+    {
+      "runId": "mxyogv8r-hofbd-1",
+      "at": "2026-12-22T12:26:15.209Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyngvgk-kqc3zj"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 186,
+      "commandSha256": "1d2be0c3c29c04a7c01cf36faa6583d1b67b25a8a7e22cb4dbe2092855900221",
+      "testHash": "bc7ba49593b57ce833cd7fbd14db50510bc2b0bac9a39d0105e8b5dba4862183",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "396e066f680cea6763a039b175dd91f7c00682bf972c5921d2fea5fcfd3d609e"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "116c9b711e84c6f1dd76b313621b78f73a51c2f56ff96779eea28770f1e3ab57"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "2d640abc01f87c453b275b1d344127fd52c910fb8c044af46870ee0ae0d5ad93"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "sha256": "844239320cb442b9fbd14770c25078fe204959474fbdd4f4442150c4c53b68e7"
+        },
+        {
+          "path": "HARNESS-PLAN.md",
+          "sha256": "19091f3e9456d85981c391c081878823f2a1a6f56e60b5a970bc3112e30725cb"
+        }
+      ],
+      "cwd": "/tmp/h14-red-reviewer",
+      "cwdRelative": "../../../tmp/h14-red-reviewer",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h14-preset-reviewer-udalen-revyu-delaet-arkhitektor/mxyogv8r-hofbd-1/stdout.log",
+      "stderr": "docs/cases/runs/h14-preset-reviewer-udalen-revyu-delaet-arkhitektor/mxyogv8r-hofbd-1/stderr.log",
+      "summary": "docs/cases/runs/h14-preset-reviewer-udalen-revyu-delaet-arkhitektor/mxyogv8r-hofbd-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyoh90m-i1b57-1",
+      "at": "2026-12-22T12:26:43.240Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyngvgk-kqc3zj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10393,
+      "commandSha256": "1d2be0c3c29c04a7c01cf36faa6583d1b67b25a8a7e22cb4dbe2092855900221",
+      "testHash": "bc7ba49593b57ce833cd7fbd14db50510bc2b0bac9a39d0105e8b5dba4862183",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "ced43cac48d74f7fefe7bfa53e4e28c5e860f3265f7cf2e4ae8912381c0c388e"
+        },
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "8cd962d7fcb58e602d382e8412fd0d5c1127cb10f9902d4aec68ba7750179d4e"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "24bcc440eb4b4adb396edda198651b352c3ed7e9b378259bc40d2b0f64b71410"
+        },
+        {
+          "path": "docs/GUIDE.md",
+          "sha256": "57195e7f1cca9ddf85b9d28ca43b803b916eb80965ce126c186dbf0502596724"
+        },
+        {
+          "path": "HARNESS-PLAN.md",
+          "sha256": "4f9729577dd9a0f6fc725322b1c66a9dd9a77fea00b29e04e68303c0e10c37e4"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h14-preset-reviewer-udalen-revyu-delaet-arkhitektor/mxyoh90m-i1b57-1/stdout.log",
+      "stderr": "docs/cases/runs/h14-preset-reviewer-udalen-revyu-delaet-arkhitektor/mxyoh90m-i1b57-1/stderr.log",
+      "summary": "docs/cases/runs/h14-preset-reviewer-udalen-revyu-delaet-arkhitektor/mxyoh90m-i1b57-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T12:26:15.221Z",
+    "runId": "mxyogv8r-hofbd-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h14-reviewer-removed/review.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h14-red-reviewer",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "77dd228c06230c7e343715656cb8e56e74676586051f0afd674fdce33fc5a8c6",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyngvgk-kqc3zj"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H56",
+      "taskId": "task-mxyngvgk-kqc3zj",
+      "caseId": "h14-preset-reviewer-udalen-revyu-delaet-arkhitektor",
+      "runId": "mxyoh90m-i1b57-1",
+      "passed": true,
+      "checked": "AC-1: в profile/cordis.patch.yml нет reviewer, PRESET_IDS не содержит reviewer, presetForRole('REVIEWER') undefined; через delegate_task harness роль REVIEWER отклонена с причиной «review is the architect's job - use ARCHITECT» и задача не создана. AC-2: delegate_task ARCHITECT создаёт задачу role ARCHITECT preset architect; createReviewTool в обычном пакетном и economy-ревью передаёт role ARCHITECT, preset architect, economy — маршрут архитектора provider codex/model architect-route. AC-3: docs/ARCHITECTURE.md, HARNESS-PLAN.md, docs/TERMINOLOGY.md, docs/GUIDE.md и plugins/orchestrator/README.md говорят о ревью архитектором; обновлённые тесты оркестратора содержат проверки отказа REVIEWER, ARCHITECT→architect и пакетного ревью; три файла node --test прошли.",
+      "untested": "Проверка идёт через тестовый harness оркестратора и чтение профиля/документации/тестов; реальный запуск нового дочернего агента архитектора и фактическая загрузка профиля в работающем :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T12:26:58.751Z",
+      "source": "case_verify"
+    }
+  ]
+}

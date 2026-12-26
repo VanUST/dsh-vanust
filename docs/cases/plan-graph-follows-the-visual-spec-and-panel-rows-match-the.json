@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-graph-follows-the-visual-spec-and-panel-rows-match-the",
+  "title": "Plan graph follows the visual spec and panel rows match the Tasks list",
+  "requirement": "The Plan screen draws one node per plan item, requirement, case and task with the specified size, gaps, shapes and chips, and requirement rows follow the Tasks list type scale and row layout.",
+  "kind": "scenario",
+  "status": "unverified",
+  "source": "agent",
+  "automated": false,
+  "reason": "The measurements need the live panel served by a DSH harness in a browser; the repository has no browser test harness, and the proof script lived in /tmp/ux-round/proof.mjs (not a repo test).",
+  "human": {
+    "what": "Plan graph and panel rows follow the TASK-323 design numbers",
+    "why": "The owner asked for a UX/UI round (deepseek-flash) after TASK-321",
+    "status": "design applied; tester must rerun the browser checklist",
+    "fromYou": "Nothing yet"
+  },
+  "steps": [
+    "On a temporary home/port, open a dsh-kit session and the State panel, Plan mode, at 1440×900.",
+    "Measure the graph nodes in the browser: expect 224×80 px, 56 px between columns and 16 px between rows, radii 12/4/12/6 per kind, id 12 px, title 13/18 with at most 2 lines, one status chip per node.",
+    "Focus a graph node and press ArrowRight; press Zoom in; expect details to follow focus and the SVG width to grow; Tab past the zoom controls reaches the graph.",
+    "Requirements mode: expect quick actions Open/Edit/Cases/Change status, Confirm draft only on drafts, two selects (Status, Order) with Reset, and the row grid 104 px status + title + actions.",
+    "Resize to 390×844 and switch light/dark: expect the graph list fallback, no horizontal page scroll, zero axe serious/critical violations."
+  ],
+  "expected": "Measured 411 nodes at 224×80 px with 56 px column gap, radii 12/4/12/6, id 12 px, title 13px/18px, one chip per node; row grid 104px status, 300px actions, zero editor overlaps at 100% and 200% zoom; 0 axe violations on 9 scans per theme; graph list fallback at 390 with no page overflow.",
+  "tags": [
+    "state-panel",
+    "ux",
+    "graph",
+    "design"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "ea49d54c252ce30662b136fb96383de4a29bc2a461edba33813f87389ed9ef62"
+    }
+  ],
+  "linkedTaskId": "task-mxosd79y-8bbm8v",
+  "reqId": "R-UXFEEDBACK",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "da8e272d-31e8-49bc-a94b-0ac166892b0b",
+  "purpose": "implementation",
+  "revision": 1,
+  "createdAt": "2026-12-15T14:48:43.904Z",
+  "updatedAt": "2026-12-15T14:48:43.904Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

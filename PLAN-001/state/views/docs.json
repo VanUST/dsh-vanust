@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "complete": false,
+  "rows": [],
+  "stale": [],
+  "problems": [
+    "docs/INDEX.md has no table header with \"Путь\""
+  ]
+}

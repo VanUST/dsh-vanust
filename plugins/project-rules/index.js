@@ -70,6 +70,23 @@
 
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { workingDir } = hostKit
 
 /** Cordis function-plugin name; also the id the profile patch targets. */
 export const name = 'project-rules'
@@ -87,12 +104,6 @@ export const RULES_HUMAN_ONLY = 'rules_human_only'
 
 /** What the model is told when it reaches for the human's file. */
 export const RULES_DENY_REASON = `${RULES_HUMAN_ONLY}: .dsh/rules.md is the human's file. You read it through the project:rules prompt section and must not change it - ask the human to edit it in the Rules panel, then work to the rules you were given.`
-
-/** Resolve the session workspace, falling back to the process directory. */
-function workingDir(agent) {
-  const cwd = agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
-}
 
 function rulesPath(config, cwd) {
   const file = typeof config.file === 'string' && config.file !== '' ? config.file : '.dsh/rules.md'

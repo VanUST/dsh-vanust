@@ -1,0 +1,636 @@
+{
+  "schemaVersion": 1,
+  "id": "h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i",
+  "title": "H11/R-H31: оценка, предел, факт, остановка затронутой работы и ответы владельцу",
+  "requirement": "R-H31: проекция плана отдаёт оценку, историю, предел и факт, а неизвестное — «не измерено» без нуля; факт берётся из существующих отметок без сложения параллельного; при достижении предела task_stop/planId останавливает только затронутые и зависимые задачи, независимая остаётся, владелец получает четыре варианта, причина и история сохранены; панель owner-status показывает оценку/предел/факт из проекции, явное отсутствие данных и срок следующего уточнения; покрыты AC-1..AC-5.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h18-h11/limit.mjs",
+  "runCommand": "node docs/cases/h18-h11/limit.mjs",
+  "human": {
+    "what": "План показывает оценку, предел и факт, при пределе останавливает только затронутую работу, а без данных показывает отсутствие прогноза и дату следующей проверки",
+    "why": "Владелец заранее задаёт допустимое время, видит срок уточнения и выбирает, как продолжить, не блокируя независимую работу",
+    "status": "кейс H11 расширен до AC-1..AC-5 и перепроверен",
+    "fromYou": "При достижении предела затронутая работа не продолжается автоматически; владелец получает четыре варианта."
+  },
+  "steps": [
+    "Запустить node docs/cases/h18-h11/limit.mjs в корне дерева под проверкой.",
+    "Собрать пункт плана через публичные поля: оценка и предел владельцем, пересмотр оценки архитектором с причиной, отказ пересмотра без причины, отказ агенту менять предел, пересмотр предела владельцем с причиной; проверить сохранение старых значений в истории.",
+    "Собрать проекцию с двумя задачами, пересекающимися по времени, прогоном и событием; проверить оценку/историю/предел/факт, что календарный факт равен max-min и меньше суммы параллельных отрезков, а у пункта без отметок fact.value и estimate.value null, не ноль; у него задана дата следующей демонстрации.",
+    "Через task_stop с planId остановить пункт с связанным требованием: затронутая задача, её зависимая и открытая зависимая становятся paused, независимая срочная остаётся active; вернуть четыре варианта владельцу; проверить причину и заметку с вариантами в истории затронутых.",
+    "Загрузить client.js панели и проверить ownerAnswers и OwnerStatusMode из проекции: факт, оценка, предел, причины пересмотра; для пункта без данных — Not measured, дата следующей демонстрации из проекции и отсутствие нуля.",
+    "Вернуть exit 0 и CASE_SUMMARY с metrics ok 1 и coveredCriterionIds AC-1..AC-5."
+  ],
+  "expected": "exit 0 и строка ok true, check h18-h11-limit: история оценки и предела по 2 записи со старыми значениями и причинами, fact.calendarMs 3000000 при runMs 300000, неизвестные estimate.value и fact.value null, task_stop/planId вернул 4 варианта и paused [\"task-core\",\"task-dependent\",\"task-open-dependent\"] при independent \"active\", панель показывает факт 50 min (3000000 ms), оценку 6 h, предел 9 h, Not measured, demo date 2026-12-23T12:00:00.000Z без нуля; CASE_SUMMARY metrics ok 1, coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\",\"AC-5\"].",
+  "tags": [
+    "H11",
+    "T1",
+    "T2",
+    "T3",
+    "R-H31",
+    "estimate",
+    "timeLimit",
+    "fact",
+    "planId",
+    "owner-status",
+    "independent"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state",
+      "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+    }
+  ],
+  "linkedTaskId": "task-mxyr3267-p3m3kc",
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5"
+  ],
+  "reqId": "R-H31",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+  "purpose": "acceptance",
+  "testHash": "34b65f7d88d21ce3640cc6cabf67433836734d54065a013ce03f59dbead88aa4",
+  "failsWhen": "пункт плана не хранит оценку/предел/историю или пересмотр без причины; факт складывает параллельные интервалы или заменяет отсутствие нулём; task_stop/planId не останавливает затронутые и зависимые задачи, задевает независимую, теряет причину или четыре варианта; панель owner-status не читает проекцию, показывает ноль вместо отсутствия данных или не называет срок следующего уточнения.",
+  "trigger": "node docs/cases/h18-h11/limit.mjs: planBuildFields/planApplyUpdate с оценкой и пределом, planProjection с параллельными задачами/прогоном/событием и пунктом без замера, task_stop с planId на временном таскборде, OwnerStatusMode и ownerAnswers из client.js по проекции.",
+  "oracle": "R-H31 AC-1..AC-5 из docs/analysis/harness-evolution.json; TASK-627 (оценка/предел/история/факт), TASK-651 (task_stop/planId и четыре варианта), TASK-652 (owner-status из проекции); календарный факт = max-min наблюдаемых моментов, отсутствие = null/«не измерено», срок следующего уточнения берётся из даты демонстрации проекции, а не из нуля.",
+  "realism": "task-mxyr3267-p3m3kc и связанные H11/T1–T3, H11/T4-fix; реальные публичные planBuildFields/planApplyUpdate, planProjection/renderPlan, task_stop/applyOrchestrator, client.js панели; временные каталоги в /tmp.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T13:56:51.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 10,
+  "createdAt": "2026-12-22T13:57:14.031Z",
+  "updatedAt": "2026-12-23T10:54:11.583Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T13:57:44.755Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T13:57:51.157Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T13:58:20.416Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T13:58:20.416Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H11/R-H31: оценка, предел, факт, остановка затронутой работы и ответы владельцу",
+        "requirement": "R-H31: проекция плана отдаёт оценку, историю, предел и факт, а неизвестное — «не измерено» без нуля; факт берётся из существующих отметок без сложения параллельного; при достижении предела task_stop/planId останавливает только затронутые и зависимые задачи, независимая остаётся, владелец получает четыре варианта, причина и история сохранены; панель owner-status показывает оценку/предел/факт из проекции и явное отсутствие данных.",
+        "expected": "exit 0 и строка ok true, check h18-h11-limit: история оценки и предела по 2 записи со старыми значениями и причинами, fact.calendarMs 3000000 при runMs 300000, неизвестные estimate.value и fact.value null, task_stop/planId вернул 4 варианта и paused [\"task-core\",\"task-dependent\",\"task-open-dependent\"] при independent \"active\", панель показывает факт 50 min (3000000 ms), оценку 6 h, предел 9 h и Not measured без нуля; CASE_SUMMARY metrics ok 1, coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+        "steps": [
+          "Запустить node docs/cases/h18-h11/limit.mjs в корне дерева под проверкой.",
+          "Собрать пункт плана через публичные поля: оценка и предел владельцем, пересмотр оценки архитектором с причиной, отказ пересмотра без причины, отказ агенту менять предел, пересмотр предела владельцем с причиной; проверить сохранение старых значений в истории.",
+          "Собрать проекцию с двумя задачами, пересекающимися по времени, прогоном и событием; проверить оценку/историю/предел/факт, что календарный факт равен max-min и меньше суммы параллельных отрезков, а у пункта без отметок fact.value и estimate.value null, не ноль.",
+          "Через task_stop с planId остановить пункт с связанным требованием: затронутая задача, её зависимая и открытая зависимая становятся paused, независимая срочная остаётся active; вернуть четыре варианта владельцу; проверить причину и заметку с вариантами в истории затронутых.",
+          "Загрузить client.js панели и проверить ownerAnswers и OwnerStatusMode из проекции: факт, оценка, предел, причины пересмотра; для пункта без данных — Not measured и отсутствие нуля.",
+          "Вернуть exit 0 и CASE_SUMMARY с metrics ok 1 и coveredCriterionIds AC-1..AC-3."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h18-h11/limit.mjs",
+        "runCommand": "node docs/cases/h18-h11/limit.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxyr3267-p3m3kc"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-22T14:04:48.269Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-22T14:04:54.045Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-22T14:05:08.079Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T10:51:21.845Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T10:54:11.583Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Полный зелёный прогон на текущем дереве после TASK-694; вердикт записан для связанной задачи."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h18-h11/limit.mjs",
+      "output": "{\"ok\":true,\"check\":\"h18-h11-limit\",\"estimate\":{\"unit\":\"h\",\"value\":6,\"by\":\"architect\",\"at\":\"2026-12-22T10:10:00.000Z\"},\"estimateHistory\":2,\"timeLimit\":{\"limit\":\"9 h\",\"minimumUsefulResult\":\"панель показывает факт\",\"demoDate\":\"2026-12-23T12:00:00.000Z\",\"returnConditions\":\"остановить только этот пункт и зависимые\"},\"timeLimitHistory\":2,\"fact\":{\"measured\":true,\"unit\":\"ms\",\"value\":3000000}}",
+      "exitCode": 0,
+      "at": "2026-12-23T10:54:11.567Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyrqizc-a6tze-1",
+      "at": "2026-12-22T13:57:44.733Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyr3267-p3m3kc"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 212,
+      "commandSha256": "e4ef68b549e18b19222d754638a4bf1b9c70f5d27537ef5f5473aafe6ed94046",
+      "testHash": "7e07373b55d0bbb56618767ec6edd7f96ebc35a749d693597285428eaba1fce9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h18-h11-red-tree",
+      "cwdRelative": "../../../tmp/h18-h11-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrqizc-a6tze-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrqizc-a6tze-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrqizc-a6tze-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyrqnun-l6u4r-1",
+      "at": "2026-12-22T13:57:51.128Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyr3267-p3m3kc"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 298,
+      "commandSha256": "e4ef68b549e18b19222d754638a4bf1b9c70f5d27537ef5f5473aafe6ed94046",
+      "testHash": "7e07373b55d0bbb56618767ec6edd7f96ebc35a749d693597285428eaba1fce9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "7d8537da15ed2e534836248fa3bf1d3e59af698a7a85f74d05e7b6a24e5368bc"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "7f6c3e0168b3c0c838e36d3db21ae22a79db38cd2035a0a8d3e9c58fb9e8f010"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "3dd2baa2a3617559710479b67982cfd302caafc8afa7994e07c6b6d4098d030a"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrqnun-l6u4r-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrqnun-l6u4r-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrqnun-l6u4r-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "estimateHistory": 2,
+        "timeLimitHistory": 2,
+        "factCalendarMs": 3000000,
+        "factRunMs": 300000,
+        "parallelSumNotAdded": 1,
+        "ownerChoices": 4,
+        "paused": 3,
+        "independentActive": 1,
+        "panelMeasured": 1,
+        "panelAbsence": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyrzls3-zsvuz-1",
+      "at": "2026-12-22T14:04:48.254Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyr3267-p3m3kc"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 213,
+      "commandSha256": "e4ef68b549e18b19222d754638a4bf1b9c70f5d27537ef5f5473aafe6ed94046",
+      "testHash": "34b65f7d88d21ce3640cc6cabf67433836734d54065a013ce03f59dbead88aa4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h18-h11-red-tree",
+      "cwdRelative": "../../../tmp/h18-h11-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrzls3-zsvuz-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrzls3-zsvuz-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrzls3-zsvuz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyrzq5y-za927-1",
+      "at": "2026-12-22T14:04:54.017Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyr3267-p3m3kc"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 290,
+      "commandSha256": "e4ef68b549e18b19222d754638a4bf1b9c70f5d27537ef5f5473aafe6ed94046",
+      "testHash": "34b65f7d88d21ce3640cc6cabf67433836734d54065a013ce03f59dbead88aa4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "7d8537da15ed2e534836248fa3bf1d3e59af698a7a85f74d05e7b6a24e5368bc"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "7f6c3e0168b3c0c838e36d3db21ae22a79db38cd2035a0a8d3e9c58fb9e8f010"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "3dd2baa2a3617559710479b67982cfd302caafc8afa7994e07c6b6d4098d030a"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrzq5y-za927-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrzq5y-za927-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/mxyrzq5y-za927-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "estimateHistory": 2,
+        "timeLimitHistory": 2,
+        "factCalendarMs": 3000000,
+        "factRunMs": 300000,
+        "parallelSumNotAdded": 1,
+        "ownerChoices": 4,
+        "paused": 3,
+        "independentActive": 1,
+        "panelMeasured": 1,
+        "panelAbsence": 1,
+        "nextRefinementDateShown": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my00iose-2baxp-1",
+      "at": "2026-12-23T10:51:21.832Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyr3267-p3m3kc"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 315,
+      "commandSha256": "e4ef68b549e18b19222d754638a4bf1b9c70f5d27537ef5f5473aafe6ed94046",
+      "testHash": "34b65f7d88d21ce3640cc6cabf67433836734d54065a013ce03f59dbead88aa4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/my00iose-2baxp-1/stdout.log",
+      "stderr": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/my00iose-2baxp-1/stderr.log",
+      "summary": "docs/cases/runs/h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i/my00iose-2baxp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "estimateHistory": 2,
+        "timeLimitHistory": 2,
+        "factCalendarMs": 3000000,
+        "factRunMs": 300000,
+        "parallelSumNotAdded": 1,
+        "ownerChoices": 4,
+        "paused": 3,
+        "independentActive": 1,
+        "panelMeasured": 1,
+        "panelAbsence": 1,
+        "nextRefinementDateShown": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-23T10:51:21.845Z",
+    "command": "node docs/cases/h18-h11/limit.mjs",
+    "exitCode": 0,
+    "runId": "my00iose-2baxp-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyr3267-p3m3kc"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H31",
+      "taskId": "task-mxyr3267-p3m3kc",
+      "caseId": "h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i",
+      "runId": "mxyrqnun-l6u4r-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: пункт плана хранит оценку, предел и историю; пересмотр без причины отклонён, агент не меняет предел, владелец меняет с причиной; проекция отдаёт текущие значения и историю. AC-3: факт равен 3000000 ms (max-min), runMs 300000 отдельно, параллельные 30+30 минут не сложены; неизвестные оценка и факт равны null, не нулю; renderPlan пишет «не измерено». AC-4: task_stop/planId остановил task-core, task-dependent и task-open-dependent, независимая срочная осталась active, возвращены четыре варианта, причина и заметка сохранены в истории. AC-5 передана панелью: owner-status из проекции показывает факт 50 min (3000000 ms), оценку 6 h, предел 9 h, причины пересмотра и Not measured без нуля. Red на прошлой версии 24b1d004 не сохранил оценку/предел, green на текущем дереве прошёл.",
+      "untested": "Панель проверена через client.js и OwnerStatusMode в Node, без реального браузера и :3080; живой таскборд/оркестратор не запускались, собран временный таскборд в /tmp. Не проверены денежный предел, длительная работа после предела и восстановление предыдущего состояния.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T13:58:20.401Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H31",
+      "taskId": "task-mxyr3267-p3m3kc",
+      "caseId": "h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i",
+      "runId": "mxyrzq5y-za927-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: пункт плана хранит оценку, предел и историю; пересмотр без причины отклонён, агент не меняет предел, владелец меняет с причиной; проекция отдаёт текущие значения и историю. AC-3: факт равен 3000000 ms (max-min), runMs 300000 отдельно, параллельные 30+30 минут не сложены; неизвестные оценка и факт равны null, не нулю. AC-4: task_stop/planId остановил task-core, task-dependent и task-open-dependent, независимая срочная осталась active, возвращены четыре варианта, причина и заметка сохранены в истории. AC-5: при неизвестной оценке панель пишет Not measured и показывает дату следующей демонстрации 2026-12-23T12:00:00.000Z из проекции; ноль не показывается. Red на 24b1d004 не сохранил оценку/предел, green на текущем дереве прошёл.",
+      "untested": "Отдельного поля срока следующего уточнения в проекции нет: AC-5 проверяет отсутствие надёжного прогноза и дату демонстрации из проекции как ближайшую назначенную дату; если нужен отдельный срок уточнения, потребуется поле продукта. Панель проверена через client.js и OwnerStatusMode в Node без реального браузера и :3080; живой таскборд/оркестратор не запускались, собран временный таскборд в /tmp. Не проверены денежный предел, длительная работа после предела и восстановление предыдущего состояния.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T14:05:08.055Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H31",
+      "taskId": "task-mxyr3267-p3m3kc",
+      "caseId": "h11-r-h31-otsenka-predel-fakt-ostanovka-zatronutoy-raboty-i",
+      "runId": "my00iose-2baxp-1",
+      "passed": true,
+      "checked": "R-H31 AC-1..AC-5: оценка, предел, факт, история, пересмотр, Owner status и полный сценарий H11 на текущем дереве exit 0.",
+      "untested": "Реальное течение времени/расходов и production :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:54:11.567Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-22T14:04:48.269Z",
+    "runId": "mxyrzls3-zsvuz-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h18-h11/limit.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h18-h11-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "b3c35738f15e705bbec3ddbc98d19dbb56bbe8cc327902773f74c1d18c3a7953",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyr3267-p3m3kc"
+    }
+  }
+}

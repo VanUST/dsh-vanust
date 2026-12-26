@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "id": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+  "title": "Ask и reply: один открытый вопрос, дословный текст, повтор messageId, просрочка и устаревший снимок",
+  "requirement": "Tool ask/reply передают вопрос и полный ответ дословно, держат один открытый вопрос, повтор messageId не создаёт дубль и не шлёт заново, waitUntil по просрочке только отмечает вопрос, неполный бриф отказ, устаревший снимок отклонён architect_answer_stale (R-H26, R-H08, R-H09, R-H03).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h04-architect/ask-reply.mjs",
+  "runCommand": "node docs/cases/h04-architect/ask-reply.mjs",
+  "human": {
+    "what": "Один открытый вопрос, дословный ask/reply, повтор messageId и устаревший снимок",
+    "why": "Без этих правил второй вопрос или старый ответ ломают переписку с архитектором",
+    "status": "добавлен отказ ask из дочерней сессии ask_root_only; неполный бриф и старый снимок остались здесь",
+    "fromYou": "Хочу получать полный ответ архитектора без сокращений."
+  },
+  "steps": [
+    "Собрать одноразовый taskboard с архитектором и фейковой доставкой.",
+    "ask с неполным брифом отклонён architect_brief_incomplete, ничего не отправлено.",
+    "ask с полным брифом и waitUntil в прошлом отправляет текст дословно; повтор messageId — duplicate без новой отправки; второй открытый вопрос — architect_busy_question.",
+    "read показывает pendingQuestion.overdue true, вопрос остаётся открытым.",
+    "reply со старым questionRev отклонён architect_answer_stale, вопрос открыт.",
+    "reply с верным снимком сохраняет полный текст дословно и измеренный маршрут xhigh; повтор reply — duplicate без второго ответа; новый ask после ответа идёт тому же childId."
+  ],
+  "expected": "exit 0 и строка ok true, check h04-ask-reply: duplicateAsk true, busyRefused architect_busy_question, overdue true, staleRefused architect_answer_stale, replyVerbatim true, duplicateReply true, nextChild arch-1, sent 2.",
+  "tags": [
+    "H04",
+    "R-H26",
+    "R-H08",
+    "R-H09",
+    "R-H03",
+    "ask",
+    "reply",
+    "stale",
+    "AC-1",
+    "AC-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "5ee171fe655f3155e26a4bccae3a6cf095354ede62f4dc616f9c2816301bba25"
+    }
+  ],
+  "linkedTaskId": "task-mxt4gsg2-3nin3y",
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H26",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "749cdca97e4f10560be12c355b16500efaf15f93d706aae03567db4ef95ac88a",
+  "failsWhen": "Неполный бриф отправляется, второй вопрос открывается при первом, повтор messageId дублирует отправку или ответ, просрочка закрывает вопрос, старый снимок принимается или текст ответа сокращается.",
+  "trigger": "node docs/cases/h04-architect/ask-reply.mjs: tool ask с неполным и полным брифом, повтор messageId, второй вопрос при открытом, read, reply со старым и верным снимком, повтор reply, новый ask.",
+  "oracle": "R-H26, R-H08, R-H09, R-H03, критерии H04 AC-1/AC-2; контракт ask/reply в plugins/taskboard/lib/apply-tools.mjs (briefProblem, pendingQuestion, snapshot, overdueOf).",
+  "realism": "Задача H04 AC-1/AC-2 и R-H26/R-H08/R-H09: прямой диалог через ask/reply, один открытый вопрос, полный бриф с ограничениями, устаревший ответ; одноразовый taskboard и штатные tools.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-18T16:45:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "H04_ASK_REPLY_NEGATIVE",
+  "revision": 8,
+  "createdAt": "2026-12-18T16:41:27.652Z",
+  "updatedAt": "2026-12-19T08:54:16.147Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-18T16:41:52.078Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"H04_ASK_REPLY_NEGATIVE\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-18T16:42:01.031Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-18T16:42:14.282Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H04 green case_run mxt7udf2-j6w4u-1; red mxt7u6im-5b47g-1 на /tmp/h04-red-architect (коммит 63f0825)."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-18T16:42:14.282Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Ask и reply: один открытый вопрос, дословный текст, повтор messageId, просрочка и устаревший снимок",
+        "requirement": "Tool ask/reply передают вопрос и полный ответ дословно, держат один открытый вопрос, повтор messageId не создаёт дубль и не шлёт заново, waitUntil по просрочке только отмечает вопрос, неполный бриф отказ, устаревший снимок отклонён architect_answer_stale (R-H26, R-H08, R-H09, R-H03).",
+        "expected": "exit 0 и строка ok true, check h04-ask-reply: duplicateAsk true, busyRefused architect_busy_question, overdue true, staleRefused architect_answer_stale, replyVerbatim true, duplicateReply true, nextChild arch-1, sent 2.",
+        "steps": [
+          "Собрать одноразовый taskboard с архитектором и фейковой доставкой.",
+          "ask с неполным брифом отклонён architect_brief_incomplete, ничего не отправлено.",
+          "ask с полным брифом и waitUntil в прошлом отправляет текст дословно; повтор messageId — duplicate без новой отправки; второй открытый вопрос — architect_busy_question.",
+          "read показывает pendingQuestion.overdue true, вопрос остаётся открытым.",
+          "reply со старым questionRev отклонён architect_answer_stale, вопрос открыт.",
+          "reply с верным снимком сохраняет полный текст дословно и измеренный маршрут xhigh; повтор reply — duplicate без второго ответа; новый ask после ответа идёт тому же childId."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h04-architect/ask-reply.mjs",
+        "runCommand": "node docs/cases/h04-architect/ask-reply.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": "H04_ASK_REPLY_NEGATIVE",
+        "linkedTaskId": "task-mxt4gsg2-3nin3y"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T08:53:00.974Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"H04_ASK_REPLY_NEGATIVE\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T08:53:13.438Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-19T08:54:16.147Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H04 после исправления ask: green case_run mxu6jcpc-xg5wx-1; red mxu6j33q-pirpz-1 на /tmp/h04-red-architect (коммит ab6a84e). Добавлен отказ инструмента ask из дочерней сессии ask_root_only."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h04-architect/ask-reply.mjs",
+      "output": "{\"ok\":true,\"check\":\"h04-ask-reply\",\"dir\":\"/tmp/h04-architect-FV9ill\",\"questionId\":\"q-1-q-1\",\"duplicateAsk\":true,\"busyRefused\":\"architect_busy_question\",\"overdue\":true,\"staleRefused\":\"architect_answer_stale\",\"replyVerbatim\":true,\"duplicateReply\":true,\"nextChild\":\"arch-1\",\"sent\":2,\"childAsk\":\"ask_root_only\"}",
+      "exitCode": 0,
+      "at": "2026-12-19T08:54:16.137Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxt7u6im-5b47g-1",
+      "at": "2026-12-18T16:41:52.070Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "H04_ASK_REPLY_NEGATIVE",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 234,
+      "commandSha256": "ce6d32b1adce3110e3008f8bdf2d308bab5c6d5dbf30bfc9ef9e3d1105d073d1",
+      "testHash": "ff09bfc28f333b248995eeffd90770da1607535c0dd9e1959df8edc56ecb6cfa",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0abf27459a98f9fb82291d60ba78d354c082326478314fcc357a40a16b675509"
+        }
+      ],
+      "cwd": "/tmp/h04-red-architect",
+      "cwdRelative": "../../../tmp/h04-red-architect",
+      "head": "63f0825523c12b353dbfa766898b2ed73beff584",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxt7u6im-5b47g-1/stdout.log",
+      "stderr": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxt7u6im-5b47g-1/stderr.log",
+      "summary": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxt7u6im-5b47g-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt7udf2-j6w4u-1",
+      "at": "2026-12-18T16:42:01.015Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 238,
+      "commandSha256": "ce6d32b1adce3110e3008f8bdf2d308bab5c6d5dbf30bfc9ef9e3d1105d073d1",
+      "testHash": "ff09bfc28f333b248995eeffd90770da1607535c0dd9e1959df8edc56ecb6cfa",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxt7udf2-j6w4u-1/stdout.log",
+      "stderr": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxt7udf2-j6w4u-1/stderr.log",
+      "summary": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxt7udf2-j6w4u-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6j33q-pirpz-1",
+      "at": "2026-12-19T08:53:00.966Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "H04_ASK_REPLY_NEGATIVE",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 243,
+      "commandSha256": "ce6d32b1adce3110e3008f8bdf2d308bab5c6d5dbf30bfc9ef9e3d1105d073d1",
+      "testHash": "749cdca97e4f10560be12c355b16500efaf15f93d706aae03567db4ef95ac88a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0abf27459a98f9fb82291d60ba78d354c082326478314fcc357a40a16b675509"
+        }
+      ],
+      "cwd": "/tmp/h04-red-architect",
+      "cwdRelative": "../../../tmp/h04-red-architect",
+      "head": "ab6a84e828b89806792965b94c3994249fcfb3b4",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxu6j33q-pirpz-1/stdout.log",
+      "stderr": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxu6j33q-pirpz-1/stderr.log",
+      "summary": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxu6j33q-pirpz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6jcpc-xg5wx-1",
+      "at": "2026-12-19T08:53:13.426Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 242,
+      "commandSha256": "ce6d32b1adce3110e3008f8bdf2d308bab5c6d5dbf30bfc9ef9e3d1105d073d1",
+      "testHash": "749cdca97e4f10560be12c355b16500efaf15f93d706aae03567db4ef95ac88a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5ee171fe655f3155e26a4bccae3a6cf095354ede62f4dc616f9c2816301bba25"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxu6jcpc-xg5wx-1/stdout.log",
+      "stderr": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxu6jcpc-xg5wx-1/stderr.log",
+      "summary": "docs/cases/runs/ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess/mxu6jcpc-xg5wx-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-19T08:53:13.438Z",
+    "command": "node docs/cases/h04-architect/ask-reply.mjs",
+    "exitCode": 0,
+    "runId": "mxu6jcpc-xg5wx-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+      "runId": "mxt7udf2-j6w4u-1",
+      "passed": true,
+      "checked": "Ask/reply несут вопрос и полный ответ дословно; ответ хранится с маршрутом xhigh; повтор messageId не дублирует вопрос и ответ; новый вопрос после ответа идёт тому же архитектору.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.272Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H08",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+      "runId": "mxt7udf2-j6w4u-1",
+      "passed": true,
+      "checked": "Один открытый вопрос на назначение: второй вопрос при открытом отклонён architect_busy_question; просрочка waitUntil только отмечает вопрос и не закрывает его и не заменяет архитектора; повторный ask идёт тому же childId arch-1.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.272Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H09",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+      "runId": "mxt7udf2-j6w4u-1",
+      "passed": true,
+      "checked": "Полный бриф обязателен: неполный бриф отклонён architect_brief_incomplete с именем поля и ничего не отправляет; полный бриф с ограничениями и вариантами уходит архитектору вместе с вопросом; устаревший снимок ответа отклонён architect_answer_stale и вопрос остаётся открытым.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.272Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H03",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+      "runId": "mxt7udf2-j6w4u-1",
+      "passed": true,
+      "checked": "Переписка ведётся в одном чате через taskboard: вопрос, ответ и следующий вопрос в одной строке архитектора чата.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.272Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+      "runId": "mxu6jcpc-xg5wx-1",
+      "passed": true,
+      "checked": "Ask/reply несут вопрос и полный ответ дословно; ответ хранится с маршрутом xhigh; повтор messageId не дублирует вопрос и ответ; новый вопрос после ответа идёт тому же архитектору; инструмент ask из дочерней сессии отклонён ask_root_only без отправки.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.137Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H08",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+      "runId": "mxu6jcpc-xg5wx-1",
+      "passed": true,
+      "checked": "Один открытый вопрос на назначение: второй вопрос при открытом отклонён architect_busy_question; просрочка waitUntil только отмечает вопрос; повторный ask идёт тому же childId arch-1; инструмент ask работает только из корневой сессии.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.137Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H09",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+      "runId": "mxu6jcpc-xg5wx-1",
+      "passed": true,
+      "checked": "Полный бриф обязателен: неполный бриф отклонён architect_brief_incomplete с именем поля и ничего не отправляет; полный бриф с ограничениями и вариантами уходит архитектору; устаревший снимок ответа отклонён architect_answer_stale и вопрос остаётся открытым.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.137Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H03",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "ask-i-reply-odin-otkrytyy-vopros-doslovnyy-tekst-povtor-mess",
+      "runId": "mxu6jcpc-xg5wx-1",
+      "passed": true,
+      "checked": "Переписка ведётся в одном чате через taskboard: вопрос, ответ и следующий вопрос в одной строке архитектора чата.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.137Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-19T08:53:00.974Z",
+    "runId": "mxu6j33q-pirpz-1",
+    "exitCode": 1,
+    "control": "H04_ASK_REPLY_NEGATIVE",
+    "command": "node docs/cases/h04-architect/ask-reply.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h04-red-architect",
+    "head": "ab6a84e828b89806792965b94c3994249fcfb3b4",
+    "dirty": true,
+    "fingerprint": "d8ce5562c184d9675acf6c098747b6732f5771cf247222754aea4b521739c362",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    }
+  }
+}

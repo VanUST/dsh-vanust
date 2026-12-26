@@ -51,11 +51,9 @@
  *   with `content` replaced by one text block; otherwise it returns the decision it
  *   received, unchanged. `planProjection` and `parseBanner` are exported so the behaviour
  *   can be exercised without a running harness.
- *
  * KEYWORDS
  *   run_code, output projection, spill file, tools/post-execute, context budget, head,
  *   tail, banner, deterministic
- *
  * BEHAVIOUR ON EDGE CASES
  *   - Only the tools named by `tools` are touched. Any other tool name, a failed result (`isError`), a
  *     blocked decision, a decision that replaced `value`, a multi-block or image result,
@@ -72,6 +70,8 @@
  *     replacement character or a lone surrogate.
  *   - The listener never throws into the turn: its own work is wrapped, logged once per
  *     failure kind, and the decision from `next()` (or the untouched result) is returned.
+ * ACCEPTS: R-CHATLOAD
+ * PROOF: node plugins/run-code-projection/proof/proof.mjs
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs'

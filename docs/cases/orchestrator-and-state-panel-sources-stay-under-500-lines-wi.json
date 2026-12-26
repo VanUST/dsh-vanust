@@ -1,0 +1,816 @@
+{
+  "schemaVersion": 1,
+  "id": "orchestrator-and-state-panel-sources-stay-under-500-lines-wi",
+  "title": "Orchestrator and state-panel sources stay under 500 lines with public exports intact",
+  "requirement": "Every source file of the orchestrator and of the state panel is at or under 500 lines and the orchestrator keeps its public exports (presetForRole, ROLE_PRESETS, apply, renderBrief, computeChangeClass, ROOT_POLICY, CHILD_POLICY) (R-NAV2 AC-1).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/acceptance-nav-orchestrator-panel.test.mjs",
+  "runCommand": "node --test tests/acceptance-nav-orchestrator-panel.test.mjs",
+  "human": {
+    "what": "Исходники оркестратора и панели состояния не длиннее 500 строк, публичные вывозы оркестратора на месте",
+    "why": "Волна разнесла оркестратор и панель по модулям",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "оркестратор и панель тоже читаются за один присест"
+  },
+  "steps": [
+    "node --test tests/acceptance-nav-orchestrator-panel.test.mjs in the repository root",
+    "measures tracked authored sources of plugins/orchestrator and plugins/project-state-panel and imports orchestrator.mjs to resolve the public exports"
+  ],
+  "expected": "exit 0: every orchestrator and panel source at or under 500 lines and all seven public exports resolve",
+  "tags": [
+    "rnav2",
+    "extraction",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-NAV2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "3a85d63c999b96f909a54a1918fa287a6e544db4ac49d0ade94743d0ffa8ce53",
+  "failsWhen": "An orchestrator or state-panel source file exceeds 500 lines or the orchestrator drops a public export; on HEAD 0d7efad orchestrator.mjs was 2480 lines.",
+  "trigger": "node --test tests/acceptance-nav-orchestrator-panel.test.mjs at the repository root: measures tracked sources of the two components and imports orchestrator.mjs.",
+  "oracle": "R-NAV2 AC-1: every source file of the orchestrator and project-state-panel is at most 500 lines or a named exception.",
+  "realism": "The owner's extraction wave for the orchestrator and panel (R-NAV2); the driver fails on the previous tree with the orchestrator monolith.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T15:10:00Z",
+  "checks": [
+    {
+      "name": "max lines <= 500",
+      "metric": "max_lines",
+      "op": "<=",
+      "threshold": 500
+    },
+    {
+      "name": "exports present 7",
+      "metric": "exports_present",
+      "op": "==",
+      "threshold": 7
+    },
+    {
+      "name": "files measured > 0",
+      "metric": "files_measured",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-14T14:56:36.381Z",
+  "updatedAt": "2026-12-16T09:42:52.682Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T14:57:40.892Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T14:58:08.784Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:21.518Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator, plugins/project-state-panel"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:02:25.824Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:02:25.824Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Orchestrator and state-panel sources stay under 500 lines with public exports intact",
+        "requirement": "Every source file of the orchestrator and of the state panel is at or under 500 lines and the orchestrator keeps its public exports (presetForRole, ROLE_PRESETS, apply, renderBrief, computeChangeClass, ROOT_POLICY, CHILD_POLICY) (R-NAV2 AC-1).",
+        "expected": "exit 0: every orchestrator and panel source at or under 500 lines and all seven public exports resolve",
+        "steps": [
+          "node --test tests/acceptance-nav-orchestrator-panel.test.mjs in the repository root",
+          "measures tracked authored sources of plugins/orchestrator and plugins/project-state-panel and imports orchestrator.mjs to resolve the public exports"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-nav-orchestrator-panel.test.mjs",
+        "runCommand": "node --test tests/acceptance-nav-orchestrator-panel.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "max lines <= 500",
+            "metric": "max_lines",
+            "op": "<=",
+            "threshold": 500
+          },
+          {
+            "name": "exports present 7",
+            "metric": "exports_present",
+            "op": "==",
+            "threshold": 7
+          },
+          {
+            "name": "files measured > 0",
+            "metric": "files_measured",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:26:56.019Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:28:53.435Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:34:50.898Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:39:00.316Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:42:52.682Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/acceptance-nav-orchestrator-panel.test.mjs",
+      "output": "green run mxpxuo53-mm60e-1 exit 0; max_lines=485, exports_present=7, files_measured=51",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:52.657Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxnecsdf-jtjb8-1",
+      "at": "2026-12-14T14:57:40.882Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 323,
+      "commandSha256": "8e98ce19f9d1b5573b6a4e3e70f3f2afa5076125b8ceb87746f8d8f2fe2c8c3a",
+      "testHash": "242fd09827f01b9c5e86da035c588c58c79d4049b60efe4835f69daea4bfc7ef",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "338958facfe24bb85db4e098f2db1484207a810a17c3c4f5c428bcb50aa0fb40"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "fa3dfe8b9ae7349d280db71a3dda01b14149ef5ef44637827d63d0f3fe1f1ef3"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "45c7bb15b4a2f697c7ad24a49bf6be867c6cb029",
+      "dirty": false,
+      "stdout": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxnecsdf-jtjb8-1/stdout.log",
+      "stderr": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxnecsdf-jtjb8-1/stderr.log",
+      "summary": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxnecsdf-jtjb8-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 54,
+        "max_lines": 2480,
+        "exports_present": 7,
+        "exports_required": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 2480,
+          "threshold": 500,
+          "pass": false,
+          "reason": "2480 is not <= 500"
+        },
+        {
+          "name": "exports present 7",
+          "metric": "exports_present",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 54,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxneddvs-gb81x-1",
+      "at": "2026-12-14T14:58:08.759Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 312,
+      "commandSha256": "8e98ce19f9d1b5573b6a4e3e70f3f2afa5076125b8ceb87746f8d8f2fe2c8c3a",
+      "testHash": "242fd09827f01b9c5e86da035c588c58c79d4049b60efe4835f69daea4bfc7ef",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "98e22f508f6d6570f7c80f00c9b4a0a9163b0aef75bb30abf061740167cfad6f"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "f146db30605ff8f3fee4cdb93936ae1b2927c8d93375012c7d6126c31ae342d9"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxneddvs-gb81x-1/stdout.log",
+      "stderr": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxneddvs-gb81x-1/stderr.log",
+      "summary": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxneddvs-gb81x-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 52,
+        "max_lines": 486,
+        "exports_present": 7,
+        "exports_required": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 486,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "exports present 7",
+          "metric": "exports_present",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 52,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwjmtn-vr25c-1",
+      "at": "2026-12-16T09:02:25.811Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 383,
+      "commandSha256": "8e98ce19f9d1b5573b6a4e3e70f3f2afa5076125b8ceb87746f8d8f2fe2c8c3a",
+      "testHash": "242fd09827f01b9c5e86da035c588c58c79d4049b60efe4835f69daea4bfc7ef",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpwjmtn-vr25c-1/stdout.log",
+      "stderr": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpwjmtn-vr25c-1/stderr.log",
+      "summary": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpwjmtn-vr25c-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 51,
+        "max_lines": 485,
+        "exports_present": 7,
+        "exports_required": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 485,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "exports present 7",
+          "metric": "exports_present",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 51,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxexbg-2k25j-1",
+      "at": "2026-12-16T09:26:56.007Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn687s8-dzk5ef"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10646,
+      "commandSha256": "8e98ce19f9d1b5573b6a4e3e70f3f2afa5076125b8ceb87746f8d8f2fe2c8c3a",
+      "testHash": "3a85d63c999b96f909a54a1918fa287a6e544db4ac49d0ade94743d0ffa8ce53",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxexbg-2k25j-1/stdout.log",
+      "stderr": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxexbg-2k25j-1/stderr.log",
+      "summary": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxexbg-2k25j-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 51,
+        "max_lines": 485,
+        "exports_present": 7,
+        "exports_required": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 485,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "exports present 7",
+          "metric": "exports_present",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 51,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhnv2-8bg2m-1",
+      "at": "2026-12-16T09:28:53.418Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn687s8-dzk5ef"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 337,
+      "commandSha256": "8e98ce19f9d1b5573b6a4e3e70f3f2afa5076125b8ceb87746f8d8f2fe2c8c3a",
+      "testHash": "3a85d63c999b96f909a54a1918fa287a6e544db4ac49d0ade94743d0ffa8ce53",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxhnv2-8bg2m-1/stdout.log",
+      "stderr": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxhnv2-8bg2m-1/stderr.log",
+      "summary": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxhnv2-8bg2m-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 51,
+        "max_lines": 485,
+        "exports_present": 7,
+        "exports_required": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 485,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "exports present 7",
+          "metric": "exports_present",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 51,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpbq5-ngcfi-1",
+      "at": "2026-12-16T09:34:50.884Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn687s8-dzk5ef"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 299,
+      "commandSha256": "8e98ce19f9d1b5573b6a4e3e70f3f2afa5076125b8ceb87746f8d8f2fe2c8c3a",
+      "testHash": "3a85d63c999b96f909a54a1918fa287a6e544db4ac49d0ade94743d0ffa8ce53",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "c40207f2a36fab8a78ccb2c7ee4a35bfd229ce06a9ba4fadc8f10eaf0f37debf"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "3a0578b70559da57dd79c534e9a3ba5cd4d55d9d007c683dce44fbee403da001"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxpbq5-ngcfi-1/stdout.log",
+      "stderr": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxpbq5-ngcfi-1/stderr.log",
+      "summary": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxpbq5-ngcfi-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 53,
+        "max_lines": 2480,
+        "exports_present": 7,
+        "exports_required": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 2480,
+          "threshold": 500,
+          "pass": false,
+          "reason": "2480 is not <= 500"
+        },
+        {
+          "name": "exports present 7",
+          "metric": "exports_present",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 53,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxuo53-mm60e-1",
+      "at": "2026-12-16T09:39:00.289Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn687s8-dzk5ef"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 327,
+      "commandSha256": "8e98ce19f9d1b5573b6a4e3e70f3f2afa5076125b8ceb87746f8d8f2fe2c8c3a",
+      "testHash": "3a85d63c999b96f909a54a1918fa287a6e544db4ac49d0ade94743d0ffa8ce53",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxuo53-mm60e-1/stdout.log",
+      "stderr": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxuo53-mm60e-1/stderr.log",
+      "summary": "docs/cases/runs/orchestrator-and-state-panel-sources-stay-under-500-lines-wi/mxpxuo53-mm60e-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "files_measured": 51,
+        "max_lines": 485,
+        "exports_present": 7,
+        "exports_required": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "max lines <= 500",
+          "metric": "max_lines",
+          "op": "<=",
+          "measured": 485,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "exports present 7",
+          "metric": "exports_present",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "files measured > 0",
+          "metric": "files_measured",
+          "op": ">=",
+          "measured": 51,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:00.316Z",
+    "command": "node --test tests/acceptance-nav-orchestrator-panel.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxuo53-mm60e-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn687s8-dzk5ef"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "linkedTaskId": "task-mxn687s8-dzk5ef",
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:50.898Z",
+    "runId": "mxpxpbq5-ngcfi-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/acceptance-nav-orchestrator-panel.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "d5c2c7ea561668c6cfcec8e3f8d532fcd7cbc29975ca5e6f40028d783ead382a",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn687s8-dzk5ef"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-NAV2",
+      "taskId": "task-mxn687s8-dzk5ef",
+      "caseId": "orchestrator-and-state-panel-sources-stay-under-500-lines-wi",
+      "runId": "mxpxuo53-mm60e-1",
+      "passed": true,
+      "checked": "Fresh green run of case orchestrator-and-state-panel-sources-stay-under-500-lines-wi: orchestrator and state-panel sources stay under 500 lines and the orchestrator public exports are intact.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:52.657Z",
+      "source": "case_verify"
+    }
+  ]
+}

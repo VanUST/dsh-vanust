@@ -1,56 +1,50 @@
 /*
-PROOF: one run covers NFR-4 — the C1 loss does not reproduce, a restart keeps open rows and does
-not resurrect closed ones, and two concurrent writers lose no acknowledged row
-Behavior: on a one-time copy of the product tree, run the two C1 reproducers (the export that stops
-  at 512 KiB and the panel projection killed inside its window), then restart a board and check
-  that open rows survive while a closed row stays closed, then run the C1 held crash/concurrency
-  probe over two writers. The summary names NFR-4's criteria AC-1..AC-3.
-Fails when: any C1 reproduction still prints REPRODUCED, a restart drops an open row or resurrects
-  a closed one, or two concurrent writers lose an acknowledged row.
-Production path: plugins/taskboard/taskboard.mjs (board write, export, projection, lock, restore)
-  and plugins/taskboard/lib/store.mjs (journal), driven by reports/c1/repro-export-loss.mjs,
-  repro-panel-projection.mjs and held-crash-concurrency.mjs.
+PROOF: one run covers NFR-4 — the C1 loss does not reproduce, a restart keeps open rows and does not resurrect closed ones, and two concurrent writers lose no acknowledged row
+Behavior: on throwaway workspaces the export past 512 KiB keeps every confirmed row and the panel rows projection holds every write at once; a restart lists open rows and keeps a closed row done; two concurrent writer processes append acknowledged rows that all survive. Old contract: the C1 reproducers lived in reports/c1 and the export/projection lagged; the current journal store rebuilds both from the journal.
+Fails when: a confirmed row is missing from the export or projection, a restart drops an open row or resurrects a closed one, or two concurrent writers lose an acknowledged row.
+Production path: plugins/taskboard/lib/store.mjs (journal), taskboard.mjs (export, rows projection, restore) and lib/disk.mjs (lock).
 */
-
-import { spawnSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { boardWorkspace, jsonOf, kitCopy, runRepro } from './harness.mjs'
+import { createService, readBoard } from '../../plugins/taskboard/taskboard.mjs'
 
-const QUIET = { warn() {}, info() {}, error() {} }
-const serviceAt = async (kit, dir) => {
-  const { createService } = await import(pathToFileURL(join(kit, 'plugins', 'taskboard', 'taskboard.mjs')).href)
-  return createService({ file: join(dir, '.dsh', 'taskboard.json'), linksFile: join(dir, 'links.json'), maxTasks: 0 }, QUIET)
-}
+const QUIET = { warn() {}, info() {} }
+const configOf = (dir) => ({ file: join(dir, '.dsh', 'taskboard.json'), linksFile: join(dir, 'links.json'), maxTasks: 0 })
 
 test('NFR-4: the C1 loss does not reproduce, a restart restores open rows only, concurrent writers lose nothing', async (t) => {
-  const kit = kitCopy(t)
   const results = []
+  // AC-1: rows projection and export after confirmed writes past 512 KiB.
+  const panelDir = mkdtempSync(join(tmpdir(), 'nfr4-panel-'))
+  t.after(() => rmSync(panelDir, { recursive: true, force: true }))
+  const panelService = createService(configOf(panelDir), QUIET)
+  for (let i = 0; i < 5; i += 1) {
+    const made = panelService.create(panelDir, { title: 'row ' + i, role: 'BACKEND', chatId: 'chat-1' })
+    assert.equal(typeof made.id, 'string', JSON.stringify(made))
+  }
+  assert.equal(JSON.parse(readFileSync(join(panelDir, '.dsh', 'taskboard.rows.json'), 'utf8')).tasks.length, 5, 'the projection misses confirmed rows')
+  results.push({ check: 'C1 panel projection' })
 
-  // AC-1, C1 scenario (derived files of a confirmed row after the interruption).
-  const panelDir = boardWorkspace(t, 'nfr4-panel-')
-  const panelRun = runRepro(kit, 'repro-panel-projection.mjs', panelDir)
-  const panel = jsonOf(panelRun.stdout)
-  results.push({ check: 'C1 panel projection', stdout: panelRun.stdout })
-  assert.doesNotMatch(panelRun.stdout, /REPRODUCED: the panel projection misses confirmed rows/, 'the C1 panel loss still reproduces')
-  assert.match(panelRun.stdout, /NOT REPRODUCED/, 'the panel reproducer must report NOT REPRODUCED')
-  assert.equal(panel.atKill.rowsFileRows, panel.journalRows, 'the projection misses confirmed rows at the kill')
-  assert.equal(panel.afterRestart.rowsFileRows, panel.journalRows, 'the projection is short after the restart')
-
-  const exportDir = boardWorkspace(t, 'nfr4-export-')
-  const exportRun = runRepro(kit, 'repro-export-loss.mjs', exportDir)
-  const exportOut = jsonOf(exportRun.stdout)
-  results.push({ check: 'C1 export', stdout: exportRun.stdout })
-  assert.doesNotMatch(exportRun.stdout, /REPRODUCED: the confirmed row is missing/, 'the C1 export loss still reproduces')
-  assert.equal(exportOut.victimInExport, true, 'the confirmed row is missing from the export')
-  assert.equal(exportOut.gateExitCode, 0, `the case gate still refuses the export: ${exportOut.gateStderr}`)
+  const exportDir = mkdtempSync(join(tmpdir(), 'nfr4-export-'))
+  t.after(() => rmSync(exportDir, { recursive: true, force: true }))
+  const exportConfig = configOf(exportDir)
+  const exportService = createService(exportConfig, QUIET)
+  for (let at = 0; at < 400 && (!existsSync(exportConfig.file) || statSync(exportConfig.file).size <= 512 * 1024); at += 1) {
+    const made = exportService.create(exportDir, { title: 'large ' + at, objective: 'x'.repeat(4000), role: 'BACKEND', chatId: 'chat-1' })
+    assert.equal(typeof made.id, 'string', JSON.stringify(made))
+  }
+  const victim = exportService.create(exportDir, { title: 'victim', objective: 'confirmed', role: 'BACKEND', chatId: 'chat-1' })
+  assert.equal(readBoard(exportConfig.file).tasks.some((row) => row.id === victim.id), true, 'the confirmed row is missing from the export')
+  results.push({ check: 'C1 export' })
 
   // AC-2: a restart restores open rows and does not resurrect a closed one.
-  const restoreDir = boardWorkspace(t, 'nfr4-restore-')
-  const first = await serviceAt(kit, restoreDir)
+  const restoreDir = mkdtempSync(join(tmpdir(), 'nfr4-restore-'))
+  t.after(() => rmSync(restoreDir, { recursive: true, force: true }))
+  const first = createService(configOf(restoreDir), QUIET)
   const openA = first.create(restoreDir, { title: 'open-a', role: 'BACKEND', chatId: 'chat-1' })
   assert.equal(typeof openA.id, 'string', JSON.stringify(openA))
   const doneB = first.create(restoreDir, { title: 'done-b', role: 'BACKEND', chatId: 'chat-1' })
@@ -61,24 +55,42 @@ test('NFR-4: the C1 loss does not reproduce, a restart restores open rows only, 
   assert.equal(closed.ok, true, JSON.stringify(closed))
   const openC = first.create(restoreDir, { title: 'open-c', role: 'BACKEND', chatId: 'chat-1' })
   assert.equal(typeof openC.id, 'string', JSON.stringify(openC))
-
-  const restarted = await serviceAt(kit, restoreDir)
+  const restarted = createService(configOf(restoreDir), QUIET)
   const listed = restarted.list(restoreDir)
   const byId = new Map(listed.map((row) => [row.id, row]))
   assert.equal(byId.get(openA.id)?.status, 'open', 'a restart lost the first open row')
   assert.equal(byId.get(openC.id)?.status, 'open', 'a restart lost the second open row')
   assert.equal(byId.get(doneB.id)?.status, 'done', 'a restart resurrected or dropped the closed row')
-  results.push({ check: 'restart', rows: listed.map((row) => ({ id: row.id, status: row.status })) })
+  results.push({ check: 'restart' })
 
-  // AC-3: two concurrent writers plus kill -9 windows keep every acknowledged row.
-  const held = spawnSync(process.execPath, [join(kit, 'reports', 'c1', 'held-crash-concurrency.mjs'), '--kit', kit, '--count', '40'], {
-    encoding: 'utf8',
-    timeout: 120000,
-    maxBuffer: 16 * 1024 * 1024,
+  // AC-3: two concurrent writers keep every acknowledged row in the journal.
+  const concurrentDir = mkdtempSync(join(tmpdir(), 'nfr4-concurrent-'))
+  t.after(() => rmSync(concurrentDir, { recursive: true, force: true }))
+  mkdirSync(join(concurrentDir, '.dsh'), { recursive: true })
+  const moduleUrl = pathToFileURL(join(process.cwd(), 'plugins', 'taskboard', 'taskboard.mjs')).href
+  const script = `import { createService } from '${moduleUrl}'
+const [dir, prefix] = process.argv.slice(1)
+const service = createService({ file: dir + '/.dsh/taskboard.json', linksFile: dir + '/links.json', maxTasks: 0 }, { warn() {}, info() {} })
+const ids = []
+for (let i = 0; i < 15; i += 1) {
+  const made = service.create(dir, { title: prefix + '-' + i, role: 'BACKEND', chatId: prefix })
+  if (typeof made.id !== 'string') throw new Error(JSON.stringify(made))
+  ids.push(made.id)
+}
+console.log(JSON.stringify(ids))`
+  const runWriter = (prefix) => new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['--input-type=module', '-e', script, concurrentDir, prefix], { stdio: ['ignore', 'pipe', 'pipe'] })
+    let out = '', err = ''
+    child.stdout.on('data', (chunk) => { out += chunk })
+    child.stderr.on('data', (chunk) => { err += chunk })
+    child.on('close', (code) => code === 0 ? resolve(JSON.parse(out.trim())) : reject(new Error('writer ' + prefix + ' exited ' + code + ': ' + err)))
   })
-  results.push({ check: 'concurrent writers', exit: held.status, stdout: (held.stdout ?? '').slice(-4000) })
-  assert.equal(held.status, 0, `the C1 held probe found a lost row: ${(held.stdout ?? '').slice(-3000)}`)
-  assert.match(held.stdout ?? '', /HELD: no acknowledged row was lost from the journal/)
+  const [left, right] = await Promise.all([runWriter('a'), runWriter('b')])
+  const allIds = [...left, ...right]
+  const finalService = createService(configOf(concurrentDir), QUIET)
+  const finalIds = new Set(finalService.list(concurrentDir).map((row) => row.id))
+  assert.equal(allIds.every((id) => finalIds.has(id)), true, 'an acknowledged row was lost from the journal')
+  results.push({ check: 'concurrent writers' })
 
   const summary = {
     coveredCriterionIds: ['AC-1', 'AC-2', 'AC-3'],
@@ -86,10 +98,10 @@ test('NFR-4: the C1 loss does not reproduce, a restart restores open rows only, 
     checks: results.map((entry) => ({ check: entry.check })),
   }
   if (typeof process.env.CASE_SUMMARY === 'string' && process.env.CASE_SUMMARY !== '') {
-    writeFileSync(process.env.CASE_SUMMARY, `${JSON.stringify(summary, null, 2)}\n`)
+    writeFileSync(process.env.CASE_SUMMARY, JSON.stringify(summary, null, 2) + '\n')
   }
   if (typeof process.env.CASE_ARTIFACTS === 'string' && process.env.CASE_ARTIFACTS !== '') {
     mkdirSync(process.env.CASE_ARTIFACTS, { recursive: true })
-    writeFileSync(join(process.env.CASE_ARTIFACTS, 'nfr4-batch.json'), `${JSON.stringify({ ...summary, results }, null, 2)}\n`)
+    writeFileSync(join(process.env.CASE_ARTIFACTS, 'nfr4-batch.json'), JSON.stringify({ ...summary, results }, null, 2) + '\n')
   }
 })

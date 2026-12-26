@@ -1,38 +1,57 @@
 # GUIDE — working in dsh-kit
 
-One page, one owner. This is the guide a new session (human or agent) reads before touching the
-repository: what the kit is, where things live, which tools exist, how deployment and acceptance
-work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
-tree disagrees, the tree wins and this page is the bug.
+Дата проверки: 2026-12-25
 
-Дата проверки: 2026-12-06
+## Сейчас
 
-Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
-(the normative operating procedure: fresh machine, update, rollback, checks, rules),
-`docs/ARCHITECTURE.md` (boundaries, contracts and the decisions that constrain work),
-`docs/TERMINOLOGY.md` (the words a report must use). `docs/` holds this GUIDE, ARCHITECTURE and
-TERMINOLOGY, plus `docs/INDEX.md`, the registry that lists every live document with its type,
-owner and review date; registered domain documents are allowed and listed there (see §2.3).
+[Общий план](../state/workspace/plan.json) и [архитектура](ARCHITECTURE.md) согласованы с двумя уточнениями: дерево по темам и «Обзор» как авторская HTML-страница. Реализация идёт поэтапно; готовность и приёмку продукта пока не объявляем. Плагин `@cc/dsh-workspace-plan` включён в `profile/cordis.patch.yml` и `plugins/inventory.json`; рабочий профиль применяет и DSH перезапускает владелец. [Термины](TERMINOLOGY.md) поясняют роли, [реестр](INDEX.md) указывает, где искать документы.
 
-Where the work stands: the panel's **Plan** tab groups the requirements of the analysis records by
-the owner's next action — needs a decision, deferred, proven, withdrawn or replaced, backlog — and
-shows a working task as an attribute of its requirement row. It reads no generated plan view and
-invents no stage; the requirement rows come from `docs/analysis/*.json`, the debt flag from
-`state/views/index.json`. `state/views/plan.md` remains a generated human projection of the journal
-(initiatives and open tasks), regenerated with the other views and never edited by hand.
+В профиле отключены девять прежних компонентов. В [архиве](archive/project-plugins-v1.tar.gz) — девять каталогов без `node_modules` и девять пакетов. Исходные каталоги и пакеты остались на месте.
+
+## Архив прежней версии
+
+Всё ниже описывает прежнюю версию. Её план, панели и инструменты плагинов не описывают работу после перезапуска DSH.
+
+Where the work stands: the panel's **Plan** tab draws the core's machine plan `state/views/plan.json` —
+the owner's groups (needs a decision, deferred, proven, withdrawn or replaced, backlog), the
+initiative counters and the open tasks; the core owns the grouping and the panel adds no stage of
+its own. The **Requirements** tab builds each row from `docs/analysis/*.json` and reads the evidence
+state (uncovered, verified, stale, an unknown build) from `state/views/coverage.json`; the debt flag
+comes from `state/views/index.json`. `state/views/plan.md` is the same plan as a human projection,
+regenerated with the other views and never edited by hand.
+
+The same records without the client: the plan is `state/views/plan.md`; one requirement's evidence is
+its row in `state/views/coverage.json` (state, case, reason, last run, run state, fingerprint)
+together with the case record `docs/cases/<case-id>.json` (the run, its build and the `human`
+fields); the requirement's text and criteria stay in `docs/analysis/<initiative>.json`. The panel
+reads these files and writes none of them directly.
 
 ## 1. What dsh-kit is
 
-`dsh-kit` installs a pinned **DeepSeek Harness** (`dsh`) and the 29 `@cc/dsh-*` / upstream plugins
-this deployment needs, then composes them into a **web profile** whose sessions run as one of the
-**agent presets**. It is a portable harness + workbench, not an application: there is no server of
-the kit's own, no database, and no build step. The artefacts are:
+`dsh-kit` installs a pinned **DeepSeek Harness** (`dsh`) and the 30 `@cc/dsh-*` / upstream plugins
+in the kit, then composes them into a **web profile** whose sessions run as one of the
+**agent presets**. Not every plugin is mounted in that profile. It is a portable harness +
+workbench, not an application: there is no server of the kit's own, no database, and no build
+step. The artefacts are:
 
 - `profile/cordis.patch.yml` — the profile patch: host rows, one `preset-*` declaration per role, the
   tool-family allow lists and budgets, the model routes.
-- `plugins/inventory.json` — the single source of truth for which plugins ship: 30 plugins; the
-  mounted profile rows are 36 (some kit rows mount two plugins, some are host rows).
-- `plugins/cc-dsh-*.tgz` — the packed tarballs the profile installs. One per package, latest version.
+- `plugins/inventory.json` — the single source of truth for which plugins ship: 30 plugins. The
+  profile defines which rows are mounted; the workspace plan (`@cc/dsh-workspace-plan`) is
+  enabled in the kit profile and in `plugins/inventory.json`, while the nine previous project
+  plugins stay disabled. The panel opens from the session header button «Plan»; it also
+  contains the Rules editor (**Plan → Rules → Save**, currently open live session only; the
+  standalone report has no editor). The server `@cc/dsh-project-rules` stays in the profile;
+  its client source is included in the Plan client. The client rebuild is in
+  [README](../README.md). [Что читает панель](ARCHITECTURE.md#что-читает-панель) names what
+  the panel reads.
+- `plugins/cc-dsh-*.tgz` and `dist/plugins/*.tgz` — the packed tarballs. `scripts/lib/plugin-archives.mjs`
+  reads both: old archives stay at their `localPin` paths, the packer writes each new version to
+  `dist/plugins/`. A `localPin` is one path or an array of old paths: a bare filename under
+  `plugins/` or a `dist/plugins/...` path. The installer excludes every listed path; old pins stay
+  there for an existing profile's `file:` links, and the packer does not delete them. A missing
+  current replacement, any other duplicate name or any other second version of one package is
+  refused; there is no automatic fallback.
 - `rules/DEPLOYMENT.md` — the procedure the operator follows; `make verify` reads it.
 - `state/` — the project ledger (REQ / TASK / TEST / DECISION rows + `events.jsonl` + `views/`) shared
   across machines; `docs/analysis/` is the design record per initiative.
@@ -55,9 +74,7 @@ seam that can take them away from a role.
 The system prompt is assembled from sections each plugin registers (persona, project instructions
 from `AGENTS.md`, and the root or child policy). The project state feed is not a system-prompt
 section; it appends messages to the root session's history. See
-[section 2 of the architecture](ARCHITECTURE.md#2-запрос-к-модели-и-кэш) for where the other request
-inputs are assembled and what is visible in the provider's usage counters; the measured numbers
-stay in the analysis record that section cites. The root policy is rendered per
+[the archived architecture](ARCHITECTURE.md) for the request path. The root policy is rendered per
 session and frozen for a turn — a prompt change needs a new session or a restart to be observed.
 
 
@@ -85,13 +102,13 @@ session and frozen for a turn — a prompt change needs a new session or a resta
 ### 2.2 Commands you will actually use
 
 ```bash
-make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, surface, budget, identity
+make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, surface, budget, identity, drift (a running build behind the installation fails)
 make test                    # every plugin test, acceptance file and proof script (stops at the first failure)
 make test ONLY=taskboard     # one plugin's tests
 make cases                   # run the case library (TAG=..., ARGS=...)
 node scripts/kit-update.mjs --check [--json]   # what the installed machine is missing
 node scripts/kit-update.mjs --apply --keep-model-config   # converge a machine (stop dsh web first)
-node scripts/pack-plugin.mjs --dir plugins/<name>         # bump + repack + remove the old tarball
+node scripts/pack-plugin.mjs --dir plugins/<name>         # bump + repack + remove the package's old archives
 make pull                    # git pull + merge the ledger (state-merge.mjs); never pick a side
 make provision               # check the pinned external binaries; make provision-apply installs them
 ```
@@ -122,7 +139,8 @@ to the owner, not to a new page.**
 | `README.md` | what the kit is, install, the per-plugin catalog, the doc map | procedures, proofs, dates |
 | `docs/GUIDE.md` (this) | how to work here: layout, commands, tools, presets, deployment/verification principles, traps | per-plugin specs, dated results |
 | `docs/INDEX.md` | the registry: every live document's path, type, owner, purpose, next review and links; stale is computed, not stored | prose, specs, procedures |
-| `PLAN.md` | the owner's consolidated plan for the "Честное состояние" programme: waves, tasks and the owner quotes that authorise them | live state (it belongs to `state/views/`), general rules |
+| `docs/archive/PLAN.md` | the completed plan of record, archived 2026-12-16 (registered) | live state (it belongs to `state/views/`), general rules |
+| `docs/OWNER-BRIEF.md` | the owner's instructions, quoted from chat: the basis an analysis record cites (its quotes are not edited) | live state, general rules |
 | `rules/DEPLOYMENT.md` | the normative operating procedure: fresh machine, update, rollback, the isolated checks of a candidate harness version, the command set, the rules of operating | per-plugin catalog |
 | `docs/TERMINOLOGY.md` | the words a report uses (Russian/English) | technical specs |
 | `docs/ARCHITECTURE.md` | the subsystem boundaries and invariants, the order of the long-term results, the design map as a drawing, the presentation toolchain, the preset playbooks, the harness seam contract, the case library contract, the board journal decision and its proof boundary | layout, commands, procedures |
@@ -144,9 +162,21 @@ they disagree.
 **Runtime records are not documentation.** Dated audits, handoffs, proofs, measurement reports
 and session reviews are not live documents: their evidence lives in the case library
 (`docs/cases/`), the analysis records (`docs/analysis/`), `reports/` (gitignored) and git history.
-A page whose truth expires in a week does not belong in `docs/`. A plan the owner keeps as the
-programme's source — `PLAN.md` — is a registered domain document, not a runtime record; the
-current state of the work lives in `state/views/`, not in the page.
+A page whose truth expires in a week does not belong in `docs/`. A completed plan the owner keeps as
+the programme's source — `docs/archive/PLAN.md` — is archived and registered, not a runtime record;
+the current state of the work lives in `state/views/`, not in the page.
+
+### 2.4 Плагин состояния
+
+`plugins/project-state/` (`@cc/dsh-project-state`) — владелец журнала, сущностей и проекций `state/`: сущности REQ/DECISION/TASK/TEST/PLAN в `state/req|decision|task|test|plan/<ID>.md`, журнал `state/events.jsonl` (append-only, с replay), `state/plan.yaml`, проекции `state/views/` с хешами `.hashes.json`, `snapshot()` и `verify()`; `state/clarity.ndjson` дописывает запись анализа. Модельных инструментов он не регистрирует: его единственная команда — `/state`, через неё ручная правка владельца из панели доходит до ядра (`origin: human`). Проекции не правят руками: `verify()` называет правку `view_modified`, а `regenerateViews()` перезаписывает файл.
+
+**Кто ещё пишет состояние.** Запись анализа `docs/analysis/<initiative>.json` владеет требованиями, решениями, согласиями владельца (`approvals[]`, `productAcceptances[]`) и принятым доказательством; таскборд `plugins/taskboard/` — исполнением в журнале `.dsh/taskboard.events.ndjson` (`.dsh/taskboard.json` — производный экспорт); библиотека кейсов `plugins/test-cases/` — измерениями в `docs/cases/` (прогоны — `docs/cases/runs/`); реестр `docs/INDEX.md` — живыми документами, а его проекция — `state/views/docs.json`.
+
+**Проекции и для чего они.** `index.json` — машинный контракт панели и её первого экрана: счётчики, строки REQ/TASK/TEST со стабильными полями, `debt` и `drift`. `counters.json` — бейдж в заголовке сессии. `plan.json` — машинный план экрана Plan; в каждом пункте есть `estimate`, `timeLimit`, `estimateHistory`, `timeLimitHistory` и `fact` — календарный размах работы, неизвестное значение `null`, не ноль; `plan.md` и `state/plan.yaml` — его человеческая копия и копия для первого сообщения сессии. Оценка, предел времени и факт затрат пункта плана — в `plan.json` и `plan.md`; прогноз и условие опровержения требования или решения — в `docs/analysis/<initiative>.json`, прежние значения — в `history[]` той же записи. `coverage.json` — покрытие требования: состояние, кейс, причина, последний прогон. `cases.json` — индекс кейсов, `docs.json` — реестр документов. `board.md`, `digest.md`, `snapshot.md`, `traceability.md` и `map/REQ-*.mmd` — человеческие проекции доски, сводки и трассировки.
+
+**Что читает панель и что пишут службы.** Панель `project-state-panel` читает `state/views/index.json` (требования, доска, тесты), `plan.json` (Plan), `coverage.json` и `docs.json`, сущности `state/task|test/*.md` при открытии карточки и записи `docs/analysis/*.json`. Пишет она только через команды: статус задачи — `/taskboard owner-status` (строкой владеет таскборд), требование — `/analysis upsert` с ревизией записи, поля TASK/TEST — `/state` с проверкой ревизии. `state-feed` вставляет в корневую сессию компактное сообщение первого уровня: digest, открытые задачи, snapshot и указатели на `digest.md`, `plan.md`, `coverage.json`, `snapshot.md` и `ARCHITECTURE.md` (26 650 → 1 685 байт); текст страницы архитектуры не копируется — только её путь при изменении, а хеш по-прежнему считается по исходному файлу `ARCHITECTURE.md`.
+
+**Что читать перед работой.** Перед правкой требования, задачи или доказательства: `state/views/index.json` — что существует; `state/views/coverage.json` — чем требование доказано и на какой сборке; `state/views/plan.json` или `plan.md` — что делать дальше; `docs/INDEX.md` — какие документы живые. Границы и контракты — в `docs/ARCHITECTURE.md`, слова — в `docs/TERMINOLOGY.md`.
 
 ## 3. Tools the harness gives an agent
 
@@ -156,18 +186,20 @@ The tool list is per preset (§4); the families are:
   skeleton: symbols with line ranges, first-line docstrings — use it before reading a big file),
   `working_directory`, `job_*` (background jobs), `read_image`.
 - **Web**: `web_search`, `web_fetch` (resources only where the preset allows).
-- **Skills**: `skill` loads a `SKILL.md` procedure; `skill_inventory`/`skill_grow`/`skill_evolve`
-  manage the machine-wide library. A skill is a procedure, not a fact: facts live in the tree.
+- **Skills**: `skill` loads a `SKILL.md` procedure from the project library under
+  `.agents/skills/`. A skill is a procedure, not a fact: facts live in the tree.
 - **Taskboard**: `task_create`/`task_update`/`task_get`/`task_list`/`task_note`/`task_link`/
   `task_close`/`task_cancel`/`task_pause`/`task_resume`/`task_stop`, and `task_batch` for a set of
   operations in one step — the ledger of work in flight (§6).
-- **Analysis** (root only): `analysis_read`/`analysis_upsert`/`analysis_check`/`analysis_impact` —
-  the design record and its gates (§7.1).
+- **Analysis** (per preset): `analysis_read`/`analysis_upsert`/`analysis_check`/`analysis_impact` —
+  the design record and its gates (§7.1). The preset decides, not the depth: the architect owns
+  `analysis_upsert`, so a delegated architect child writes the record; the root checks and reads.
 - **Test cases** (per role): `case_record`/`case_update`/`case_run`/`case_suite`/`case_gate`/
   `case_list`/`case_get`/`case_verify`/`case_supersede`/`case_deprecate`/`case_drift` (§7.2).
 - **Delegation** (root only): `delegate_task`, `delegate_review`, `subagent`, `send_message`,
   `list_agents`, `wait_agent`.
-- **Design map** (orchestrator and architect): `map_list`/`map_read`/`map_lint`/`map_edit`/`map_render`.
+- **Design map** (owner draws; agents read): `map_list`/`map_read`/`map_lint` for the root and
+  the architect; no preset has `map_edit`/`map_render`, and a needed change is reported to the owner.
 - **Hindsight memory**: `hindsight_search_pages`/`hindsight_read_page`/`hindsight_reflect`
   (recall) and `hindsight_ingest_document`/`hindsight_capture_initiative` (write). Memory is a past
   record, not a live reading — check a claim against the code before relying on it.
@@ -186,27 +218,28 @@ refused with the sizes it would have cost.
 ## 4. Roles and presets
 
 A **preset** is a tool list plus a persona; a **role** is a name the orchestrator resolves to a
-preset (`ROLE_PRESETS`). Twelve declarations exist: `orchestrator` plus eleven working roles.
+preset (`ROLE_PRESETS`). Ten declarations exist: `orchestrator` plus nine working roles.
+PTC is the tool executor for every preset by default — `standard`, `ptc` and every role preset
+below: the host profile disables `tool-executor-native` and enables `tool-executor-ptc`.
 
 | preset | role names | what it is for | shell | notable tools |
 |---|---|---|---|---|
-| `orchestrator` | Orchestrator | root: shapes work, delegates, accepts | no | write/edit, taskboard, analysis, delegation, design map, cases (intake) |
-| `architect` | ARCHITECT, SYSTEM-DESIGNER | one design decision on the expensive route (`gpt-6.2-sol`) | no | read/grep, web, design map, delegation (as root) |
-| `ux` | UX/UI, DESIGNER | designs and proves an interface in a browser | yes | Playwright, present, PTC |
-| `presenter` | PRESENTER, SLIDES | decks, boards, diagrams for a non-specialist | yes | presentation, dashboard, diagram, Playwright, PTC |
-| `backend` | BACKEND, API | implements the change, proves with the product | yes | shell, case runner, PTC |
+| `orchestrator` | Orchestrator | root: shapes work, delegates, accepts | no | write/edit, taskboard, analysis, delegation, design map (read), cases (intake) |
+| `architect` | ARCHITECT, SYSTEM-DESIGNER | design decisions and review of changes on the expensive route (`gpt-6.3-astra`) | yes | read/grep, web, shell, PTC, design map (read), delegation (as root) |
+| `ux` | UX/UI, DESIGNER | designs and proves an interface in a browser | yes | Playwright, present |
+| `presenter` | PRESENTER, SLIDES | decks and boards for a non-specialist | yes | presentation, dashboard, Playwright |
+| `backend` | BACKEND, API | implements the change, proves with the product | yes | shell, case runner |
 | `devops` | DEVOPS, DEPLOYMENT, OPS, SRE | owns the running deployment; one live task per chat | yes | jobs, web, case runner, no browser |
 | `research` | RESEARCH | finds what exists outside the repo, cites it | no | papers, web, write |
 | `gatherer` | CONTEXT, GATHERER | reads the current system, returns a `file:line` report | yes | read/grep/glob, no write/edit |
-| `reviewer` | REVIEWER | judges a diff, runs it | yes | case gate, no write/edit tools |
-| `critic` | CRITIC | attacks a running behaviour on a disposable copy | yes | no browser, no fix |
-| `tester` | TESTER, QA | authors and measures the acceptance case | yes | full case surface, scoped write; no browser tool — the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) |
-| `docs` | DOCS | keeps documentation true | yes | write/edit, web, cases |
+| `tester` | TESTER, QA, CRITIC | the one acceptance seat: authors and measures the acceptance case, and attacks a running behaviour on a disposable copy | yes | full case surface, scoped write, `present` for the artefact it measured; the Playwright MCP browser for reconnaissance, and the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) as the acceptance evidence |
+| `docs` | DOCS | keeps documentation true | yes | write/edit, web, case library (read only) |
 
 Rules of the roster: a role label keeps ONE preset (`preset_conflict` otherwise); one role reuses
 ONE live child session, so close a task (or attach with `taskId`) before the next brief; a role
-outside the table needs an explicit `preset`; `AUDIT` is refused as a name (choose REVIEWER or
-CRITIC). Tool families are enforced by `@cc/dsh-tool-families` allow lists in the profile, so a role
+outside the table needs an explicit `preset`; `AUDIT` is refused as a name (choose ARCHITECT for
+review or TESTER for acceptance), and `REVIEWER` is refused because review is the architect's job.
+Tool families are enforced by `@cc/dsh-tool-families` allow lists in the profile, so a role
 cannot use a family it was not granted — the brief cannot talk around it.
 
 ## 5. Deployment principles
@@ -219,18 +252,30 @@ needs a restart. Never edit the installed profile while `dsh web` runs — a re-
 the host and kill the session that is editing it.
 
 `./start.sh` is the sanctioned boot: it runs `scripts/kit-update.mjs --check --fetch` and, with an
-interactive stdin, applies the pending kit change before booting. `--apply` writes the profile files,
-installs the packed tarballs and writes `rules/DEPLOYMENT.md` into `$DSH_HOME`. The boot wrapper
-adds `--keep-model-config`, which preserves the machine's `agent-default-model` row
-(provider/model/effort); a plain `--apply` overwrites it with the kit's values.
+interactive stdin, applies the pending kit change before booting. It then starts the installed
+`dsh` wrapper, which applies drift when the profile port is free and refuses while a server runs.
+`--apply` writes the profile files,
+installs the packed tarballs and writes `rules/DEPLOYMENT.md` into `$DSH_HOME`. It also installs the
+pinned harness when the machine carries another version — refused while a `dsh web` server runs
+anywhere on the machine — and re-applies the kit's harness patches after the install (the harness
+identity guard, the web token and the deepseek-flash compaction threshold); `--no-harness` leaves
+the installed harness alone. The launch wrapper `scripts/dsh-wrapper.sh` applies with
+`--keep-model-config`, which preserves the machine's `agent-default-model` row
+(provider/model/effort); `./start.sh`'s own apply and a plain `--apply` overwrite it with the kit's
+values (`deepseek-official/deepseek-flash` at `high`; owner, 2026-12-14).
 
 ### 5.2 Tarballs, versions, and the old one
 
 `node scripts/pack-plugin.mjs --dir plugins/<name>` bumps the patch version, packs
-`plugins/cc-dsh-<name>-<version>.tgz`, **deletes the previous tarball** and updates the source
-`package.json`. The installed profile's `package.json` keeps a `file:` reference to the version it
-was installed with, so after a repack a machine must be converged (`kit-update --apply`) before its
-next restart; the running server uses its installed `node_modules` until then.
+`dist/plugins/cc-dsh-<name>-<version>.tgz`, **deletes that package's older archives** in both
+`plugins/` and `dist/plugins/` except every path its `localPin` names (one path or an array), and
+updates the source `package.json`. Installers read both directories through `scripts/lib/plugin-archives.mjs` and
+refuse a missing current replacement or any other second version of one package; there is no
+automatic fallback. For a profile that already has the full set, new archives and replacements
+with changed filenames are installed with one `pnpm add`; the external versions stay as installed.
+The installed profile's `package.json` keeps a `file:` reference to the version it was installed
+with, so after a repack a machine must be converged (`kit-update --apply`) before its next
+restart; the running server uses its installed `node_modules` until then.
 
 `make verify` checks `tarball:matches-source` for every shipped package: a packed file that differs
 from its source fails the gate. Test files are packed only if the plugin's `package.json` `files`
@@ -305,8 +350,9 @@ the internet and the harness keeps listening on loopback. The harness must know 
 gets `401 unauthorized`): the address goes in the profile layer as the `trustedHosts` of the
 `connection` row, because a restart from the panel passes no `--trusted-host` flag and the address
 would be missing exactly when the remote page loads. **Edit the profile of the home the server
-actually reads.** One rule, one home: `$env:DSH_HOME`, else `~/.dsh` when it exists (the harness
-default), else the legacy `~/.npm/dsh` — `install.ps1`, `start.ps1` and the launcher wrapper
+actually reads.** One rule, one home: `$env:DSH_HOME` overrides; otherwise `~/.dsh` is the
+canonical home (the harness default). The legacy alias `~/.npm/dsh` is a fallback only when
+`~/.dsh` has no `profiles/` — `install.ps1`, `start.ps1` and the launcher wrapper
 (`scripts/dsh-wrapper.ps1`) resolve it exactly this way, so the profile they converge is the profile
 the server reads, and a home equal to the user profile is refused. A second home's profile changes
 nothing and looks exactly like a rule that did not apply; `sessions/` under the home is the tell: the
@@ -355,6 +401,38 @@ on the number of closed tasks. The state of each initiative is the generated vie
 | 5 | Context rules change only on measurement | 4 | every change has a before/after measurement and behaviour did not regress |
 | 6 | An architecture-conformance check runs on one pilot | 3 | a change that breaks an accepted boundary does not reach acceptance; moving a block on the map does not stop work |
 
+### 6.2 The architect and the two panels
+
+The chat header switches between two panels, Оркестратор and Архитектор; each opens that session's
+native feed. The architect is one permanent child for the chat, now on `qwen-plus/qwen4-max` at `high`
+(ARCH-H-22). When Qwen is unavailable it switches to Astra `openai-codex/gpt-6.3-astra` at
+`xhigh`, and when Astra is unavailable back to Qwen at `high`; the session stays the same, the
+primary architect and the main chat change, and the owner sees the model and the reason. Route
+choice and model change belong to the orchestrator and `role-model`. Questions and answers go
+through `ask`/`reply` verbatim and are stored in the chat row, not in the parent session journal.
+One open question per chat; `waitUntil` only marks it overdue. An answer to an old snapshot is
+refused `architect_answer_stale`; a brief has ten fields and an incomplete one sends nothing. The
+orchestrator and architect are equal interlocutors; the architect has no execution control. On a
+review, `ask` names the `taskId`; the taskboard measures that task's changed files from
+`baseCommit`, `reply` returns `reviewed`/`remarks`, and the review goes to the common journal and
+`state/views/reviews.json`; the share counts unique current files (SHA-256), not repeats or stale
+versions. H12 (root architect) is not enabled: it needs agreement on R-H26 AC1, H04 rev 6,
+ARCH-H-8 and ARCH-H-10. H13 is an agreed target contract: packages are not rebuilt or installed
+and there are no independent cases. H07's wrong-product red has not been obtained. The current
+plan is [state/views/plan.md](../state/views/plan.md).
+
+### 6.3 Preparations and retries
+
+Compatible cases share one preparation (`preparationId` from `groupKey` and `attemptNo`); its record
+is immutable. A confirmed `causeId` exists only after both the preparation and its `probe` fail. A
+failed shared preparation records `affected[]` with `runId: null`; a row stays open until a later
+successful run measured the same `causeId`, case version and `checkId`. `case_retry` by `causeId`
+repeats the preparation and measures only open affected checks; a changed case version runs as the
+full set. The board keeps one investigation per `causeId`, even when the task is closed. `buildHash`
+is the measured `drift.running` build while `in-sync`; the run fingerprint names the test and case
+surface, not the environment. A scenario case needs intermediate steps and checks; a wrong middle
+state fails even when the final result is right.
+
 ## 7. Acceptance: analysis, cases, and what counts as proof
 
 ### 7.1 The Analysis Record and its gates
@@ -365,12 +443,30 @@ acceptance), architecture (components with an owner, contract impact), data, con
 decisions, trace. `analysis_check` must pass before `delegate_task` accepts a delegation with
 `changeClass` + `analysisId` + `requirementIds` (the FR/NFR ids, not the REQ ids).
 
+**Architect answer for requirement intake.** The architect writes the answer in the intake blocks — `Requirement`, `Case`, `Decision`, `Item` or `Plan item` with fields; the parser `scripts/lib/plan/intake.mjs:15-17` is the one owner of that grammar, so this guide does not repeat the table. The owner previews and commits the parsed answer. A requirement from the owner is confirmed at intake by that commit (`source.by: owner`) and the record stays ready. A requirement from a document keeps the document as its source (`kind: 'document'`, sha256 and section); new requirements arrive as drafts, and the owner's confirmation plus `status: ready` is the last write after cases and plan items.
+
 **An architecture change is consulted before it starts.** Set `architectureImpact: true` when the
 change adds a component, changes a contract, changes who owns data, or brings a new external
 dependency. `delegate_task` then refuses `architect_consult_required` unless the record holds an
 `ARCH-` decision in `decisions[]`, and refuses `analysis_required` when the record names no component;
 `analysis_impact` names the requirements, components, contracts and tasks the change touches and
-reopens the record as `draft`.
+reopens the record as `draft`. For a decision linked to the requirements of the work, the owner
+must approve it before a dependent task starts: `approvals[]` carries `kind: 'architecture'`,
+`decision: 'approved'` and the current decision hash; without it `delegate_task` refuses
+`analysis_decision_required`. Unrelated tasks and research are not blocked, and the owner's product
+acceptance is not checked there.
+
+Acceptance and document intake follow the same version rules. A product acceptance names the
+measured `buildHash` (sha256 of canonical `{profileHash, plugins}` from `drift.running`, only when
+`in-sync`; without a measurement or `drift` the write is refused `build_measurement_unknown`), the
+current requirement versions, the decision hashes and the live `state/plan` revisions. Every live
+plan item must be named at its live revision; a missing item or a plan read error is refused. An old
+acceptance stays in history when they change. Document intake requires the preview's `documentHash`
+(`document_hash_required`, `document_changed`), keeps `kind: 'document'` as the source (a `pasted:`
+path is checked by its embedded sha256 and section, not read as a file), repeats safely by
+`operationId`, confirms a previously changed draft once, clears its own pending impacts and returns
+the record to `ready`, and writes the owner's confirmation last; a requirement refused by the parser
+is not confirmed.
 
 The record mirrors every requirement into the project ledger as a `REQ` row with criteria. A
 requirement becomes `proven` in one of two ways, and neither accepts a text claim: a
@@ -434,8 +530,8 @@ the next one — they are the reason §8 points at the rules instead of restatin
 3. **The case could not close its own verifying task.** `case_gate` reads the implementer preset
    from the case's linked task row; when TESTER authors AND runs the case, its own row is refused
    `SELF_AUTHORED`/`SELF_RUN`. Rule: link the case to the task that implemented the change (the
-   `case_update` surface has no `linkedTaskId` today — propose it in §10 or close the verification
-   row through the owner).
+   `case_update` surface carries `linkedTaskId` since 2026-11-27, and the gate now reads that link
+   from the case records themselves — see §"A case can be linked after recording").
 4. **A red measured on the current tree is not a red.** Acceptance evidence needs the wrong
    product: a copy of the previous version (`git archive HEAD` into `/tmp`, byte-verified), the same
    driver, exit 1. Rule: `case_run --red` against that copy with a negative control; never a flag
@@ -557,8 +653,8 @@ lane. The proposals above are the missing half: context, mount, and the duplicat
   defect (name the production change it catches) and pass on the current tree.
 - **A case**: see §7.2; record one behaviour per case, prove it red on the wrong product, link it to
   the implementing task.
-- **A skill**: `skill_evolve` with the exact steps, the failure it prevents and the session evidence;
-  `skill_inventory` first so the library does not grow a duplicate.
+- **A skill**: write `.agents/skills/<name>/SKILL.md` with a name and a one-line description,
+  and commit it with the project; the catalog re-reads it without a restart.
 
 ## 12. Fresh machine, upgrade, rollback
 
@@ -571,6 +667,7 @@ guide deliberately does not repeat them.
 **`dsh web` is the one command.** The `dsh` on `PATH` is the kit's wrapper
 (`scripts/dsh-wrapper.sh`, installed as `$DSH_HOME/bin/dsh`): it converges the machine when the
 port is free, refuses to boot a stale profile when a server is already up, and `dsh web --restart`
-stops, converges when the kit differs, and starts. §3 of the procedure has the three paths and the
-log file.
+stops, converges when the kit differs, and starts. A boot with the port free installs a pending
+harness pin before it starts the harness, so a profile is never composed for a harness the machine
+does not have. §3 of the procedure has the three paths and the log file.
 

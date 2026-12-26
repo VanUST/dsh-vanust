@@ -1,0 +1,97 @@
+{
+  "axe": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 5,
+      "target": [
+        ".sel > .ps-reqline2 > .proven.ps-status",
+        ".ps-reqeditor-meta > .proven.ps-status"
+      ]
+    }
+  ],
+  "keyboard": [
+    {
+      "tag": "BUTTON",
+      "cls": "ps-btn icon ps-back",
+      "label": "Back to chat",
+      "outline": "none 3px rgb(0, 0, 0)",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ps-btn small",
+      "label": "Refresh views",
+      "outline": "none 3px rgb(0, 0, 0)",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "ps-mode",
+      "label": "Requirements",
+      "outline": "none 3px rgb(0, 0, 0)",
+      "visible": true
+    },
+    {
+      "tag": "INPUT",
+      "cls": "",
+      "label": "",
+      "outline": "none 3px rgb(0, 0, 0)",
+      "visible": true
+    },
+    {
+      "tag": "SELECT",
+      "cls": "",
+      "label": "All statusesUnverifiedViolatedProvenDefe",
+      "outline": "none 3px rgb(0, 0, 0)",
+      "visible": true
+    },
+    {
+      "tag": "SELECT",
+      "cls": "",
+      "label": "Any weightMustNormalBacklog",
+      "outline": "none 3px rgb(0, 0, 0)",
+      "visible": true
+    },
+    {
+      "tag": "INPUT",
+      "cls": "",
+      "label": "",
+      "outline": "none 3px rgb(0, 0, 0)",
+      "visible": true
+    },
+    {
+      "tag": "SELECT",
+      "cls": "",
+      "label": "oldest firstmust firstby status",
+      "outline": "none 3px rgb(0, 0, 0)",
+      "visible": true
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "rowFocus": {
+    "tag": "BUTTON",
+    "cls": "ps-reqrow",
+    "label": "Сигнал владельца «непонятно» попадает в ",
+    "outline": "none 3px rgb(0, 0, 0)",
+    "visible": true
+  },
+  "editorAfterEnter": true,
+  "focusWalk": [
+    "BUTTON.ps-btn icon ps-back none 3px rgb(0, 0, 0)",
+    "BUTTON.ps-btn small none 3px rgb(0, 0, 0)",
+    "BUTTON.ps-mode none 3px rgb(0, 0, 0)",
+    "INPUT. none 3px rgb(0, 0, 0)",
+    "SELECT. none 3px rgb(0, 0, 0)",
+    "SELECT. none 3px rgb(0, 0, 0)",
+    "INPUT. none 3px rgb(0, 0, 0)",
+    "SELECT. none 3px rgb(0, 0, 0)",
+    "BUTTON.ps-btn small none 3px rgb(0, 0, 0)",
+    "BUTTON.ps-btn small none 3px rgb(0, 0, 0)",
+    "SUMMARY. none 3px rgb(0, 0, 0)",
+    "BUTTON.ps-reqrow none 3px rgb(0, 0, 0)"
+  ],
+  "focusWalkCount": 12
+}

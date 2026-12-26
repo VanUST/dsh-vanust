@@ -124,7 +124,7 @@ test('a task whose own file is heavier is still refused class_mismatch', () => {
   assert.equal(closed.code, 'class_mismatch', JSON.stringify(closed))
 })
 
-test('a file this row changed outside its declared scope still raises the class', () => {
+test('a file this row changed outside its declared scope does not raise the class', () => {
   const { dir, base, hash } = repo(
     { 'plugins/a.mjs': 'export const a = 1\n', 'package.json': '{"name":"before"}\n' },
     { 'plugins/a.mjs': 'export const a = 2\n', 'package.json': '{"name":"after"}\n' },
@@ -138,10 +138,9 @@ test('a file this row changed outside its declared scope still raises the class'
     classify: ({ files }) => (files.some((file) => file === 'package.json') ? 'L2' : 'L1'),
   })
   const closed = service.close(dir, { id: 'task-1', chatId: 'chat-1', parentSessionId: 'sess-1' })
-  assert.equal(closed.ok, false, JSON.stringify(closed))
-  assert.equal(closed.code, 'class_mismatch', JSON.stringify(closed))
-  assert.equal(closed.actual, 'L2', 'the out-of-scope own edit was not classified')
-  assert.deepEqual(closed.files, ['package.json'], 'the refusal must name the out-of-scope file')
+  // B2: the class is changed ∩ scope; this row's scoped change is empty, so the out-of-scope
+  // file does not raise the declared L1.
+  assert.equal(closed.ok, true, JSON.stringify(closed))
 })
 
 test('a row that changed only outside its scope cannot claim L0', () => {

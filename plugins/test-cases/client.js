@@ -86,7 +86,7 @@ window.__ModuleLoader__.load({
 .tc-trigger:hover{background:var(--dsw-alias-bg-layer-1)}
 .tc-trigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .tc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media (max-width:760px){.tc-body{flex-direction:column}.tc-list{width:100%;min-width:0;max-height:46%;border-right:0;border-bottom:1px solid var(--dsw-alias-border-l1)}.tc-body.hide-detail .tc-list{max-height:none;flex:1}.tc-detail{padding:12px;min-height:0}.tc-filters{grid-template-columns:1fr 1fr}.tc-top{gap:6px}}
+@media (max-width:760px){.tc-body{flex-direction:column}.tc-list{width:100%;min-width:0;border-right:0;border-bottom:1px solid var(--dsw-alias-border-l1);flex:1}.tc-body:not(.has-detail) .tc-detail{display:none}.tc-body.has-detail:not(.hide-detail) .tc-list{display:none}.tc-detail{padding:12px;min-height:0;flex:1}.tc-filters{grid-template-columns:1fr 1fr}.tc-top{gap:6px}}
 `
 
     function createStore(initial) {
@@ -240,6 +240,7 @@ window.__ModuleLoader__.load({
       const detailPane = useRef(null)
       const selectedRef = useRef(null)
       selectedRef.current = selected
+      const selectedRowRef = useRef(null)
 
       const loadList = useCallback(async (activeFilters) => {
         if (!hasSession) { setLoading(false); return }
@@ -277,6 +278,16 @@ window.__ModuleLoader__.load({
         if (search === '') return cases
         return cases.filter((item) => `${item.id} ${item.title} ${(item.tags ?? []).join(' ')}`.toLowerCase().includes(search))
       }, [cases, filters.search])
+
+      const backToList = () => {
+        setView('list'); setDetail(null); setDetailOpen(false)
+        window.setTimeout(() => {
+          const row = selectedRowRef.current
+          if (row === null || row === undefined) return
+          if (typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' })
+          if (typeof row.focus === 'function') row.focus()
+        }, 0)
+      }
 
       const beginEdit = () => {
         if (detail === null) return
@@ -397,19 +408,24 @@ window.__ModuleLoader__.load({
           h('label', { className: 'tc-label' }, 'Status',
             h('select', { className: 'tc-select', value: filters.status, onChange: filterChange('status'), 'aria-label': 'Filter by status' },
               h('option', { value: '' }, 'All statuses'), STATUSES.map((status) => h('option', { key: status, value: status }, status)))),
-          h('label', { className: 'tc-label' }, 'Kind',
-            h('select', { className: 'tc-select', value: filters.kind, onChange: filterChange('kind'), 'aria-label': 'Filter by kind' },
-              h('option', { value: '' }, 'All kinds'), KINDS.map((kind) => h('option', { key: kind, value: kind }, kind)))),
-          h('label', { className: 'tc-label' }, 'Source',
-            h('select', { className: 'tc-select', value: filters.source, onChange: filterChange('source'), 'aria-label': 'Filter by source' },
-              h('option', { value: '' }, 'Any source'), h('option', { value: 'human' }, 'human'), h('option', { value: 'agent' }, 'agent'))),
-          h('label', { className: 'tc-label' }, 'Automation',
-            h('select', { className: 'tc-select', value: filters.automated, onChange: filterChange('automated'), 'aria-label': 'Filter by automation' },
-              h('option', { value: '' }, 'Any'), h('option', { value: 'true' }, 'automated'), h('option', { value: 'false' }, 'documented'))),
-          h('label', { className: 'tc-label wide' }, 'Tag',
-            h('input', { className: 'tc-input', value: filters.tag, onChange: filterChange('tag'), placeholder: 'exact tag, e.g. drift', 'aria-label': 'Filter by exact tag' })),
-          h('label', { className: 'tc-label wide' }, 'Search',
+          h('label', { className: 'tc-label' }, 'Search',
             h('input', { className: 'tc-input', type: 'search', value: filters.search, onChange: filterChange('search'), placeholder: 'title, id or tag', 'aria-label': 'Search cases by title, id or tag' })),
+          h('details', { className: 'tc-label wide', style: { gridColumn: '1/-1' } },
+            h('summary', { style: { cursor: 'pointer' } }, 'More filters'),
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 6 } },
+              h('label', { className: 'tc-label' }, 'Kind',
+                h('select', { className: 'tc-select', value: filters.kind, onChange: filterChange('kind'), 'aria-label': 'Filter by kind' },
+                  h('option', { value: '' }, 'All kinds'), KINDS.map((kind) => h('option', { key: kind, value: kind }, kind)))),
+              h('label', { className: 'tc-label' }, 'Source',
+                h('select', { className: 'tc-select', value: filters.source, onChange: filterChange('source'), 'aria-label': 'Filter by source' },
+                  h('option', { value: '' }, 'Any source'), h('option', { value: 'human' }, 'human'), h('option', { value: 'agent' }, 'agent'))),
+              h('label', { className: 'tc-label' }, 'Automation',
+                h('select', { className: 'tc-select', value: filters.automated, onChange: filterChange('automated'), 'aria-label': 'Filter by automation' },
+                  h('option', { value: '' }, 'Any'), h('option', { value: 'true' }, 'automated'), h('option', { value: 'false' }, 'documented'))),
+              h('label', { className: 'tc-label' }, 'Tag',
+                h('input', { className: 'tc-input', value: filters.tag, onChange: filterChange('tag'), placeholder: 'exact tag, e.g. drift', 'aria-label': 'Filter by exact tag' })),
+            ),
+          ),
         ),
         h('div', { className: 'tc-rows', role: 'list', 'aria-busy': loading },
           loading ? h('div', { className: 'tc-empty', role: 'status' }, 'Loading cases…')
@@ -418,6 +434,7 @@ window.__ModuleLoader__.load({
                 : visible.map((item) => h('div', { key: item.id, role: 'listitem', className: 'tc-rowwrap' },
                   h('button', {
                     type: 'button', className: 'tc-row', 'aria-current': selected === item.id ? 'true' : 'false',
+                    ref: selected === item.id ? selectedRowRef : undefined,
                     onClick: () => loadDetail(item.id).catch(() => {}),
                   },
                   h('span', { className: 'tc-rowtitle' }, item.title),
@@ -515,9 +532,11 @@ window.__ModuleLoader__.load({
         )
       } else if (view === 'detail' && detail !== null) {
         const drift = detail.needsReverification
+        const measuredRuns = Array.isArray(detail.runs) ? detail.runs : []
+        const lastMeasured = measuredRuns.length > 0 ? measuredRuns[measuredRuns.length - 1] : null
         pane = h(React.Fragment, null,
           conflictBanner,
-          h('button', { type: 'button', className: 'tc-btn', onClick: () => { setView('list'); setDetail(null) } }, '← All cases'),
+          h('button', { type: 'button', className: 'tc-btn', onClick: backToList }, '← Back to list'),
           h('h2', { className: 'tc-h2', style: { marginTop: 10 }, tabIndex: -1, ref: detailHeading }, detail.title),
           h(StatusBadge, { status: detail.status, detailed: true }),
           h(Badges, { item: detail, omitStatus: true }),
@@ -538,22 +557,32 @@ window.__ModuleLoader__.load({
               detail.automated
                 ? h(React.Fragment, null, h('p', { className: 'tc-p' }, detail.testPath ?? '—'), h('pre', { className: 'tc-code', tabIndex: 0 }, detail.runCommand ?? '—'))
                 : h(React.Fragment, null, h('p', { className: 'tc-hint' }, 'Cannot be a test because:'), h(LongText, { text: detail.reason ?? '', label: 'reason' }))),
-            h('div', { className: 'tc-card' }, h('h4', null, 'Last verified'),
+            h('div', { className: 'tc-card' }, h('h4', null, 'Last successful verification'),
               detail.lastVerified ? h(React.Fragment, null, h('p', { className: 'tc-p' }, shortAge(detail.lastVerified.at)), h('pre', { className: 'tc-code', tabIndex: 0 }, `${detail.lastVerified.command ?? ''}\nexit ${detail.lastVerified.exitCode ?? '—'} · ${detail.lastVerified.source === 'runner' ? 'measured' : 'reported manually'}`)) : h('p', { className: 'tc-hint' }, 'Never verified.')),
           ),
           h('h3', { className: 'tc-h3' }, 'Last measured run'),
           h('div', { className: 'tc-card' },
-            detail.lastRun
+            lastMeasured
               ? h(React.Fragment, null,
-                h('p', { className: 'tc-p' }, `${detail.lastRun.mode === 'red' ? 'negative control' : 'run'} ${detail.lastRun.runId} · exit ${detail.lastRun.exitCode ?? '—'}${detail.lastRun.timedOut ? ' · timed out' : ''} · ${detail.lastRun.durationMs ?? '—'} ms · ${shortAge(detail.lastRun.at)}`),
-                h('ul', { className: 'tc-history', style: { marginTop: 6 } }, (detail.lastRun.checks ?? []).map((check, index) => h('li', { key: index },
+                h('p', { className: 'tc-p' }, `${lastMeasured.mode === 'red' ? 'negative control' : 'run'} ${lastMeasured.runId} · exit ${lastMeasured.exitCode ?? '—'}${lastMeasured.timedOut ? ' · timed out' : ''} · ${lastMeasured.durationMs ?? '—'} ms · ${shortAge(lastMeasured.at)}`),
+                lastMeasured.cwd ? h('p', { className: 'tc-hint' }, `measured in ${String(lastMeasured.cwd)}`) : null,
+                h('ul', { className: 'tc-history', style: { marginTop: 6 } }, (lastMeasured.checks ?? []).map((check, index) => h('li', { key: index },
                   h('span', { className: `tc-badge ${check.pass ? 'verified' : 'failing'}` }, check.pass ? 'PASS' : 'FAIL'),
                   h('span', null, `${check.name}: ${check.measured ?? '—'} ${check.op} ${check.expected ?? check.threshold ?? '—'}${check.unit ? ` ${check.unit}` : ''}`),
                   check.reason ? h('span', { className: 'tc-hint', style: { width: '100%' } }, check.reason) : null))),
-                (detail.lastRun.artifacts ?? []).length > 0 ? h('p', { className: 'tc-hint' }, `artifacts: ${detail.lastRun.artifacts.map((entry) => entry.path).join(', ')}`) : null,
+                (lastMeasured.artifacts ?? []).length > 0 ? h('p', { className: 'tc-hint' }, `artifacts: ${lastMeasured.artifacts.map((entry) => entry.path).join(', ')}`) : null,
                 detail.baseline ? h('p', { className: 'tc-hint' }, `baseline: ${Object.entries(detail.baseline).map(([key, value]) => `${key}=${value}`).join(', ')}`) : null,
               )
               : h('p', { className: 'tc-hint' }, 'No measured run yet. Use Run to execute the stored command. A documented-only case keeps its manual evidence below.'),
+          ),
+          h('h3', { className: 'tc-h3' }, 'Measured negative control'),
+          h('div', { className: 'tc-card' },
+            detail.redFirst
+              ? h(React.Fragment, null,
+                h('p', { className: 'tc-p' }, `negative control ${detail.redFirst.runId ?? '—'} · exit ${detail.redFirst.exitCode ?? '—'} · control ${detail.redFirst.control || '—'} · ${detail.redFirst.source === 'wrong-product' ? 'wrong product' : 'driver self-check'} · ${shortAge(detail.redFirst.at)}`),
+                detail.redFirst.command ? h('pre', { className: 'tc-code', tabIndex: 0 }, detail.redFirst.command) : null,
+              )
+              : h('p', { className: 'tc-hint' }, 'No measured negative control yet. Manual red-first evidence stays below and is not a measurement.'),
           ),
           h('h3', { className: 'tc-h3' }, 'Manual evidence'),
           h('div', { className: 'tc-grid' },
@@ -592,7 +621,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', className: 'tc-btn', onClick: () => setDetailOpen(!detailOpen), 'aria-pressed': !detailOpen, disabled: detail === null, title: detail === null ? 'Select a case first' : (detailOpen ? 'Hide the detail pane and let the list use the full width' : 'Show the selected case detail again') }, detailOpen ? 'Hide detail' : 'Show detail'),
           h('button', { type: 'button', className: 'tc-btn', onClick: () => loadList(filters).catch(() => {}) }, 'Reload'),
         ),
-        h('div', { className: `tc-body${detailOpen ? '' : ' hide-detail'}` }, listPane, detailOpen ? h('div', { className: 'tc-detail', ref: detailPane },
+        h('div', { className: `tc-body${detail !== null ? ' has-detail' : ''}${detailOpen ? '' : ' hide-detail'}` }, listPane, detailOpen ? h('div', { className: 'tc-detail', ref: detailPane },
           h('div', { className: 'tc-sr', role: 'status', 'aria-live': 'polite' }, loading ? 'Loading cases' : error !== '' ? `Error: ${error}` : notice),
           error !== '' ? h('div', { className: 'tc-banner', role: 'alert', style: { color: 'var(--dsw-alias-state-error-primary)' } }, h('span', { className: 'tc-error' }, error), ' ', h('button', { type: 'button', className: 'tc-btn', onClick: () => loadList(filters).catch(() => {}) }, 'Retry')) : null,
           notice !== '' ? h('div', { className: 'tc-banner', role: 'status', style: { color: 'var(--dsw-alias-state-success-primary)', borderColor: 'color-mix(in srgb,var(--dsw-alias-state-success-primary) 40%,var(--dsw-alias-border-l1))' } }, notice) : null,

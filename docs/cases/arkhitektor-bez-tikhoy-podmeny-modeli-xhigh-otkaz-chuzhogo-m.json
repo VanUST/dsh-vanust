@@ -1,0 +1,772 @@
+{
+  "schemaVersion": 1,
+  "id": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+  "title": "Архитектор без тихой подмены модели: xhigh, отказ чужого маршрута, занятость и две панели чата",
+  "requirement": "Архитектор идёт только по маршруту openai-codex/gpt-6.3-astra xhigh, deepseek-flash не выбирается как fallback, чужой маршрут ребёнка отклонён architect_route_mismatch, занятый архитектор не переиспользуется и не заменяется без явного решения; в заголовке чата две переключаемые панели открывают родные ленты оркестратора и архитектора (R-H10, R-H09, R-H26, R-H03).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h04-architect/route-panels.mjs",
+  "runCommand": "node docs/cases/h04-architect/route-panels.mjs",
+  "human": {
+    "what": "Архитектор на своём маршруте и две панели в чате",
+    "why": "Тихая подмена модели и второй архитектор ломают ответственность за замысел",
+    "status": "кейс H04 измеряется на текущем дереве и на копии без H04",
+    "fromYou": "Хочу видеть оркестратора и архитектора в этом чате."
+  },
+  "steps": [
+    "Применить role-model с правилом архитектора и настроенным fallback deepseek-flash; проверить, что fallback отброшен, primaryRouteFor и startRouteFor дают openai-codex/gpt-6.3-astra xhigh без подмены.",
+    "Собрать taskboard с архитектором на deepseek-flash: tool ask отклонён architect_route_mismatch и ничего не отправляет.",
+    "Проверить busyTaskOf/canReuseAgent: занятый архитектор не переиспользуется для другой задачи, та же задача допускает продолжение; исходник delegate_task содержит отказ architect_busy и требует forceRole.",
+    "Проверить панель ArchitectSwitch и её регистрацию в conversation.session.header.actions: две кнопки Оркестратор/Архитектор, фильтр агента чата по preset architect, открытие uiWorkspace.openSession для обеих лент, отсутствие управления исполнением."
+  ],
+  "expected": "exit 0 и строка ok true, check h04-route-panels: started openai-codex/gpt-6.3-astra/xhigh source role-rule, mismatchRefused architect_route_mismatch, busyTask task-1, panels Оркестратор и Архитектор.",
+  "tags": [
+    "H04",
+    "R-H10",
+    "R-H09",
+    "R-H26",
+    "R-H03",
+    "route",
+    "xhigh",
+    "fallback",
+    "panels",
+    "AC-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+    }
+  ],
+  "linkedTaskId": "task-mxt4gsg2-3nin3y",
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H10",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "384fbe872dcb6e8f0f3fcda69651df35eda06621782a6cedae2a70d2db12643b",
+  "failsWhen": "Архитектор стартует на deepseek-flash или другом fallback, чужой маршрут ребёнка принимается, занятый архитектор переиспользуется для второй задачи, панель не открывает одну из родных лент или даёт управление исполнением.",
+  "trigger": "node docs/cases/h04-architect/route-panels.mjs: apply role-model с fallback, tool ask при чужом маршруте, busyTaskOf/canReuseAgent, чтение ArchitectSwitch и регистрации слота заголовка.",
+  "oracle": "R-H10, R-H09, R-H26, R-H03, критерии H04 AC-2; роль-модель (primaryRouteFor/startRouteFor), orch-route busy-хелперы, отказ architect_busy в orch-delegate-phase-a.mjs, ArchitectSwitch и слот conversation.session.header.actions.",
+  "realism": "Задача H04 AC-2 и R-H10/R-H09/R-H26: xhigh-маршрут архитектора без fallback, отказ чужого маршрута, занятость архитектора, две панели в заголовке чата; штатные role-model, taskboard, orchestrator helpers и исходники панели.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-18T16:45:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-18T16:41:40.262Z",
+  "updatedAt": "2026-12-23T10:52:29.961Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-18T16:41:53.893Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-18T16:42:02.884Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-18T16:42:14.328Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H04 green case_run mxt7uetg-a52jn-1; red mxt7u7yj-ye0bq-1 на /tmp/h04-red-architect (коммит 63f0825). Панели проверены по исходникам и регистрации слота, без прогона браузера."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-19T08:53:02.583Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T08:53:28.892Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T08:54:16.272Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H04 после исправления ask: green case_run mxu6jitn-bfu8b-1; red mxu6j4ci-cq61g-1 на /tmp/h04-red-architect (коммит ab6a84e)."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-19T08:54:16.272Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Архитектор без тихой подмены модели: xhigh, отказ чужого маршрута, занятость и две панели чата",
+        "requirement": "Архитектор идёт только по маршруту openai-codex/gpt-6.3-astra xhigh, deepseek-flash не выбирается как fallback, чужой маршрут ребёнка отклонён architect_route_mismatch, занятый архитектор не переиспользуется и не заменяется без явного решения; в заголовке чата две переключаемые панели открывают родные ленты оркестратора и архитектора (R-H10, R-H09, R-H26, R-H03).",
+        "expected": "exit 0 и строка ok true, check h04-route-panels: started openai-codex/gpt-6.3-astra/xhigh source role-rule, mismatchRefused architect_route_mismatch, busyTask task-1, panels Оркестратор и Архитектор.",
+        "steps": [
+          "Применить role-model с правилом архитектора и настроенным fallback deepseek-flash; проверить, что fallback отброшен, primaryRouteFor и startRouteFor дают openai-codex/gpt-6.3-astra xhigh без подмены.",
+          "Собрать taskboard с архитектором на deepseek-flash: tool ask отклонён architect_route_mismatch и ничего не отправляет.",
+          "Проверить busyTaskOf/canReuseAgent: занятый архитектор не переиспользуется для другой задачи, та же задача допускает продолжение; исходник delegate_task содержит отказ architect_busy и требует forceRole.",
+          "Проверить панель ArchitectSwitch и её регистрацию в conversation.session.header.actions: две кнопки Оркестратор/Архитектор, фильтр агента чата по preset architect, открытие uiWorkspace.openSession для обеих лент, отсутствие управления исполнением."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h04-architect/route-panels.mjs",
+        "runCommand": "node docs/cases/h04-architect/route-panels.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxt4gsg2-3nin3y"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T10:52:03.915Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T10:52:23.335Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-23T10:52:29.961Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxt7u7yj-ye0bq-1",
+      "at": "2026-12-18T16:41:53.876Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 194,
+      "commandSha256": "a228fd3ebfe2723a8fb61be1be0d1e07d6b08939fd6a44730b7f03f4996b4c78",
+      "testHash": "ce08bf5a4a11096ea15e762c8bc84f73ba06f7e5948666934859ee6b64eb1cf5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "dbb29042094ff5493e7e18828c5e144a256a4810592b3b02af770a5a5e20222e"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "83a16a87537ddc3914204ce8846327b6432c702600866e29509190a9479e3f29"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0abf27459a98f9fb82291d60ba78d354c082326478314fcc357a40a16b675509"
+        }
+      ],
+      "cwd": "/tmp/h04-red-architect",
+      "cwdRelative": "../../../tmp/h04-red-architect",
+      "head": "63f0825523c12b353dbfa766898b2ed73beff584",
+      "dirty": true,
+      "stdout": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxt7u7yj-ye0bq-1/stdout.log",
+      "stderr": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxt7u7yj-ye0bq-1/stderr.log",
+      "summary": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxt7u7yj-ye0bq-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt7uetg-a52jn-1",
+      "at": "2026-12-18T16:42:02.842Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 263,
+      "commandSha256": "a228fd3ebfe2723a8fb61be1be0d1e07d6b08939fd6a44730b7f03f4996b4c78",
+      "testHash": "ce08bf5a4a11096ea15e762c8bc84f73ba06f7e5948666934859ee6b64eb1cf5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "119f6e9c711fa55dbf8d6989f775b7891924e647459ce9b8b84fc8e7edc28bcf"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxt7uetg-a52jn-1/stdout.log",
+      "stderr": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxt7uetg-a52jn-1/stderr.log",
+      "summary": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxt7uetg-a52jn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6j4ci-cq61g-1",
+      "at": "2026-12-19T08:53:02.547Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 214,
+      "commandSha256": "a228fd3ebfe2723a8fb61be1be0d1e07d6b08939fd6a44730b7f03f4996b4c78",
+      "testHash": "ce08bf5a4a11096ea15e762c8bc84f73ba06f7e5948666934859ee6b64eb1cf5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "dbb29042094ff5493e7e18828c5e144a256a4810592b3b02af770a5a5e20222e"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "83a16a87537ddc3914204ce8846327b6432c702600866e29509190a9479e3f29"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0abf27459a98f9fb82291d60ba78d354c082326478314fcc357a40a16b675509"
+        }
+      ],
+      "cwd": "/tmp/h04-red-architect",
+      "cwdRelative": "../../../tmp/h04-red-architect",
+      "head": "ab6a84e828b89806792965b94c3994249fcfb3b4",
+      "dirty": true,
+      "stdout": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxu6j4ci-cq61g-1/stdout.log",
+      "stderr": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxu6j4ci-cq61g-1/stderr.log",
+      "summary": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxu6j4ci-cq61g-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6jitn-bfu8b-1",
+      "at": "2026-12-19T08:53:28.871Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7753,
+      "commandSha256": "a228fd3ebfe2723a8fb61be1be0d1e07d6b08939fd6a44730b7f03f4996b4c78",
+      "testHash": "ce08bf5a4a11096ea15e762c8bc84f73ba06f7e5948666934859ee6b64eb1cf5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "ac2ab316e1347582318fbf8438d7747bd3af76ec1afb19f67b01a92bbdcaf92b"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "119f6e9c711fa55dbf8d6989f775b7891924e647459ce9b8b84fc8e7edc28bcf"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5ee171fe655f3155e26a4bccae3a6cf095354ede62f4dc616f9c2816301bba25"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxu6jitn-bfu8b-1/stdout.log",
+      "stderr": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxu6jitn-bfu8b-1/stderr.log",
+      "summary": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/mxu6jitn-bfu8b-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my00jlae-yzgjh-1",
+      "at": "2026-12-23T10:52:03.885Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 239,
+      "commandSha256": "a228fd3ebfe2723a8fb61be1be0d1e07d6b08939fd6a44730b7f03f4996b4c78",
+      "testHash": "384fbe872dcb6e8f0f3fcda69651df35eda06621782a6cedae2a70d2db12643b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00jlae-yzgjh-1/stdout.log",
+      "stderr": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00jlae-yzgjh-1/stderr.log",
+      "summary": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00jlae-yzgjh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my00k0dd-r82cl-1",
+      "at": "2026-12-23T10:52:23.321Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 130,
+      "commandSha256": "a228fd3ebfe2723a8fb61be1be0d1e07d6b08939fd6a44730b7f03f4996b4c78",
+      "testHash": "384fbe872dcb6e8f0f3fcda69651df35eda06621782a6cedae2a70d2db12643b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "22ebd62a6bb80d16997386a536424cad2102654136566dd7024b7163573315fa"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00k0dd-r82cl-1/stdout.log",
+      "stderr": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00k0dd-r82cl-1/stderr.log",
+      "summary": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00k0dd-r82cl-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my00k5dm-tmj8y-1",
+      "at": "2026-12-23T10:52:29.931Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 242,
+      "commandSha256": "a228fd3ebfe2723a8fb61be1be0d1e07d6b08939fd6a44730b7f03f4996b4c78",
+      "testHash": "384fbe872dcb6e8f0f3fcda69651df35eda06621782a6cedae2a70d2db12643b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00k5dm-tmj8y-1/stdout.log",
+      "stderr": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00k5dm-tmj8y-1/stderr.log",
+      "summary": "docs/cases/runs/arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m/my00k5dm-tmj8y-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-23T10:52:29.961Z",
+    "command": "node docs/cases/h04-architect/route-panels.mjs",
+    "exitCode": 0,
+    "runId": "my00k5dm-tmj8y-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H10",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+      "runId": "mxt7uetg-a52jn-1",
+      "passed": true,
+      "checked": "Работа продолжается при занятом архитекторе: занятый архитектор не переиспользуется для другой задачи, та же задача допускает продолжение, явный forceRole нужен для второго архитектора; просрочка waitUntil не закрывает вопрос и не запускает замену (политика и ask-reply).",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.300Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H09",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+      "runId": "mxt7uetg-a52jn-1",
+      "passed": true,
+      "checked": "Маршрут архитектора — owner-маршрут openai-codex/gpt-6.3-astra xhigh, deepseek-flash не выбирается как fallback; чужой маршрут ребёнка отклонён architect_route_mismatch без подмены и отправки.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.300Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+      "runId": "mxt7uetg-a52jn-1",
+      "passed": true,
+      "checked": "В заголовке чата две переключаемые панели Оркестратор и Архитектор; каждая открывает родную ленту через uiWorkspace.openSession (оркестратор — sessionId, архитектор — sessionId архитектора), панель не даёт управления исполнением.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.300Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H03",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+      "runId": "mxt7uetg-a52jn-1",
+      "passed": true,
+      "checked": "Панели найдены в слоте conversation.session.header.actions одного чата: выбор собеседника в этом чате, фильтр по chatSessionId и preset architect.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.300Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H10",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+      "runId": "mxu6jitn-bfu8b-1",
+      "passed": true,
+      "checked": "Занятый архитектор не переиспользуется для другой задачи, та же задача допускает продолжение, второй архитектор требует явного forceRole; просрочка не закрывает вопрос и не запускает замену.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.245Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H09",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+      "runId": "mxu6jitn-bfu8b-1",
+      "passed": true,
+      "checked": "Маршрут архитектора — openai-codex/gpt-6.3-astra xhigh, deepseek-flash не выбирается как fallback; чужой маршрут ребёнка отклонён architect_route_mismatch без подмены и отправки.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.245Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+      "runId": "mxu6jitn-bfu8b-1",
+      "passed": true,
+      "checked": "В заголовке чата две панели Оркестратор и Архитектор; каждая открывает родную ленту через uiWorkspace.openSession, панель не даёт управления исполнением.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.245Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H03",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "arkhitektor-bez-tikhoy-podmeny-modeli-xhigh-otkaz-chuzhogo-m",
+      "runId": "mxu6jitn-bfu8b-1",
+      "passed": true,
+      "checked": "Панели в слоте conversation.session.header.actions одного чата: выбор собеседника в этом чате, фильтр по chatSessionId и preset architect.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.245Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-23T10:52:23.335Z",
+    "runId": "my00k0dd-r82cl-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h04-architect/route-panels.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "22e7da0c919a7e6f2359fc70bf1cc90604b67201b9f1ab47cc962ffb11ee4321",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    }
+  }
+}

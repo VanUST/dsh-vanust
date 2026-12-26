@@ -22,6 +22,7 @@
  *
  * INPUTS
  *   Config (all optional):
+ *     blockCodexFast     refuse accelerated ChatGPT Codex requests before dispatch, for every role.
  *     roles              map of preset id -> { provider, model, reasoningEffort?, fallback? }.
  *                        `fallback` has the same shape; a role without a fallback never switches.
  *     quotaCodes         failure codes that mean "this route is out of quota". Default
@@ -35,17 +36,15 @@
  *                        the next turn, exactly like a quota failure — one switch, logged.
  *
  * OUTPUTS
- *   Two listeners, a `roleModel` service and a `model/selection` event per decision. The service
+ *   Route listeners, a `roleModel` service and a `model/selection` event per decision. The service
  *   answers `startRouteFor(preset)` — the route the machine can serve, with `source` and `cause`
  *   — so the delegation tool can start a child on the rule's primary, or on its fallback when the
  *   primary's provider has no credential record; `primaryRouteFor(preset)` stays as the rule as
  *   written. The event records the route in the session log like any other selection the human
  *   makes.
- *
  * KEYWORDS
  *   role model, default route, quota, fallback, agent.model.select, agent/request-error,
  *   gpt-6.2-astra, deepseek-flash
- *
  * BEHAVIOUR ON EDGE CASES
  *   - A session that already sent a request keeps its route: a resumed architect chat must not
  *     jump back to the expensive model because the server restarted.
@@ -85,6 +84,8 @@
  *     is used only for a rule whose primary is a record-authenticated provider that declares a
  *     fallback. No credentials service or no answer means "unknown", and the rule keeps its
  *     primary rather than falling back on a guess.
+ * ACCEPTS: R-MODEL
+ * PROOF: node scripts/role-route-proof.mjs
  */
 
 /** Provider-neutral codes dsh-llm assigns when an account or route has no quota left. */
@@ -94,6 +95,24 @@ export const DEFAULT_QUOTA_CODES = ['QUOTA', 'ACCOUNT_QUOTA']
  * Codes that mean "this route cannot serve anything": no provider configuration, or a credential
  * that is absent, invalid or refused. A route with one of these is switched away from, not retried.
  */
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+export const { presetOf } = hostKit
+
 export const DEFAULT_UNAVAILABLE_CODES = ['PI_AI_ERROR', 'MISSING_CREDENTIAL', 'INVALID_CREDENTIAL', 'AUTH', 'NO_CREDENTIAL_STORE']
 
 /** Reasoning levels this harness understands, in ascending cost. */
@@ -151,35 +170,6 @@ export function normalizeConfig(config = {}) {
   }
 }
 
-/**
- * Resolve the preset in force for one agent, through the deployment's own policy owner first.
- *
- * The policy owner (`toolFamilies.presetFor`) resolves a selection made after creation; the
- * preset registry projection does the same without the policy row; the creation header is the
- * last resort, and it names the preset the agent was BORN on. Reading only the header is how a
- * session switched mid-life keeps being described as its first role.
- *
- * @param ctx - Cordis context.
- * @param agent - Agent whose session is asked about.
- * @returns The preset id, or undefined.
- */
-export function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved !== '') return resolved
-  } catch {
-    // No policy owner in this composition: fall through to the projection.
-  }
-  try {
-    const projected = ctx.get?.('agentPresets')?.presetForSession?.(agent?.session)
-    if (typeof projected === 'string' && projected !== '') return projected
-  } catch {
-    // A bare assembly has no preset projection.
-  }
-  const header = agent?.session?.header?.agentPreset
-  return typeof header === 'string' && header !== '' ? header : undefined
-}
-
 /** Stable key for one route, used for comparison only. */
 const routeKey = (route) => `${route?.provider ?? ''}/${route?.model ?? ''}/${route?.reasoningEffort ?? ''}`
 
@@ -196,6 +186,11 @@ const routeKey = (route) => `${route?.provider ?? ''}/${route?.model ?? ''}/${ro
  * @param provider - Provider route to probe.
  * @returns true/false, or null when the service is absent or refuses to answer.
  */
+export const CREDENTIAL_RECORD_PROVIDERS = new Set(['openai-codex'])
+export function credentialRecordApplies(provider) {
+  return CREDENTIAL_RECORD_PROVIDERS.has(String(provider ?? ''))
+}
+
 export async function providerHasCredential(ctx, provider) {
   let credentials
   try {
@@ -222,6 +217,18 @@ export async function providerHasCredential(ctx, provider) {
  * @returns `{ route, cause?, from? }`; route null means "leave the agent alone".
  */
 export async function initialRoute(ctx, agent, policy, seenSelection = false, presetOverride) {
+  const earlyPreset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(agent, ctx)
+  // A resumed/sleeping architect session must switch to the owner's current route before its
+  // first request. The saved selection may name the previous model; the same session and chat
+  // stay in place, only the model changes.
+  if (earlyPreset === 'architect') {
+    const earlyRule = policy.roles.architect
+    if (earlyRule === undefined || typeof agent?.model?.select !== 'function') return { route: null }
+    if (earlyRule.fallback !== undefined && credentialRecordApplies(earlyRule.primary.provider) && (await providerHasCredential(ctx, earlyRule.primary.provider)) === false) {
+      return { route: earlyRule.fallback, cause: 'provider-unavailable', from: { provider: earlyRule.primary.provider, model: earlyRule.primary.model } }
+    }
+    return { route: earlyRule.primary }
+  }
   if (seenSelection) return { route: null }
   // A delegated child's route belongs to its delegation (see BEHAVIOUR ON EDGE CASES). The
   // delegation resolved it and passed it as the child's options; selecting again here would
@@ -229,7 +236,7 @@ export async function initialRoute(ctx, agent, policy, seenSelection = false, pr
   // primary with no credential record cannot serve the child's first request at all.
   const childHeader = agent?.session?.header
   const child = childHeader?.origin === 'subagent' || (typeof childHeader?.delegationDepth === 'number' && childHeader.delegationDepth > 0)
-  const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(ctx, agent)
+  const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(agent, ctx)
   const rule = preset === undefined ? undefined : policy.roles[preset]
   if (rule === undefined) return { route: null }
   if (typeof agent?.model?.select !== 'function') return { route: null }
@@ -245,7 +252,7 @@ export async function initialRoute(ctx, agent, policy, seenSelection = false, pr
   // the step's fixed selection, so a switch at `agent/request-error` cannot save the turn.
   // For a child it replaces only the rule's OWN primary: a route the delegation named explicitly
   // is the caller's choice and stays.
-  if (rule.fallback !== undefined && (await providerHasCredential(ctx, rule.primary.provider)) === false) {
+  if (rule.fallback !== undefined && credentialRecordApplies(rule.primary.provider) && (await providerHasCredential(ctx, rule.primary.provider)) === false) {
     let current
     try {
       current = agent.model.current?.()
@@ -273,7 +280,7 @@ export async function initialRoute(ctx, agent, policy, seenSelection = false, pr
  */
 export function fallbackDecision(ctx, agent, policy, failure, alreadySwitched = false) {
   if (alreadySwitched) return { action: 'ignore', reason: 'already-switched' }
-  const preset = presetOf(ctx, agent)
+  const preset = presetOf(agent, ctx)
   const rule = preset === undefined ? undefined : policy.roles[preset]
   if (rule === undefined) return { action: 'ignore', reason: 'no-rule' }
   if (rule.fallback === undefined) return { action: 'ignore', reason: 'no-fallback' }
@@ -294,6 +301,26 @@ export function fallbackDecision(ctx, agent, policy, failure, alreadySwitched = 
   return { action: 'switch', route: rule.fallback, from: current ?? null, cause: quota ? 'quota' : 'provider-unavailable', code }
 }
 
+// DSH sends both prepared and one-shot calls through llm/stream. Match only
+// routing fields, never message text, tool arguments, or unrelated providers.
+const accelerated = /(?:^|[-_:/\s])(?:priority|(?:ultra[-_ ]?)?fast)(?:$|[-_:/\s])/i
+function guardCodexSpeed(request, next) {
+  if (request.provider !== 'openai-codex') return next()
+  // pi-ai uses serviceTier, the Codex wire format uses service_tier. Reject
+  // unknown explicit tiers rather than treating a new paid tier as ordinary.
+  const tiers = [request.serviceTier, request.service_tier]
+  if (tiers.some(t => t != null && !/^(?:default|standard|flex)$/i.test(String(t).trim()))) return deniedCodexSpeed()
+  const names = [request.model, request.speed, request.mode, request.reasoningEffort]
+  const flags = [request.fast, request.ultrafast, request.fastMode, request.ultrafastMode, request.fast_mode, request.ultrafast_mode]
+  if (flags.some(Boolean) || names.some(v => typeof v === 'string' && accelerated.test(v))) return deniedCodexSpeed()
+  return next()
+}
+
+async function* deniedCodexSpeed() {
+  const failure = { code: 'CODEX_SPEED_BLOCKED', message: 'Fast and Ultrafast are disabled on the ChatGPT Codex route. Use standard speed.' }
+  yield { type: 'finish', reason: { kind: 'error', failure } }
+}
+
 /** Cordis function-plugin name; also the id a profile patch targets. */
 export const name = 'role-model'
 
@@ -305,12 +332,13 @@ export const name = 'role-model'
 export const inject = ['agents']
 
 /**
- * Register the two listeners.
+ * Register the request policy independently of the optional per-role defaults.
  *
  * @param ctx - Cordis context.
  * @param config - Raw plugin config; see the file contract.
  */
 export function apply(ctx, config = {}) {
+  if (config.blockCodexFast === true) ctx.on('llm/stream', guardCodexSpeed, { prepend: true })
   const policy = normalizeConfig(config)
   if (policy.droppedRoles > 0) {
     ctx.logger.warn(`role-model: ignored ${policy.droppedRoles} malformed role rule(s) of ${policy.configured}`)
@@ -335,10 +363,14 @@ export function apply(ctx, config = {}) {
       const rule = typeof preset === 'string' ? policy.roles[preset] : undefined
       return rule === undefined ? null : { ...rule.primary }
     },
+    fallbackRouteFor(preset) {
+      const rule = typeof preset === 'string' ? policy.roles[preset] : undefined
+      return rule === undefined || rule.fallback === undefined ? null : { ...rule.fallback }
+    },
     async startRouteFor(preset) {
       const rule = typeof preset === 'string' ? policy.roles[preset] : undefined
       if (rule === undefined) return null
-      if (rule.fallback !== undefined && (await providerHasCredential(ctx, rule.primary.provider)) === false) {
+      if (rule.fallback !== undefined && credentialRecordApplies(rule.primary.provider) && (await providerHasCredential(ctx, rule.primary.provider)) === false) {
         ctx.logger.warn(`role-model: ${preset} runs on ${rule.primary.provider}/${rule.primary.model}, which is not usable (no credential record for llm-pi-ai/${rule.primary.provider}); the child starts on the fallback ${rule.fallback.provider}/${rule.fallback.model} [provider-unavailable]`)
         return { ...rule.fallback, source: 'role-fallback', cause: 'provider-unavailable', from: { provider: rule.primary.provider, model: rule.primary.model } }
       }
@@ -372,7 +404,7 @@ export function apply(ctx, config = {}) {
       agent.model.select(decision.route)
       if (typeof sessionId === 'string') ownSelections.set(sessionId, routeKey(decision.route))
       if (decision.cause !== undefined) {
-        const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(ctx, agent)
+        const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(agent, ctx)
         ctx.logger.warn(`role-model: ${preset} runs on ${decision.from?.provider}/${decision.from?.model}, which is not usable (no credential record for llm-pi-ai/${decision.from?.provider}); this session starts on the fallback ${decision.route.provider}/${decision.route.model} [${decision.cause}]`)
       }
     } catch (error) {

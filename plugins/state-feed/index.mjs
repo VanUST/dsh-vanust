@@ -3,8 +3,7 @@
  *   Deliver the project state to a ROOT session: L1 once as the first model-visible message,
  *   then L2 — one aggregated delta — at a turn boundary only when the projection hash changed.
  *   A delegated worker gets nothing; a workspace without `state/views/digest.md` gets nothing.
- *
- * WHY THE PRE-STEP DECISION AND NOT `agent.inject()` FROM INSIDE THE HOOK
+ *   WHY THE PRE-STEP DECISION AND NOT `agent.inject()` FROM INSIDE THE HOOK
  *   `agent.inject()` is synchronous but it does not deliver into the step that is being
  *   prepared: `preStep` claims the step's batch BEFORE it runs the `agent/pre-step` waterfall
  *   (dsh-agent-loop/lib/index.js:683 then :698), and `inject` routes the message to the
@@ -15,28 +14,34 @@
  *   from inside the hook could never join the turn boundary that asked for it; it sat in the
  *   inbox, and when that turn had no further step it stayed there with no driver wake — the
  *   "delta arrives, then the turn stops" symptom.
- *
  *   The boundary that owns "what enters this step" is the waterfall's decision. The harness's
  *   own pre-step participant uses it (dsh-agent-instructions/lib/index.js:1480-1497: await
  *   next(), then return `{...decision, messages: ...}`), and the loop appends those messages
  *   to the session as `user/message` (dsh-agent-loop/lib/index.js:873-878). This plugin does
  *   the same: it never writes the session from inside the hook, the delta enters the step that
  *   was about to start, and it is still logged as a user/message with `source.kind: state-feed`.
- *
+ * INPUTS
+ *   Project state projections (hash, digest), agent kind and turn boundaries.
+ * OUTPUTS
+ *   L1 initial state message for a root session and aggregated L2 deltas when the projection hash changes.
+ * KEYWORDS
+ *   state feed, L1, L2, delta, root session, projection hash
  * LIFECYCLE
- *   - `agent/created` (root, state present): compose L1 from digest + plan + snapshot, inject
- *     once, remember the projection hash. L1 is never edited or repeated. This handler is not a
- *     waterfall and does not gate a step, so `inject` is safe here.
+ *   - `agent/created` (root, state present): compose compact L1 (digest, open tasks, snapshot,
+ *   pointers), inject once, remember the projection hash. L1 is never edited or repeated. This
+ *   handler is not a waterfall and does not gate a step, so `inject` is safe here.
  *   - `agent/pre-step`: await the rest of the waterfall, then return its decision with at most
- *     one message added — L1 prepended if the created hook missed it, otherwise one aggregated
- *     L2 appended after the step's claimed batch, and only when `step === 1`, the turn is new
- *     and the projection hash changed. A second change inside the same turn is not delivered
- *     (the next turn picks the newest hash up).
+ *   one message added — L1 prepended if the created hook missed it, otherwise one aggregated
+ *   L2 appended after the step's claimed batch, and only when `step === 1`, the turn is new
+ *   and the projection hash changed. A second change inside the same turn is not delivered
+ *   (the next turn picks the newest hash up).
  *   - Any failure is swallowed: a workspace whose state is unreadable must not break a turn.
- */
+ * ACCEPTS: R-PLAN
+ * PROOF: none */
 
 import { composeL1, composeL2, readState, stateMessage } from './lib/feed.mjs'
-
+import { watchChildStopped } from './lib/child-stopped.mjs'
+import { watchAutoResume } from './lib/auto-resume.mjs'
 export const name = '@cc/dsh-state-feed'
 export const inject = []
 
@@ -50,8 +55,6 @@ export function isRootAgent(agent) {
   if (header.origin === 'subagent') return false
   return true
 }
-
-/** The workspace a session runs in. */
 /**
  * The profile hash the launcher measured immediately before exec (the wrapper exports it).
  * Nothing else is a substitute: a hash read from disk now describes later bytes, not this run.
@@ -123,14 +126,15 @@ export function launchedSurface(ctx) {
   }
   return ''
 }
-/**
- * Bind the feed for the lifetime of one workspace session.
+/** Bind the feed for the lifetime of one workspace session.
  *
  * @param ctx - host context; needs `on`.
  * @param {object} [config] - `disabled: true` turns the feed off without removing the row.
  */
 export function apply(ctx, config = {}) {
   if (config.disabled === true) return
+  watchChildStopped(ctx)
+  const scanAutoResume = watchAutoResume(ctx, isRootAgent)
   // THE RUN THE SERVER IS. At readiness (never at plugin apply: the tree must be settled) this
   // process records what the LAUNCHER measured before exec into the project journal, through
   // the state core, which stays the journal's only writer: the profile hash and the plugin
@@ -175,7 +179,7 @@ export function apply(ctx, config = {}) {
   }
   try {
     const ready = ctx.get?.('appReady')
-    if (ready !== undefined && ready !== null && typeof ready.onReady === 'function') ready.onReady(recordServerStart)
+    if (ready !== undefined && ready !== null && typeof ready.onReady === 'function') ready.onReady(() => { recordServerStart(); scanAutoResume() })
   } catch {
     // A composition without the readiness service is not a server run; drift stays unknown.
   }
@@ -188,7 +192,6 @@ export function apply(ctx, config = {}) {
     if (!seen.has(id)) seen.set(id, { l1: false, hash: null, lastTurn: null })
     return seen.get(id)
   }
-
   /** L1 at session start. Not a step boundary, so a direct session write is safe here. */
   const deliverL1 = (agent) => {
     try {
@@ -204,7 +207,6 @@ export function apply(ctx, config = {}) {
       // A feed that cannot compose must never fail the session.
     }
   }
-
   /**
    * What this pre-step should add to its decision, decided synchronously so a second step in
    * the same turn cannot compose a second delta. Nothing is written and nothing is delivered
@@ -236,7 +238,6 @@ export function apply(ctx, config = {}) {
       return null
     }
   }
-
   ctx.on('agent/created', ({ agent }) => deliverL1(agent))
   // One waterfall participant. It returns through `next()` — the hook is never held open for a
   // session write — and adds its message to the decision that the step will actually enter.
@@ -274,5 +275,4 @@ export function apply(ctx, config = {}) {
     )
   }, { prepend: true })
 }
-
 export default { name, inject, apply }

@@ -12,15 +12,15 @@
  *
  * INPUTS
  *   None.
- *
  * OUTPUTS
  *   The failing summary and red rows, then `read-once negative control: PASS|FAIL`. Exit 0
  *   when the rule-less module was caught, 1 when the proof passed on it, 2 on a missing
  *   substitution. The temporary copy lives under `proof/.negative-control-<pid>` inside the
  *   kit and is removed before exit.
- *
  * KEYWORDS
  *   read-once, negative control, red-first, proof, reference line, tools/post-execute
+ * ACCEPTS: NONE
+ * PROOF: node plugins/read-once/proof/negative-control.mjs
  */
 
 import { spawnSync } from 'node:child_process'

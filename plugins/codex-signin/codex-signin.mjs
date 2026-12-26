@@ -1,11 +1,8 @@
 /**
  * PURPOSE
- *   The ChatGPT Plus/Pro sign-in that the web Models page does not offer yet. The
- *   harness's pi-ai adapter registers an OAuth flow for llm-pi-ai/openai-codex, but
- *   no surface starts it; these three tools are that surface for the orchestrator.
+ *   The ChatGPT Plus/Pro sign-in that the web Models page does not offer yet. The *   harness's pi-ai adapter registers an OAuth flow for llm-pi-ai/openai-codex, but *   no surface starts it; these three tools are that surface for the orchestrator.
  *
- *   codex_signin_start begins the flow in the background and returns the verification
- *   URL and user code as soon as the provider issues them, because ctx.authorization.begin
+ *   codex_signin_start begins the flow in the background and returns the verification *   URL and user code as soon as the provider issues them, because ctx.authorization.begin
  *   only resolves after the human has finished. codex_signin_status reports the same
  *   attempt, and codex_signin_cancel withdraws it. The grant itself is written by the
  *   pi-ai flow through the credentials service; this plugin never sees a token.
@@ -35,10 +32,29 @@
  *     the flow settles as cancelled and a new start is accepted.
  *   - status falls back to the credential record, so a grant that survives a restart
  *     still reads authorized even though the in-memory attempt is gone.
+ * ACCEPTS: NONE
+ * PROOF: node --test plugins/codex-signin/test/codex-signin.test.mjs
  */
 
 import { randomUUID } from 'node:crypto'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { installPresetGate } = hostKit
 
 export const name = '@cc/dsh-codex-signin'
 
@@ -230,59 +246,6 @@ export function createSignInTools({ signIn, defineTool: define = defineTool }) {
   ]
 }
 
-/** The preset in force: tool-families first, projection second, creation header last. */
-function presetOf(ctx, agent) {
-  for (const lookup of [
-    () => ctx.get?.('toolFamilies')?.presetFor?.(agent?.session),
-    () => ctx.get?.('agentPresets')?.presetForSession?.(agent?.session),
-    () => agent?.session?.header?.agentPreset,
-  ]) {
-    try {
-      const preset = lookup()
-      if (typeof preset === 'string' && preset.trim() !== '') return preset
-    } catch {
-      // A composition without that service falls through to the next source.
-    }
-  }
-  return undefined
-}
-
-/** Register the tools once for every agent whose current preset is allowed. */
-function installPresetGate(ctx, { allowed, tools }) {
-  const installed = new Map()
-  const sync = (agent, presetOverride) => {
-    if (agent === undefined || agent === null) return
-    try {
-      const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(ctx, agent)
-      const current = installed.get(agent)
-      if (current !== undefined && current.preset === preset) return
-      if (current !== undefined) {
-        for (const dispose of current.disposers) {
-          try { dispose() } catch { /* a failing disposer must not take the session down */ }
-        }
-        installed.delete(agent)
-      }
-      if (typeof preset !== 'string' || !allowed(preset)) return
-      const disposers = tools.map((tool) => agent.ctx.tools.register(tool)).filter((dispose) => typeof dispose === 'function')
-      installed.set(agent, { preset, disposers })
-    } catch {
-      // Never throw into agent/created: an exception there cancels session creation.
-    }
-  }
-  ctx.on('agent/created', ({ agent }) => sync(agent))
-  try {
-    ctx.root?.on?.('session/event', (session, event) => {
-      if (event?.type !== 'agent-preset/selected') return
-      let live
-      try { live = ctx.get?.('agents')?.get?.(session?.id) } catch { live = undefined }
-      if (live !== undefined && live !== null) sync(live, event?.data?.agentPreset)
-    })
-  } catch {
-    // A root without the session feed still re-syncs at pre-step.
-  }
-  ctx.on('agent/pre-step', (payload, next) => { sync(payload?.agent); return next() }, { prepend: true })
-  return sync
-}
 
 /** Cordis plugin entry. */
 export function apply(ctx, config = {}) {
@@ -294,5 +257,5 @@ export function apply(ctx, config = {}) {
     timeoutMs,
   })
   const tools = createSignInTools({ signIn })
-  installPresetGate(ctx, { tools, allowed: (preset) => presets.includes(preset) })
+  installPresetGate(ctx, { tools, allows: (preset) => presets.includes(preset) })
 }

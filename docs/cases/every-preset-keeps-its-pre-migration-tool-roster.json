@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "id": "every-preset-keeps-its-pre-migration-tool-roster",
+  "title": "The migration's roster computation matches the pre-migration one",
+  "requirement": "R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; per-preset tool rosters are byte-identical before and after the migration (AC-2). This case compares the roster COMPUTATION on the same profile, not the profile files.",
+  "kind": "regression",
+  "status": "superseded",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/w5/rosters.mjs",
+  "runCommand": "node tests/w5/rosters.mjs",
+  "human": {
+    "what": "Вычисление ростера до и после миграции даёт одинаковые списки на одном профиле.",
+    "why": "Сравнение самих профилей ложно: между базой и миграцией были другие волны.",
+    "status": "измеряется",
+    "fromYou": "R-HOST (REQ-009), AC-2."
+  },
+  "steps": [],
+  "expected": "With both sides fed the same current profile/cordis.patch.yml, the tool-families computation at base 1418c5b7 and the computation in the tree return identical per-preset rosters (allow, deny and removed) for every preset and the same visible tool set; a computation that stops honoring the profile's allow list differs on every preset.",
+  "tags": [
+    "w5",
+    "rosters",
+    "r-host",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "75d123ac68de5c2db24bfee22db5cc90315b4f390f935222c75229f5c34a9643"
+    }
+  ],
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-2"
+  ],
+  "reqId": "REQ-009",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+  "purpose": "acceptance",
+  "testHash": "f96394fae89b46b85e43ebc8691d5081905ef110569b6bd10e68e2c04d997c2a",
+  "failsWhen": "The pre-migration and current roster computations disagree on any preset's allow, deny or removed list, or the pre-migration module cannot be read.",
+  "trigger": "The driver reads plugins/tool-families/tool-families.mjs at base 1418c5b7 via git show, imports it beside the current module, feeds both the same current profile families and the same visible tool names, and compares decide() results per preset.",
+  "oracle": "R-HOST (REQ-009) AC-2: on one and the same profile, the roster computation from before the host migration yields the same per-preset tool lists as the computation after it. The pre-migration side is plugins/tool-families/tool-families.mjs at commit 1418c5b7, read through git show; both sides read the current profile bytes.",
+  "realism": "The real tool-families computation and the real current profile. The red is a copy of the migration whose roster computation ignores the profile allow list - a computation regression, not a malformed fixture.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-11T13:20:00.000Z",
+  "checks": [
+    {
+      "name": "no roster differs",
+      "metric": "differingRosters",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "every preset compared",
+      "metric": "presetsCompared",
+      "op": ">=",
+      "threshold": 10
+    }
+  ],
+  "revision": 9,
+  "createdAt": "2026-12-11T13:17:50.626Z",
+  "updatedAt": "2026-12-11T13:23:15.260Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-11T13:17:50.626Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Every preset keeps its pre-migration tool roster",
+        "requirement": "R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; per-preset tool rosters are byte-identical before and after the migration (AC-2).",
+        "expected": "Every preset's tool-families allow list in the current profile equals the allow list the same preset had in profile/cordis.patch.yml at the recorded base commit 1418c5b7, name for name and in order.",
+        "steps": [],
+        "automated": true,
+        "testPath": "tests/w5/rosters.mjs",
+        "runCommand": "node tests/w5/rosters.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "no roster differs",
+            "metric": "differingRosters",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "every preset compared",
+            "metric": "presetsCompared",
+            "op": ">=",
+            "threshold": 10
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-11T13:17:57.581Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-11T13:18:00.641Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-11T13:18:00.641Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Every preset keeps its pre-migration tool roster",
+        "requirement": "R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; per-preset tool rosters are byte-identical before and after the migration (AC-2).",
+        "expected": "Every preset's tool-families allow list in the current profile equals the allow list the same preset had in profile/cordis.patch.yml at the recorded base commit 1418c5b7, name for name and in order.",
+        "steps": [],
+        "automated": true,
+        "testPath": "tests/w5/rosters.mjs",
+        "runCommand": "node tests/w5/rosters.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "no roster differs",
+            "metric": "differingRosters",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "every preset compared",
+            "metric": "presetsCompared",
+            "op": ">=",
+            "threshold": 10
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxizu44x-5w79c2"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-11T13:20:40.583Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "The migration's roster computation matches the pre-migration one",
+        "requirement": "R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; per-preset tool rosters are byte-identical before and after the migration (AC-2). This case compares the roster COMPUTATION on the same profile, not the profile files.",
+        "expected": "With both sides fed the same current profile/cordis.patch.yml, the tool-families computation at base 1418c5b7 and the computation in the tree return identical per-preset rosters (allow, deny and removed) for every preset and the same visible tool set; a computation that stops honoring the profile's allow list differs on every preset.",
+        "steps": [],
+        "automated": true,
+        "testPath": "tests/w5/rosters.mjs",
+        "runCommand": "node tests/w5/rosters.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "no roster differs",
+            "metric": "differingRosters",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "every preset compared",
+            "metric": "presetsCompared",
+            "op": ">=",
+            "threshold": 10
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxizu44x-5w79c2"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-11T13:20:52.786Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-11T13:20:55.554Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-11T13:23:15.260Z",
+      "editedBy": "agent",
+      "action": "superseded",
+      "by": "one-host-adapter-defines-the-four-decisions-and-twelve-plugi",
+      "reason": "Folded into the single host-adapter case: tests/w5/host-adapter.mjs now runs tests/w5/rosters.mjs and reports its differingRosters metric in the same run, so one measured run covers R-HOST AC-1 and AC-2. The per-case wrong-product red for the roster computation stays on this record as the AC-2 red evidence."
+    }
+  ],
+  "evidence": {},
+  "linkedTaskId": "task-mxizu44x-5w79c2",
+  "lastVerified": {
+    "at": "2026-12-11T13:20:55.554Z",
+    "command": "node tests/w5/rosters.mjs",
+    "exitCode": 0,
+    "runId": "mxj0kt2k-xriyf-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": "task-mxizu44x-5w79c2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "runs": [
+    {
+      "runId": "mxj0gzse-uf9a0-1",
+      "at": "2026-12-11T13:17:57.578Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxizu44x-5w79c2"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 112,
+      "commandSha256": "6da9e8ee218da0c625252f54d9f3440964aebfc603e3519a3cab82ca77be7b90",
+      "testHash": "32f05081081b05d5194a2a95a5dddc6270f48c307f42905aa3e2593275bfcce3",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "d9a61563d71abd493a8d6e4da97bb87bd8ec67def111518055830b86f57d1d84"
+        }
+      ],
+      "cwd": "/tmp/w5-rosters-7HFgzL/tree",
+      "cwdRelative": "../../../tmp/w5-rosters-7HFgzL/tree",
+      "head": "fad38848d4c9407222cb065ec3c400d4c4823355",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0gzse-uf9a0-1/stdout.log",
+      "stderr": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0gzse-uf9a0-1/stderr.log",
+      "summary": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0gzse-uf9a0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "differingRosters": 4,
+        "presetsCompared": 12
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no roster differs",
+          "metric": "differingRosters",
+          "op": "==",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not == 0"
+        },
+        {
+          "name": "every preset compared",
+          "metric": "presetsCompared",
+          "op": ">=",
+          "measured": 12,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxj0h23n-kg0td-1",
+      "at": "2026-12-11T13:18:00.638Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxizu44x-5w79c2"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 139,
+      "commandSha256": "6da9e8ee218da0c625252f54d9f3440964aebfc603e3519a3cab82ca77be7b90",
+      "testHash": "32f05081081b05d5194a2a95a5dddc6270f48c307f42905aa3e2593275bfcce3",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "75d123ac68de5c2db24bfee22db5cc90315b4f390f935222c75229f5c34a9643"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0h23n-kg0td-1/stdout.log",
+      "stderr": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0h23n-kg0td-1/stderr.log",
+      "summary": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0h23n-kg0td-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "differingRosters": 3,
+        "presetsCompared": 12
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no roster differs",
+          "metric": "differingRosters",
+          "op": "==",
+          "measured": 3,
+          "threshold": 0,
+          "pass": false,
+          "reason": "3 is not == 0"
+        },
+        {
+          "name": "every preset compared",
+          "metric": "presetsCompared",
+          "op": ">=",
+          "measured": 12,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxj0kqxw-fqaz7-1",
+      "at": "2026-12-11T13:20:52.783Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxizu44x-5w79c2"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 163,
+      "commandSha256": "6da9e8ee218da0c625252f54d9f3440964aebfc603e3519a3cab82ca77be7b90",
+      "testHash": "f96394fae89b46b85e43ebc8691d5081905ef110569b6bd10e68e2c04d997c2a",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "75d123ac68de5c2db24bfee22db5cc90315b4f390f935222c75229f5c34a9643"
+        }
+      ],
+      "cwd": "/tmp/w5-rosters2-z9QRA1/tree",
+      "cwdRelative": "../../../tmp/w5-rosters2-z9QRA1/tree",
+      "head": "ed2e65c3163ca12bf58212808c3ad9fc7910c784",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0kqxw-fqaz7-1/stdout.log",
+      "stderr": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0kqxw-fqaz7-1/stderr.log",
+      "summary": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0kqxw-fqaz7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "differingRosters": 11,
+        "presetsCompared": 11
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no roster differs",
+          "metric": "differingRosters",
+          "op": "==",
+          "measured": 11,
+          "threshold": 0,
+          "pass": false,
+          "reason": "11 is not == 0"
+        },
+        {
+          "name": "every preset compared",
+          "metric": "presetsCompared",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxj0kt2k-xriyf-1",
+      "at": "2026-12-11T13:20:55.553Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxizu44x-5w79c2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 160,
+      "commandSha256": "6da9e8ee218da0c625252f54d9f3440964aebfc603e3519a3cab82ca77be7b90",
+      "testHash": "f96394fae89b46b85e43ebc8691d5081905ef110569b6bd10e68e2c04d997c2a",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "75d123ac68de5c2db24bfee22db5cc90315b4f390f935222c75229f5c34a9643"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0kt2k-xriyf-1/stdout.log",
+      "stderr": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0kt2k-xriyf-1/stderr.log",
+      "summary": "docs/cases/runs/every-preset-keeps-its-pre-migration-tool-roster/mxj0kt2k-xriyf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "differingRosters": 0,
+        "presetsCompared": 11
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no roster differs",
+          "metric": "differingRosters",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every preset compared",
+          "metric": "presetsCompared",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-11T13:20:52.786Z",
+    "runId": "mxj0kqxw-fqaz7-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node tests/w5/rosters.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w5-rosters2-z9QRA1/tree",
+    "head": "ed2e65c3163ca12bf58212808c3ad9fc7910c784",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": "task-mxizu44x-5w79c2"
+    }
+  },
+  "supersededBy": "one-host-adapter-defines-the-four-decisions-and-twelve-plugi",
+  "supersedeReason": "Folded into the single host-adapter case: tests/w5/host-adapter.mjs now runs tests/w5/rosters.mjs and reports its differingRosters metric in the same run, so one measured run covers R-HOST AC-1 and AC-2. The per-case wrong-product red for the roster computation stays on this record as the AC-2 red evidence."
+}

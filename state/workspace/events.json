@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "plan-ui-visual",
+      "work": "plan-ui-visual",
+      "op": "start",
+      "at": "2026-12-25T14:42:41.697Z",
+      "requirement": "PLAN-UX",
+      "version": "1",
+      "conditions": "6801ac6a84a8abacac8021524b2c9fbcc2e59fa34208dea8d945dce81aed631f",
+      "request": {
+        "id": "6e7a1ea9-da82-4f93-aee6-544b49c0ea93",
+        "seq": 22278
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Оформление и навигация панели DSH",
+      "status": "Начато",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Сверить внешний вид, тему и английские подписи в панели и автономном просмотре."
+    },
+    {
+      "id": "ui-plan-style",
+      "work": "plan-ui-visual",
+      "op": "progress",
+      "at": "2026-12-25T15:05:04.467Z",
+      "requirement": "PLAN-UX",
+      "version": "1",
+      "conditions": "6801ac6a84a8abacac8021524b2c9fbcc2e59fa34208dea8d945dce81aed631f",
+      "parents": [
+        "plan-ui-visual"
+      ],
+      "type": "task",
+      "title": "Оформление и навигация панели DSH",
+      "status": "В работе",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Настроены цвета и шрифты DSH, английские подписи и статусы, раздельные колонки шагов и переходы по графу. В Chromium проверены две темы и сохранение поиска. Предыдущий пакет сохранён для рабочего профиля.",
+      "next": "Проверить сборку 0.9.0, текущую и прежнюю конфигурации, клавиатуру и режим без анимации."
+    },
+    {
+      "id": "ui-submit-090",
+      "work": "plan-ui-visual",
+      "op": "submit",
+      "at": "2026-12-25T15:05:46.425Z",
+      "requirement": "PLAN-UX",
+      "version": "1",
+      "conditions": "6801ac6a84a8abacac8021524b2c9fbcc2e59fa34208dea8d945dce81aed631f",
+      "parents": [
+        "ui-plan-style"
+      ],
+      "type": "task",
+      "title": "Оформление и навигация панели DSH",
+      "status": "На проверке",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Проверить PLAN-UX, PLAN-THEME, PLAN-EN: английские подписи и статусы при разноязычном содержимом, выбор шага при одинаковом времени, клавиатура и режим без анимации, смена темы и шрифта DSH.",
+      "next": "Независимо проверить установленную на копии сборку и вернуть выявленные дефекты.",
+      "build": "workspace-plan 0.9.0 / af6db6946b68e9f9"
+    },
+    {
+      "id": "ui-small-target",
+      "work": "plan-ui-visual",
+      "op": "issue",
+      "at": "2026-12-25T15:10:11.010Z",
+      "requirement": "PLAN-UX",
+      "version": "1",
+      "conditions": "6801ac6a84a8abacac8021524b2c9fbcc2e59fa34208dea8d945dce81aed631f",
+      "returnTo": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "parents": [
+        "ui-submit-090"
+      ],
+      "type": "test",
+      "title": "Оформление и навигация панели DSH",
+      "status": "Дефект",
+      "session": "6cd5f347-1df0-45fe-9aa0-fd0d8a17997a",
+      "agent": {
+        "id": "6cd5f347-1df0-45fe-9aa0-fd0d8a17997a",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Кнопка сессии .sid[data-act=session] в узле хронологии меньше минимальной области нажатия: на 360px она 36×13 CSS px, на 1280px 50×18 при --dsh-code-font-size:14px (43×16 при 12px). Ожидается цель не меньше 24×24 px. Воспроизведение: открыть план, ширина 360, нажать чип «design» в метаданных узла — нажатие ловится только в полосе высотой 13px; рядом с чипом клик уже выбирает событие. Причина: .sid имеет только font:11px/1.3 (на узком экране 10px/1.3) без padding и min-height. Это нарушает WCAG 2.5.8 (axe target-size, serious) и затрудняет навигацию по сессиям на узком экране; PLAN-UX требует проверенной навигации на широком и узком экране. Требования PLAN-THEME, сохранение темы/шрифта/выбора/поиска и режим без анимации при этом проходят.",
+      "next": "Увеличить область нажатия .sid[data-act=session] до ≥24×24 CSS px на 360 и 1280 (padding или min-height, не ломая метаданные узла), затем перепроверить axe target-size и клик по чипу сессии.",
+      "build": "workspace-plan 0.9.0 / af6db6946b68e9f9",
+      "evidence": "sha256 af6db694… совпадает в plugins/workspace-plan/client.js и ship-0.9.0; python3 /tmp/plan-indep-7f2q/verify2.py (React 18.3.1 и CSS DSH, Chromium, копия данных, без сети), exit 0: 64 проверки, 61 pass, 3 fail — все target-size (1280: 50×18; 360: 36×13; reduced 1280: 50×18). Axe 360 timeline: target-size serious, 2 узла «36px by 13px, should be at least 24px by 24px»; requirements, summary и 1280 timeline чисты. Скриншоты: /tmp/plan-indep-7f2q/shots/."
+    },
+    {
+      "id": "ui-fix-target",
+      "work": "plan-ui-visual",
+      "op": "resume",
+      "at": "2026-12-25T15:10:26.397Z",
+      "requirement": "PLAN-UX",
+      "version": "1",
+      "conditions": "6801ac6a84a8abacac8021524b2c9fbcc2e59fa34208dea8d945dce81aed631f",
+      "request": {
+        "id": "6e7a1ea9-da82-4f93-aee6-544b49c0ea93",
+        "seq": 22278
+      },
+      "parents": [
+        "ui-small-target"
+      ],
+      "type": "task",
+      "title": "Оформление и навигация панели DSH",
+      "status": "Продолжено",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Исправляю размер кнопок внутри события без перекрытия заголовка.",
+      "next": "Сверить цели нажатия и читаемость на трёх уровнях масштаба, затем повторить независимую проверку."
+    },
+    {
+      "id": "ui-submit-091",
+      "work": "plan-ui-visual",
+      "op": "submit",
+      "at": "2026-12-25T15:12:26.268Z",
+      "requirement": "PLAN-UX",
+      "version": "1",
+      "conditions": "6801ac6a84a8abacac8021524b2c9fbcc2e59fa34208dea8d945dce81aed631f",
+      "parents": [
+        "ui-fix-target"
+      ],
+      "type": "task",
+      "title": "Оформление и навигация панели DSH",
+      "status": "На проверке",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Высота кнопок сессии и агента теперь 24 пикселя на трёх уровнях масштаба. Две строки названия помещаются. Возврат к чату доступен и без открытой сессии.",
+      "next": "Перепроверить ui-small-target, тему, поиск, видимость события и клавиатуру на 360 и 1280 пикселях.",
+      "build": "workspace-plan 0.9.1 / 144dfe9ce60a3929"
+    },
+    {
+      "id": "ui-recheck-091",
+      "work": "plan-ui-visual",
+      "op": "checked",
+      "at": "2026-12-25T15:14:16.083Z",
+      "requirement": "PLAN-UX",
+      "version": "1",
+      "conditions": "6801ac6a84a8abacac8021524b2c9fbcc2e59fa34208dea8d945dce81aed631f",
+      "parents": [
+        "ui-submit-091"
+      ],
+      "type": "test",
+      "title": "Оформление и навигация панели DSH",
+      "status": "Проверено",
+      "session": "6cd5f347-1df0-45fe-9aa0-fd0d8a17997a",
+      "agent": {
+        "id": "6cd5f347-1df0-45fe-9aa0-fd0d8a17997a",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "0.9.1 перепроверена на своём /tmp стенде: прежний сценарий — 64 проверки, 0 fail; ui-small-target закрыт: .node .sid и .node button.actor имеют высоту 24px на 360 и 1280 при масштабе 85/100/115%, axe (wcag2a/2aa/21aa/22aa) на 360 и 1280 без нарушений. Тема light/dark и шрифт совпадают с host, смена темы/шрифта не перезагружает панель и сохраняет plan-ui-visual, лист CODE-STREAM, поиск и прокрутку; reduced-motion: transitions 0s, getAnimations() 0; клавиатура Home/Right/End держит фокус и выбранное в видимой области; Back to chat доступна без открытой сессии и закрывает панель. Подписи и известные статусы английские, ошибок и сетевых запросов нет.",
+      "build": "workspace-plan 0.9.1 / 144dfe9ce60a3929",
+      "evidence": "sha256 144dfe9ce60a3929 совпадает в plugins/workspace-plan/client.js и ship-0.9.1; python3 /tmp/plan-indep-7f2q/verify91.py — exit 0, 64 проверки, 0 fail; python3 /tmp/plan-indep-7f2q/probe4.py — exit 0: .sid/.actor по 24px на 85/100/115%, axe 360/1280 [], Back to chat без сессии enabled и закрывает панель. React 18.3.1 и CSS DSH, Chromium, без сети."
+    },
+    {
+      "id": "plan-graph-focus",
+      "work": "plan-graph-focus",
+      "op": "start",
+      "at": "2026-12-25T15:26:13.556Z",
+      "requirement": "PLAN-SPACE",
+      "version": "1",
+      "conditions": "8dd8f0c1ec85edc16032a28c2ad0811c7508788c0ac3da35c33bbc7b2961a0d5",
+      "request": {
+        "id": "3fa953a2-1823-42fd-aabb-0b2877b25b65",
+        "seq": 23699
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Компактная панель Plan, правила и сводка",
+      "status": "Начато",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Сверить экран и границы PLAN-ROWS, PLAN-EN, PLAN-COLORS, PLAN-BRANCH, PLAN-METRICS и PLAN-RULES. Сохранить серверное применение правил."
+    },
+    {
+      "id": "ui-focus-0100",
+      "work": "plan-graph-focus",
+      "op": "submit",
+      "at": "2026-12-25T15:36:18.104Z",
+      "requirement": "PLAN-SPACE",
+      "version": "1",
+      "conditions": "8dd8f0c1ec85edc16032a28c2ad0811c7508788c0ac3da35c33bbc7b2961a0d5",
+      "parents": [
+        "plan-graph-focus"
+      ],
+      "type": "task",
+      "title": "Компактная панель Plan, правила и сводка",
+      "status": "На проверке",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "На стенде площадь графа по высоте выросла с 469 до 610 CSS-пикселей. Расхождение строк 10 пикселей устранено. В Plan встроен редактор Rules, показатели вынесены наверх, связи в Details. Семейства моделей и уровни усилия различаются по цвету и тексту.",
+      "next": "Независимо проверить по шести замечаниям владельца, включая строки при прокрутке, сводку и сохранение правил только по команде пользователя.",
+      "build": "workspace-plan 0.10.0 / e85089878b8ae6db + project-rules 0.1.12"
+    },
+    {
+      "id": "focus-a11y",
+      "work": "plan-graph-focus",
+      "op": "issue",
+      "at": "2026-12-25T15:42:19.411Z",
+      "requirement": "PLAN-SPACE",
+      "version": "1",
+      "conditions": "8dd8f0c1ec85edc16032a28c2ad0811c7508788c0ac3da35c33bbc7b2961a0d5",
+      "returnTo": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "parents": [
+        "ui-focus-0100"
+      ],
+      "type": "test",
+      "title": "Компактная панель Plan, правила и сводка",
+      "status": "Дефект",
+      "session": "6cd5f347-1df0-45fe-9aa0-fd0d8a17997a",
+      "agent": {
+        "id": "6cd5f347-1df0-45fe-9aa0-fd0d8a17997a",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "На открытом Project summary axe-core находит serious definition-list в #runtimeFigures: у dl прямые дети недопустимого вида div > small (в четырёх блоках .metric: dt, dd, small). Воспроизводится на установленной 0.10.0 при 1189×859, 360 и 1280, на светлой и тёмной теме; цель axe — #runtimeFigures. Ожидается валидная структура dl: подписи и пояснения без <small> внутри dl либо секции/список вместо dl. Остальные проверки 0.10.0 прошли: canvas 610 не подтверждён — измерено 600px на 1189×859 (против 469 на 0.9.1); строки .trackTitle/.track совпадают на 0px в Time и Steps на 0, 37 и внизу при обычных скроллбарах; шапка и кнопки не меньше 24px; axe timeline, requirements, Overview, Rules и host — без нарушений; навигация, Rules (чтение и сохранение только по Save), подсветка связей только в Details, цвета моделей и заголовочные метрики работают.",
+      "next": "Заменить структуру #runtimeFigures на валидную (убрать <small> из dl или заменить dl на секции/список), сохранив подписи и пояснения; перепроверить axe definition-list на светлой и тёмной теме при 1189, 360 и 1280.",
+      "build": "workspace-plan 0.10.0 / e85089878b8ae6db + project-rules 0.1.12",
+      "evidence": "sha256 e85089878b8ae6db… совпадает в ship-0.10.0 и plugins/workspace-plan/client.js; стенд /tmp/plan-compact-indep, React 18.3.1 и CSS DSH, Chromium с ignore_default_args=['--hide-scrollbars'], без сети. python3 /tmp/plan-compact-indep/axe10.py — exit 0: definition-list serious на #runtimeFigures при 1189 и 360, light и dark; ui10.py — exit 0: то же на 1280. Прочие axe-проверки — []."
+    },
+    {
+      "id": "focus-dl",
+      "work": "plan-graph-focus",
+      "op": "resume",
+      "at": "2026-12-25T15:42:37.300Z",
+      "requirement": "PLAN-SPACE",
+      "version": "1",
+      "conditions": "8dd8f0c1ec85edc16032a28c2ad0811c7508788c0ac3da35c33bbc7b2961a0d5",
+      "request": {
+        "id": "3fa953a2-1823-42fd-aabb-0b2877b25b65",
+        "seq": 23699
+      },
+      "parents": [
+        "focus-a11y"
+      ],
+      "type": "task",
+      "title": "Компактная панель Plan, правила и сводка",
+      "status": "Продолжено",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Исправляю связь примечаний с числами в Summary. На том же экране высота графа меняется от 600 до 610 CSS-пикселей в зависимости от наличия описания выбранного события.",
+      "next": "Сверить сводку и повторить axe на светлой и тёмной теме, сохранив положение строк."
+    },
+    {
+      "id": "focus-submit-0101",
+      "work": "plan-graph-focus",
+      "op": "submit",
+      "at": "2026-12-25T15:44:01.258Z",
+      "requirement": "PLAN-SPACE",
+      "version": "1",
+      "conditions": "8dd8f0c1ec85edc16032a28c2ad0811c7508788c0ac3da35c33bbc7b2961a0d5",
+      "parents": [
+        "focus-dl"
+      ],
+      "type": "task",
+      "title": "Компактная панель Plan, правила и сводка",
+      "status": "На проверке",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Примечания сводки теперь внутри соответствующих значений. У метки Issue исправлен контраст в светлой теме. На стенде в светлой и тёмной темах axe больше не выдаёт замечаний к графу, сводке, Rules и справке.",
+      "next": "Повторно проверить focus-a11y, контраст Issue, граф и встроенный редактор на 0.10.1.",
+      "build": "workspace-plan 0.10.1 / 3ddace12d11f2dab + project-rules 0.1.12"
+    },
+    {
+      "id": "focus-recheck-0101",
+      "work": "plan-graph-focus",
+      "op": "checked",
+      "at": "2026-12-25T15:46:01.848Z",
+      "requirement": "PLAN-SPACE",
+      "version": "1",
+      "conditions": "8dd8f0c1ec85edc16032a28c2ad0811c7508788c0ac3da35c33bbc7b2961a0d5",
+      "parents": [
+        "focus-submit-0101"
+      ],
+      "type": "test",
+      "title": "Компактная панель Plan, правила и сводка",
+      "status": "Проверено",
+      "session": "6cd5f347-1df0-45fe-9aa0-fd0d8a17997a",
+      "agent": {
+        "id": "6cd5f347-1df0-45fe-9aa0-fd0d8a17997a",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "0.10.1 перепроверена моим сценарием на /tmp: focus-a11y закрыт — axe на #runtimeFigures пуст в light/dark при 1189, 360 и 1280; метки Issue (.flag.error) в light/dark axe чист, контраст 6,75/6,18. Выравнивание .trackTitle/.track — 0px в Time и Steps на 0, 37 и внизу при обычных скроллбарах и zoom 85/100/115% на 1189, 360, 1280. Canvas 600px на 1189×859 (заявленные 610 не воспроизведены, как и в 0.10.0). Шапка и кнопки ≥24px, axe timeline/requirements/Overview/Rules/host пуст; навигация, подсветка связей только в Details, Rules читает и сохраняет только по Save, read-only/отказ, автономный просмотр без Rules, цвета моделей и метрики на месте. Ошибок и сети нет.",
+      "build": "workspace-plan 0.10.1 / 3ddace12d11f2dab + project-rules 0.1.12",
+      "evidence": "hash 3ddace12d11f2dab… совпадает в ship-0.10.1 и plugins/workspace-plan/client.js; стенд /tmp/plan-compact-indep-101, React 18.3.1 и CSS DSH, Chromium ignore_default_args=['--hide-scrollbars'], без сети. python3 axe10.py — exit 0; ui10.py — exit 0; rows10.py — exit 0; rules10.py — exit 0; issueaxe.py — exit 0; rulesaxe.py — exit 0."
+    },
+    {
+      "id": "codex-standard-only",
+      "work": "codex-standard-only",
+      "op": "start",
+      "at": "2026-12-25T15:59:36.099Z",
+      "requirement": "CODEX-STANDARD",
+      "version": "1",
+      "conditions": "18bb0e10399cd36e08e00a281b33a4e36460dab6d123b5fb5be4b2e4b54c5363",
+      "request": {
+        "id": "8130a0ea-fb53-4802-957a-a20c60e0b8e4",
+        "seq": 24848
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Не использовать ускорение для ChatGPT через Codex",
+      "status": "Начато",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Проверить реальное тело запроса, источник ускорения и закрепить запрет на маршруте Codex."
+    },
+    {
+      "id": "codex-speed-submit",
+      "work": "codex-standard-only",
+      "op": "submit",
+      "at": "2026-12-25T16:08:08.729Z",
+      "requirement": "CODEX-STANDARD",
+      "version": "1",
+      "conditions": "18bb0e10399cd36e08e00a281b33a4e36460dab6d123b5fb5be4b2e4b54c5363",
+      "parents": [
+        "codex-standard-only"
+      ],
+      "type": "task",
+      "title": "Не использовать ускорение для ChatGPT через Codex",
+      "status": "На проверке",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В профиле включён запрет Fast, Ultrafast и priority для маршрута openai-codex. На стенде сформированы 16 штатных тел без service_tier для 11 моделей. Ускоренные запросы остановлены до провайдера. Настоящие ключи и сеть не использованы.",
+      "next": "Проверить фильтр и контрпримеры на установленной копии. Обычные уровни reasoningEffort и другие маршруты не должны измениться.",
+      "build": "role-model 0.1.24 / b002eb8c8e9193e1"
+    },
+    {
+      "id": "codex-speed-check",
+      "work": "codex-standard-only",
+      "op": "checked",
+      "at": "2026-12-25T16:14:21.649Z",
+      "requirement": "CODEX-STANDARD",
+      "version": "1",
+      "conditions": "18bb0e10399cd36e08e00a281b33a4e36460dab6d123b5fb5be4b2e4b54c5363",
+      "parents": [
+        "codex-speed-submit"
+      ],
+      "type": "test",
+      "title": "Не использовать ускорение для ChatGPT через Codex",
+      "status": "Проверено",
+      "session": "3ea04b1f-6e15-40b8-9041-67cffe062342",
+      "agent": {
+        "id": "3ea04b1f-6e15-40b8-9041-67cffe062342",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Сборка role-model 0.1.24 / b002eb8c8e9193e1 проверена независимым стендом на своём /tmp. Включённый в профиле blockCodexFast:true отклоняет Fast/Ultrafast/priority до провайдера: serviceTier/service_tier, speed, mode, флаги fast*/ultrafast*, имена моделей с fast/ultrafast и reasoningEffort fast дают CODEX_SPEED_BLOCKED; 108 отказов, 0 вызовов провайдера, 0 сети. Обычное поведение не изменилось: 11 моделей и 69 уровней рассуждения (low/medium/high/xhigh/max, minimal/off) дают тела, совпадающие с контролем без запрета, service_tier отсутствует. Фоновые вызовы compaction/auto-review/title с обычной скоростью доходят, с ускорением отклоняются. Маршруты openai и qwen-plus (фиктивный адаптер) без изменений. Ограничения: реальные ключи, сеть, сессии и Codex CLI не использованы; pi-ai не переносит serviceTier в тело; без запрета serviceTier:priority доходит до dispatch, тело без service_tier; serviceTier:'auto' тоже отклоняется. Не приёмка владельца.",
+      "next": "Владельцу: принять или вернуть результат; отдельно решить, считать ли serviceTier:'auto' обычной скоростью. Вне проверки: настоящий HTTP к провайдеру и настройки Codex CLI.",
+      "build": "role-model 0.1.24 / b002eb8c8e9193e1",
+      "evidence": "sha256 b002eb8c8e9193e1… совпал в plugins/role-model/role-model.mjs и ship-0.10.1/.../role-model.mjs; profile/cordis.patch.yml:1285 blockCodexFast:true. node /tmp/kit-standard-codex.dMZvZ3It/route.cjs <installed>: exit 0, normal bodies 16, refused 55. node /tmp/codex-standard-check.AGckkJ/probe.cjs <installed> <profile>: exit 0, control serviceTier priority dispatched=1 wire service_tier=undefined; 11 default + 69 effort bodies equal control; refused 108; background 3; other providers 16; network 0."
+    }
+  ]
+}

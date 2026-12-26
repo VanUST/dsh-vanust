@@ -90,7 +90,7 @@ function completedDelegation(dir, childId = 'child-1') {
   assert.equal(typeof created?.id, 'string', JSON.stringify(created))
   const linked = one.service.linkChild(dir, { id: created.id, sessionId: childId, label: 'BACKEND', role: 'BACKEND', chatId: 'chat-1', parentSessionId: 'root' })
   assert.equal(linked?.ok, true, JSON.stringify(linked))
-  one.fire('subagent/end', { id: childId, stopReason: 'success', lastAssistantMessage: [{ type: 'text', text: 'The work is done.' }] })
+  one.fire('subagent/end', { id: childId, stopReason: 'completed', lastAssistantMessage: [{ type: 'text', text: 'The work is done.' }] })
   return { one, id: created.id }
 }
 

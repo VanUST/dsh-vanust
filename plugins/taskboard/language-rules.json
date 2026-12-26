@@ -1,7 +1,7 @@
 {
   "source": "docs/TERMINOLOGY.md",
   "registers": {
-    "ownerWords": 96,
+    "ownerWords": 101,
     "internalNames": 2
   },
   "rules": {
@@ -71,27 +71,46 @@
       "<board>.lock",
       "COMMAND_MISMATCH",
       "alternatives[]",
+      "approvals[]",
+      "approved",
+      "baseCommit",
+      "buildHash",
       "case",
       "choreReason",
       "criterionId",
       "decisions[]",
+      "delegate_review",
       "delegate_task",
+      "dependsOn",
       "designmap/pages/<slug>.excalidraw",
       "devops",
       "devops_lane_busy",
+      "expectedFiles",
+      "expectedNetLines",
       "fail",
       "human",
       "independent",
+      "order",
       "pass",
+      "plan",
+      "productAcceptances[]",
       "proof",
+      "proposed",
+      "rejected",
       "run_code",
-      "state/"
+      "scopeUsage",
+      "scopeUsage.excess",
+      "section",
+      "state/",
+      "state/plan/PLAN-nnn.md",
+      "state/views/coverage.json",
+      "surfaceFiles"
     ]
   },
   "counts": {
     "forbiddenSubstitutes": 11,
     "internalNames": 2,
-    "identifiersRequiringGlossaryRow": 22,
-    "total": 35
+    "identifiersRequiringGlossaryRow": 41,
+    "total": 54
   }
 }

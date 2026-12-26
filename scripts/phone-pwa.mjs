@@ -6,32 +6,31 @@
  *   install that opens a home-screen icon without browser chrome only to a page whose worker answers
  *   a navigation. This script writes a pass-through worker into the installed frontend and registers
  *   it from `index.html`. The worker caches nothing: a stale panel would be worse than a slow one.
- *
  *   THE PATCH BELONGS TO THE INSTALLED HARNESS, NOT TO THE KIT. It lives in the frontend package's
  *   `dist`, so installing another harness version replaces it; `--check` reports whether it is still
  *   there, `--apply` is idempotent, and `--remove` takes it back out.
- *
  * INPUTS
  *   --dist <path>   the frontend dist to patch (default: the installed dsh web frontend, searched
- *                   under %APPDATA%\\npm and $DSH_HOME; $DSH_FRONTEND_DIST overrides both)
+ *   under %APPDATA%\\npm and $DSH_HOME; $DSH_FRONTEND_DIST overrides both)
  *   --apply | --check | --remove   what to do (default: --check)
- *
  * OUTPUTS
  *   One line per step, then exit 0 when the requested state holds and 1 when it does not (a `--check`
  *   that finds no worker, or an `--apply` that could not write). A named failure on stderr when the
  *   dist cannot be found or its `index.html` carries no `</body>`.
+ * KEYWORDS
+ *   phone, PWA, service worker, manifest, install
  *
  * BEHAVIOUR ON EDGE CASES
  *   - Several installed frontends (a profile copy and the global package): the first that exists
- *     wins, and `--dist` names one explicitly.
+ *   wins, and `--dist` names one explicitly.
  *   - `index.html` without `</body>`: refused by name rather than guessed at, because a registration
- *     injected into the wrong place may never run.
+ *   injected into the wrong place may never run.
  *   - A worker written earlier and a registration removed later: `--check` reports the pair, not
- *     half of it.
+ *   half of it.
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { resolveHome } from './session/session-log.mjs'
 
 const MARKER = 'dsh-kit-phone-pwa'
 const WORKER = `/* ${MARKER}: a pass-through worker. It exists to make the panel installable, so it
@@ -52,7 +51,7 @@ const action = argv.includes('--apply') ? 'apply' : argv.includes('--remove') ? 
 
 /** The frontend dist: an explicit path, then the global package, then the profile copy. */
 function distDir() {
-  const home = process.env.DSH_HOME ?? join(homedir(), '.npm', 'dsh')
+  const home = resolveHome()
   const candidates = [
     process.env.DSH_FRONTEND_DIST,
     process.env.APPDATA && join(process.env.APPDATA, 'npm', 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-web-frontend', 'dist'),

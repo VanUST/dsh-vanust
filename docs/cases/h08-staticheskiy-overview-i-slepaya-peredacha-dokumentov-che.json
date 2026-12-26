@@ -1,0 +1,968 @@
+{
+  "schemaVersion": 1,
+  "id": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+  "title": "H08: статический Overview и слепая передача документов через copy-docs",
+  "requirement": "H08 AC-1..AC-3: designmap overview строит зарегистрированные документы проекта в изолированный статический HTML и текстовую замену; copy-docs копирует разрешённые документы с объёмом, пропусками и причинами, маскирует секретные строки, исключает секретные пути, docs/analysis, docs/cases и выход за workspace; устаревшая запись реестра помечается stale; регистрация и копирование идут через команды интерфейса владельца, форма подставляет путь, даты и ответственного; старые designmap/pages/*.excalidraw не трогаются; скопированный набор называет владельца правила, связи и проверку (R-H17 AC-1/AC-2/AC-3, R-H18 AC-1/AC-2/AC-3).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h08-docs/overview-copy.mjs",
+  "runCommand": "node docs/cases/h08-docs/overview-copy.mjs",
+  "human": {
+    "what": "Статический Overview и передача документов без утечки секретов",
+    "why": "Документы должны читаться без второго источника и без секретов и старых страниц",
+    "status": "кейс H08 измеряется на текущем дереве и копии до H08",
+    "fromYou": "Хочу передавать документы безопасно и видеть Overview."
+  },
+  "steps": [
+    "Создать временный workspace с валидной таблицей реестра docs/INDEX.md на четыре документа и старым excalidraw.",
+    "Вызвать overview через обработчик команды designmap: HTML и текст записаны, CSP default-src 'none', нет script/network/storage, четыре источника, старый excalidraw не изменён.",
+    "Вызвать copy-docs на разрешённых, секретных, служебных и выходящих путях: объём и хеши совпадают, секретные строки заменены маркером, секретные пути и docs/analysis/docs/cases и выход за workspace отклонены с причинами; скопированный plan.md называет владельца, связи и проверку.",
+    "Проверить docsProjection на изменённом после проверки зависимости: строка помечена stale document_stale, а не current.",
+    "Проверить команды интерфейса владельца: docs-register принимает регистрацию от human, отклоняет дубль и агента, пишет путь/даты/ответственного; панель направляет register в /docs-register, clipboard и overview в /docs.",
+    "Проверить форму регистрации панели: ответственный orchestrator и две даты подставлены, ручной путь доступен."
+  ],
+  "expected": "exit 0 и строка ok true, check h08-docs: sources 4, copied docs/notes.md и docs/plan.md, skipped 6, redacted true, oldPageUnchanged true, stale docs/ARCHITECTURE.md:document_stale, интерфейсные вызовы /docs-register и /docs, ответственный orchestrator подставлен, даты проверяемы.",
+  "tags": [
+    "H08",
+    "R-H17",
+    "R-H18",
+    "R-H20",
+    "overview",
+    "copy-docs",
+    "redaction",
+    "AC-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/designmap",
+      "sha256": "69d238526685150bcf886da352a2528f1aefbdba5cdf5ac8c55f86a5744d8d59"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+    }
+  ],
+  "linkedTaskId": "task-mxuamsln-nkowqq",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H17",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "2b711cd198f17f9d77d91509981c9495e9b6d116c445245b5cd41f847fd6bce5",
+  "failsWhen": "Overview не строится из зарегистрированных документов или не изолирован; копирование пропускает секрет или путь вне проекта, не называет причину пропуска или владельца/связи/проверку; устаревшее описание не помечается stale; регистрация или копирование недоступны через команду интерфейса владельца, форма не подставляет ответственного/даты/путь.",
+  "trigger": "node docs/cases/h08-docs/overview-copy.mjs: createCommandHandler designmap с операциями overview и copy-docs на одноразовом workspace.",
+  "oracle": "R-H17 AC-1/AC-2/AC-3, R-H18 AC-1/AC-2/AC-3, критерий H08 AC-1; контракт /docs и /docs-register, docsProjection, изолированный Overview и copy-docs.",
+  "realism": "Задача H08 (task-mxuamsln-nkowqq) и R-H17/R-H18/R-H20: реальная команда designmap overview и copy-docs на одноразовом рабочем каталоге с четырьмя документами, секретными строками, анализационной записью, кейсами и старым excalidraw; скопированный набор читается без истории чата.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-19T11:15:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 17,
+  "createdAt": "2026-12-19T10:58:27.406Z",
+  "updatedAt": "2026-12-22T15:49:23.399Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-19T10:58:48.790Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-19T10:58:52.817Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-19T10:58:58.629Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H08 green case_run mxub0xvv-t91a3-1; red mxub0uum-lx3h7-1 на /tmp/h08-red-docs (plugins/designmap/src/{pages,command}.mjs возвращены к HEAD, коммит b7ac6a8)."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T15:32:44.968Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-22T15:32:44.968Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H08: статический Overview и слепая передача документов через copy-docs",
+        "requirement": "H08 AC-1: designmap overview строит четыре документа проекта в изолированный статический HTML (CSP default-src 'none', без script/network/storage, экранирование) и читаемую текстовую замену; copy-docs копирует разрешённые документы в designmap/out/handoff с объёмом, списком скопированных и пропущенных с причинами, маскирует секретные строки, исключает секретные пути, docs/analysis, docs/cases и выход за workspace, уважает явный selected/allowed; старые designmap/pages/*.excalidraw остаются нетронутыми; скопированный набор сам называет владельца правила, связи и способ проверки (R-H17, R-H18, R-H20).",
+        "expected": "exit 0 и строка ok true, check h08-docs: sources 4, copied [docs/notes.md, docs/plan.md], skipped 6, redacted true, oldPageUnchanged true, explicit [README.md, docs/plan.md].",
+        "steps": [
+          "Создать одноразовый workspace с docs/{GUIDE,ARCHITECTURE,TERMINOLOGY,INDEX}.md, docs/plan.md, docs/notes.md с секретами, docs/secret.env, docs/analysis, docs/cases, README.md, .env и designmap/pages/old.excalidraw.",
+          "Выполнить команду designmap overview: проверить overview.html и overview.txt, CSP, отсутствие script/network/storage, экранирование < > & \" и читаемый текст.",
+          "Выполнить copy-docs с явным selected, включая разрешённые, секретные, analysis, cases, отсутствующий и внешний пути: проверить copied, skipped с причинами, totalBytes, маскировку секретных строк и отсутствие секретных файлов в handoff.",
+          "Проверить, что скопированный docs/plan.md называет владельца правила, связи и способ проверки; что старый excalidraw не изменён и не скопирован.",
+          "Проверить явный allowed ['docs','README.md'], отказ по умолчанию для README.md и отказ destination вне workspace."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h08-docs/overview-copy.mjs",
+        "runCommand": "node docs/cases/h08-docs/overview-copy.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxuamsln-nkowqq"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-22T15:41:10.222Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H08: статический Overview и слепая передача документов через copy-docs",
+        "requirement": "H08 AC-1..AC-3: designmap overview строит зарегистрированные документы проекта в изолированный статический HTML и текстовую замену; copy-docs копирует разрешённые документы с объёмом, пропусками и причинами, маскирует секретные строки, исключает секретные пути, docs/analysis, docs/cases и выход за workspace; устаревшая запись реестра помечается stale; регистрация и копирование идут через команды интерфейса владельца, форма подставляет путь, даты и ответственного; старые designmap/pages/*.excalidraw не трогаются; скопированный набор называет владельца правила, связи и проверку (R-H17 AC-1/AC-2/AC-3, R-H18 AC-1/AC-2/AC-3).",
+        "expected": "exit 0 и строка ok true, check h08-docs: sources 4, copied docs/notes.md и docs/plan.md, skipped 6, redacted true, oldPageUnchanged true, stale docs/ARCHITECTURE.md:document_stale, интерфейсные вызовы /docs-register и /docs, ответственный orchestrator подставлен, даты проверяемы.",
+        "steps": [
+          "Создать временный workspace с валидной таблицей реестра docs/INDEX.md на четыре документа и старым excalidraw.",
+          "Вызвать overview через обработчик команды designmap: HTML и текст записаны, CSP default-src 'none', нет script/network/storage, четыре источника, старый excalidraw не изменён.",
+          "Вызвать copy-docs на разрешённых, секретных, служебных и выходящих путях: объём и хеши совпадают, секретные строки заменены маркером, секретные пути и docs/analysis/docs/cases и выход за workspace отклонены с причинами; скопированный plan.md называет владельца, связи и проверку.",
+          "Проверить docsProjection на изменённом после проверки зависимости: строка помечена stale document_stale, а не current.",
+          "Проверить команды интерфейса владельца: docs-register принимает регистрацию от human, отклоняет дубль и агента, пишет путь/даты/ответственного; панель направляет register в /docs-register, clipboard и overview в /docs.",
+          "Проверить форму регистрации панели: ответственный orchestrator и две даты подставлены, ручной путь доступен."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h08-docs/overview-copy.mjs",
+        "runCommand": "node docs/cases/h08-docs/overview-copy.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxuamsln-nkowqq"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-22T15:41:18.347Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H08: статический Overview и слепая передача документов через copy-docs",
+        "requirement": "H08 AC-1..AC-3: designmap overview строит зарегистрированные документы проекта в изолированный статический HTML и текстовую замену; copy-docs копирует разрешённые документы с объёмом, пропусками и причинами, маскирует секретные строки, исключает секретные пути, docs/analysis, docs/cases и выход за workspace; устаревшая запись реестра помечается stale; регистрация и копирование идут через команды интерфейса владельца, форма подставляет путь, даты и ответственного; старые designmap/pages/*.excalidraw не трогаются; скопированный набор называет владельца правила, связи и проверку (R-H17 AC-1/AC-2/AC-3, R-H18 AC-1/AC-2/AC-3).",
+        "expected": "exit 0 и строка ok true, check h08-docs: sources 4, copied docs/notes.md и docs/plan.md, skipped 6, redacted true, oldPageUnchanged true, stale docs/ARCHITECTURE.md:document_stale, интерфейсные вызовы /docs-register и /docs, ответственный orchestrator подставлен, даты проверяемы.",
+        "steps": [
+          "Создать временный workspace с валидной таблицей реестра docs/INDEX.md на четыре документа и старым excalidraw.",
+          "Вызвать overview через обработчик команды designmap: HTML и текст записаны, CSP default-src 'none', нет script/network/storage, четыре источника, старый excalidraw не изменён.",
+          "Вызвать copy-docs на разрешённых, секретных, служебных и выходящих путях: объём и хеши совпадают, секретные строки заменены маркером, секретные пути и docs/analysis/docs/cases и выход за workspace отклонены с причинами; скопированный plan.md называет владельца, связи и проверку.",
+          "Проверить docsProjection на изменённом после проверки зависимости: строка помечена stale document_stale, а не current.",
+          "Проверить команды интерфейса владельца: docs-register принимает регистрацию от human, отклоняет дубль и агента, пишет путь/даты/ответственного; панель направляет register в /docs-register, clipboard и overview в /docs.",
+          "Проверить форму регистрации панели: ответственный orchestrator и две даты подставлены, ручной путь доступен."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h08-docs/overview-copy.mjs",
+        "runCommand": "node docs/cases/h08-docs/overview-copy.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxuamsln-nkowqq"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T15:42:32.279Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-22T15:43:45.638Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Фикстура docs/INDEX.md исправлена: валидная таблица реестра на четыре документа. Добавлены проверки R-H17 AC-2 (docsProjection помечает устаревшую архитектуру document_stale), AC-3 (команды /docs-register и /docs через интерфейс панели), R-H18 AC-1 (форма подставляет ответственного orchestrator и даты, ручной путь) и AC-3 (регистрация через docs-register от human, отказ дублю и агенту). case_run green mxyvha9p-mef7w-1, exit 0; кейс остаётся stale/needsRed после смены поверхности. Живой браузер не запускался."
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-22T15:43:45.638Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H08: статический Overview и слепая передача документов через copy-docs",
+        "requirement": "H08 AC-1..AC-3: designmap overview строит зарегистрированные документы проекта в изолированный статический HTML и текстовую замену; copy-docs копирует разрешённые документы с объёмом, пропусками и причинами, маскирует секретные строки, исключает секретные пути, docs/analysis, docs/cases и выход за workspace; устаревшая запись реестра помечается stale; регистрация и копирование идут через команды интерфейса владельца, форма подставляет путь, даты и ответственного; старые designmap/pages/*.excalidraw не трогаются; скопированный набор называет владельца правила, связи и проверку (R-H17 AC-1/AC-2/AC-3, R-H18 AC-1/AC-2/AC-3).",
+        "expected": "exit 0 и строка ok true, check h08-docs: sources 4, copied docs/notes.md и docs/plan.md, skipped 6, redacted true, oldPageUnchanged true, stale docs/ARCHITECTURE.md:document_stale, интерфейсные вызовы /docs-register и /docs, ответственный orchestrator подставлен, даты проверяемы.",
+        "steps": [
+          "Создать временный workspace с валидной таблицей реестра docs/INDEX.md на четыре документа и старым excalidraw.",
+          "Вызвать overview через обработчик команды designmap: HTML и текст записаны, CSP default-src 'none', нет script/network/storage, четыре источника, старый excalidraw не изменён.",
+          "Вызвать copy-docs на разрешённых, секретных, служебных и выходящих путях: объём и хеши совпадают, секретные строки заменены маркером, секретные пути и docs/analysis/docs/cases и выход за workspace отклонены с причинами; скопированный plan.md называет владельца, связи и проверку.",
+          "Проверить docsProjection на изменённом после проверки зависимости: строка помечена stale document_stale, а не current.",
+          "Проверить команды интерфейса владельца: docs-register принимает регистрацию от human, отклоняет дубль и агента, пишет путь/даты/ответственного; панель направляет register в /docs-register, clipboard и overview в /docs.",
+          "Проверить форму регистрации панели: ответственный orchestrator и две даты подставлены, ручной путь доступен."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h08-docs/overview-copy.mjs",
+        "runCommand": "node docs/cases/h08-docs/overview-copy.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxuamsln-nkowqq"
+      }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-22T15:45:00.968Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"CASE_NEGATIVE_CONTROL\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-22T15:46:05.991Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-22T15:46:16.471Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Финальный зелёный измеренный прогон mxyvlv6k-pj691-1 (exit 0, status verified, revision 13) после фиксации фикстуры и проверок; negative-control red mxyvkh0w-488xc-1. Вердикты R-H17/R-H18 записаны на mxyvlv6k-pj691-1."
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-22T15:48:03.470Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"CASE_NEGATIVE_CONTROL\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-22T15:49:11.515Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-22T15:49:23.399Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Wrong-product red mxyvoe32-kqyor-1 на копии 0b06be32 (/tmp/h06-red-tree) и зелёный mxyvpudl-vsyc4-1 на текущем дереве. Вердикты R-H17/R-H18 записаны на mxyvpudl-vsyc4-1."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h08-docs/overview-copy.mjs",
+      "output": "{\"ok\":true,\"check\":\"h08-docs\",\"workspace\":\"/tmp/h08-docs-S5fg0w\",\"sources\":4,\"copied\":[\"docs/notes.md\",\"docs/plan.md\"],\"skipped\":6,\"redacted\":true,\"oldPageUnchanged\":true,\"explicit\":[\"README.md\",\"docs/plan.md\"],\"stale\":[\"docs/ARCHITECTURE.md:document_stale\"],\"interfaceCalls\":[\"/docs-register\",\"/docs\",\"/docs\"],\"prefilledOwner\":\"orchestrator\"}",
+      "exitCode": 0,
+      "at": "2026-12-22T15:49:23.077Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxub0uum-lx3h7-1",
+      "at": "2026-12-19T10:58:48.425Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 135,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "706247444c7f82d5a04abe35cbd581b9f2bb41b2f505f13aaa3aa16471a6a6be",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "0fe8e71d650d39558c36947a8061d164978fefae96e126f3b05acd99c604c2e8"
+        }
+      ],
+      "cwd": "/tmp/h08-red-docs",
+      "cwdRelative": "../../../tmp/h08-red-docs",
+      "head": "b7ac6a800fbfae0c4e091fa3c218155db596d605",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0uum-lx3h7-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0uum-lx3h7-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0uum-lx3h7-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxub0xvv-t91a3-1",
+      "at": "2026-12-19T10:58:52.396Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 149,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "706247444c7f82d5a04abe35cbd581b9f2bb41b2f505f13aaa3aa16471a6a6be",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "edf3931047547b6c9c743ecd55c9f0f4b6c01f5fec7a013fb5eaf6473d7ee42b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0xvv-t91a3-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0xvv-t91a3-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0xvv-t91a3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyv4p4w-4suc8-1",
+      "at": "2026-12-22T15:32:44.641Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 121,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "706247444c7f82d5a04abe35cbd581b9f2bb41b2f505f13aaa3aa16471a6a6be",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "69d238526685150bcf886da352a2528f1aefbdba5cdf5ac8c55f86a5744d8d59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyv4p4w-4suc8-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyv4p4w-4suc8-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyv4p4w-4suc8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvha9p-mef7w-1",
+      "at": "2026-12-22T15:42:31.937Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 160,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "284a2383f8d492b176ac8ec6f26527356d0dfe9ce751180a77dc214923636978",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "69d238526685150bcf886da352a2528f1aefbdba5cdf5ac8c55f86a5744d8d59"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvha9p-mef7w-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvha9p-mef7w-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvha9p-mef7w-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvkh0w-488xc-1",
+      "at": "2026-12-22T15:45:00.659Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "control": "CASE_NEGATIVE_CONTROL",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 157,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "2b711cd198f17f9d77d91509981c9495e9b6d116c445245b5cd41f847fd6bce5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "69d238526685150bcf886da352a2528f1aefbdba5cdf5ac8c55f86a5744d8d59"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvkh0w-488xc-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvkh0w-488xc-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvkh0w-488xc-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvlv6k-pj691-1",
+      "at": "2026-12-22T15:46:05.663Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 159,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "2b711cd198f17f9d77d91509981c9495e9b6d116c445245b5cd41f847fd6bce5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "69d238526685150bcf886da352a2528f1aefbdba5cdf5ac8c55f86a5744d8d59"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvlv6k-pj691-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvlv6k-pj691-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvlv6k-pj691-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvoe32-kqyor-1",
+      "at": "2026-12-22T15:48:03.422Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "control": "CASE_NEGATIVE_CONTROL",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 106,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "2b711cd198f17f9d77d91509981c9495e9b6d116c445245b5cd41f847fd6bce5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "641d7a2e0b50b850003498ed257039ba8b989ad693bbd117022e1d7491fb04b5"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "50f88358a3b88a922f9ec5e68fab477f768439e3ad93b0016f8a33964cb3f7c2"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "22ebd62a6bb80d16997386a536424cad2102654136566dd7024b7163573315fa"
+        }
+      ],
+      "cwd": "/tmp/h06-red-tree",
+      "cwdRelative": "../../../tmp/h06-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvoe32-kqyor-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvoe32-kqyor-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvoe32-kqyor-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvpudl-vsyc4-1",
+      "at": "2026-12-22T15:49:11.258Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 170,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "2b711cd198f17f9d77d91509981c9495e9b6d116c445245b5cd41f847fd6bce5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "69d238526685150bcf886da352a2528f1aefbdba5cdf5ac8c55f86a5744d8d59"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvpudl-vsyc4-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvpudl-vsyc4-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxyvpudl-vsyc4-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-22T15:49:11.515Z",
+    "command": "node docs/cases/h08-docs/overview-copy.mjs",
+    "exitCode": 0,
+    "runId": "mxyvpudl-vsyc4-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxuamsln-nkowqq"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H17",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxub0xvv-t91a3-1",
+      "passed": true,
+      "checked": "Overview строит docs/GUIDE.md, ARCHITECTURE.md, TERMINOLOGY.md, INDEX.md в designmap/out/overview.html и overview.txt; CSP default-src 'none', нет script/network/localStorage/sessionStorage, HTML экранирует < > & \" и не вставляет сырой HTML; текстовая замена читаемая и равна возвращённому тексту; Overview — производная страница, старые excalidraw не тронуты.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T10:58:58.220Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H18",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxub0xvv-t91a3-1",
+      "passed": true,
+      "checked": "copy-docs копирует только разрешённые документы в designmap/out/handoff, сообщает объём и хеш каждого файла, список скопированных и пропущенных с причинами (record_not_document для docs/analysis и docs/cases, secret_path, missing, outside_workspace, outside_allowed); маскирует api_key/password в notes.md; явный allowed ['docs','README.md'] копирует README.md, по умолчанию README.md отклонён outside_allowed; destination вне workspace — outside_workspace.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T10:58:58.220Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H20",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxub0xvv-t91a3-1",
+      "passed": true,
+      "checked": "Слепая передача: скопированный набор docs/plan.md и docs/notes.md фактически прочитан; plan.md называет владельца правила (Оркестратор), связи (R-H17, docs/ARCHITECTURE.md, кейс H08) и способ проверки (node docs/cases/h08-docs/overview-copy.mjs); старый designmap/pages/old.excalidraw не изменён и не скопирован в handoff.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T10:58:58.220Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H17",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxyvha9p-mef7w-1",
+      "passed": true,
+      "checked": "AC-1: скопированный docs/plan.md называет владельца правила, связи и способ проверки; старые карты не тронуты. AC-2: docsProjection помечает устаревшую запись docs/ARCHITECTURE.md как document_stale при изменении зависимости после проверки. AC-3: команды интерфейса владельца направляют register в /docs-register, clipboard и overview в /docs; регистрация от human проходит.",
+      "untested": "Живой браузер и :3080 не проверялись; проверка AC-3 идёт через публичные команды панели и форму без запуска Chromium.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:43:45.638Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H18",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxyvha9p-mef7w-1",
+      "passed": true,
+      "checked": "AC-1: форма регистрации подставляет ответственного orchestrator и две даты, ручной путь доступен; строка реестра пишет путь, ответственного, цель и даты. AC-2: copy-docs показывает объём и хеши, причины пропусков, маскирует секретные строки маркером, исключает секретные пути, docs/analysis, docs/cases и выход за workspace. AC-3: регистрация через /docs-register от human проходит, дубль и агент отклоняются; clipboard и overview идут через /docs.",
+      "untested": "Живой браузер и :3080 не проверялись; GUI-путь копирования и регистрации проверен отдельным кейсом H08 live.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:43:45.638Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H17",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxyvlv6k-pj691-1",
+      "passed": true,
+      "checked": "AC-1: скопированный docs/plan.md называет владельца правила, связи и способ проверки; старые карты не тронуты. AC-2: docsProjection помечает устаревшую запись docs/ARCHITECTURE.md как document_stale при изменении зависимости после проверки. AC-3: команды интерфейса владельца направляют register в /docs-register, clipboard и overview в /docs; регистрация от human проходит.",
+      "untested": "Живой браузер и :3080 не проверялись; проверка AC-3 идёт через публичные команды панели и форму без запуска Chromium.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:46:16.157Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H18",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxyvlv6k-pj691-1",
+      "passed": true,
+      "checked": "AC-1: форма регистрации подставляет ответственного orchestrator и две даты, ручной путь доступен; строка реестра пишет путь, ответственного, цель и даты. AC-2: copy-docs показывает объём и хеши, причины пропусков, маскирует секретные строки маркером, исключает секретные пути, docs/analysis, docs/cases и выход за workspace. AC-3: регистрация через /docs-register от human проходит, дубль и агент отклоняются; clipboard и overview идут через /docs.",
+      "untested": "Живой браузер и :3080 не проверялись; GUI-путь копирования и регистрации проверен отдельным кейсом H08 live.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:46:16.157Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H17",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxyvpudl-vsyc4-1",
+      "passed": true,
+      "checked": "AC-1: скопированный docs/plan.md называет владельца правила, связи и способ проверки; старые карты не тронуты. AC-2: docsProjection помечает устаревшую запись docs/ARCHITECTURE.md как document_stale при изменении зависимости после проверки. AC-3: команды интерфейса владельца направляют register в /docs-register, clipboard и overview в /docs; регистрация от human проходит.",
+      "untested": "Живой браузер и :3080 не проверялись; проверка AC-3 идёт через публичные команды панели и форму без запуска Chromium.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:49:23.077Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H18",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxyvpudl-vsyc4-1",
+      "passed": true,
+      "checked": "AC-1: форма регистрации подставляет ответственного orchestrator и две даты, ручной путь доступен; строка реестра пишет путь, ответственного, цель и даты. AC-2: copy-docs показывает объём и хеши, причины пропусков, маскирует секретные строки маркером, исключает секретные пути, docs/analysis, docs/cases и выход за workspace. AC-3: регистрация через /docs-register от human проходит, дубль и агент отклоняются; clipboard и overview идут через /docs.",
+      "untested": "Живой браузер и :3080 не проверялись; GUI-путь копирования и регистрации проверен отдельным кейсом H08 live.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:49:23.077Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "negativeControl": "CASE_NEGATIVE_CONTROL",
+  "redFirst": {
+    "at": "2026-12-22T15:48:03.470Z",
+    "runId": "mxyvoe32-kqyor-1",
+    "exitCode": 1,
+    "control": "CASE_NEGATIVE_CONTROL",
+    "command": "node docs/cases/h08-docs/overview-copy.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h06-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "e0b5380cdc320449153570e8bcfb437a0a0f46c5b3dae181d376fd43b53d6535",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxuamsln-nkowqq"
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "axe": [],
+  "keyboard": {
+    "tabStops": 9,
+    "firstStops": [
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "name": "Board",
+        "focusVisible": true,
+        "w": 54,
+        "h": 24,
+        "top": 85
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "on",
+        "name": "List",
+        "focusVisible": true,
+        "w": 40,
+        "h": 24,
+        "top": 85
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "on",
+        "name": "Relevance",
+        "focusVisible": true,
+        "w": 82,
+        "h": 24,
+        "top": 85
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "name": "Updated",
+        "focusVisible": true,
+        "w": 71,
+        "h": 24,
+        "top": 85
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "name": "Status",
+        "focusVisible": true,
+        "w": 58,
+        "h": 24,
+        "top": 85
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "name": "Title",
+        "focusVisible": true,
+        "w": 45,
+        "h": 24,
+        "top": 85
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "name": "Hide chores (399)",
+        "focusVisible": true,
+        "w": 131,
+        "h": 24,
+        "top": 85
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "name": "TASK-989: Статичное окно состо",
+        "focusVisible": true,
+        "w": 1197,
+        "h": 86,
+        "top": 147
+      }
+    ],
+    "selectFocused": {
+      "tag": "SELECT",
+      "cls": "ps-status ps-statusselect acti",
+      "name": "Status of TASK-989: active. Ch",
+      "focusVisible": true,
+      "w": 88,
+      "h": 20,
+      "top": 180
+    },
+    "commandsAfterKeyboard": [
+      "/taskboard {\"op\":\"get\",\"id\":\"task-mxexg04f-xetqi4\"}",
+      "/taskboard {\"op\":\"owner-status\",\"id\":\"task-mxexg04f-xetqi4\",\"expectedRevision\":3,\"status\":"
+    ],
+    "toast": null,
+    "announcer": {
+      "text": "",
+      "live": "polite"
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

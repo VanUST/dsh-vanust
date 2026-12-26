@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "id": "h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru",
+  "title": "H17: снимок proof-guard без чтения чистых файлов и обнаружение крупных изменений",
+  "requirement": "R-H60 и R-H57: productManifest не читает содержимое чистых отслеживаемых файлов в Node (чистый крупный файл получает blob-хеш индекса git), снимок ограничен по времени и RSS; изменение крупного бинарного файла и уже грязного файла между pre/post обнаруживается manifestDiff; исключения runtime/owned и лимит 4000 записей сохранены.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h17-proof-guard/manifest.mjs",
+  "runCommand": "node docs/cases/h17-proof-guard/manifest.mjs",
+  "human": {
+    "what": "Снимок защиты не читает чистые файлы и ловит изменения крупных и грязных файлов",
+    "why": "Чтение всех файлов в Node давало нагрузку на процессор и исчерпание памяти; снимок должен быть дешёвым и точным",
+    "status": "кейс H17 измеряется на текущем дереве и прошлой версии",
+    "fromYou": "Харнесс падал с JavaScript heap out of memory; найти причину и ограничить память."
+  },
+  "steps": [
+    "Запустить node docs/cases/h17-proof-guard/manifest.mjs в корне дерева под проверкой.",
+    "Создать временный git-репозиторий с отслеживаемым бинарным файлом 128 МиБ, src.txt, 4005 мелкими файлами и исключёнными файлами в state/, .dsh/, docs/cases/, tests/; сделать коммит.",
+    "Вызвать productManifest и замерить время и RSS: крупный чистый файл должен получить blob-хеш из git ls-files -s, а не sha256, время < 2000 мс, RSS-прирост < 80 МиБ; исключённые пути отсутствуют, записей ровно 4000.",
+    "Изменить крупный бинарный файл, снова вызвать productManifest и проверить manifestDiff: изменение models/big.bin названо, время и RSS ограничены.",
+    "Сделать src.txt грязным, затем изменить его ещё раз между двумя productManifest и проверить, что manifestDiff называет src.txt.",
+    "Вернуть exit 0 и CASE_SUMMARY с metrics ok 1, временами/RSS, числом записей и coveredCriterionIds AC-1..AC-3."
+  ],
+  "expected": "exit 0 и строка ok true, check h17-proof-guard: big.manifestHash равен indexBlob, cleanMs < 2000, cleanRssDelta < 80 МиБ, после изменения большого файла diff [\"models/big.bin\"], diff грязного файла [\"src.txt\"], entries 4000; CASE_SUMMARY metrics ok 1 и coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+  "tags": [
+    "H17",
+    "R-H57",
+    "R-H60",
+    "proof-guard",
+    "manifest",
+    "RSS",
+    "CPU",
+    "independent"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+    }
+  ],
+  "linkedTaskId": "task-mxyqhde6-nvwqfv",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H60",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+  "purpose": "acceptance",
+  "testHash": "8f4c20ec5cc422a145647efa9f6bf458f98e494ec58635ade54fe84324209e11",
+  "failsWhen": "productManifest читает содержимое чистого крупного файла в Node и не даёт его blob-хеш из индекса; время/RSS снимка не ограничены; manifestDiff не замечает изменение крупного бинарного или уже грязного файла; исключения runtime/owned или лимит 4000 записей потеряны.",
+  "trigger": "node docs/cases/h17-proof-guard/manifest.mjs: временный git-репозиторий с 128 МиБ бинарником и 4005 мелкими файлами; productManifest до/после изменения большого файла и до/после повторного изменения грязного src.txt; замеры time/RSS.",
+  "oracle": "R-H57 AC-1/AC-2/AC-3 и R-H60 AC-1/AC-2/AC-3 из docs/analysis/harness-evolution.json; контракт plugins/proof-guard/lib/policy.mjs productManifest/manifestDiff, blob-хеш git индекса для чистых файлов, hash-object для грязных, исключения OWNED_ROOTS/RUNTIME_ROOTS и лимит 4000.",
+  "realism": "R-H57/R-H60 task-mxyqhde6-nvwqfv; временный git-репозиторий с реальным крупным бинарным файлом 128 МиБ и 4005 отслеживаемыми файлами; реальный productManifest текущего дерева и прошлой версии 24b1d004 для red.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T13:31:52.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-22T13:32:09.705Z",
+  "updatedAt": "2026-12-22T13:32:50.301Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T13:32:28.252Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T13:32:39.795Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T13:32:50.301Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h17-proof-guard/manifest.mjs",
+      "output": "{\"ok\":true,\"check\":\"h17-proof-guard\",\"root\":\"/home/iustimov/dsh-kit/\",\"big\":{\"bytes\":134217728,\"indexBlob\":\"a2fc0218a9f13a9bf041310bb24f1e1994550a11\",\"manifestHash\":\"a2fc0218a9f13a9bf041310bb24f1e1994550a11\",\"cleanMs\":33.33,\"cleanRssDelta\":4296704},\"afterBig\":{\"diff\":[\"models/big.bin\"],\"ms\":1934.26,\"rssDelta\":4341760},\"dirty\":{\"diff\":[\"src.txt\"]},\"entries\":4000}",
+      "exitCode": 0,
+      "at": "2026-12-22T13:32:50.299Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyqtyt5-xw6f8-1",
+      "at": "2026-12-22T13:32:28.246Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyqhde6-nvwqfv"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2873,
+      "commandSha256": "de00775cf307426f3533f74890383101b80b29923ebaa3d3af0e3e614a8b4fd8",
+      "testHash": "8f4c20ec5cc422a145647efa9f6bf458f98e494ec58635ade54fe84324209e11",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "396e066f680cea6763a039b175dd91f7c00682bf972c5921d2fea5fcfd3d609e"
+        }
+      ],
+      "cwd": "/tmp/h17-red-tree",
+      "cwdRelative": "../../../tmp/h17-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru/mxyqtyt5-xw6f8-1/stdout.log",
+      "stderr": "docs/cases/runs/h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru/mxyqtyt5-xw6f8-1/stderr.log",
+      "summary": "docs/cases/runs/h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru/mxyqtyt5-xw6f8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyqu3hs-sf2un-1",
+      "at": "2026-12-22T13:32:39.793Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyqhde6-nvwqfv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 8340,
+      "commandSha256": "de00775cf307426f3533f74890383101b80b29923ebaa3d3af0e3e614a8b4fd8",
+      "testHash": "8f4c20ec5cc422a145647efa9f6bf458f98e494ec58635ade54fe84324209e11",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru/mxyqu3hs-sf2un-1/stdout.log",
+      "stderr": "docs/cases/runs/h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru/mxyqu3hs-sf2un-1/stderr.log",
+      "summary": "docs/cases/runs/h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru/mxyqu3hs-sf2un-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "bigMiB": 128,
+        "cleanMs": 33.33,
+        "cleanRssDelta": 4296704,
+        "afterBigMs": 1934.26,
+        "afterBigRssDelta": 4341760,
+        "manifestEntries": 4000
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T13:32:28.252Z",
+    "runId": "mxyqtyt5-xw6f8-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h17-proof-guard/manifest.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h17-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "97e7578ec23702de4901a1f582e12fd5426360ffe7c48c51084936cf0416dc3e",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyqhde6-nvwqfv"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-22T13:32:39.795Z",
+    "command": "node docs/cases/h17-proof-guard/manifest.mjs",
+    "exitCode": 0,
+    "runId": "mxyqu3hs-sf2un-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyqhde6-nvwqfv"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H57",
+      "taskId": "task-mxyqhde6-nvwqfv",
+      "caseId": "h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru",
+      "runId": "mxyqu3hs-sf2un-1",
+      "passed": true,
+      "checked": "AC-1: чистый отслеживаемый бинарный файл 128 МиБ получает blob-хеш индекса git (a2fc0218...) и не читается в Node; снимок занял 33.33 мс и дал прирост RSS 4296704 байта; на прошлой версии 24b1d004 тот же снимок читал файл и дал 580.7 мс и RSS +141246464 байта. AC-2: изменение крупного бинарного файла между снимками обнаружено manifestDiff (diff models/big.bin), изменение уже грязного src.txt между снимками тоже обнаружено; снимок после изменения большого файла ограничен по времени (1934.26 мс) и RSS (+4341760 байт). AC-3: исключения state/, .dsh/, docs/cases/, tests/ и лимит 4000 записей сохранены; проверка идёт на временном git-репозитории с 4005 мелкими файлами и реальным productManifest.",
+      "untested": "Живой :3080 не останавливался и не перезапускался; нагрузка CPU в простое и при работе панели на отдельном инстансе этим кейсом не измерялась.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T13:32:50.300Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H60",
+      "taskId": "task-mxyqhde6-nvwqfv",
+      "caseId": "h17-snimok-proof-guard-bez-chteniya-chistykh-faylov-i-obnaru",
+      "runId": "mxyqu3hs-sf2un-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: снимок productManifest на чистом 128 МиБ файле использует blob-хеш git и держит прирост RSS 4296704 байта (около 4 МиБ), тогда как старая реализация 24b1d004 с readFileSync+sha256 дала RSS +141246464 байта (около 135 МиБ) и время 580.7 мс; после изменения крупного бинарника RSS +4341760 байт, время 1934.26 мс. AC-3: manifestDiff обнаружил изменение крупного бинарного файла и повторное изменение грязного файла, исключения runtime/owned и лимит 4000 записей сохранены; поведение подтверждено замером и отдельным кейсом.",
+      "untested": "Реальный процесс :3080 с длительной работой и падение heap out of memory не воспроизводились; проверка ограничена временным репозиторием и замером Node RSS в драйвере.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T13:32:50.300Z",
+      "source": "case_verify"
+    }
+  ]
+}

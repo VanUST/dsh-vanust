@@ -76,7 +76,8 @@ test('the close classifies the real git diff from the base commit, with its sour
   assert.equal(refused.actual, 'L1')
   assert.equal(refused.source, 'git-base', JSON.stringify(refused))
   assert.equal(refused.baseCommit, base)
-  assert.ok(refused.files.includes('one.js') && refused.files.includes('two.js'), JSON.stringify(refused.files))
+  // Current contract: git-base attributes only files the scope names; two.js stays outside the row.
+  assert.ok(refused.files.includes('one.js') && !refused.files.includes('two.js'), JSON.stringify(refused.files))
 })
 
 test('a file already dirty at creation is not attributed to the row', () => {

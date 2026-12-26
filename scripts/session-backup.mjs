@@ -3,8 +3,7 @@
  *   Keep the harness's chat history recoverable when the directory that holds it is
  *   replaced, moved or emptied: copy the session logs to a directory OUTSIDE the harness
  *   home before every launch, and say plainly which chats the live home no longer has.
- *
- * WHY. On 2026-12-06 three chats in this deployment failed on their first turn with
+ *   WHY. On 2026-12-06 three chats in this deployment failed on their first turn with
  *   ENOENT: no such file or directory, open
  *   'C:\Users\1\.dsh\sessions\--C-dsh-kit--\session-<id>\session.v4.jsonl.zstd'.
  *   The harness home had been created that same minute (18:06:45) and its session store
@@ -14,16 +13,13 @@
  *   removed by the harness: the server was pointed at a home that did not contain them.
  *   A log the server does not have is not recreated on resume - the turn fails - so one
  *   wrong home costs every chat that lived in the other one.
- *
  *   WHY A COPY OUTSIDE THE HOME. A backup inside <home> dies with <home>, which is
  *   exactly the failure that was observed. The default root is <kit>\.cache\session-backups:
  *   outside the profile, so a cleanup of the profile cannot take the snapshots with it.
- *
  *   WHY ON EVERY LAUNCH. The launch that switches the home is the one that loses the
  *   chats, and it is also the moment nobody is watching. The launcher wrapper calls
  *   `check` and then `snapshot` before it starts the harness; both are cheap when
  *   nothing changed, because an unchanged log is hard-linked, not copied again.
- *
  * INPUTS
  *   <command>             snapshot (default) | prune | check | restore <stamp> | restore-latest | list
  *                         snapshot: add a snapshot of the live store; no-op when unchanged,
@@ -39,12 +35,13 @@
  *   --quiet               print only when something changed or is missing
  *   --strict              check exits 1 when the live store lacks a snapshotted log
  *   --json                one JSON object on stdout
- *
  * OUTPUTS
  *   Snapshot: `session-backup: snapshot <stamp>: N log(s)` (quiet: only when one was
  *   written). Check: one line per chat the live home lacks, then the restore command.
  *   Restore: one line per file, or the plan without --apply.
  *   `--json` replaces these lines with one object.
+ * KEYWORDS
+ *   session backup, chat history, restore, harness home, launch
  *
  * SIDE EFFECTS
  *   Creates and prunes directories under the backup root; `restore --apply` copies files
@@ -56,12 +53,15 @@
  *   - A missing live log is a report, not an error by default: the launcher keeps booting.
  */
 import {
+  closeSync,
   copyFileSync,
   existsSync,
   linkSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
+  readSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -222,14 +222,54 @@ function pruneSnapshots(root, keep) {
   return { pruned, failed }
 }
 
-/** Copy one log, hard-linking a byte-identical copy from the previous snapshot when possible. */
-function materialize(sourceRoot, targetRoot, file, previous) {
+/**
+ * The last few kilobytes of a file, read directly at the offset.
+ *
+ * A snapshot may SHARE a log instead of copying it only when the two hold the same bytes. Size
+ * and mtime say "unchanged" for everything the harness appends to, but a rewrite can preserve
+ * both (an in-place equal-length edit, `cp -p`, `rsync -t`), and a shared inode would then leave
+ * the snapshot with the OLD bytes — the one failure a backup must not have. The tail is the
+ * cheap discriminator: a session log's last record is what an edit touches.
+ */
+function tailOf(path, length = 4096) {
+  const descriptor = openSync(path, 'r')
+  try {
+    const { size } = statSync(path)
+    const start = Math.max(0, size - length)
+    const buffer = Buffer.alloc(size - start)
+    readSync(descriptor, buffer, 0, buffer.length, start)
+    return buffer
+  } finally {
+    closeSync(descriptor)
+  }
+}
+
+/** True when the two files end with the same bytes; sizes are already known to match. */
+function sameTail(left, right) {
+  try {
+    return tailOf(left).equals(tailOf(right))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Copy one log, hard-linking a byte-identical copy from the previous snapshot when possible.
+ *
+ * The "did it change" test compares the LIVE log with the size and mtime the previous
+ * snapshot RECORDED for it (`recorded`), never with the snapshot copy's own stat: a copy
+ * carries the copy's mtime, so asking the copy would say "changed" for every log on every
+ * run and re-copy the whole store. Measured on a 2.6 GB store: the launcher's pre-boot
+ * snapshot took minutes and the vault grew by 2.4 GB per snapshot; with the record it
+ * copies only the logs a session actually touched.
+ */
+function materialize(sourceRoot, targetRoot, file, previous, recorded) {
   const target = join(targetRoot, file.path)
   mkdirSync(dirname(target), { recursive: true })
   const source = join(sourceRoot, file.path)
-  if (previous !== undefined) {
+  if (previous !== undefined && recorded !== undefined && sameFile(recorded, file)) {
     const twin = join(previous.dir, file.path)
-    if (existsSync(twin) && sameFile(statSync(twin), file)) {
+    if (existsSync(twin) && sameTail(twin, source)) {
       try {
         linkSync(twin, target)
         return
@@ -246,8 +286,12 @@ function snapshot(home, root, keep, quiet) {
   const rotation = pruneSnapshots(root, keep)
   const known = snapshots(root)
   const newest = known.length > 0 ? known[known.length - 1] : undefined
+  // The newest snapshot's file list records the live size and mtime each log had when it was
+  // taken. That record is the only honest answer to "has this log changed since", and it is
+  // what lets an unchanged log be shared instead of copied. Cached once: every log is looked
+  // up in it below.
+  const before = new Map((newest?.files ?? []).map((f) => [f.path, f]))
   if (newest !== undefined) {
-    const before = new Map(newest.files.map((f) => [f.path, f]))
     if (before.size === files.length && files.every((f) => before.has(f.path) && sameFile(before.get(f.path), f))) {
       if (!quiet) process.stdout.write(`session-backup: store unchanged since ${newest.stamp}; nothing to snapshot\n`)
       return {
@@ -281,7 +325,7 @@ function snapshot(home, root, keep, quiet) {
   const failed = []
   for (const file of files) {
     try {
-      materialize(join(home, 'sessions'), dir, file, newest)
+      materialize(join(home, 'sessions'), dir, file, newest, before.get(file.path))
       saved.push(file)
     } catch (error) {
       failed.push({ path: file.path, reason: error instanceof Error ? error.message : String(error) })
