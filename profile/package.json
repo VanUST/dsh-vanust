@@ -1,17 +1,12 @@
 {
   "name": "dsh-profile-web",
   "private": true,
-  "dependencies": {
-    "dsh-mobile-plugin": "0.5.182",
-    "dshmarket": "1.87.1"
-  },
+  "dependencies": {},
   "dsh": {
     "profile": {
       "bundles": [
         "@deepseek-ai/dsh-base",
-        "@deepseek-ai/dsh-web-app",
-        "dshmarket",
-        "dsh-mobile-plugin"
+        "@deepseek-ai/dsh-web-app"
       ]
     }
   }

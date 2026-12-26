@@ -44,7 +44,14 @@ export function installLauncher(home, kit) {
   if (!existsSync(source)) return null
   const destination = join(home, 'bin', windows ? 'dsh.ps1' : 'dsh')
   mkdirSync(dirname(destination), { recursive: true })
-  const text = readFileSync(source, 'utf8').replaceAll('@KIT_DIR@', kit)
+  // The wrapper carries the kit's pnpm pin too (the profile is built by that major and
+  // `dsh plugin ... add` must run the same one). Read it from install.ps1, the single owner
+  // of both pins, so a converged launcher gets the same substitution the installer writes.
+  const installScript = readFileSync(join(kit, 'install.ps1'), 'utf8')
+  const pnpmPin = installScript.match(/PNPM_VERSION\s*=\s*'([^']+)'/)?.[1] ?? '@PNPM_VERSION@'
+  const text = readFileSync(source, 'utf8')
+    .replaceAll('@KIT_DIR@', kit)
+    .replaceAll('@PNPM_VERSION@', pnpmPin)
   // REPLACE THE LAUNCHER ATOMICALLY. A boot is running this file while its own convergence
   // rewrites it; truncating the file under the executing shell makes bash read past the new
   // end or into shifted bytes ("unexpected EOF while looking for matching", measured
