@@ -12,7 +12,7 @@
 #   1. asks kit-update --check (read-only) what is pending - harness and external tools
 #      are left out, so a launch stays fast and offline,
 #   2. no server running:
-#        pending changes -> prints the actions, asks once, applies, then boots;
+#        pending changes -> applies automatically, verifies, then boots;
 #        no changes      -> boots.
 #   3. a server already answers on the requested port:
 #        no changes      -> prints that it is already running and exits 0;
@@ -173,10 +173,11 @@ function Invoke-KitApply {
     $checkArgs = @($update, '--check', '--json', '--no-harness', '--no-tools', '--port', $port, '--kit', $Kit, '--home', $dshHome)
     $ErrorActionPreference = 'Continue'
     & node @checkArgs 1>$verifyFile 2>>$log
+    $verifyCode = $LASTEXITCODE
     $ErrorActionPreference = $previous
-    if (-not (Test-Path $verifyFile)) { return $false }
+    if ($verifyCode -ne 0 -or -not (Test-Path $verifyFile)) { return $false }
     $v = Get-Content $verifyFile -Raw | ConvertFrom-Json
-    return (@($v.plan).Count -eq 0)
+    return ($v.ok -eq $true -and $v.plan -is [array] -and $v.plan.Count -eq 0)
   } catch {
     return $false
   } finally {
@@ -292,8 +293,12 @@ if ($isWeb -and $env:DSH_KIT_BOOT -ne '0' -and (Test-Path $update)) {
     $checkArgs = @($update, '--check', '--json', '--no-harness', '--no-tools', '--port', $port, '--kit', $Kit, '--home', $dshHome)
     $ErrorActionPreference = 'Continue'
     & node @checkArgs 1>$reportFile 2>>$log
+    $checkCode = $LASTEXITCODE
     $ErrorActionPreference = $previous
-    if (Test-Path $reportFile) { $report = Get-Content $reportFile -Raw | ConvertFrom-Json }
+    if ($checkCode -ne 0) { throw "kit check exited $checkCode" }
+    $candidate = Get-Content $reportFile -Raw | ConvertFrom-Json
+    if ($candidate.ok -ne $true -or $candidate.plan -isnot [array]) { throw 'invalid kit check report' }
+    $report = $candidate
   } catch {
     $checkError = $_.Exception.Message
   } finally {
@@ -346,19 +351,13 @@ if ($isWeb -and $env:DSH_KIT_BOOT -ne '0' -and (Test-Path $update)) {
       }
       Write-Host 'dsh: kit updated; starting the new version'
     } else {
-      $apply = $false
-      if ([Environment]::UserInteractive) {
-        $apply = (Read-Host 'apply now? [y/N]') -match '^(y|yes)$'
-      } else {
-        Write-Host 'not an interactive shell: reporting the update without applying it'
+      # Cold launch only. A live server still requires explicit restart consent above.
+      Write-Host "dsh: applying the kit update before startup; progress in $log"
+      if (-not (Invoke-KitApply)) {
+        Write-Host "dsh: kit update or verification failed; not starting the server. See $log"
+        exit 1
       }
-      if ($apply) {
-        if (-not (Invoke-KitApply)) {
-          Write-Host "dsh: kit update failed; see $log"
-          exit 1
-        }
-        Write-Host 'dsh: kit updated; the new profile is composed by this launch'
-      }
+      Write-Host 'dsh: kit updated; the new profile is composed by this launch'
     }
   }
 

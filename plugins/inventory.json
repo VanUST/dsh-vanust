@@ -43,7 +43,10 @@
       "id": "tail-pruner",
       "package": "@cc/dsh-tail-pruner",
       "tarballPrefix": "cc-dsh-tail-pruner",
-      "localPin": "cc-dsh-tail-pruner-0.1.6.tgz",
+      "localPin": [
+        "cc-dsh-tail-pruner-0.1.6.tgz",
+        "dist/plugins/cc-dsh-tail-pruner-0.1.7.tgz"
+      ],
       "provenance": "in-repo",
       "source": "plugins/tail-pruner",
       "pack": "scripts/pack-plugin.mjs",
@@ -54,6 +57,7 @@
       "id": "skills",
       "package": "@cc/dsh-skills",
       "tarballPrefix": "cc-dsh-skills",
+      "localPin": "cc-dsh-skills-0.1.20.tgz",
       "provenance": "in-repo",
       "source": "plugins/skills",
       "pack": "scripts/pack-plugin.mjs",
@@ -180,7 +184,11 @@
       "tarballPrefix": "cc-dsh-workspace-plan",
       "localPin": [
         "dist/plugins/cc-dsh-workspace-plan-0.8.0.tgz",
-        "dist/plugins/cc-dsh-workspace-plan-0.9.1.tgz"
+        "dist/plugins/cc-dsh-workspace-plan-0.9.1.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.10.1.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.11.0.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.11.1.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.11.2.tgz"
       ],
       "provenance": "in-repo",
       "source": "plugins/workspace-plan",

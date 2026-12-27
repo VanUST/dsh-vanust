@@ -33,6 +33,7 @@ const paths={
 function icon(k,size=17){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.icon));
 function button(action,title,v='',cls='btn',attr=''){return '<button class="'+cls+'" data-act="'+action+'" data-val="'+esc(v)+'" '+attr+'>'+title+'</button>'}
+// @include progress
 // @include graph
 // @include timeline
 
@@ -42,7 +43,6 @@ function panel(type,v='',back=false){
  if(drawer.open&&!back&&activePanel)historyStack.push(activePanel);else if(!drawer.open)historyStack=[];
  activePanel={type,v};let h='',title='';const n=get(v)||get(state.selected);
  switch(type){
- case 'projectSummary':title='Project summary';h=projectSummary();break;
  case 'open':title='Event details';h=detail(n);break;
  case 'pending':title=hasWithdrawn()?'Project work':'Open work';h=pendingView();break;
  case 'people':title='Agents';h=[...agentIds].map(id=>live.has(id)?sessionItem(id):entry(people[id].name,'Events: '+ordered().filter(n=>n.actor===id).length,'profile',id,idtag(id))).join('');break;
@@ -50,19 +50,13 @@ function panel(type,v='',back=false){
  case 'sessions':title='Workspace sessions';h=[...sessionRows.keys()].map(sessionItem).join('');break;
  case 'activity':title='Session activity';h=sessionPanel(v);break;
  default:title='Timeline guide';h=section('Steps and time','<p>Each row groups one type of event. Arrows connect related events. Use Steps for one column per event or Time to see the gaps between them.</p>')+
- section('Move around','<p>Drag the timeline, use the navigator below it, or press the left and right arrow keys. Home and End take you to the first and last events.</p>')+
- section('Follow a thread','<p>Select a session or agent ID to highlight its events. In Details, select Highlight related events to see what led to an event and what followed. Dashed cards show planned work that has not started yet.</p>')+colorGuide();
+ section('Move around','<p>Drag the timeline, use the navigator below it, or press the left and right arrow keys. Home and End take you to the first and last events. Press Escape to return to the summary.</p>')+
+ section('Follow a thread','<p>Select a session or agent ID to highlight its events. In Details, select Highlight related events to see what led to an event and what followed. A target marks current work. A check mark identifies an independent check. Dashed cards show upcoming work. In Steps, upcoming work comes last; Time uses the original timestamps.</p>')+colorGuide();
  }
  $('panelTitle').textContent=title;$('body').innerHTML=h;$('panelBack').hidden=!historyStack.length;
  if(!drawer.open)drawer.showModal();drawer.scrollTop=0;drawer.querySelector('[data-act=close]').focus({preventScroll:true});
 }
-function closePanel(){if(drawer.open)drawer.close();activePanel=null;historyStack=[]}
-function reflow(){
- const near=ordered().reduce((a,b)=>Math.abs(layout.pos[a.id].cx-canvas.scrollLeft-canvas.clientWidth/2)<Math.abs(layout.pos[b.id].cx-canvas.scrollLeft-canvas.clientWidth/2)?a:b);
- const id=layout.pos[state.selected]&&Math.abs(layout.pos[state.selected].cx-canvas.scrollLeft-canvas.clientWidth/2)<canvas.clientWidth/2?state.selected:near.id;
- draw();center(id);
- if(!motion.matches)stage.animate([{opacity:.55},{opacity:1}],{duration:160,easing:'ease-out'});
-}
+// @include project
 function openNode(id){select(id,false);panel('open',id)}
 let suppress=false;
 document.addEventListener('click',e=>{
@@ -79,8 +73,14 @@ document.addEventListener('click',e=>{
  if(act==='expand'||act==='collapse'){
   const open=act==='expand';$('tree').querySelectorAll('details').forEach(el=>{el.open=open});return;
  }
- if(['projectSummary','help','people','profile','sessions','activity','pending'].includes(act)){panel(act,v);return}
+ if(act==='moreRows'){
+  const prev=el.previousElementSibling;el.insertAdjacentHTML('beforebegin',listPage(v,+el.dataset.offset));el.remove();prev?.nextElementSibling?.focus();return;
+ }
+ if(act==='workGroup'){$('group-'+v)?.focus();return}
+ if(act==='projectSummary'||act==='graph'){showPlan(act==='graph');return}
+ if(['help','people','profile','sessions','activity','pending'].includes(act)){panel(act,v);return}
  if(act==='goto'&&library.open)library.close();
+ if(!$('home').hidden&&['goto','actor','session','highlightSession','branch'].includes(act))showPlan(true);
  closePanel();
  switch(act){
  case 'close':break;
@@ -119,6 +119,12 @@ canvas.addEventListener('wheel',e=>{
   e.preventDefault();canvas.scrollLeft+=e.deltaY*(e.deltaMode===1?20:1);
  }
 },{passive:false});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented&&!drawer.open&&!library.open&&$('home').hidden&&state?.nodes.length){
+  showPlan(false);
+  ($('home').querySelector('[aria-current=true]')||$('views').firstElementChild).focus({preventScroll:true});
+ }
+});
 function keyboard(e){
  const delta=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
  if(!delta&&!['Home','End'].includes(e.key))return;
@@ -149,11 +155,12 @@ let initialActivity=snapshot.runtime;
 // Never insert CSS text, remote stylesheets, or a theme from the plan itself.
 if(snapshot.activeSession&&window.parent!==window)window.addEventListener('message',e=>{
  if(e.source!==window.parent||e.data?.session!==snapshot.activeSession)return;
+ if(e.data.kind==='workspace-plan:snapshot'){receive(e.data.data);return}
  if(e.data.kind==='workspace-plan:show'){
   if(!state)return;
   const view=e.data.view;
   if(view==='requirements'||view==='overview')display(view);
-  else if(view==='projectSummary'){if(library.open)library.close();panel(view)}
+  else if(view==='projectSummary'||view==='graph')showPlan(view==='graph');
   return;
  }
  if(e.data.kind==='workspace-plan:theme'){
@@ -174,66 +181,18 @@ if(snapshot.activeSession&&window.parent!==window)window.addEventListener('messa
  }
 });
 if(snapshot.activeSession&&window.parent!==window)document.querySelector('body>header').hidden=true;
-$('project').textContent=String(plan.title||'Project');
-try{if(snapshot.planError)throw Error(snapshot.planError);loadRequirements()}catch(e){byId.clear();requirementError=e.message}
-try{
- if(requirementError)throw Error(requirementError);
- const rows=snapshot.journal?.events;
- if(Array.isArray(rows)&&rows.length<=500&&rows.some(r=>r?.conditions!==undefined)){
-  document.body.inert=true;
-  await verifyConditions(rows);
-  document.body.inert=false;
- }
- state=loadGraph();
-}catch(e){document.body.inert=false;graphError=e.message;state={nodes:[],sessions:[]}}
-// Short aliases are display-only; reserve the same labels when plan rows reorder.
-[...new Set([...state.sessions.map(s=>s[0]),...Object.keys(people)])].sort().forEach(compactId);
-if(!state.nodes.length){
- $('shell').hidden=true;$('empty').hidden=false;$('jumps').hidden=$('scaleGroup').hidden=true;
- $('empty').innerHTML='<h2>'+(graphError?'Could not open the plan':'No events yet')+'</h2><p>'+esc(graphError||'The plan lives in state/workspace/plan.json. You can still open Requirements and Overview.')+'</p>';
-}else{
- if(matchMedia('(max-width:820px)').matches)state.z=0;draw();
- document.querySelector('[data-val=plan]').disabled=!state.nodes.some(n=>n.future);
- document.querySelector('[data-val=now]').disabled=!state.nodes.some(n=>!n.future);
-}
-if(state.pending?.length){$('pending').hidden=false;$('pending').textContent=(hasWithdrawn()?'Work':'Open work')+' · '+state.pending.length}
+// @include update
+await readModel(null);
 installActivity(initialActivity);
 initialActivity=null;
-if(state.nodes.length)center(state.selected);
+showPlan(!snapshot.plan&&!state.nodes.length);
+busy=false;if(queuedSnapshot)void drain();
 if(location.hash==='#requirements'||location.hash==='#overview')display(location.hash.slice(1));
 window.addEventListener('hashchange',()=>{if(location.hash==='#requirements'||location.hash==='#overview')display(location.hash.slice(1));else if(library.open)library.close()});
 }
 
-// DSH's list confines and resolves directories; byte reads alone permit absolute paths.
-async function readWorkspace(files,sessionId,signal){
- const listing=await files.list(sessionId,ROOT,signal);
- if(!listing.ok){
-  if(listing.error?.code==='workspace-file/not-found')return {plan:null,overview:null};
-  throw Error('Workspace unavailable. Check your session and access to '+ROOT+'.');
- }
- if(listing.value.path!==ROOT)throw Error('The workspace directory must not redirect to another location.');
- async function read(name){
-  const path=ROOT+'/'+name;
-  const result=await files.readBytes(sessionId,path,{range:{offset:0,length:LIMIT+1}},signal);
-  if(!result.ok){if(result.error?.code==='workspace-file/not-found')return null;throw Error('Could not read '+path+'.')}
-  const {data,eof,bytes}=result.value;
-  if(!eof||data.byteLength>LIMIT||bytes>LIMIT)throw Error('File '+path+' exceeds 512 KiB.');
-  try{return new TextDecoder('utf-8',{fatal:true}).decode(data)}
-  catch{throw Error('Could not read '+path+': expected UTF-8 text.')}
- }
- const [plan,overview,journal]=await Promise.allSettled([read('plan.json').then(t=>{
-  if(t===null)return null;
-  let value;try{value=JSON.parse(t)}catch{throw Error('Check the syntax of plan.json.')}
-  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Expected an object in plan.json.');
-  return value;
- }),read('overview.html'),read('events.json').then(t=>{
-  if(t===null)return null;
-  let value;try{value=JSON.parse(t)}catch{throw Error('Check the syntax of events.json.')}
-  if(value?.version!==1||!Array.isArray(value.events))throw Error('Invalid events.json format.');
-  return value;
- })]);
- return {plan:plan.value??null,overview:overview.value??null,journal:journal.value??null,eventError:journal.reason?.message,planError:plan.reason?.message,overviewError:overview.reason?.message};
-}
+// @include reader
+// @include watch
 // Join only the selected workspace's registered sessions. Neither a matching
 // title nor a matching cwd is evidence of membership. Children belong through
 // DSH's parentId (not fork ancestry) and keep their original session ID.
@@ -275,7 +234,7 @@ function workspaceSessions(selected,workspaces,byId){
  return {selected,records};
 }
 if(typeof window==='undefined'){
- module.exports={renderWorkspace,readWorkspace,workspaceSessions};
+ module.exports={renderWorkspace,readWorkspace,workspaceSessions,watchWorkspace};
  return;
 }
 window.__ModuleLoader__.load({
@@ -314,11 +273,25 @@ window.__ModuleLoader__.load({
     const child=frame.current?.contentWindow;
     if(child)child.postMessage({kind:'workspace-plan:activity',session:id,data:JSON.parse(json)},'*');
    },[id,json]);
+   const [notice,report]=React.useState(null),latest=React.useRef(null);
+   const updateFrame=()=>{
+    const child=frame.current?.contentWindow,record=latest.current;
+    if(child&&record?.id===id&&record.rev===rev){
+     child.postMessage({kind:'workspace-plan:snapshot',session:id,data:record.data},'*');
+    }
+   };
    React.useEffect(()=>{
+    latest.current=null;report(null);
     if(!id)return;
-    const controller=new AbortController();const {signal}=controller;
-    readWorkspace(remote.workspaceFiles,id,signal).then(data=>{if(!signal.aborted)set({id,rev,title:String(data.plan?.title||'Project'),html:renderWorkspace({...data,activeSession:id})})},error=>{if(!signal.aborted)set({id,rev,error:error.message})});
-    return ()=>controller.abort();
+    return watchWorkspace(remote,id,(data,first)=>{
+     const title=String(data.plan?.title||'Project');
+     if(first)set({id,rev,title,html:renderWorkspace(data)});
+     else{
+      latest.current={id,rev,data};
+      set(prev=>prev?.id===id&&prev.rev===rev&&prev.title!==title?{...prev,title}:prev);
+      updateFrame();
+     }
+    },message=>report(message?{id,rev,message}:null));
    },[id,rev,remote.workspaceFiles]);
    const current=result?.id===id&&result.rev===rev?result:null;
    React.useEffect(()=>{if(current?.html)publish()},[current,publish]);
@@ -329,7 +302,7 @@ window.__ModuleLoader__.load({
     const scheme=matchMedia('(prefers-color-scheme: dark)');scheme.addEventListener('change',update);update();
     return ()=>{observer.disconnect();scheme.removeEventListener('change',update)};
    },[current,id]);
-   const text=!id?'Open the plan from a project chat.':current?.error||'Loading plan…';
+   const text=!id?'Open the plan from a project chat.':notice?.id===id?'':'Loading plan…';
    // Only the trusted header can open the editor. Host commands and drafts
    // are never routed through the snapshot, its HTML overview, or postMessage.
    const show=view=>frame.current?.contentWindow?.postMessage({kind:'workspace-plan:show',session:id,view},'*');
@@ -344,9 +317,9 @@ window.__ModuleLoader__.load({
      action('Requirements',()=>show('requirements'),'M5 3h14v18H5zM9 3v18m3-12h4m-4 4h4',pending),
      action('Overview',()=>show('overview'),'M3 4h18v16H3zM3 10h18M10 10v10',pending),
      action('Rules',()=>setEditing(id),'M6 3h9l4 4v14H6zM9 10h6m-6 4h4',!id),
-     action('Summary',()=>show('projectSummary'),'M3 20h18M6 16v-4m6 4V4m6 12V8',pending),
      action('Refresh',refresh,'M20 5v6h-6M4 19v-6h6M5 9a7.5 7.5 0 0 1 14-1l1 3M4 13l1 3a7.5 7.5 0 0 0 14-1',!id,'wp-refresh')),
-    current?.html?h('iframe',{title:'Project plan',ref:frame,onLoad:()=>{sendTheme(frame,id);publish()},srcDoc:current.html,sandbox:'allow-scripts',referrerPolicy:'no-referrer',style:{width:'100%',border:0,flex:1,minHeight:0}}):h('p',{role:'status',style:{padding:16}},text),
+    notice?.id===id&&notice.rev===rev?h('p',{role:'alert',style:{padding:'6px 12px'}},notice.message):null,
+    current?.html?h('iframe',{key:id+':'+rev,title:'Project plan',ref:frame,onLoad:()=>{sendTheme(frame,id);publish();updateFrame()},srcDoc:current.html,sandbox:'allow-scripts',referrerPolicy:'no-referrer',style:{width:'100%',border:0,flex:1,minHeight:0}}):h('p',{role:'status',style:{padding:16}},text),
     editing&&editing===id?h(RulesPage,{key:id,sessionId:id,remote,useSessions,onClose:()=>setEditing(null)}):null);
   }
   const headerStyles=`

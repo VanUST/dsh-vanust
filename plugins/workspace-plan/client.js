@@ -187,7 +187,6 @@ body{height:100dvh}main.wrap{min-height:fit-content}.shell{flex:1 0 auto}.timeli
 .near.next{margin-left:auto}.near:hover,.near:focus-visible{background:var(--hover)}.near span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:900px){.trackTitle small{display:none}}
 @media (max-width:680px){.neighbors{padding:0 5px}.near{font-size:11px;padding:6px;gap:3px}.near:only-child{max-width:100%}.near:not(:only-child){max-width:48%}}
-.totals{display:flex;margin:14px 0;gap:32px}.totals dt{color:var(--sub);font-size:13px}.totals dd{margin:0;color:var(--ink);font-size:22px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
 #body .transfer .mono{font-size:var(--code-size)}.summaryText p:empty{display:none}
 @media (prefers-reduced-motion:no-preference){#column{transition:left .2s var(--ease)}#split.reading #leaf{animation:enter .16s var(--ease)}.near{animation:veil .16s var(--ease)}}
 .timeline:has(#canvas:focus-visible)::after{content:'';position:absolute;inset:0 0 0 var(--label);box-shadow:inset 0 0 0 2px var(--accent);z-index:8;pointer-events:none}
@@ -196,13 +195,47 @@ body{height:100dvh}main.wrap{min-height:fit-content}.shell{flex:1 0 auto}.timeli
 @media (max-width:860px){#participants{order:-1;width:100%;justify-content:flex-end}.controls{padding:5px 8px}#participants #sessions{margin-right:auto}#participants button svg{display:block}}
 @media (max-width:560px){#participants button svg,.controls #jumps svg{display:none}.controls{padding:3px 6px;gap:2px}.controls .row{width:auto;gap:2px;flex-wrap:nowrap}.controls #participants{width:100%;justify-content:space-between}.controls .tool,.controls .choice button,#participants button{padding-inline:5px}.zoom{margin-left:3px}.controls .zoom .tool{padding:3px;min-width:36px}.zoom .icon{width:25px}#summary{padding:9px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.summaryText .mono{display:none}.summaryText .context{gap:6px}.summaryText h2{margin-top:2px}#summary>.row button{min-height:34px}.summaryText p{display:none}#summary>.row button svg{display:none}footer{padding:2px 10px}}
 @media (max-width:420px){#jumps [data-val=plan]:disabled{display:none}.controls #jumps{gap:1px}.controls .choice button{padding-inline:5px}.controls .tool{padding-inline:4px}.controls #scaleGroup{margin-left:auto}}
-.aside:has(#runtimeFigures){width:min(500px,100vw)}
-.totals{display:grid;grid-template-columns:1fr .85fr 1.4fr;gap:12px;margin:0 0 16px}.totals dd{font-size:26px}.done dd{color:var(--teal)}.attention dd,.attention small{color:color-mix(in srgb,var(--amber) 70%,var(--ink))}
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;padding:15px 16px;background:var(--ghost);border-block:1px solid var(--stroke);margin:0 -4px 4px;line-height:1.35}
-.metric dt{color:var(--sub);font-size:13px}.metric dd{font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:18px;margin:4px 0 2px;overflow-wrap:anywhere}.metric small{display:block;font-size:12px;font-weight:400;letter-spacing:normal;margin-top:3px}.metric dd.missing{font-size:15px;font-weight:500;color:var(--sub)}.finish dd{font-size:15px;letter-spacing:0}
-.breakdown summary{cursor:pointer;padding:12px 0;font-weight:500}.breakdown details{border-bottom:1px solid var(--stroke)}.breakdown summary:hover{color:var(--blue)}#body .breakdown section{padding:2px 0 14px}.breakdown section:first-child h3{display:none}
-@media (max-width:440px){.metrics{padding:12px;gap:13px 10px}.metric dd{font-size:16px}.finish dd,.metric dd.missing{font-size:14px}.totals{gap:4px}.totals dt{font-size:12px}}
-/* Source hues are mixed with foreground for small labels, not used as backgrounds for white text. */
+/* Summary and graph share navigation in the exported page and the embedded viewer. */
+#home .stagePlan{padding:9px 0 16px}
+.stagePlan summary{font-size:15px;line-height:1.55}.stagePlan summary span{color:var(--sub);margin-left:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stagePlan progress{display:block;width:100%;height:6px;accent-color:var(--green)}.stagePlan ol{padding:0;margin:6px 0 0;list-style:none}
+.stagePlan .stage{display:grid;grid-template-columns:125px minmax(0,1fr) minmax(124px,22%);align-items:baseline;gap:14px;min-height:44px;width:100%;padding:10px 8px;border-bottom:1px solid var(--stroke);border-radius:0;text-align:left;color:var(--ink)}
+.stagePlan .stage:not(:disabled):hover,.stagePlan .stage[aria-current=true]{background:var(--wash)}
+.stageText b{font-weight:550}.stageText small{display:block;color:var(--sub);font-size:13px;margin-top:3px;line-height:1.4}
+.stageRef{text-align:right;font-size:12px;color:var(--sub);overflow-wrap:anywhere}.stageState{font-weight:550;font-size:13px}
+.stage.checked .stageState{color:var(--green)}.stage.checked .stageState:before{content:'✓ '}
+.stage:is(.start,.resume,.progress,.revision) .stageState{color:color-mix(in srgb,var(--accent) 78%,var(--ink))}
+.stage:is(.issue,.blocked,.invalid,.conflict) .stageState{color:var(--red)}.stage:is(.planned,.waiting) .stageState{color:var(--sub)}
+@media(max-width:720px){.stagePlan .stage{grid-template-columns:1fr 1fr;gap:6px;padding:12px 3px}.stageText{grid-row:2;grid-column:1/-1}.stagePlan summary span{display:block;margin-left:17px}.stageRef{font-size:11px}}
+
+main.wrap:has(#home:not([hidden])){min-height:0}
+#home{flex:1;overflow:auto;scroll-padding:8px;padding:0 clamp(16px,4vw,48px) 36px;border-top:1px solid var(--stroke);overflow-wrap:anywhere;font-size:var(--content-size)}
+#home:focus-visible{outline-offset:-3px}
+#home>*{max-width:1120px;margin-inline:auto}
+.homeTitle{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;padding:22px 0 16px;border-bottom:1px solid var(--stroke)}
+.homeTitle h1{font-size:22px}#home p{color:var(--sub);margin-block:5px}.homeTitle strong{color:var(--ink);font-weight:550}
+.workCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--stroke)}
+.statusJump{display:flex;align-items:center;gap:8px;justify-content:center;min-height:48px;color:var(--ink);font-weight:500}
+.statusJump b{font-variant-numeric:tabular-nums;font-size:17px}.statusJump:not(:disabled):hover{background:var(--wash)}
+.statusJump:disabled{opacity:1;color:var(--sub);cursor:default}
+#home [data-val=target] svg,#home [data-group=target] .item>svg:first-child{color:var(--accent)}
+#home [data-val=check] svg,#home [data-group=check] .item>svg:first-child{color:var(--green)}
+#home [data-val=test] svg,#home [data-group=test] .item>svg:first-child{color:var(--amber)}
+#home [data-group=stop] .item>svg:first-child,#home [data-group=ask] .item>svg:first-child{color:var(--red)}
+#home section:not([data-group=ask]):not([data-group=stop]) .item small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#home h2:focus{outline-offset:3px;scroll-margin-top:12px}
+.workColumns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+#home h2{font-size:17px;font-weight:600;margin-block:22px 7px}#home h2 span{color:var(--sub);font-size:14px;font-weight:500;margin-left:4px}
+#home .item{border-radius:0;padding:11px 6px;background:transparent}#home .item:is(:hover,[aria-current=true]){background:var(--wash)}
+#home .item[aria-current=true] b{text-decoration:underline;text-underline-offset:3px}#home .item small{font-size:max(13px,.93em);color:color-mix(in srgb,var(--sub) 82%,var(--ink))}
+#home summary{cursor:pointer;padding:11px 0;font-weight:500}#home summary:hover{color:var(--blue)}#home details{border-bottom:1px solid var(--stroke)}
+#home section summary{font-size:13px;color:var(--sub)}.breakdown section{padding:2px 0 14px}.breakdown section:first-child h3{display:none}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:15px 16px;background:var(--ghost);border-block:1px solid var(--stroke);margin-block:10px 4px;line-height:1.35}
+.metric dt{color:var(--sub);font-size:13px}.metric dd{font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:18px;margin:4px 0 2px}.metric small{display:block;font-size:12px;font-weight:400;letter-spacing:normal;margin-top:3px}.metric dd.missing{font-size:15px;font-weight:500;color:var(--sub)}.attention dd,.attention small{color:color-mix(in srgb,var(--amber) 70%,var(--ink))}
+.node.isCurrent{border-top:3px solid var(--t);padding-top:3px}.node.isChecked .flag svg{stroke-width:3}.node.isCurrent .flag svg,.node.isChecked .flag svg{width:14px;height:14px}
+@media(max-width:860px){#views{order:-2}#participants{width:auto}#participants #sessions{margin-right:0}}
+@media(max-width:720px){.workCounts{grid-template-columns:1fr 1fr}.statusJump{font-size:13px;gap:6px;min-height:38px;justify-content:start;padding:4px}.statusJump b{font-size:14px}.workColumns{display:block}.homeTitle{padding:14px 0 10px}.homeTitle h1{font-size:19px}#home h2{margin-top:17px;font-size:16px}.metrics{padding:10px 0;gap:10px}.metric dd{font-size:16px}}
+@media(max-width:560px){.controls #views{flex:1}.controls #views button{flex:1;min-height:30px}.controls #participants{width:100%}.metrics{grid-template-columns:1fr}.metric{display:grid;grid-template-columns:1fr 2fr;gap:6px;align-items:baseline}.metric dd{margin:0}}
 .model,.eff{--tone:var(--sub);font-weight:550;color:color-mix(in srgb,var(--tone) 66%,var(--ink));display:inline-block}
 .model.astra{--tone:#000}.model.deepseek{--tone:#4d6bfe}.model.qwen{--tone:#5945d0}
 [data-scheme=dark] .model.astra{--tone:#fff}[data-scheme=dark] .model.deepseek{--tone:#6799fe}
@@ -217,23 +250,25 @@ body{height:100dvh}main.wrap{min-height:fit-content}.shell{flex:1 0 auto}.timeli
 <body>
 <header><div class="wrap crumb">
  <div class="brand"><span class="mark" data-icon="flow"></span><span id="project"></span></div>
- <nav class="spacer tabs" aria-label="Project"><button class="nav" data-act="requirements"><span data-icon="book"></span>Requirements</button><button class="nav" data-act="overview"><span data-icon="map"></span>Overview</button><button class="nav" data-act="projectSummary"><span data-icon="clock"></span>Summary</button></nav>
+ <nav class="spacer tabs" aria-label="Project"><button class="nav" data-act="requirements"><span data-icon="book"></span>Requirements</button><button class="nav" data-act="overview"><span data-icon="map"></span>Overview</button></nav>
 </div></header>
 <main class="wrap">
- <h1 class="sr">Timeline</h1>
  <div class="controls">
+  <div id="views" class="choice" aria-label="Plan view" role="group"><button data-act="projectSummary" aria-pressed="true">Summary</button><button data-act="graph" aria-pressed="false">Graph</button></div>
   <div class="row" id="jumps"><button class="tool" data-act="jump" data-val="past" title="Go to the first event"><span data-icon="left"></span>Start</button><button class="tool" data-act="jump" data-val="now" title="Go to the latest event"><span data-icon="target"></span>Latest</button><button class="tool" data-act="jump" data-val="plan" title="Go to upcoming work">Planned<span data-icon="right"></span></button></div>
   <div class="row" id="scaleGroup"><div class="choice" aria-label="Timeline scale" role="group"><button data-act="axis" data-val="step" title="One column per event">Steps</button><button data-act="axis" data-val="time" title="Space events by elapsed time">Time</button></div><div class="zoom"><button class="icon" data-act="zoom" data-val="-1" aria-label="Zoom out" data-icon="minus"></button><button id="scale" class="tool" data-act="zoom" data-val="0" title="Reset zoom"></button><button class="icon" data-act="zoom" data-val="1" aria-label="Zoom in" data-icon="plus"></button></div></div>
   <div class="row" id="participants"><button class="btn" data-act="sessions" id="sessions"></button><button class="btn" data-act="people" id="people"></button><button class="btn primary" data-act="pending" id="pending" hidden></button></div>
  </div>
+ <section id="home" aria-label="Project summary" tabindex="0" hidden></section>
  <section id="shell" class="shell" aria-label="Project timeline">
+ <h1 class="sr">Timeline</h1>
  <div id="focusbar" class="row" hidden></div>
  <div class="timeline"><div id="labels"></div><div id="canvas" tabindex="0" role="region" aria-label="Timeline. Use the arrow keys to select events or drag to pan."><div id="stage"></div></div></div>
  <div id="overview"><div class="overlabel"><span data-icon="flow"></span>Navigator</div><div id="mini"><div class="mapbox" id="mapbox" role="slider" tabindex="0" aria-label="Timeline position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg id="map" preserveAspectRatio="none" aria-hidden="true"></svg><div id="window"></div></div><span id="stats"></span></div></div>
  <div id="summary" aria-live="polite"></div>
  </section>
  <div id="empty" hidden></div>
- <footer><span><span id="statusline"></span></span><button data-act="help" class="footlink"><span data-icon="help"></span>Timeline guide</button></footer>
+ <footer id="graphFooter"><span><span id="statusline"></span></span><button data-act="help" class="footlink"><span data-icon="help"></span>Timeline guide</button></footer>
 </main>
 <dialog class="aside" id="drawer" aria-labelledby="panelTitle"><header><button class="icon" id="panelBack" data-act="back" aria-label="Back" data-icon="left"></button><h2 id="panelTitle"></h2><button class="icon" data-act="close" aria-label="Close" data-icon="close"></button></header><div id="body"></div></dialog>
 <dialog id="library" aria-labelledby="libraryTitle"><header><h2 id="libraryTitle"></h2><span id="resultCount" class="muted" aria-live="polite"></span><button class="icon" id="closeLibrary" aria-label="Close" data-icon="close"></button></header><div id="viewer"></div></dialog>`
@@ -265,10 +300,92 @@ const paths={
 function icon(k,size=17){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.icon));
 function button(action,title,v='',cls='btn',attr=''){return '<button class="'+cls+'" data-act="'+action+'" data-val="'+esc(v)+'" '+attr+'>'+title+'</button>'}
+// Shared by the journal reader and the sandboxed viewer. Only immutable IDs join
+// work to a scope. Neither ordering nor a dependency grants authority to act.
+function requirementLinks(requirements) {
+  const rows = new Map(requirements.map(row => [row.id, row])), result = new Map()
+  const pending = new Map(), queue = []
+  for (const [id, row] of rows) {
+    const replacedBy = typeof row.replacedBy === 'string' && row.replacedBy.trim() ? row.replacedBy.trim() : null
+    const inactive = (row.withdrawn !== undefined && row.withdrawn !== false) || !!replacedBy
+    result.set(id, { inactive, replacedBy, reasons: [], dependencies: [], dependents: [] })
+  }
+  for (const [id, row] of rows) {
+    const item = result.get(id), refs = row.dependsOn ?? []
+    if (!Array.isArray(refs) || (row.replacedBy != null && !item.replacedBy)) item.reasons.push(id)
+    let count = 0
+    const unique = new Set()
+    for (const ref of Array.isArray(refs) ? refs : []) {
+      const target = ref?.id, other = result.get(target)
+      if (typeof target !== 'string' || !target || unique.has(target)) { item.reasons.push(id); continue }
+      unique.add(target)
+      item.dependencies.push(target)
+      if (other) { other.dependents.push(id); count++ }
+      if (!other || other.inactive || !String(ref.version ?? '').trim() ||
+          String(rows.get(target).version) !== String(ref.version)) item.reasons.push(target)
+    }
+    pending.set(id, count)
+    if (!count) queue.push(id)
+  }
+  // Propagate the immediate reason, not the whole transitive closure. Nodes
+  // left over are in, or depend on, a cycle. Never recurse on project input.
+  for (let i = 0; i < queue.length; i++) {
+    const id = queue[i], item = result.get(id)
+    for (const child of item.dependents) {
+      const next = result.get(child)
+      if (item.reasons.length && !next.reasons.includes(id)) next.reasons.push(id)
+      pending.set(child, pending.get(child) - 1)
+      if (!pending.get(child)) queue.push(child)
+    }
+  }
+  for (const [id, n] of pending) if (n) {
+    const item = result.get(id)
+    for (const dep of item.dependencies) if (pending.get(dep) && !item.reasons.includes(dep)) item.reasons.push(dep)
+  }
+  return result
+}
+
+// A scope is only an ordered list of work references. Titles, versions, checks
+// and observations belong to the actual intentions and work heads, never here.
+function scopeProgress(scopes, intents, heads, assess) {
+  if (!Array.isArray(scopes)) return []
+  const claimed = new Set(), duplicates = new Set(), ids = new Set()
+  for (const group of scopes) for (const s of Array.isArray(group?.steps) ? group.steps : []) {
+    if (claimed.has(s?.work)) duplicates.add(s?.work)
+    claimed.add(s?.work)
+  }
+  return scopes.map(group => {
+    const id = String(group?.id ?? ''), title = String(group?.title ?? id).slice(0,200)
+    const previous = new Map(), steps = []
+    const invalid = !id || ids.has(id) || !Array.isArray(group?.steps) || !group.steps.length
+    ids.add(id)
+    if (invalid) return { id, title, invalid: true, steps, total: 0, checked: 0 }
+    for (const spec of group.steps) {
+      const work = typeof spec?.work === 'string' ? spec.work : ''
+      const list = heads.get(work) ?? [], intent = intents.get(work), last = list[0] ?? intent
+      const deps = spec?.dependsOn ?? []
+      const broken = !work || duplicates.has(work) || !last || !Array.isArray(deps) ||
+        deps.some(d => typeof d !== 'string' || !previous.has(d)) || new Set(deps).size !== deps.length
+      const dependsOn = broken ? [] : deps.slice()
+      const waiting = dependsOn.filter(d => previous.get(d).status !== 'checked')
+      const observed = broken ? 'invalid' : list.length > 1 ? 'conflict' : assess(last) ||
+        (list.length ? last.op : 'planned')
+      const status = waiting.length && (observed === 'planned' || observed === 'checked') ? 'waiting' : observed
+      const item = { work, status, dependsOn, waiting, event: last?.id, requirement: last?.requirement,
+        version: String(last?.version ?? ''), title: String(last?.title ?? work).slice(0,160),
+        next: String(last?.next ?? intent?.next ?? intent?.detail ?? '').slice(0,320) }
+      previous.set(work, item)
+      steps.push(item)
+    }
+    return { id, title, steps, total: steps.length, checked: steps.filter(s => s.status === 'checked').length }
+  })
+}
+
+if (typeof module !== 'undefined') module.exports = { requirementLinks, scopeProgress }
 const lanes={req:['Requirements','violet','Requirement'],ask:['Questions','amber','Question'],stop:['Blockers','red','Blocker'],task:['Tasks','blue','Task'],test:['Checks','teal','Check']};
-const snapshot=JSON.parse($('snapshot').textContent);
-const plan=snapshot.plan??{requirements:[]};
-const people=Object.create(null),byId=new Map();
+let snapshot=JSON.parse($('snapshot').textContent);
+let plan=snapshot.plan??{requirements:[]};
+let people=Object.create(null),byId=new Map();
 const requireText=(x,name)=>{if(typeof x!=='string'||!x.trim())throw Error('Missing field: '+name+'.');return x.trim()};
 const safeId=(x,name)=>{const s=requireText(x,name);if(!/^[a-zA-Z0-9_-][a-zA-Z0-9._:-]{0,95}$/.test(s)||Object.hasOwn(Object.prototype,s))throw Error('Invalid ID: '+name);return s};
 const list=(value,name)=>{if(!Array.isArray(value))throw Error('Expected a list: '+name);return value};
@@ -288,9 +405,26 @@ function loadRequirements(){
    if(!criteria.length||criteria.length>100)throw Error('Expected 1–100 criteria for requirement '+id);
   }
   const withdrawn=row.withdrawn!==undefined&&row.withdrawn!==false;
-  byId.set(id,{id,criteria,withdrawn,mandate:row.mandate,path:path.length?path:['Uncategorized'],title:requireText(row.title,'title'),text:String(row.text??''),version:String(row.version??''),source:String(row.source??'')});
+  const dependsOn=row.dependsOn===undefined?[]:list(row.dependsOn,'dependsOn').map(d=>{
+   if(!d||typeof d!=='object'||Array.isArray(d)||!['number','string'].includes(typeof d.version))throw Error('Check the dependsOn entry for '+id);
+   return {id:safeId(d.id,'dependsOn.id'),version:d.version};
+  });
+  const replacedBy=row.replacedBy===undefined||row.replacedBy===null?null:safeId(row.replacedBy,'replacedBy');
+  const note=row.implementation;
+  const implementation=note&&typeof note.text==='string'&&note.text.trim()&&note.text.length<=480&&
+    ['number','string'].includes(typeof note.version)&&String(note.version).trim()?
+    {version:String(note.version),text:note.text.trim()}:null;
+  byId.set(id,{id,criteria,implementation,withdrawn,mandate:row.mandate,path:path.length?path:['Uncategorized'],title:requireText(row.title,'title'),text:String(row.text??''),version:String(row.version??''),source:String(row.source??''),dependsOn,replacedBy});
  }
+ const links=requirementLinks(plan.requirements);
+ for(const r of byId.values())r.links=links.get(r.id)??{inactive:r.withdrawn,reasons:[],dependencies:[],dependents:[],replacedBy:null};
 }
+function requirementLinksOf(r){return r.links||{inactive:!!r.withdrawn,reasons:[],dependencies:[],dependents:[],replacedBy:null}}
+function requirementInactive(r){return !!r.withdrawn||requirementLinksOf(r).inactive}
+function requirementNeedsReview(r){return !requirementInactive(r)&&requirementLinksOf(r).reasons.length>0}
+function requirementCounted(r){return !requirementInactive(r)&&!requirementLinksOf(r).reasons.length}
+function countedChecks(r){return (state?.checked??[]).filter(n=>n.req?.id===r.id&&n.record?.op==='checked'&&!n.stale&&String(n.record.version)===r.version&&requirementCounted(r))}
+function checkReason(r,n,conflicts){return r.withdrawn?'withdrawn':requirementLinksOf(r).replacedBy?'replaced':conflicts.has(n)?'conflict':requirementNeedsReview(r)?'review':'past'}
 // Match scope.cjs on the original JSON values, before any display normalization.
 async function verifyConditions(rows){
  const needed=new Set(rows.filter(e=>e?.conditions!==undefined).map(e=>e.requirement));
@@ -306,6 +440,120 @@ async function verifyConditions(rows){
   }catch{ /* Without a verified digest, a stamped event cannot establish current work. */ }
  }));
 }
+
+function workTitle(n){
+ const start=n.record?.work?get(n.record.work):null;
+ return start?.title||n.record?.work||n.title;
+}
+function stepButtons(n,extra=''){
+ const name='<span class="sr"> · '+esc(workTitle(n))+(extra?' · '+esc(extra):'')+'</span>';
+ return row(button('follow','Open step'+name,n.id)+button('goto','Show on timeline'+name,n.id));
+}
+function checkEvidence(n,o,why){
+ const version=n.record.version||'not set',title=esc(workTitle(n)),same=String(n.record.version)===n.req.version;
+ const label=why==='conflict'?'Conflict · '+title+' · version '+esc(version)+' is not counted':
+  why==='withdrawn'?'Withdrawn · '+title+' · version '+esc(version)+' is not counted':
+  why==='replaced'?'Replaced · '+title+' · version '+esc(version)+' is not counted':
+  why==='review'?'Needs review · '+title+' · version '+esc(version)+' is not counted':
+  'Past check · version '+esc(version)+(same?' · '+esc(n.warning||'Not the current result'):' · current version '+esc(n.req.version||'not set'));
+ return '<p class="handoff"><strong>'+label+'</strong>'+(why==='past'&&!same&&n.warning?' · '+esc(n.warning):'')+'<br>'+esc(o.detail)+'</p>'+stepButtons(n);
+}
+function openWorkSection(r,groups){
+ if(!groups.length)return '';
+ return section(r.withdrawn?'Withdrawn work':'Open work',paged('criteria',groups,steps=>{
+  const first=steps[0],conflict=steps.length>1;
+  const label=r.withdrawn?'Withdrawn':conflict?'Conflict · '+steps.length+' variants':first.stale?'Past check · version '+(first.record?.version||'not set')+(first.warning?' · '+first.warning:''):status(first);
+  const body=conflict?steps.map(n=>{
+   const stateText=r.withdrawn?'Withdrawn':n.stale?(n.warning||'Past check · version '+(n.record?.version||'not set')):status(n);
+   return '<p class="handoff"><b class="mono">'+esc(n.id)+'</b> · '+esc(stateText)+'</p>'+stepButtons(n,n.id);
+  }).join(''):stepButtons(first);
+  return '<div class="measure"><p class="handoff"><strong>'+esc(workTitle(first))+'</strong> · '+esc(label)+'</p>'+body+'</div>';
+ }));
+}
+// The author describes the mechanism. Never infer it from raw tool output or evidence.
+function implementationView(r){
+ const note=r.implementation,previous=note&&note.version!==r.version;
+ const content=!note?'<p class="muted">No explanation recorded for this version.</p>':
+  (previous?'<p class="handoff"><strong>Previous version: '+esc(note.version)+'.</strong> Needs review.</p>':'')+
+  '<p class="body">'+esc(note.text)+'</p>';
+ return section('How it works',content);
+}
+function requirementLinkButton(id){return byId.has(id)?'<button class="btn" data-req-link="'+esc(id)+'" aria-label="Open requirement '+esc(id)+'">'+esc(id)+'</button>':'<span class="muted">'+esc(id)+' (not found)</span>'}
+// Inactive, review and verification states stay plain text in the search tree; the card carries navigation.
+function requirementStatus(r){
+ const l=requirementLinksOf(r);
+ if(r.withdrawn)return 'Withdrawn';
+ if(l.replacedBy)return 'Replaced';
+ if(l.reasons.length)return 'Needs review';
+ if(!r.criteria.length)return 'No criteria';
+ if(graphError||!state?.nodes)return '';
+ const fresh=countedChecks(r),covered=new Set();
+ for(const n of fresh)if(Array.isArray(n.record.observations))for(const o of n.record.observations)if(r.criteria.some(c=>c.id===o?.criterionId))covered.add(o.criterionId);
+ if(covered.size===r.criteria.length)return 'Current checks';
+ if(covered.size)return 'Partial checks';
+ return state.nodes.some(n=>n.req?.id===r.id&&n.record?.op==='checked'&&!fresh.includes(n))?'Past checks':'No observations';
+}
+function linksView(r){
+ const l=requirementLinksOf(r),parts=[];
+ if(l.replacedBy)parts.push('<p class="handoff"><strong>Replaced.</strong> Superseded by '+requirementLinkButton(l.replacedBy)+'. Not counted as current.</p>');
+ if(l.reasons.length&&!requirementInactive(r))parts.push('<p class="handoff"><strong>Needs review.</strong> Linked requirements need review: '+l.reasons.map(id=>id===r.id?'<span class="muted">this requirement</span>':requirementLinkButton(id)).join(' ')+'. Checks for this version are not counted until review.</p>');
+ const edges=Array.isArray(r.dependsOn)?r.dependsOn:l.dependencies.map(id=>({id}));
+ if(edges.length)parts.push('<p class="handoff"><strong>Depends on:</strong> '+edges.map(d=>{
+  if(!byId.has(d.id))return '<span class="muted">'+esc(d.id)+(d.version!==undefined?' · version '+esc(String(d.version)):'')+' · not found</span>';
+  const pin=d.version===undefined?'':' · version '+esc(String(d.version)),now=String(byId.get(d.id).version??'not set');
+  return requirementLinkButton(d.id)+(pin?'<span class="muted">'+pin+(String(d.version)!==now?' → now '+esc(now):'')+'</span>':'');
+ }).join(' ')+'</p>');
+ if(l.dependents.length)parts.push('<p class="handoff"><strong>Needed by:</strong> '+l.dependents.map(requirementLinkButton).join(' ')+'</p>');
+ return parts.length?section('Links',parts.join('')):'';
+}
+function criteriaView(r){
+ const pending=(state.pending??[]).filter(group=>group[0]?.req?.id===r.id);
+ if(!r.criteria.length){
+  if(graphError)return section('Criteria','<p class="muted">No criteria recorded for this requirement.</p><p class="muted">History unavailable. Current checks cannot be shown.</p>');
+  const current=countedChecks(r),counted=new Set(current),conflicts=new Set(pending.filter(g=>g.length>1).flat());
+  const past=(state.nodes??[]).filter(n=>n.req?.id===r.id&&n.record?.op==='checked'&&!counted.has(n));
+  const body='<p class="muted">No criteria recorded for this requirement.</p>'+(current.length?'<p class="muted">Checks recorded for this version:</p>'+current.map(n=>'<div class="measure"><p class="handoff">'+esc(n.note)+'</p>'+stepButtons(n)+'</div>').join(''):'<p class="muted">No independent check recorded for this version.</p>')+past.map(n=>'<div class="measure">'+checkEvidence(n,{detail:n.note},checkReason(r,n,conflicts))+'</div>').join('');
+  return section('Criteria',body)+openWorkSection(r,pending);
+ }
+ const criteriaHtml=r.criteria.map(c=>'<p class="handoff"><b class="mono">'+esc(c.id)+'</b> · '+esc(c.text)+'</p>').join('');
+ if(graphError)return section('Criteria',criteriaHtml+'<p class="muted">History unavailable. Current checks cannot be shown.</p>');
+ const current=r.version||'not set',inactive=requirementInactive(r),review=requirementNeedsReview(r);
+ const fresh=countedChecks(r),groups=pending;
+ const evidence=new Map(r.criteria.map(c=>[c.id,[]]));
+ for(const n of fresh)if(Array.isArray(n.record.observations))for(const o of n.record.observations){
+  const list=evidence.get(o?.criterionId);
+  if(list&&typeof o.detail==='string'&&o.detail.trim())list.push({n,o});
+ }
+ const general=fresh.filter(n=>!Array.isArray(n.record.observations)||!n.record.observations.length);
+ const history=new Map(r.criteria.map(c=>[c.id,[]]));
+ // A revision is now the head. Earlier observations still belong to their
+ // original versions, even after the new version has itself been checked.
+ const conflicts=new Set(groups.filter(g=>g.length>1).flat());
+ const counted=new Set(fresh);
+ for(const n of state.nodes){
+  if(n.req!==r||n.record?.op!=='checked'||counted.has(n)||!Array.isArray(n.record.observations))continue;
+  const why=checkReason(r,n,conflicts);
+  for(const o of n.record.observations){
+   const list=history.get(o?.criterionId);
+   if(list&&typeof o.detail==='string'&&o.detail.trim())list.push({n,o,why});
+  }
+ }
+ const generalPast=(state.nodes??[]).filter(n=>n.req===r&&n.record?.op==='checked'&&!counted.has(n)&&(!Array.isArray(n.record.observations)||!n.record.observations.length));
+ const covered=r.criteria.filter(c=>evidence.get(c.id).length).length,open=!inactive&&groups.length>0;
+ const summary='<p class="handoff"><strong>Criteria covered: '+covered+' of '+r.criteria.length+' · version '+esc(current)+'.</strong>'+(r.withdrawn?' The requirement is withdrawn.':requirementLinksOf(r).replacedBy?' The requirement is replaced; checks for this version are not counted.':review?' Linked requirements need review; checks for this version are not counted.':open?' Open work remains; coverage is not final.':covered?' A check is not owner acceptance.':'')+'</p>';
+ const blocks=r.criteria.map(c=>{
+  const found=evidence.get(c.id),past=history.get(c.id);
+  let html='<p class="handoff"><b class="mono">'+esc(c.id)+'</b> · '+esc(c.text)+'</p>';
+  if(found.length)html+=found.map(({n,o})=>'<p class="handoff"><strong>Checked on version '+esc(n.record.version||'not set')+'</strong> · '+esc(workTitle(n))+'<br>'+esc(o.detail)+'</p>'+stepButtons(n)).join('');
+  else html+='<p class="handoff"><strong>'+(inactive?'Not counted.':review?'Awaiting review.':'Gap.')+'</strong> '+(r.withdrawn?'The requirement is withdrawn.':requirementLinksOf(r).replacedBy?'The requirement is replaced.':review?'No current check is counted until the linked change is reviewed.':'No check on version '+esc(current)+'.')+'</p>';
+  html+=past.map(({n,o,why})=>checkEvidence(n,o,why)).join('');
+  return '<div class="measure">'+html+'</div>';
+ }).join('');
+ let result=section('Criteria',summary+blocks);
+ if(general.length||generalPast.length)result+=section('Checks without criteria','<p class="muted">These checks do not name a criterion, so they do not cover the criteria above.</p>'+general.map(n=>'<div class="measure"><p class="handoff"><strong>'+esc(workTitle(n))+'</strong> · checked version '+esc(n.record.version||'not set')+'</p>'+stepButtons(n)+'</div>').join('')+generalPast.map(n=>'<div class="measure">'+checkEvidence(n,{detail:n.note},checkReason(r,n,conflicts))+'</div>').join(''));
+ if(groups.length)result+=openWorkSection(r,groups);
+ return result;
+}
 let dateFormat;
 function clock(t){return dateFormat.format(t*60000).replace(',','')}
 function loadGraph(){
@@ -319,31 +567,52 @@ function loadGraph(){
  if(journal.version!==1)throw Error('Unsupported event log format.');
  const extra=list(journal.events,'events'),history=new Map(),linked=new Set();
  const events=list(plan.events??[],'events').concat(extra),saved=new Set(extra);
- if(events.length>500)throw Error('This version can display up to 500 events.');
+ if(events.length>25000)throw Error('This version can display up to 25000 events.');
+ let color=0;
+ // Only reviewers and ends of a join need ancestor membership. Forks share unchanged paths.
+ const keys=new Map(),index=id=>{if(!keys.has(id))keys.set(id,keys.size)};
+ for(const row of extra){
+  if(row?.op==='resolve'&&Array.isArray(row.parents))for(const id of row.parents)index('e:'+id);
+  if(row?.op==='issue'||row?.op==='checked')index('s:'+row.session);
+ }
+ // One bit per level, independent of the length of the history.
+ const topBit=2**Math.floor(Math.log2(keys.size||1));
+ function union(a,b){return !a||a===b?b:!b?a:[union(a[0],b[0]),union(a[1],b[1])]}
+ function member(set,id,insert=false){
+  if(!keys.has(id))return insert?set:false;
+  const key=keys.get(id);let leaf=true;
+  if(insert){
+   for(let bit=topBit;bit;bit>>=1)leaf=key&bit?[null,leaf]:[leaf,null];
+   return union(set,leaf);
+  }
+  for(let bit=1;bit<=topBit&&set;bit*=2)set=set[Number(!!(key&bit))];
+  return !!set;
+ }
  const review=r=>r.op==='checked'||r.op==='issue';
  for(const row of extra){
   const sid=safeId(row?.session,'session'),work=safeId(row.work,'work'),id=safeId(row.id,'event.id');
   if(!table.has(sid)){table.set(sid,true);sessions.push([sid,'Session · '+sid.slice(-8),'','From journal'])}
   const parents=list(row.parents,'parents'),join=row.op==='resolve';
   const validParents=join?parents.length>=2&&new Set(parents).size===parents.length:
+   row.op==='plan'?id==='plan:'+work&&!parents.length&&row.planned===true&&row.agent?.role==='architect'&&row.agent.id===sid&&!!row.conditions:
    row.op==='start'?work===id&&!parents.length:parents.length===1;
-  if(history.has(id)||id!==row.id||work!==row.work||!row.requirement||!row.version||!validParents){
+  if((row.op!=='plan'&&row.planned!==undefined)||history.has(id)||id!==row.id||work!==row.work||!row.requirement||!row.version||!validParents){
    throw Error('Check event IDs and links in the log.');
   }
   // Only ancestors count: another machine may have continued the same step.
-  const ancestors=new Set();
+  let ancestors;
   for(const key of parents){
    const parent=history.get(key);
-   if(!parent||parent.row.work!==work||parent.row.requirement!==row.requirement)throw Error('Missing previous step for '+id);
+   if(!parent||parent.row.op==='plan'||parent.row.work!==work||parent.row.requirement!==row.requirement)throw Error('Missing previous step for '+id);
    linked.add(key);
-   for(const ancestor of parent.ancestors)ancestors.add(ancestor);
+   ancestors=union(ancestors,parent.ancestors);
   }
   if(join){
    if(row.type!=='task'||row.status!=='Согласовано продолжение'||row.agent?.role!=='architect'||row.agent.id!==sid||
-      parents.some(key=>ancestors.has(key)))throw Error('Check how the conflict was resolved: '+id);
+      parents.some(key=>member(ancestors,'e:'+key)))throw Error('Check how the conflict was resolved: '+id);
    requireText(row.detail,'detail');requireText(row.next,'next');requireText(row.version,'version');
   }
-  for(const key of parents)ancestors.add(key);
+  for(const key of parents)ancestors=member(ancestors,'e:'+key,true);
   const prior=history.get(parents[0])?.row;
   if(row.returnTo!==undefined&&(row.op!=='issue'||row.returnTo!==prior?.session))throw Error('Check where the issue was returned: '+id);
   if(row.op==='question'||row.op==='revision'){
@@ -356,14 +625,15 @@ function loadGraph(){
   if(row.observations!==undefined&&row.op!=='checked')throw Error('Observations without a check: '+id);
   if(review(row)){
    const prev=history.get(parents[0]).row;
-   const involved=[...ancestors].some(key=>{const r=history.get(key).row;return !review(r)&&r.session===sid});
+   const involved=member(ancestors,'s:'+sid);
    if(prev.op!=='submit'||prev.version!==row.version||!row.build||row.build!==prev.build||
       row.agent?.id!==sid||row.agent.role!=='tester'||involved||!row.detail?.trim()||!row.evidence?.trim()){
     throw Error('No independent check for this version. Review the event log.');
    }
-  }
+  }else ancestors=member(ancestors,'s:'+row.session,true);
   history.set(id,{row,ancestors});
  }
+ const intents=new Set(),manualIds=new Set(events.filter(e=>!saved.has(e)).map(e=>e.id));
  for(const item of events){
   const id=safeId(item?.id,'event.id'),k=item.type;
   if(edges.has(id)||!Object.hasOwn(lanes,k))throw Error('Duplicate event or unknown event type: '+id);
@@ -377,19 +647,28 @@ function loadGraph(){
   if(item.agent){
    const a=item.agent;actor=safeId(a.id,'agent.id');if(['owner','none'].includes(actor))throw Error('Reserved ID: '+actor);
    model=String(a.model||'unknown');eff=String(a.effort||'—');provider=String(a.provider||'unknown');role=String(a.role||'Agent');
-   if(!people[actor])people[actor]={name:role,color:['violet','blue','teal','amber','green'][Object.keys(people).length%5]};
+   if(!people[actor])people[actor]={name:role,color:['violet','blue','teal','amber','green'][color++%5]};
   }
   const record=saved.has(item)?item:null;
-  const warning=record?.conditions!==undefined&&record.version===req.version&&record.conditions!==req.digest?
+  const warning=req?.links?.inactive?'Inactive requirement':req?.links?.reasons.length?'Review dependencies':
+   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==req.digest?
    (req.digest?'Conditions changed without a new version':'Could not verify conditions') : '';
-  const stale=!!record&&(record.version!==req.version||!!warning);
+  const intent=item.planned===true&&item.work!==undefined;
+  const start=intent?history.get(item.work)?.row:null;
+  if(intent){
+   const work=safeId(item.work,'planned work');
+   if(work.length>91||work.startsWith('halt:')||manualIds.has(work)||intents.has(work)||!req||!String(item.version??'').trim()||(start&&(start.op!=='start'||start.requirement!==item.requirement||start.version!==String(item.version))))throw Error('Check planned work: '+work);
+   intents.add(work);
+  }
+  const stale=record?(record.version!==req.version||!!warning):!!(item.planned&&req&&item.version!==undefined&&String(item.version)!==req.version);
+  const future=item.planned===true&&!start&&!stale&&!req?.links?.inactive;
   if(record?.op==='checked'&&!stale){
    const left=new Set(req.criteria.map(c=>c.id));
    if(record.observations!==undefined&&(!Array.isArray(record.observations)||!record.observations.length||
       record.observations.some(o=>typeof o?.detail!=='string'||!o.detail.trim()||!left.delete(o.criterionId))))throw Error('Check the observations for '+id);
    if(left.size)throw Error('Missing observations: '+[...left].join(', ')+'. Check the version of requirement '+req.id+'.');
   }
-  edges.set(id,{id,t,k,sid,actor,model,eff,provider,role,req,parents,duration,record,stale,warning,future:item.planned===true,title:requireText(item.title??req?.title,'event.title'),note:String(item.detail??''),status:String(item.status??'Event')});
+  edges.set(id,{id,t,k,sid,actor,model,eff,provider,role,req,parents,duration,record,stale,warning,future,intent,started:!!start,title:requireText(item.title??req?.title,'event.title'),note:String(item.detail??''),status:String(item.status??'Event')});
  }
  const nodes=[...edges.values()].sort((a,b)=>a.t-b.t);
  const seen=new Set();for(const n of nodes){if(n.parents.some(x=>!seen.has(x)))throw Error('Missing previous event for '+n.id);seen.add(n.id)}
@@ -397,24 +676,214 @@ function loadGraph(){
  dateFormat=new Intl.DateTimeFormat('en-GB',{...(sameDay?{}:{day:'2-digit',month:'2-digit'}),hour:'2-digit',minute:'2-digit'});
  const groups=new Map();
  for(const [id,{row}] of history){
-  if(linked.has(id))continue;
+  if(row.op==='plan'||linked.has(id))continue;
   if(!groups.has(row.work))groups.set(row.work,[]);
   groups.get(row.work).push(edges.get(id));
  }
  const pending=[],checked=[],questions=new Set();
  for(const steps of groups.values()){
   const n=steps[0];
+  if(n.req.links?.inactive&&!n.req.withdrawn)continue;
   if(steps.length===1&&!n.req.withdrawn&&!n.stale&&n.record.op==='question')questions.add(n);
   if(steps.length>1||n.record.op!=='checked'||n.stale)pending.push(steps);
   else if(!n.req.withdrawn)checked.push(n);
  }
  pending.reverse();checked.sort((a,b)=>a.t-b.t);
- return {nodes,sessions,pending,checked,questions,axis:'step',z:1,selected:pending[0]?.[0].id??nodes.filter(n=>!n.future).at(-1)?.id??nodes[0]?.id,filter:null};
+ return {...timelineIndex(nodes,pending,checked),nodes,sessions,pending,checked,questions,axis:'step',z:1,selected:pending[0]?.[0].id??nodes.filter(n=>!n.future).at(-1)?.id??nodes[0]?.id,filter:null};
 }
 let state,layout,activePanel=null,historyStack=[],drag=null;
 const stage=$('stage'),canvas=$('canvas'),drawer=$('drawer');
-const get=id=>state.nodes.find(n=>n.id===id),children=n=>state.nodes.filter(x=>x.parents.includes(n.id));
-const ordered=()=>state.nodes.slice().sort((a,b)=>a.t-b.t);
+// Timeline indexes retain every event, independently of the visible cards.
+function timelineIndex(nodes,pending,checked){
+ const index=new Map(),next=new Map(),firstActor=new Map();
+ for(const n of nodes){
+  index.set(n.id,n);
+  if(!n.future&&!firstActor.has(n.actor))firstActor.set(n.actor,n.t);
+  for(const id of new Set(n.parents)){
+   if(!next.has(id))next.set(id,[]);
+   next.get(id).push(n);
+  }
+ }
+ return {index,next,firstActor,current:new Set(pending.filter(g=>g.length===1).map(g=>g[0])),verified:new Set(checked),
+  steps:nodes.filter(n=>!n.future).concat(nodes.filter(n=>n.future))};
+}
+
+// Each branch stores the earliest free x in its slots. Keep first-fit even for one large batch.
+function slotPicker(count){
+ const size=2**Math.ceil(Math.log2(count||1)),free=new Float64Array(size*2);
+ return (x,end)=>{
+  let i=1;
+  while(i<size){i*=2;if(free[i]>x)i++}
+  const slot=i-size;
+  free[i]=end;
+  while(i>1){i>>=1;free[i]=Math.min(free[2*i],free[2*i+1])}
+  return slot;
+ };
+}
+function geometry(){
+ const size=[{w:172,h:88,g:28,pad:8},{w:196,h:96,g:36,pad:10},{w:228,h:104,g:46,pad:12}][state.z];
+ const {w,h,g,pad}=size,arr=ordered(),first=arr[0].t,last=arr.at(-1).t,step=state.axis==='step';
+ const period=w+g,rate=Math.min([23,27,32][state.z],80000/Math.max(1,last-first));
+ // A batch can share one timestamp. In Steps each event has its own column;
+ // Time preserves simultaneous events and stacks them only where they overlap.
+ const pos=Object.create(null),rows=[],ticks=[];
+ const x=n=>pos[n.id].cx;
+ arr.forEach((n,i)=>{
+  const cx=Math.round(g+w/2+(step?i*period:(n.t-first)*rate));
+  pos[n.id]={cx,x:cx-w/2,i};
+  if(!ticks.length||cx-x(ticks.at(-1))>=128)ticks.push(n);
+ });
+ const total=x(arr.at(-1))+w/2+g;let y=48;
+ for(const k of Object.keys(lanes)){
+  const slots=[],events=arr.filter(v=>v.k===k),pick=step?null:slotPicker(events.length);
+  for(const n of events){
+   const p=pos[n.id],slot=step?0:pick(p.x,p.x+w+12);
+   p.y=y+pad+slot*(h+pad);p.cy=p.y+h/2;
+   (slots[slot]??=[]).push(n);
+  }
+  const height=slots.length?(h+pad)*slots.length+pad:44;
+  rows.push({k,y,height,events,slots});y+=height;
+ }
+ const before=arr.filter(n=>!n.future).at(-1),after=arr.find(n=>n.future);
+ const now=!after?total:!before?0:x(after)>x(before)?(x(before)+x(after))/2:total;
+ return {w,h,g,pad,period,ticks,x,first,last,pos,rows,now,width:total,height:y,rate};
+}
+
+// Events in a slot, lane and ruler are all sorted by x.
+function lowerBound(nodes,x){
+ let lo=0,hi=nodes.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(layout.x(nodes[mid])<x)lo=mid+1;else hi=mid}
+ return lo;
+}
+function windowNodes(start,end,top,bottom){
+ const {w,h,pad,rows,pos,x}=layout,result=[];
+ for(const row of rows){
+  const first=Math.max(0,Math.floor((top-row.y-pad)/(h+pad)));
+  const last=Math.min(row.slots.length,Math.ceil((bottom-row.y-pad)/(h+pad)));
+  for(let i=first;i<last;i++){
+   const nodes=row.slots[i];
+   for(let j=lowerBound(nodes,start-w/2);j<nodes.length&&x(nodes[j])<end+w/2;j++)result.push(nodes[j]);
+  }
+ }
+ return result.sort((a,b)=>pos[a.id].i-pos[b.id].i);
+}
+function ruler(start,end){
+ const L=layout,lo=lowerBound(L.ticks,start),hi=lowerBound(L.ticks,end);
+ if(L.lo===lo&&L.hi===hi)return;
+ L.lo=lo;L.hi=hi;
+ stage.querySelector('.ruler').innerHTML=L.ticks.slice(lo,hi).map(n=>{
+  const {cx,i}=L.pos[n.id];
+  return '<div class="tick" style="left:'+cx+'px"></div><div class="clock" style="left:'+cx+'px">'+
+   (state.axis==='step'?'<span class="step">'+(i+1)+'</span>':'')+esc(clock(n.t))+'</div>';
+ }).join('');
+}
+// Компоновка вычисляется из времени и класса. Округляем только прямые углы.
+function rounded(points){let d='M'+points[0].join(' ');for(let i=1;i<points.length-1;i++){
+ const [a,b]=points[i-1],[x,y]=points[i],[c,e]=points[i+1];const r=Math.min(9,Math.hypot(x-a,y-b)/2,Math.hypot(c-x,e-y)/2);
+ d+='L'+(x-Math.sign(x-a)*r)+' '+(y-Math.sign(y-b)*r)+'Q'+x+' '+y+' '+(x+Math.sign(c-x)*r)+' '+(y+Math.sign(e-y)*r);
+ }return d+'L'+points.at(-1).join(' ')}
+function path(parent,n){
+ const {pos,w,h,g}=layout,a=pos[parent.id],b=pos[n.id],x1=a.x+w,x2=b.x-5,y1=a.cy,y2=b.cy;
+ const blocks=layout.blocks.filter(p=>p!==a&&p!==b);
+ const clear=(x,y,X,Y)=>!blocks.some(p=>Math.max(x,X)>p.x-3&&Math.min(x,X)<p.x+w+3&&Math.max(y,Y)>p.y-3&&Math.min(y,Y)<p.y+h+3);
+ if(y1===y2&&clear(x1,y1,x2,y2))return 'M'+x1+' '+y1+'H'+x2;
+ const dir=Math.sign(y2-y1)||1;
+ if(x2-x1>=12){
+  const mid=(x1+x2)/2;
+  for(const x of [mid,x1+g*.4,x2-g*.4])if(x>=x1&&x<=x2&&clear(x1,y1,x,y1)&&clear(x,y1,x,y2)&&clear(x,y2,x2,y2))return rounded([[x1,y1],[x,y1],[x,y2],[x2,y2]]);
+ }
+ // Если прямая перекрыта, выходим в зазор между полосами. Ищем
+ // свободную вертикаль рядом со связью, а не сквозь соседнее событие.
+ const gap=layout.pad/2;
+ if(y1===y2){
+  const rail=a.y-gap;
+  return rounded([[a.cx,a.y],[a.cx,rail],[b.cx,rail],[b.cx,b.y-2]]);
+ }
+ const startY=y1+dir*h/2,endY=y2-dir*h/2;
+ const ya=startY+dir*gap,yb=endY-dir*gap,mid=(b.cx+a.cx)/2;
+ // Merge blocked intervals rather than trying every candidate against every card.
+ const spans=blocks.filter(p=>Math.max(ya,yb)>p.y-3&&Math.min(ya,yb)<p.y+h+3).sort((a,b)=>a.x-b.x);
+ let left=mid,right=mid;
+ for(const p of spans)if(right>p.x-3&&right<p.x+w+3)right=p.x+w+7;
+ for(let i=spans.length-1;i>=0;i--){const p=spans[i];if(left>p.x-3&&left<p.x+w+3)left=p.x-7}
+ const x=mid-left<right-mid?left:right;
+ const points=[[a.cx,startY],[a.cx,ya],[x,ya],[x,yb],[b.cx,yb],[b.cx,endY-dir*2]];
+ return rounded(points.filter((p,i)=>!i||p[0]!==points[i-1][0]||p[1]!==points[i-1][1]));
+}
+function edges(){
+ const markers=['wire','accent'].map(c=>'<marker id="end-'+c+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--'+c+')"/></marker>').join('');
+ return '<svg id="links" width="'+layout.width+'" height="'+layout.height+'" aria-hidden="true"><defs>'+markers+'</defs><g></g></svg>';
+}
+function wires(nodes){
+ const ids=new Set(nodes.map(n=>n.id)),lines=[];
+ layout.blocks=nodes.map(n=>layout.pos[n.id]);
+ const connect=(a,b)=>lines.push('<path data-from="'+a.id+'" data-to="'+b.id+'" class="wire '+(b.future?'future':'')+'" marker-end="url(#end-wire)" d="'+path(a,b)+'"/>');
+ for(const n of nodes){
+  // Keep the continuation on either side. All other offscreen links remain in Details.
+  let incoming=false;
+  for(const id of n.parents){
+   if(ids.has(id))connect(get(id),n);
+   else if(!incoming){connect(get(id),n);incoming=true}
+  }
+  const out=children(n).find(v=>!ids.has(v.id));
+  if(out)connect(n,out);
+ }
+ $('links').querySelector('g').innerHTML=lines.join('');
+}
+
+function renderWindow(start,end){
+ const L=layout,top=canvas.scrollTop,bottom=top+canvas.clientHeight;
+ const nodes=windowNodes(start-L.period,end+L.period,top-L.h,bottom+L.h);
+ ruler(start-L.period,end+L.period);
+ const key=nodes.map(n=>n.id).join('|');
+ if(key!==L.key){
+  L.key=key;
+  // Keep existing buttons (including keyboard focus) as the window moves.
+  L.visible=new Set(nodes.map(n=>n.id));
+  for(const card of stage.querySelectorAll('.node'))if(!L.visible.has(card.dataset.node)&&!card.contains(document.activeElement))card.remove();
+  let anchor=null;
+  for(let i=nodes.length-1;i>=0;i--){
+   const n=nodes[i];
+   if(!$('node-'+n.id))(anchor||stage).insertAdjacentHTML(anchor?'beforebegin':'beforeend',node(n));
+   anchor=$('node-'+n.id);
+  }
+  wires(nodes);paintSelection();
+ }
+ return nodes.filter(n=>{const p=L.pos[n.id];return p.cx>=start&&p.cx<=end&&p.y+L.h>top+48&&p.y<bottom});
+}
+
+// Collapse dense columns into a bounded number of marks per lane, not one SVG node per event.
+function minimap(){
+ const L=layout,map=$('map');
+ if(L.mapFilter===state.filter)return;
+ L.mapFilter=state.filter;
+ map.setAttribute('viewBox','0 0 '+L.width+' '+(L.height-48));
+ const unit=L.width/512,marks=[];
+ for(const row of L.rows){
+  const dense=row.events.length>512,bins=new Map(),paths=new Map();
+  for(const n of row.events){
+   const p=L.pos[n.id],opacity=L.matches&&!L.matches.has(n.id)?0.14:n.future?0.45:0.9;
+   const bin=dense?Math.floor(p.cx/unit):p.i;
+   if((bins.get(bin)?.opacity||0)<opacity)bins.set(bin,{p,opacity});
+  }
+  const w=dense?Math.max(unit,L.w-16):L.w-16,h=dense?row.height-12:L.h-26;
+  for(const [bin,{p,opacity}] of bins){
+   const x=dense?bin*unit+(unit-w)/2:p.x+8,y=dense?row.y-42:p.y-35;
+   const d='M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z';
+   paths.set(opacity,(paths.get(opacity)||'')+d);
+  }
+  for(const [opacity,d] of paths)marks.push('<path d="'+d+'" fill="'+css(row.k)+'" opacity="'+opacity+'"/>');
+ }
+ map.innerHTML='<rect x="'+L.now+'" y="0" width="'+(L.width-L.now)+'" height="100%" fill="var(--soft)"/>'+L.rows.slice(1).map(row=>'<path d="M0 '+(row.y-48)+'h'+L.width+'" stroke="var(--stroke)" stroke-width="7"/>').join('')+marks.join('')+'<path d="M'+L.now+' 0V'+L.height+'" stroke="var(--accent)" stroke-width="4"/>';
+}
+// A distant keyboard jump moves focus after scrolling. Retire the old button only then.
+stage.addEventListener('focusout',e=>{
+ const card=e.target.closest('.node');
+ if(card&&!card.contains(e.relatedTarget)&&!layout?.visible?.has(card.dataset.node))card.remove();
+});
+const get=id=>state.index?.get(id),children=n=>state.next.get(n.id)||[];
+// Steps groups outstanding intentions last. Time always uses the recorded instant.
+const ordered=()=>state.axis==='step'?state.steps:state.nodes;
 // The original plan uses these labels for its built-in status badges.
 // Localize only the label; keep custom values and authored fields intact.
 const badgeNames=new Map([
@@ -427,7 +896,7 @@ const operationName = new Map(Object.entries({
  start:'Started',progress:'In progress',blocked:'Blocked',handoff:'Handoff',resume:'Resumed',pause:'Paused',
  submit:'Submitted',issue:'Issue',checked:'Checked',resolve:'Resolved',question:'Owner input',revision:'Revised'
 }));
-const status=n=>n.stale?n.warning||'Outdated':n.future?'Planned':
+const status=n=>n.req?.withdrawn?'Withdrawn':n.stale?n.warning||'Outdated':n.started?'Plan recorded':n.future?'Planned':
  n.record?.op==='question'&&!state.questions.has(n)?'Past question':operationName.get(n.record?.op)??badgeNames.get(n.status)??n.status;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const css=k=>'var(--'+lanes[k][1]+')';
@@ -435,13 +904,17 @@ const fullName=n=>n.actor==='owner'?'Owner':n.actor==='none'?'Unassigned':n.role
 const badge=n=>'<span class="badge" style="color:'+css(n.k)+'">'+icon(n.k,15)+esc(lanes[n.k][2])+'</span>';
 // A shared prefix such as "session-" does not distinguish agents. Reserve
 // distinct compact labels once per view, and use full IDs for all joins.
-const labels=new Map(),usedLabels=new Set();
+const labels=new Map(),usedLabels=new Set(),suffixes=new Map();
 function compactId(id){
  if(!labels.has(id)){
   const key=id.replace(/^session-/,'').replaceAll('-','')||id;
   const base=id.length<=6?id:key.slice(-6);
-  let label=base;
-  for(let i=1;usedLabels.has(label);i++)label=base.slice(0,3)+'·'+i.toString(36);
+  const prefix=base.slice(0,3)+'·';let label=base;
+  if(usedLabels.has(label)){
+   let i=suffixes.get(prefix)||1;
+   do{label=prefix+(i++).toString(36)}while(usedLabels.has(label));
+   suffixes.set(prefix,i);
+  }
   usedLabels.add(label);labels.set(id,label);
  }
  return labels.get(id);
@@ -462,111 +935,77 @@ function colorGuide(){
 }
 function actor(n,detail=false){
  if(!people[n.actor])return '<span class="actor">'+(n.actor==='owner'?icon('people',13)+'Owner':'Unassigned')+'</span>';
- const p=people[n.actor],earlier=state.nodes.some(m=>m.actor===n.actor&&!m.future&&m.t<n.t);
+ const p=people[n.actor],earlier=state.firstActor.get(n.actor)<n.t;
  const hint=(n.future?'Planned, not yet started. ':'')+fullName(n)+'. Highlight all steps';
  return button('actor','<b>'+esc(compactId(n.actor))+'</b>'+(earlier&&!n.future?icon('return',12):'')+routeLabels(n.model,n.eff,!detail),n.actor,'actor','style="--ac:var(--'+p.color+')" title="'+esc(hint)+'" aria-description="'+esc(hint)+'"');
 }
-function geometry(){
- const size=[{w:172,h:88,g:28,pad:8},{w:196,h:96,g:36,pad:10},{w:228,h:104,g:46,pad:12}][state.z];
- const {w,h,g,pad}=size,arr=ordered(),first=arr[0].t,last=arr.at(-1).t,step=state.axis==='step';
- const period=w+g,rate=Math.min([23,27,32][state.z],80000/Math.max(1,last-first));
- // A batch can share one timestamp. In Steps each event has its own column;
- // Time preserves simultaneous events and stacks them only where they overlap.
- const ticks=step?arr:arr.filter((n,i)=>!i||n.t!==arr[i-1].t);
- const coordinates=new Map(arr.map((n,i)=>[n.id,Math.round(g+w/2+(step?i*period:(n.t-first)*rate))]));
- const x=n=>coordinates.get(n.id);
- const total=x(arr.at(-1))+w/2+g;const pos={},rows=[];let y=48;
- for(const k of Object.keys(lanes)){
-  const ends=[],events=arr.filter(v=>v.k===k);
-  for(const n of events){
-   const start=x(n)-w/2;let slot=ends.findIndex(e=>e+12<=start);
-   if(slot<0)slot=ends.length;ends[slot]=start+w;
-   pos[n.id]={x:start,y:y+pad+slot*(h+pad),slot,cx:start+w/2,cy:y+pad+slot*(h+pad)+h/2};
-  }
-  const height=ends.length?(h+pad)*ends.length+pad:44;
-  rows.push({k,y,height,events});y+=height;
- }
- const before=arr.filter(n=>!n.future).at(-1),after=arr.find(n=>n.future);
- const now=!after?total:!before?0:x(after)>x(before)?(x(before)+x(after))/2:total;
- return {w,h,g,pad,period,ticks,x,first,last,pos,rows,now,width:total,height:y,rate};
-}
 function axis(){
- const L=layout,step=state.axis==='step';let ticks='',end=-Infinity;
- L.ticks.forEach((n,i)=>{const px=L.x(n);if(px-end<128&&!step)return;end=px;
-  ticks+='<div class="tick" style="left:'+px+'px"></div><div class="clock" style="left:'+px+'px">'+(step?'<span class="step">'+(i+1)+'</span>':'')+esc(clock(n.t))+'</div>'});
+ const L=layout;
  const planned=L.now<L.width?'<div class="futureArea" style="left:'+L.now+'px"></div><div class="horizon" style="left:'+L.now+'px"></div>':'';
- return planned+'<div class="ruler">'+ticks+'</div>';
+ return planned+'<div class="ruler"></div>';
 }
-// Компоновка вычисляется из времени и класса. Округляем только прямые углы.
-function rounded(points){let d='M'+points[0].join(' ');for(let i=1;i<points.length-1;i++){
- const [a,b]=points[i-1],[x,y]=points[i],[c,e]=points[i+1];const r=Math.min(9,Math.hypot(x-a,y-b)/2,Math.hypot(c-x,e-y)/2);
- d+='L'+(x-Math.sign(x-a)*r)+' '+(y-Math.sign(y-b)*r)+'Q'+x+' '+y+' '+(x+Math.sign(c-x)*r)+' '+(y+Math.sign(e-y)*r);
- }return d+'L'+points.at(-1).join(' ')}
-function path(parent,n){
- const {pos,w,h,g}=layout,a=pos[parent.id],b=pos[n.id],x1=a.x+w,x2=b.x-5,y1=a.cy,y2=b.cy;
- const blocks=Object.entries(pos).filter(([id])=>id!==parent.id&&id!==n.id).map(([,p])=>p);
- const clear=(x,y,X,Y)=>!blocks.some(p=>Math.max(x,X)>p.x-3&&Math.min(x,X)<p.x+w+3&&Math.max(y,Y)>p.y-3&&Math.min(y,Y)<p.y+h+3);
- if(y1===y2&&clear(x1,y1,x2,y2))return 'M'+x1+' '+y1+'H'+x2;
- const dir=Math.sign(y2-y1)||1;
- if(x2-x1>=12){
-  const mid=(x1+x2)/2;
-  for(const x of [mid,x1+g*.4,x2-g*.4])if(x>=x1&&x<=x2&&clear(x1,y1,x,y1)&&clear(x,y1,x,y2)&&clear(x,y2,x2,y2))return rounded([[x1,y1],[x,y1],[x,y2],[x2,y2]]);
+function node(n){const L=layout,p=L.pos[n.id],time=(n.intent?'Recorded: ':n.future?'Estimate: ':'')+clock(n.t);
+ const current=state.current.has(n)&&!n.stale&&!n.req.withdrawn&&['start','resume','revision','progress'].includes(n.record.op),checked=state.verified.has(n);
+ const label=(current?'Current · ':'')+status(n),mark=checked?icon('check'):current?icon('target'):'<i></i>';
+ return '<article id="node-'+n.id+'" class="node '+(state.z===0?'compact ':'')+(n.future?'isFuture':checked?'isChecked':current?'isCurrent':'')+'" style="--t:'+css(n.k)+';left:'+p.x+'px;top:'+p.y+'px;width:'+L.w+'px;height:'+L.h+'px" data-node="'+n.id+'">'+
+ '<div class="meta"><span class="flag'+(n.record?.op==='issue'||n.status==='Error'?' error':'')+'">'+mark+'<span title="'+esc(label)+'">'+esc(status(n))+'</span></span>'+button('session',esc(compactId(n.sid)),n.sid,'sid','title="Session '+n.sid+'"')+'</div>'+
+ button('open',esc(n.title),n.id,'hit','aria-label="'+esc(time+' · '+lanes[n.k][2]+' · '+n.title+' · '+label)+'" title="'+esc(time+' · '+n.title)+'"')+actor(n)+'</article>';
+}
+function ancestry(id){
+ const seen=new Set([id]);
+ for(const down of [false,true]){
+  const stack=[get(id)];
+  while(stack.length){
+   const n=stack.pop();
+   for(const v of down?children(n):n.parents.map(get))if(!seen.has(v.id)){seen.add(v.id);stack.push(v)}
+  }
  }
- // Если прямая перекрыта, выходим в зазор между полосами. Ищем
- // свободную вертикаль рядом со связью, а не сквозь соседнее событие.
- const gap=layout.pad/2;
- if(y1===y2){
-  const rail=a.y-gap;
-  return rounded([[a.cx,a.y],[a.cx,rail],[b.cx,rail],[b.cx,b.y-2]]);
+ return seen;
+}
+function matching(){
+ const f=state.filter;if(!f)return ordered();
+ if(f.axis!==state.axis){
+  const set=f.kind==='branch'?ancestry(f.value):null;
+  f.items=ordered().filter(n=>set?set.has(n.id):f.kind==='actor'?n.actor===f.value:n.sid===f.value);
+  f.ids=new Set(f.items.map(n=>n.id));f.axis=state.axis;
  }
- const startY=y1+dir*h/2,endY=y2-dir*h/2;
- const ya=startY+dir*gap,yb=endY-dir*gap,mid=(b.cx+a.cx)/2;
- const candidates=[mid,a.cx,b.cx,0,layout.width-1,...blocks.flatMap(p=>[p.x-7,p.x+w+7])];
- const x=candidates.filter(x=>clear(x,ya,x,yb)).sort((u,v)=>Math.abs(u-mid)-Math.abs(v-mid))[0];
- const points=[[a.cx,startY],[a.cx,ya],[x,ya],[x,yb],[b.cx,yb],[b.cx,endY-dir*2]];
- return rounded(points.filter((p,i)=>!i||p[0]!==points[i-1][0]||p[1]!==points[i-1][1]));
+ return f.items;
 }
-function edges(){const L=layout;
- const markers=['wire','accent'].map(c=>'<marker id="end-'+c+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--'+c+')"/></marker>').join('');
- return '<svg id="links" width="'+L.width+'" height="'+L.height+'" aria-hidden="true"><defs>'+markers+'</defs>'+ordered().map(n=>n.parents.map(id=>'<path data-from="'+id+'" data-to="'+n.id+'" class="wire '+(n.future?'future':'')+'" marker-end="url(#end-wire)" d="'+path(get(id),n)+'"/>').join('')).join('')+'</svg>';
-}
-function node(n){const L=layout,p=L.pos[n.id],time=(n.future?'Estimate: ':'')+clock(n.t);
- return '<article id="node-'+n.id+'" class="node '+(state.z===0?'compact ':'')+(n.future?'isFuture':'')+'" style="--t:'+css(n.k)+';left:'+p.x+'px;top:'+p.y+'px;width:'+L.w+'px;height:'+L.h+'px" data-node="'+n.id+'">'+
- '<div class="meta"><span class="flag'+(n.record?.op==='issue'||n.status==='Error'?' error':'')+'"><i></i><span title="'+esc(status(n))+'">'+esc(status(n))+'</span></span>'+button('session',esc(compactId(n.sid)),n.sid,'sid','title="Session '+n.sid+'"')+'</div>'+
- button('open',esc(n.title),n.id,'hit','aria-label="'+esc(time+' · '+lanes[n.k][2]+' · '+n.title+' · '+status(n))+'" title="'+esc(time+' · '+n.title)+'"')+actor(n)+'</article>';
-}
-function ancestry(id){const seen=new Set([id]);function walk(i,down){(down?children(get(i)).map(v=>v.id):get(i).parents).forEach(j=>{if(!seen.has(j)){seen.add(j);walk(j,down)}})}walk(id,false);walk(id,true);return seen}
-function matching(){const f=state.filter;if(!f)return ordered();const set=f.kind==='branch'?ancestry(f.value):null;return ordered().filter(n=>set?set.has(n.id):f.kind==='actor'?n.actor===f.value:n.sid===f.value)}
-function highlight(){const f=state.filter,sel=get(state.selected),items=matching(),set=new Set(items.map(n=>n.id)),related=new Set([...sel.parents,...children(sel).map(n=>n.id)]);
- for(const n of ordered()){
-  const card=$('node-'+n.id);card.classList.toggle('selected',n.id===sel.id);card.classList.toggle('related',related.has(n.id));card.classList.toggle('faded',!!f&&!set.has(n.id));
+function paintSelection(){
+ const f=state.filter,sel=get(state.selected),set=layout.matches,related=layout.related;
+ for(const card of stage.querySelectorAll('.node')){
+  const n=get(card.dataset.node);card.classList.toggle('selected',n.id===sel.id);card.classList.toggle('related',related.has(n.id));card.classList.toggle('faded',!!f&&!set.has(n.id));
   card.querySelector('.hit').setAttribute('aria-current',String(n.id===sel.id));
  }
  stage.querySelectorAll('.wire').forEach(el=>{const {from,to}=el.dataset,isNear=from===sel.id||to===sel.id;
   const hot=f?f.kind==='branch'&&set.has(from)&&set.has(to):isNear;
   el.classList.toggle('hot',hot);el.classList.toggle('dim',!!f&&!hot);el.setAttribute('marker-end','url(#end-'+(hot?'accent':'wire')+')');
  });
+}
+function highlight(){
+ const f=state.filter,sel=get(state.selected),items=matching();
+ layout.matches=f?.ids;
+ layout.related=new Set([...sel.parents,...children(sel).map(n=>n.id)]);
+ paintSelection();
  $('focusbar').hidden=!f;
  if(f){let title=f.kind==='branch'?'Related events · '+get(f.value).title:f.kind==='actor'?f.value+' · '+people[f.value].name:f.value+' · '+state.sessions.find(s=>s[0]===f.value)[1];
   $('focusbar').innerHTML='<strong class="focusName">'+esc(title)+'</strong><span>Events: '+items.length+'</span>'+button('cycle',icon('left'),'prev','icon spacer','aria-label="Previous event"')+(items.findIndex(n=>n.id===sel.id)+1)+' / '+items.length+button('cycle',icon('right'),'next','icon','aria-label="Next event"')+button('clear','Clear filter','','btn');}
  
  const elapsed=sel.duration?(sel.future?'≈ ':'')+sel.duration+' min':'';
- $('summary').innerHTML='<div class="summaryIcon" style="--t:'+css(sel.k)+'">'+icon(sel.k,20)+'</div><div class="summaryText"><div class="row context">'+badge(sel)+'<span>'+esc(clock(sel.t))+(elapsed?' · '+elapsed:'')+'</span><span class="mono" title="'+esc(sel.sid)+'">'+esc(compactId(sel.sid))+'</span></div><h2>'+esc(sel.title)+'</h2><p>'+esc(sel.note)+'</p></div><div class="row">'+button('open','Details '+icon('right'),sel.id,'btn primary')+'</div>';
+ $('summary').innerHTML='<div class="summaryIcon" style="--t:'+css(sel.k)+'">'+icon(sel.k,20)+'</div><div class="summaryText"><div class="row context">'+badge(sel)+'<span>'+(sel.intent?'Recorded: ':'')+esc(clock(sel.t))+(elapsed?' · '+elapsed:'')+'</span><span class="mono" title="'+esc(sel.sid)+'">'+esc(compactId(sel.sid))+'</span></div><h2>'+esc(sel.title)+'</h2><p>'+esc(sel.note)+'</p></div><div class="row">'+button('open','Details '+icon('right'),sel.id,'btn primary')+'</div>';
  if(!motion.matches&&$('summary').dataset.selection!==sel.id)$('summary').querySelector('.summaryText').animate([{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
  $('summary').dataset.selection=sel.id;
  const band=$('column'),position=layout.pos[sel.id];
  band.style.width=(layout.w+layout.g)+'px';band.style.left=(position.cx-(layout.w+layout.g)/2)+'px';
- minimap();
+ minimap();syncScroll();
 }
-function minimap(){let L=layout;$('map').setAttribute('viewBox','0 0 '+L.width+' '+(L.height-48));
- const keys=new Set(matching().map(n=>n.id));
- $('map').innerHTML='<rect x="'+L.now+'" y="0" width="'+(L.width-L.now)+'" height="100%" fill="var(--soft)"/>'+L.rows.slice(1).map(row=>'<path d="M0 '+(row.y-48)+'h'+L.width+'" stroke="var(--stroke)" stroke-width="7"/>').join('')+ordered().map(n=>{const p=L.pos[n.id];return '<rect x="'+(p.x+8)+'" y="'+(p.y-35)+'" width="'+(L.w-16)+'" height="'+(L.h-26)+'" rx="8" fill="'+css(n.k)+'" opacity="'+(keys.has(n.id)?n.future?.45:.9:.14)+'"/>'}).join('')+'<path d="M'+L.now+' 0V'+L.height+'" stroke="var(--accent)" stroke-width="4"/>';syncScroll();}
 // Give empty stretches a destination without moving the rows as the user pans.
 function showNeighbors(row,start,end){
  const box=$('neighbors-'+row.k),nodes=row.events;
- const visible=nodes.some(n=>layout.pos[n.id].x+layout.w>start&&layout.pos[n.id].x<end);
- const earlier=!visible&&nodes.findLast(n=>layout.pos[n.id].cx<start);
- const later=!visible&&nodes.find(n=>layout.pos[n.id].cx>end);
+ const i=lowerBound(nodes,start-layout.w/2);
+ const visible=i<nodes.length&&layout.pos[nodes[i].id].x<end;
+ const earlier=!visible&&nodes[i-1];
+ const later=!visible&&nodes[i];
  const key=(earlier?.id||'')+'|'+(later?.id||'');
  if(box.dataset.key===key)return;
  box.dataset.key=key;
@@ -578,11 +1017,13 @@ function showNeighbors(row,start,end){
  };
  box.innerHTML=(earlier?link(earlier,true):'')+(later?link(later,false):'');
 }
-function syncScroll(){if(!layout)return;const w=layout.width,c=canvas.clientWidth;const start=canvas.scrollLeft;
+function syncScroll(){
+ if(!layout||!canvas.isConnected||!canvas.clientWidth)return;
+ const w=layout.width,c=canvas.clientWidth,start=canvas.scrollLeft;
  for(const row of layout.rows)showNeighbors(row,start,start+c);
  $('labels').scrollTop=canvas.scrollTop;
  $('window').style.left=(100*start/w)+'%';$('window').style.width=Math.min(100,100*c/w)+'%';$('mapbox').setAttribute('aria-valuenow',Math.round(100*start/Math.max(1,w-c)));
- const vis=state.nodes.filter(n=>layout.pos[n.id].cx>=start&&layout.pos[n.id].cx<=start+c);
+ const vis=renderWindow(start,start+c);
  const range=vis.length?clock(vis[0].t)+' – '+clock(vis.at(-1).t):'Between events';
  const count=vis.length+' of '+state.nodes.length+' in view';
  $('stats').innerHTML='<strong>'+esc(range)+'</strong><br>'+count;
@@ -596,17 +1037,19 @@ function draw(){const L=layout=geometry();
  $('labels').innerHTML='<div class="cap">'+icon('clock',15)+'<span class="day">'+(state.axis==='step'?'Steps':'Time')+'</span></div>'+L.rows.map(r=>'<div class="trackTitle'+(!r.events.length?' quiet':'')+'" style="--t:'+css(r.k)+';height:'+r.height+'px"><span>'+icon(r.k,16)+'<b>'+lanes[r.k][0]+'</b><small>'+r.events.length+'</small></span></div>').join('');
  stage.style.width=L.width+'px';stage.style.height=L.height+'px';
  document.querySelector('.timeline').style.setProperty('--view',canvas.clientWidth+'px');
- stage.innerHTML=L.rows.map((r,i)=>'<div class="track '+(i%2?'alt ':'')+(i===4?'last':'')+'" style="top:'+r.y+'px;height:'+r.height+'px"><div class="neighbors" id="neighbors-'+r.k+'"></div></div>').join('')+'<div id="column"></div>'+axis()+edges()+ordered().map(node).join('');
+ stage.innerHTML=L.rows.map((r,i)=>'<div class="track '+(i%2?'alt ':'')+(i===4?'last':'')+'" style="top:'+r.y+'px;height:'+r.height+'px"><div class="neighbors" id="neighbors-'+r.k+'"></div></div>').join('')+'<div id="column"></div>'+axis()+edges();
  highlight();
 }
 function moveTo(id,left,smooth){
  const p=layout.pos[id];
  const top=p.cy-(canvas.clientHeight+48)/2;
- canvas.scrollTo({left,top,behavior:smooth&&!motion.matches?'smooth':'instant'});
+ // The keyboard and Go to handlers focus the new button synchronously.
+ const near=Math.abs(left-canvas.scrollLeft)<layout.period&&Math.abs(top-canvas.scrollTop)<layout.h;
+ canvas.scrollTo({left,top,behavior:smooth&&near&&!motion.matches?'smooth':'instant'});
  syncScroll();
 }
 function center(id,offset=.5,smooth=false){moveTo(id,layout.pos[id].cx-canvas.clientWidth*offset,smooth)}
-function select(id,move=true){if(!get(id))return;state.selected=id;if(state.filter&&!matching().some(n=>n.id===id))state.filter=null;highlight();if(move)center(id,.5,true)}
+function select(id,move=true){if(!get(id))return;state.selected=id;if(state.filter&&!state.filter.ids.has(id))state.filter=null;if(!layout)return;highlight();if(move)center(id,.5,true)}
 function filter(kind,value){state.filter={kind,value};const nodes=matching();const sel=kind==='branch'?value:nodes.find(n=>n.id===state.selected)?.id||nodes[0]?.id;if(sel)select(sel);else state.filter=null}
 function jump(v){
  state.filter=null;
@@ -616,16 +1059,6 @@ function jump(v){
  const target=v==='now'?layout.now-canvas.clientWidth*.68:v==='past'?0:layout.now-18;
  moveTo(node.id,Math.max(start+layout.w+8-canvas.clientWidth,Math.min(start-8,target)),true);
 }
-
-function entry(title,caption,act,val,mark,cur=false,route=null){
- return button(act,(mark||'')+'<span class="grow"><b>'+esc(title)+'</b><small>'+esc(caption)+(route?' · '+routeLabels(route.model,route.effort||route.eff):'')+'</small></span>'+icon('right',15),val,'item','aria-current="'+cur+'"');
-}
-function eventRow(n,act='goto'){
- return entry(n.title,(n.future?'≈ ':'')+clock(n.t)+' · '+n.sid+' · '+status(n)+' · '+(n.actor==='owner'?'Owner':n.actor==='none'?'Unassigned':n.actor),act,n.id,'<span style="--t:'+css(n.k)+'">'+icon(n.k,19)+'</span>',n.id===state.selected,people[n.actor]?n:null);
-}
-function idtag(a){return '<span class="idtag" style="--ac:var(--'+people[a].color+')">'+a+'</span>'}
-const section=(title,body)=>'<section>'+(title?'<h3>'+esc(title)+'</h3>':'')+body+'</section>';
-const row=content=>'<div class="row actions">'+content+'</div>';
 
 // The two views share graph identities, never a copy of requirement text.
 const library=$('library'), viewer=$('viewer');
@@ -653,8 +1086,9 @@ function showLeaf(id,focus){
   '<div class="row muted"><b class="mono">'+esc(r.id)+'</b>'+(r.version?'Version '+esc(r.version):'')+'</div>'+
   '<p class="body">'+esc(r.text)+'</p>'+(r.source||r.mandate?'<p class="source">Source: '+esc(r.source||'not set')+'</p>':'')+mandateView(r.mandate)+
   (r.withdrawn?'<p class="handoff"><strong>Mandate withdrawn.</strong> Do not continue.</p>':'')+
-  (r.criteria.length?section('Criteria',r.criteria.map(c=>'<p class="handoff"><b class="mono">'+esc(c.id)+'</b> · '+esc(c.text)+'</p>').join('')):'')+
-  section('Related events',links.map(n=>eventRow(n)).join('')||'<p class="muted">'+(graphError?'History unavailable.':'No events for this requirement yet.')+'</p>');
+  linksView(r)+implementationView(r)+criteriaView(r)+
+  section('Related events',paged('related',links,n=>eventRow(n))||'<p class="muted">'+(graphError?'History unavailable.':'No events for this requirement yet.')+'</p>');
+ $('leaf').querySelectorAll('[data-req-link]').forEach(b=>b.addEventListener('click',()=>showLeaf(b.dataset.reqLink,true)));
  $('leaf').scrollTop=0;
  if(focus){$('split').classList.add('reading');$('leaf').focus({preventScroll:true})}
 }
@@ -662,7 +1096,7 @@ function renderTree(){
  const words=query.trim().toLocaleLowerCase('ru').split(/\s+/).filter(Boolean);
  const root={groups:new Map(),items:[],count:0};let first=null,found=false;
  for(const r of byId.values()){
-  const hay=[r.id,r.title,r.text,r.source,...r.path,...r.criteria.flatMap(c=>[c.id,c.text])].join(' ').toLocaleLowerCase('ru');
+  const hay=[r.id,r.title,r.text,r.source,r.implementation?.text,...r.path,...r.criteria.flatMap(c=>[c.id,c.text])].join(' ').toLocaleLowerCase('ru');
   if(!words.every(w=>hay.includes(w)))continue;
   first??=r.id;if(r.id===activeRequirement)found=true;
   let group=root;group.count++;
@@ -678,7 +1112,7 @@ function renderTree(){
    const names=path.concat(name),key=JSON.stringify(names);
    html+='<details data-group="'+esc(key)+'"'+(words.length||expanded.has(key)?' open':'')+'><summary>'+icon('right',14)+'<span>'+esc(name)+'</span><small>'+child.count+'</small></summary><div class="inner">'+subtree(child,names)+'</div></details>';
   }
-  for(const r of group.items)html+=button('leaf','<small>'+esc(r.id)+'</small><span>'+esc(r.title)+'</span>',r.id,'leafButton');
+  for(const r of group.items){const s=requirementStatus(r);html+=button('leaf','<small>'+esc(r.id)+'</small><span>'+esc(r.title)+(s?' <small class="muted">· '+esc(s)+'</small>':'')+'</span>',r.id,'leafButton')}
   return html;
  }
  $('resultCount').textContent=words.length?root.count+' of '+byId.size:String(byId.size);
@@ -751,27 +1185,26 @@ function transfer(n,inList=false){
    (conflict&&inList?'':'<small class="mono">'+(group&&!conflict&&!stopped?'after: ':'id: ')+esc(n.id)+'</small>')+'</div>';
 }
 function pendingStep(n,conflict){
- const suffix=conflict?'<span class="sr"> · '+esc(n.id)+'</span>':'';
  const who=n.actor!==n.sid&&n.actor!=='none'?n.actor+' · '+n.sid:n.sid;
  return '<article>'+(conflict?'<b class="mono">'+esc(n.id)+'</b>':'')+
   '<small>'+esc(conflict&&!n.warning&&n.record.op!=='question'?operationName.get(n.record.op)||n.status:status(n))+' · '+esc(clock(n.t))+' · '+esc(who)+'</small>'+
   (conflict?'<small>After: '+esc(n.parents.join(', '))+'</small>':'')+
   (n.note?'<p class="handoff">'+esc(n.note)+'</p>':'')+transfer(n,true)+
-  row(button('follow','Open step'+suffix,n.id)+button('goto','Show on timeline'+suffix,n.id))+'</article>';
+  stepButtons(n,conflict?n.id:'')+'</article>';
 }
 function hasWithdrawn(){return state.pending.some(steps=>steps[0].req.withdrawn)}
 function pendingView(){
- return state.pending.map(steps=>{
+ return paged('open',state.pending,steps=>{
   const first=steps[0];
   if(steps.length===1)return section(first.title,pendingStep(first,false));
   return section(get(first.record.work).title,'<p class="conflict">Conflict · variants: '+steps.length+' · '+esc(first.record.work)+'</p>'+
    '<div class="variants">'+steps.map(n=>pendingStep(n,true)).join('')+'</div>');
- }).join('');
+ });
 }
 function detail(n){
  const session=state.sessions.find(s=>s[0]===n.sid);
  const timing=n.duration?'<p><strong>'+(n.future?'Estimate':'Duration')+':</strong> '+n.duration+' min · '+clock(n.t)+'–'+clock(n.t+n.duration)+'</p>':'';
- let html=section('','<div class="meta">'+badge(n)+'<time>'+(n.future?'≈ ':'')+clock(n.t)+'</time></div><div class="kickerless"><b>'+esc(n.title)+'</b></div><p><strong>'+esc(status(n))+'</strong> · '+esc(session[1])+'</p><p>'+esc(n.note)+'</p>'+timing);
+ let html=section('','<div class="meta">'+badge(n)+'<time>'+(n.intent?'Recorded: ':n.future?'≈ ':'')+clock(n.t)+'</time></div><div class="kickerless"><b>'+esc(n.title)+'</b></div><p><strong>'+esc(status(n))+'</strong> · '+esc(session[1])+'</p><p>'+esc(n.note)+'</p>'+timing);
  if(n.record)html+=transfer(n);
  html+=section(n.future?'Assignment · not run':'Who took part',actor(n,true)+(people[n.actor]?'<p>'+esc(fullName(n))+'</p>'+row(button('profile','All agent steps',n.actor)):'')+row(button('session','Session '+esc(session[1]),n.sid)));
  if(live.has(n.sid))html+=row(button('activity','Session turns',n.sid));
@@ -783,7 +1216,7 @@ function detail(n){
 }
 function profile(v){const p=people[v],actual=ordered().filter(n=>n.actor===v&&!n.future),future=ordered().filter(n=>n.actor===v&&n.future);
  return section('',idtag(v)+'<p>'+esc(p.name)+'</p>'+row(button('actor','Highlight on timeline',v,'btn primary')))+
- (actual.length?section('Participation',actual.map(n=>eventRow(n)).join('')):'')+(future.length?section('Planned only',future.map(n=>eventRow(n)).join('')):'');
+ (actual.length?section('Participation',paged('actual',actual,n=>eventRow(n))):'')+(future.length?section('Planned only',paged('future',future,n=>eventRow(n))):'');
 }
 // Runtime facts are read-only. Keep turn activity separate from plan events:
 // a finished model turn is not a finished task or a successful check.
@@ -791,7 +1224,7 @@ let live=new Map(),sessionRows=new Map(),agentIds=new Set();
 function installActivity(data){
  live=new Map((data?.records??[]).map(r=>[r.id,r]));
  sessionRows=new Map(state.sessions.map(([id,title,,status])=>[id,{id,title,status:badgeNames.get(status)??status}]));
- agentIds=new Set(Object.keys(people).filter(id=>ordered().some(n=>n.actor===id)));
+ agentIds=new Set(Object.keys(people));
  // Allocate collisions in ID order, not session arrival or graph order.
  [...live.keys()].sort().forEach(compactId);
  for(const a of live.values()){
@@ -804,9 +1237,11 @@ function installActivity(data){
  $('people').disabled=agentIds.size===0;
  $('sessions').innerHTML=icon('sessions')+'Sessions · '+sessionRows.size;
  $('people').innerHTML=icon('people')+'Agents · '+agentIds.size;
- if(drawer.open&&activePanel?.type==='projectSummary'){
-  // Leave the selected work, scroll and keyboard focus intact on a new turn.
-  for(const [id,html] of Object.entries(summaryParts())){
+ if(!$('home').hasChildNodes())$('home').innerHTML=projectSummary();
+ else{
+  // Only runtime totals change between snapshots. Keep the work list, disclosures and focus.
+  const {runtimeFigures,runtimeTime,runtimeCost}=summaryParts();
+  for(const [id,html] of Object.entries({runtimeFigures,runtimeTime,runtimeCost})){
    if($(id).innerHTML!==html)$(id).innerHTML=html;
   }
  }
@@ -842,13 +1277,22 @@ function renderTurn(t){
   '<small>'+known+(t.attempts&&t.totalTokens!=null?' · recorded replies only':'')+'</small>');
 }
 function matchingEvents(id){return state.nodes.filter(n=>n.sid===id||n.actor===id)}
+// Compare individual worker turns. A shared ID shows reuse, not equal tasks or savings.
+function workerTurn(a){
+ const v=a?.activity,t=v?.turns?.at(-1);
+ if(!a?.child||!t)return '';
+ const mode=v.count>1?'Reused session':'First turn';
+ const elapsed=t.endedAt>=t.startedAt?elapsedText(t.endedAt-t.startedAt):'No end recorded';
+ const tokens=t.totalTokens==null?'Tokens unknown':t.totalTokens.toLocaleString('en-GB')+' tokens';
+ return ' · '+mode+' · Last turn: '+elapsed+' · '+tokens+(t.attempts?' (replies only)':'');
+}
 function sessionItem(id){
  const record=sessionRows.get(id),a=live.get(id),count=matchingEvents(id).length;
  const suffix=a?.activity?(' · turns: '+a.activity.count):a?' · no turn data':'';
  const extra=a?.child?'Subagent · ':'';
  const last=a?.activity?.turns?.at(-1)?.routes?.at(-1);
  const hint=last?' · '+(last.provider||'Unknown provider'):'';
- return entry(record.title,extra+record.status+suffix+' · events: '+count+hint,'activity',id,icon(a?.child?'people':'sessions'),false,last);
+ return entry(record.title,extra+record.status+suffix+' · events: '+count+hint+workerTurn(a),'activity',id,icon(a?.child?'people':'sessions'),false,last);
 }
 function sessionPanel(id){
  const record=sessionRows.get(id),a=live.get(id),v=a?.activity;
@@ -856,7 +1300,7 @@ function sessionPanel(id){
  const linked=matchingEvents(id),kids=[...live.values()].filter(r=>r.parentId===id);
  let html=section(record.title,'<p class="mono">'+esc(id)+'</p>'+
   '<p>'+esc(a?.child?'Subagent':'Session')+(v?.role?' · '+esc(v.role):'')+' · '+esc(record.status)+'</p>'+
-  (v?'<p>Created '+displayTime(v.createdAt)+' · turns: '+v.count+'</p>':'')+
+  (v?'<p>Created '+displayTime(v.createdAt)+' · turns: '+v.count+esc(workerTurn(a))+'</p>':'')+
   (a?.parentId&&sessionRows.has(a.parentId)?button('activity',icon('left')+'Parent session',a.parentId):''));
  if(linked.length)html+=section('Plan events',linked.map(n=>eventRow(n)).join('')+
   row(button('highlightSession','Highlight on timeline',id)));
@@ -898,6 +1342,7 @@ function forecastSummary(metrics){
  if(previous){
   const start=current.start-previous.start,end=current.end-previous.end;
   text+=range('Previous',previous)+'<p>'+(start===end?'Both dates: '+shift(start):'Range start: '+shift(start)+'. End: '+shift(end))+'.</p>';
+  if(rows.length>2)text+=range('Initial',rows[0]);
  }
  return show(text+'<p class="handoff"><strong>Reason:</strong> '+esc(current.reason)+'</p>');
 }
@@ -1008,44 +1453,10 @@ function runtimeSummary(metrics){
    (replies.missing+summaries.missing?'<p>Without exact usage: '+(replies.missing+summaries.missing)+'.</p>':'')+
    '<small>Cache included. Attempts without a reply ('+attempts+') are not added.</small>':'<p>No aggregate counters in this data version.</p>');
 }
-// The headline figures and the expanded breakdown use the same validated totals.
-function summaryParts(){
- const m={},schedule=forecastSummary(m),runtimeCost=costSummary(m),runtimeTime=runtimeSummary(m);
- const metric=(label,value,note,cls='')=>'<div class="metric '+cls+'"><dt>'+esc(label)+'</dt><dd'+(value?'':' class="missing"')+'>'+esc(value||'—')+(note?'<small>'+esc(note)+'</small>':'')+'</dd></div>';
- const runtimeFigures=metric('Active time',m.time,m.coverage||'No recorded durations')+
-  metric('Tokens',m.tokens,m.tokenNote||'No usage data')+
-  metric('Estimated cost',m.cost,m.budget||'Check plan rates',m.over?'attention':'')+
-  metric('Estimated finish',m.finish,m.finish?'UTC · Not a deadline':'No forecast', 'finish');
- return {runtimeFigures,runtimeCost,runtimeTime,schedule};
-}
-function projectSummary(){
- const parts=summaryParts();
- const figures='<dl class="metrics" id="runtimeFigures" aria-live="polite">'+parts.runtimeFigures+'</dl>';
- const breakdown='<div class="breakdown">'+[['runtimeCost','Cost and budget'],['schedule','Forecast history'],['runtimeTime','Time and token usage']].map(([key,title])=>
-  '<details><summary>'+title+'</summary><div id="'+key+'">'+parts[key]+'</div></details>').join('')+'</div>';
- if(graphError)return section('History unavailable','<p>'+esc(graphError)+'</p>')+figures+breakdown;
- const groups=state.pending,withdrawn=groups.filter(g=>g[0].req.withdrawn).length;
- const flagged=groups.filter(g=>!g[0].req.withdrawn&&(g.length>1||g[0].stale||['blocked','issue'].includes(g[0].record.op)));
- const checks=state.checked,recent=checks.slice(-3).reverse(),latest=state.nodes.filter(n=>!n.future).at(-1);
- const count=(label,n,cls='')=>'<div class="'+cls+'"><dt>'+label+'</dt><dd>'+n+'</dd></div>';
- let result='<dl class="totals">'+count('Checked',checks.length,'done')+count('Open',groups.length-withdrawn)+count('Needs attention',flagged.length+state.questions.size,flagged.length||state.questions.size?'attention':'')+'</dl>'+figures;
- if(state.questions.size)result+=section('Owner questions',[...state.questions].map(n=>entry(n.note,n.title+' · To continue: '+n.record.next,'follow',n.id,icon('ask'))).join(''));
- result+=section('Recent activity',(!checks.length&&!groups.length?'<p>No work has been logged yet.</p>':'')+
-  (withdrawn?'<p>Withdrawn: '+withdrawn+'.</p>':'')+
-  (checks.length?recent.map(n=>entry(n.title,'Checked · '+n.record.build+' · '+clock(n.t),'follow',n.id,icon('check'))).join(''):'<small>Manual entries and completed turns do not count as independent checks.</small>')+
-  (latest&&latest.record?.op!=='question'&&!recent.includes(latest)&&!flagged.slice(0,3).some(g=>g.includes(latest))?entry('Latest event',latest.title+' · '+status(latest),'follow',latest.id,icon('clock')):''));
- if(groups.length)result+=section('Open work',flagged.slice(0,3).map(g=>entry(g[0].title,g.length>1?'Conflict · options: '+g.length:status(g[0])+(!g[0].stale&&g[0].record.returnTo?' · Returned to session '+g[0].record.returnTo:'')+(g[0].note&&!g[0].stale?' · '+g[0].note.slice(0,140):''),'follow',g[0].id,icon('stop'))).join('')+
-   row(button('pending','View open work · '+groups.length)));
- const planned=state.nodes.filter(n=>n.future&&!n.req?.withdrawn);
- result+=section('Planned steps',planned.length?planned.slice(0,3).map(n=>entry(n.title,clock(n.t)+(n.duration?' · estimate: '+elapsedText(n.duration*60000):''),'follow',n.id,icon('target'))).join('')+
-  '<small>Plan dates, not confirmation of completion or the overall project deadline.</small>':'<p>No upcoming steps in the plan.</p>');
- return result+breakdown;
-}
 function panel(type,v='',back=false){
  if(drawer.open&&!back&&activePanel)historyStack.push(activePanel);else if(!drawer.open)historyStack=[];
  activePanel={type,v};let h='',title='';const n=get(v)||get(state.selected);
  switch(type){
- case 'projectSummary':title='Project summary';h=projectSummary();break;
  case 'open':title='Event details';h=detail(n);break;
  case 'pending':title=hasWithdrawn()?'Project work':'Open work';h=pendingView();break;
  case 'people':title='Agents';h=[...agentIds].map(id=>live.has(id)?sessionItem(id):entry(people[id].name,'Events: '+ordered().filter(n=>n.actor===id).length,'profile',id,idtag(id))).join('');break;
@@ -1053,18 +1464,148 @@ function panel(type,v='',back=false){
  case 'sessions':title='Workspace sessions';h=[...sessionRows.keys()].map(sessionItem).join('');break;
  case 'activity':title='Session activity';h=sessionPanel(v);break;
  default:title='Timeline guide';h=section('Steps and time','<p>Each row groups one type of event. Arrows connect related events. Use Steps for one column per event or Time to see the gaps between them.</p>')+
- section('Move around','<p>Drag the timeline, use the navigator below it, or press the left and right arrow keys. Home and End take you to the first and last events.</p>')+
- section('Follow a thread','<p>Select a session or agent ID to highlight its events. In Details, select Highlight related events to see what led to an event and what followed. Dashed cards show planned work that has not started yet.</p>')+colorGuide();
+ section('Move around','<p>Drag the timeline, use the navigator below it, or press the left and right arrow keys. Home and End take you to the first and last events. Press Escape to return to the summary.</p>')+
+ section('Follow a thread','<p>Select a session or agent ID to highlight its events. In Details, select Highlight related events to see what led to an event and what followed. A target marks current work. A check mark identifies an independent check. Dashed cards show upcoming work. In Steps, upcoming work comes last; Time uses the original timestamps.</p>')+colorGuide();
  }
  $('panelTitle').textContent=title;$('body').innerHTML=h;$('panelBack').hidden=!historyStack.length;
  if(!drawer.open)drawer.showModal();drawer.scrollTop=0;drawer.querySelector('[data-act=close]').focus({preventScroll:true});
 }
+// Summary and timeline share the selection, navigation and links to the original event.
+
+function entry(title,caption,act,val,mark,cur=false,route=null){
+ return button(act,(mark||'')+'<span class="grow"><b>'+esc(title)+'</b><small>'+esc(caption)+(route?' · '+routeLabels(route.model,route.effort||route.eff):'')+'</small></span>'+icon('right',15),val,'item','aria-current="'+cur+'"'+(act==='goto'?' aria-description="Show on graph"':''));
+}
+function eventRow(n,act='goto'){
+ return entry(n.title,(n.intent?'Recorded: ':n.future?'≈ ':'')+clock(n.t)+' · '+n.sid+' · '+status(n)+' · '+(n.actor==='owner'?'Owner':n.actor==='none'?'Unassigned':n.actor),act,n.id,'<span style="--t:'+css(n.k)+'">'+icon(n.k,19)+'</span>',n.id===state.selected,people[n.actor]?n:null);
+}
+function idtag(a){return '<span class="idtag" style="--ac:var(--'+people[a].color+')">'+a+'</span>'}
+const section=(title,body)=>'<section>'+(title?'<h3>'+esc(title)+'</h3>':'')+body+'</section>';
+const row=content=>'<div class="row actions">'+content+'</div>';
+
 function closePanel(){if(drawer.open)drawer.close();activePanel=null;historyStack=[]}
+function showPlan(graph){
+ closePanel();if(library.open)library.close();
+ const home=$('home'),hasEvents=!!state.nodes.length;
+ const returning=home.hidden&&!graph&&layout;
+ home.hidden=graph;
+ $('shell').hidden=$('jumps').hidden=$('scaleGroup').hidden=$('graphFooter').hidden=!graph||!hasEvents;
+ $('empty').hidden=!graph||hasEvents;
+ for(const b of $('views').children)b.setAttribute('aria-pressed',String((b.dataset.act==='graph')===graph));
+ if(graph&&hasEvents){
+  if(!layout)draw();
+  center(state.selected);
+ }else if(returning){
+  for(const b of home.querySelectorAll('[data-act=goto]')){
+   const selected=b.dataset.val===state.selected;
+   b.setAttribute('aria-current',String(selected));
+   if(selected){
+    const group=b.closest('details');if(group)group.open=true;
+    b.scrollIntoView({block:'nearest'});
+   }
+  }
+ }
+}
 function reflow(){
  const near=ordered().reduce((a,b)=>Math.abs(layout.pos[a.id].cx-canvas.scrollLeft-canvas.clientWidth/2)<Math.abs(layout.pos[b.id].cx-canvas.scrollLeft-canvas.clientWidth/2)?a:b);
  const id=layout.pos[state.selected]&&Math.abs(layout.pos[state.selected].cx-canvas.scrollLeft-canvas.clientWidth/2)<canvas.clientWidth/2?state.selected:near.id;
  draw();center(id);
  if(!motion.matches)stage.animate([{opacity:.55},{opacity:1}],{duration:160,easing:'ease-out'});
+}
+
+// The headline figures and the expanded breakdown use the same validated totals.
+function summaryParts(){
+ const m={},runtimeCost=costSummary(m),runtimeTime=runtimeSummary(m);
+ const metric=(label,value,note,cls='')=>'<div class="metric '+cls+'"><dt>'+esc(label)+'</dt><dd'+(value?'':' class="missing"')+'>'+esc(value||'—')+(note?'<small>'+esc(note)+'</small>':'')+'</dd></div>';
+ const runtimeFigures=metric('Active time',m.time,m.coverage||'No recorded durations')+
+  metric('Tokens',m.tokens,m.tokenNote||'No usage data')+
+  metric('Estimated cost',m.cost,m.budget||'Check plan rates',m.over?'attention':'');
+ return {runtimeFigures,runtimeCost,runtimeTime};
+}
+function stageView(){
+ if(!Array.isArray(plan.scopes)||!plan.scopes.length)return '';
+ const heads=new Map(),intents=new Map(),indexed=new Map(),manual=new Map((plan.events||[]).map(e=>[e.id,e]));
+ for(const n of state.nodes){
+  indexed.set(n.id,n);
+  if(n.intent){const row=n.record??manual.get(n.id);if(row)intents.set(row.work,row)}
+ }
+ for(const group of [...state.pending,...state.checked.map(n=>[n])])heads.set(group[0].record.work,group.map(n=>n.record));
+ const scopes=scopeProgress(plan.scopes,intents,heads,e=>{
+  const n=indexed.get(e.id);
+  if(!n?.req)return 'invalid';
+  if(n.req.withdrawn||n.req.links?.inactive)return 'withdrawn';
+  if(n.req.links?.reasons.length)return 'dependency';
+  if(n.stale)return 'stale';
+ });
+ const labels={planned:'Planned',waiting:'Waiting',checked:'Checked',submit:'Awaiting check',
+  blocked:'Blocked',question:'Owner input',issue:'Issue',withdrawn:'Withdrawn',invalid:'Check plan',
+  dependency:'Review links',conflict:'Conflict',stale:'Review version',pause:'Paused',handoff:'Handed off'};
+ return scopes.map(g=>{
+  if(g.invalid)return '<p>Check the step list for '+esc(g.title)+'.</p>';
+  const positions=new Map(g.steps.map((s,i)=>[s.work,i+1]));
+  const list=g.steps.map(s=>{
+   const label=labels[s.status]||'In progress';
+   const deps=s.dependsOn.length?' · After '+s.dependsOn.map(k=>positions.get(k)).join(', '):'';
+   const attrs=s.event?'':'disabled';
+   const description=s.next&&s.status!=='checked'?'<small>'+esc(s.next)+'</small>':'';
+   return '<li>'+button('goto','<span class="stageState">'+esc(label)+'</span><span class="stageText"><b>'+esc(s.title)+'</b>'+description+'</span><span class="stageRef">'+esc(s.requirement||s.work)+esc(deps)+'</span>',s.event||'','stage '+s.status,attrs)+'</li>';
+  }).join('');
+  return '<details class="stagePlan" open><summary><strong>'+esc(g.title)+'</strong><span>Checked '+g.checked+' of '+g.total+' steps</span></summary><progress max="'+g.total+'" value="'+g.checked+'" aria-label="Checked steps"></progress><ol>'+list+'</ol></details>';
+ }).join('');
+}
+const lists=new Map();
+function paged(key,rows,render,first=40){
+ if(rows.length<=first+30)return rows.map(render).join('');
+ lists.set(key,{rows,render});
+ return listPage(key,0,first);
+}
+function listPage(key,offset,count=40){
+ const {rows,render}=lists.get(key),end=offset+count;
+ const more=end<rows.length?button('moreRows','Show more · '+(rows.length-end),key,'btn','data-offset="'+end+'"'):'';
+ return rows.slice(offset,end).map(render).join('')+more;
+}
+function projectSummary(){
+ const m={},parts={...summaryParts(),schedule:forecastSummary(m)};
+ const timestamp=Number.isFinite(snapshot.readAt)?'<small>Plan read '+esc(displayTime(snapshot.readAt))+'</small>':'';
+ const heading='<div class="homeTitle"><div><h1>Project summary</h1>'+timestamp+'</div><p>Estimated finish: <strong>'+esc(m.finish?m.finish+' UTC':'No forecast')+'</strong></p></div>';
+ const breakdown='<h2>Session activity</h2><dl class="metrics" id="runtimeFigures">'+parts.runtimeFigures+'</dl><div class="breakdown">'+
+  [['runtimeCost','Cost and budget'],['schedule','Forecast history'],['runtimeTime','Time and token usage']].map(([key,title])=>
+  '<details><summary>'+title+'</summary><div id="'+key+'">'+parts[key]+'</div></details>').join('')+'</div>';
+ if(graphError)return heading+'<h2>History unavailable</h2><p>'+esc(graphError)+'</p>'+breakdown;
+ const active=[],attention=[],waiting=[],questions=[...state.questions];let withdrawn=0;
+ for(const group of state.pending){
+  const n=group[0];
+  if(n.req.withdrawn){withdrawn++;continue}
+  if(state.questions.has(n))continue;
+  if(group.length>1||n.stale||['blocked','issue','pause'].includes(n.record.op))attention.push(...group);
+  else if(n.record.op==='submit')waiting.push(n);
+  else active.push(n);
+ }
+ const planned=state.nodes.filter(n=>n.future&&!n.req?.withdrawn);
+ const checks=state.checked.slice().reverse();
+ const list=(title,rows,mark,describe,empty='')=>{
+  if(!rows.length&&!empty)return '';
+  const item=n=>entry(n.title,describe(n),'goto',n.id,icon(mark),n.id===state.selected);
+  const rest=rows.length>3?'<details><summary>Show more · '+(rows.length-3)+'</summary>'+paged('home-'+mark,rows.slice(3),item)+'</details>':'';
+  return '<section data-group="'+mark+'"><h2 id="group-'+mark+'" tabindex="-1">'+title+' <span>'+rows.length+'</span></h2>'+(rows.length?rows.slice(0,3).map(item).join('')+rest:'<p>'+empty+'</p>')+'</section>';
+ };
+ const next=n=>n.record?.next?' · Next: '+n.record.next:'';
+ const conflicts=new Set(state.pending.filter(g=>g.length>1).flat());
+ const problem=n=>conflicts.has(n)?'Conflict · '+n.id:
+  status(n)+(n.stale?' · Check the requirement':(n.note?' · '+n.note:'')+next(n));
+ const work=list('Owner questions',questions,'ask',n=>n.note+next(n))+
+  list('Needs attention',attention,'stop',problem)+
+  list('Current work',active,'target',n=>(n.role?n.role+' · ':'')+status(n)+(next(n)||' · '+n.note),'No work in progress.')+
+  (withdrawn?'<p>Withdrawn: '+withdrawn+'.</p>':'');
+ const future=list('Planned steps',planned,'clock',n=>(n.intent?'Recorded: ':'Planned: ')+clock(n.t)+(n.duration?' · Estimate: '+elapsedText(n.duration*60000):'')+(n.note?' · '+n.note:'')+next(n),'No upcoming steps.');
+ const review=list('Awaiting check',waiting,'test',n=>'Independent tester · Build: '+n.record.build+next(n))+
+  list('Checked',checks,'check',n=>'Build: '+n.record.build+' · '+n.note,'No independent checks yet.')+
+  (checks.length?'<small>Independent checks do not imply owner acceptance.</small>':'');
+ const latest=state.nodes.filter(n=>!n.future&&!n.record&&!n.intent).reverse();
+ const totals=[['target','Current',active],['clock','Planned',planned],['test','Awaiting check',waiting],['check','Checked',checks]];
+ const counts='<nav aria-label="Work status" class="workCounts">'+totals.map(([key,label,rows])=>
+  button('workGroup',icon(key,16)+'<span>'+label+'</span><b>'+rows.length+'</b>',key,'statusJump',rows.length?'aria-controls="group-'+key+'"':'disabled')).join('')+'</nav>';
+ return heading+counts+stageView()+'<div class="workColumns"><div>'+work+review+'</div><div>'+future+
+  list('Other events',latest,'flow',n=>status(n)+' · '+clock(n.t))+'</div></div>'+breakdown;
 }
 function openNode(id){select(id,false);panel('open',id)}
 let suppress=false;
@@ -1082,8 +1623,14 @@ document.addEventListener('click',e=>{
  if(act==='expand'||act==='collapse'){
   const open=act==='expand';$('tree').querySelectorAll('details').forEach(el=>{el.open=open});return;
  }
- if(['projectSummary','help','people','profile','sessions','activity','pending'].includes(act)){panel(act,v);return}
+ if(act==='moreRows'){
+  const prev=el.previousElementSibling;el.insertAdjacentHTML('beforebegin',listPage(v,+el.dataset.offset));el.remove();prev?.nextElementSibling?.focus();return;
+ }
+ if(act==='workGroup'){$('group-'+v)?.focus();return}
+ if(act==='projectSummary'||act==='graph'){showPlan(act==='graph');return}
+ if(['help','people','profile','sessions','activity','pending'].includes(act)){panel(act,v);return}
  if(act==='goto'&&library.open)library.close();
+ if(!$('home').hidden&&['goto','actor','session','highlightSession','branch'].includes(act))showPlan(true);
  closePanel();
  switch(act){
  case 'close':break;
@@ -1122,6 +1669,12 @@ canvas.addEventListener('wheel',e=>{
   e.preventDefault();canvas.scrollLeft+=e.deltaY*(e.deltaMode===1?20:1);
  }
 },{passive:false});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented&&!drawer.open&&!library.open&&$('home').hidden&&state?.nodes.length){
+  showPlan(false);
+  ($('home').querySelector('[aria-current=true]')||$('views').firstElementChild).focus({preventScroll:true});
+ }
+});
 function keyboard(e){
  const delta=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
  if(!delta&&!['Home','End'].includes(e.key))return;
@@ -1152,11 +1705,12 @@ let initialActivity=snapshot.runtime;
 // Never insert CSS text, remote stylesheets, or a theme from the plan itself.
 if(snapshot.activeSession&&window.parent!==window)window.addEventListener('message',e=>{
  if(e.source!==window.parent||e.data?.session!==snapshot.activeSession)return;
+ if(e.data.kind==='workspace-plan:snapshot'){receive(e.data.data);return}
  if(e.data.kind==='workspace-plan:show'){
   if(!state)return;
   const view=e.data.view;
   if(view==='requirements'||view==='overview')display(view);
-  else if(view==='projectSummary'){if(library.open)library.close();panel(view)}
+  else if(view==='projectSummary'||view==='graph')showPlan(view==='graph');
   return;
  }
  if(e.data.kind==='workspace-plan:theme'){
@@ -1177,32 +1731,116 @@ if(snapshot.activeSession&&window.parent!==window)window.addEventListener('messa
  }
 });
 if(snapshot.activeSession&&window.parent!==window)document.querySelector('body>header').hidden=true;
-$('project').textContent=String(plan.title||'Project');
+// Only messages from the embedding DSH page for this session reach this code.
+// Keep the same iframe, never accept a resource URL or a host command here.
+async function readModel(prior){
+
 try{if(snapshot.planError)throw Error(snapshot.planError);loadRequirements()}catch(e){byId.clear();requirementError=e.message}
 try{
  if(requirementError)throw Error(requirementError);
  const rows=snapshot.journal?.events;
- if(Array.isArray(rows)&&rows.length<=500&&rows.some(r=>r?.conditions!==undefined)){
-  document.body.inert=true;
+ if(Array.isArray(rows)&&rows.length<=25000&&rows.some(r=>r?.conditions!==undefined)){
+  if(!state)document.body.inert=true;
   await verifyConditions(rows);
-  document.body.inert=false;
+  if(!state)document.body.inert=false;
  }
  state=loadGraph();
 }catch(e){document.body.inert=false;graphError=e.message;state={nodes:[],sessions:[]}}
+if(prior&&graphError)throw Error(graphError);
+$('project').textContent=String(plan.title||'Project');
+$('pending').hidden=true;
 // Short aliases are display-only; reserve the same labels when plan rows reorder.
 [...new Set([...state.sessions.map(s=>s[0]),...Object.keys(people)])].sort().forEach(compactId);
 if(!state.nodes.length){
- $('shell').hidden=true;$('empty').hidden=false;$('jumps').hidden=$('scaleGroup').hidden=true;
  $('empty').innerHTML='<h2>'+(graphError?'Could not open the plan':'No events yet')+'</h2><p>'+esc(graphError||'The plan lives in state/workspace/plan.json. You can still open Requirements and Overview.')+'</p>';
 }else{
- if(matchMedia('(max-width:820px)').matches)state.z=0;draw();
+ if(matchMedia('(max-width:820px)').matches)state.z=0;
  document.querySelector('[data-val=plan]').disabled=!state.nodes.some(n=>n.future);
  document.querySelector('[data-val=now]').disabled=!state.nodes.some(n=>!n.future);
 }
 if(state.pending?.length){$('pending').hidden=false;$('pending').textContent=(hasWithdrawn()?'Work':'Open work')+' · '+state.pending.length}
+}
+let queuedSnapshot,busy=true;
+function receive(data){
+ if(!data||data.activeSession!==snapshot.activeSession||!Number.isFinite(data.readAt)||data.readAt<snapshot.readAt)return;
+ queuedSnapshot=data;
+ if(!busy)void drain();
+}
+async function drain(){
+ busy=true;
+ try{
+  while(queuedSnapshot){
+   const data=queuedSnapshot;queuedSnapshot=null;
+   if(data.readAt===snapshot.readAt)continue;
+   const before={snapshot,plan,people,byId,state,dateFormat,graphError,requirementError};
+   snapshot=data;plan=data.plan??{requirements:[]};people=Object.create(null);byId=new Map();
+   graphError='';requirementError='';
+   try{await readModel(before)}catch{
+    ({snapshot,plan,people,byId,state,dateFormat,graphError,requirementError}=before);
+    if(!$('liveError')){const note=document.createElement('p');note.id='liveError';note.setAttribute('role','alert');
+     note.textContent='Update failed. Showing the previous snapshot.';document.body.prepend(note)}
+    continue;
+   }
+   $('liveError')?.remove();
+   restorePlace(before);
+  }
+ }finally{busy=false}
+}
+function restorePlace(before){
+ const old=before.state,home=$('home'),graph=home.hidden,top=home.scrollTop;
+ const focused=document.activeElement,focusId=focused?.id,values=focused?.dataset;
+ const selected=old.selected,near=layout?.pos[selected];
+ const left=canvas.scrollLeft,vertical=canvas.scrollTop;
+ const open=[...home.querySelectorAll('details')].map(d=>d.open);
+ const panelScroll=drawer.scrollTop,popup=activePanel;
+ const activeTree=!!$('tree'),reading=$('split')?.classList.contains('reading');
+ const treeTop=$('tree')?.scrollTop,leafTop=$('leaf')?.scrollTop;
+ const selection=focusId==='query'?[focused.selectionStart,focused.selectionEnd]:null;
+ state.z=old.z??state.z;state.axis=old.axis??state.axis;
+ if(get(selected))state.selected=selected;
+ const previous=old.filter;
+ if(previous){
+  const {kind,value}=previous;
+  if(kind==='branch'?get(value):kind==='actor'?people[value]:state.sessions.some(s=>s[0]===value)){
+   state.filter={kind,value};if(!matching().length)state.filter=null;
+  }
+ }
+ layout=null;
+ lists.clear();home.replaceChildren();
+ installActivity({records:[...live.values()]});
+ [...home.querySelectorAll('details')].forEach((item,i)=>{if(open[i]!==undefined)item.open=open[i]});
+ home.scrollTop=top;
+ if(graph){
+  const has=!!state.nodes.length;
+  $('shell').hidden=$('jumps').hidden=$('scaleGroup').hidden=$('graphFooter').hidden=!has;
+  $('empty').hidden=has;
+  if(has){
+   draw();const here=layout.pos[selected];
+   if(near&&here){canvas.scrollTo({left:left+here.cx-near.cx,top:vertical+here.cy-near.cy,behavior:'instant'});syncScroll()}
+   else center(state.selected);
+  }
+ }
+ if(library.open){
+  if(activeTree){
+   const selectedRequirement=activeRequirement;
+   requirementView();
+   if(reading&&byId.has(selectedRequirement)&&activeRequirement!==selectedRequirement)showLeaf(selectedRequirement,false);
+   $('split')?.classList.toggle('reading',!!reading);
+   if($('tree'))$('tree').scrollTop=treeTop;if($('leaf'))$('leaf').scrollTop=leafTop;
+  }else if(before.snapshot.overview!==snapshot.overview)display('overview');
+ }else if(drawer.open&&popup){
+  const {type,v}=popup;
+  if((type==='open'&&!get(v))||(type==='profile'&&!people[v])||(type==='activity'&&!sessionRows.has(v)))closePanel();
+  else{panel(type,v,true);drawer.scrollTop=panelScroll}
+ }
+ const target=(focusId&&$(focusId))||(values?.act&&[...document.querySelectorAll('button[data-act]')].find(el=>el.dataset.act===values.act&&el.dataset.val===values.val));
+ if(target){target.focus({preventScroll:true});if(selection)target.setSelectionRange(...selection)}
+}
+await readModel(null);
 installActivity(initialActivity);
 initialActivity=null;
-if(state.nodes.length)center(state.selected);
+showPlan(!snapshot.plan&&!state.nodes.length);
+busy=false;if(queuedSnapshot)void drain();
 if(location.hash==='#requirements'||location.hash==='#overview')display(location.hash.slice(1));
 window.addEventListener('hashchange',()=>{if(location.hash==='#requirements'||location.hash==='#overview')display(location.hash.slice(1));else if(library.open)library.close()});
 }
@@ -1216,13 +1854,22 @@ async function readWorkspace(files,sessionId,signal){
  }
  if(listing.value.path!==ROOT)throw Error('The workspace directory must not redirect to another location.');
  async function read(name){
-  const path=ROOT+'/'+name;
-  const result=await files.readBytes(sessionId,path,{range:{offset:0,length:LIMIT+1}},signal);
-  if(!result.ok){if(result.error?.code==='workspace-file/not-found')return null;throw Error('Could not read '+path+'.')}
-  const {data,eof,bytes}=result.value;
-  if(!eof||data.byteLength>LIMIT||bytes>LIMIT)throw Error('File '+path+' exceeds 512 KiB.');
-  try{return new TextDecoder('utf-8',{fatal:true}).decode(data)}
-  catch{throw Error('Could not read '+path+': expected UTF-8 text.')}
+  const path=ROOT+'/'+name,max=name==='events.json'?64*1024*1024:LIMIT;
+  const decoder=new TextDecoder('utf-8',{fatal:true});let text='',offset=0,stamp;
+  for(;;){
+   const length=Math.min(1024*1024,max-offset+1);
+   const result=await files.readBytes(sessionId,path,{range:{offset,length}},signal);
+   if(!result.ok){if(!offset&&result.error?.code==='workspace-file/not-found')return null;throw Error('Could not read '+path+'.')}
+   const {data,eof,bytes,version,offset:actual}=result.value;
+   if(bytes>max||offset+data.byteLength>max)throw Error('File '+path+' exceeds '+(max===LIMIT?'512 KiB':'64 MiB')+'.');
+   if(!offset)stamp=version;
+   if((actual!==undefined&&actual!==offset)||data.byteLength>length||
+       (offset&&(!stamp||stamp!==version))||(!eof&&(!data.byteLength||!stamp))||
+       (eof&&bytes!==undefined&&bytes!==offset+data.byteLength))throw Error('File changed while loading '+path+'. Refresh to retry.');
+   try{text+=decoder.decode(data,{stream:!eof})}catch{throw Error('Could not read '+path+': expected UTF-8 text.')}
+   if(eof)return text;
+   offset+=data.byteLength;
+  }
  }
  const [plan,overview,journal]=await Promise.allSettled([read('plan.json').then(t=>{
   if(t===null)return null;
@@ -1236,6 +1883,65 @@ async function readWorkspace(files,sessionId,signal){
   return value;
  })]);
  return {plan:plan.value??null,overview:overview.value??null,journal:journal.value??null,eventError:journal.reason?.message,planError:plan.reason?.message,overviewError:overview.reason?.message};
+}
+// Watching metadata does not grant read authority. Every actual read still
+// resolves the same session and confines the workspace directory in readWorkspace.
+function watchWorkspace(remote,sessionId,publish,notify){
+ const controller=new AbortController(),{signal}=controller,files=remote.workspaceFiles;
+ const paths=['plan.json','events.json','overview.html'].map(name=>ROOT+'/'+name);
+ const streams=[];
+ let timer,writing=false,queued=false,again=false,monitor=true,first=true;
+ function queue(){
+  if(signal.aborted)return;
+  queued=true;
+  if(!writing&&!timer)timer=setTimeout(()=>{timer=undefined;void refresh()},160);
+ }
+ async function refresh(){
+  if(writing||signal.aborted)return;
+  queued=false;writing=true;
+  try{
+   const data=await readWorkspace(files,sessionId,signal);
+   if(signal.aborted||queued)return;
+   if(!first&&(data.planError||data.eventError||data.overviewError||!data.plan)){
+    notify('Update failed. Showing the previous snapshot.');
+    if(!again){again=true;queue()}
+    return;
+   }
+   again=false;
+   publish({...data,activeSession:sessionId,readAt:Date.now()},first);
+   first=false;
+   notify(monitor?'':'Live updates unavailable. Use Refresh.');
+  }catch{
+   if(signal.aborted)return;
+   notify(first?'Could not load the project. Use Refresh.':'Update failed. Showing the previous snapshot.');
+   if(!again){again=true;queue()}
+  }finally{
+   writing=false;
+   if(queued)queue();
+  }
+ }
+ async function follow(path){
+  try{
+   const stream=remote.$stream({name:'Workspace plan: '+path,
+    open:s=>files.changes(sessionId,path,s),ended:()=>new Error('Workspace file watch ended')});
+   streams.push(stream);
+   for await(const item of stream){
+    if(signal.aborted)return;
+    if(item.value.kind==='ready')item.accept();
+    // Initial-ready and reconnect both close the read / subscription race.
+    queue();
+   }
+  }catch{ /* a disconnected stream must never mark the displayed snapshot fresh */ }
+  if(signal.aborted)return;
+  monitor=false;notify('Live updates unavailable. Use Refresh.');
+ }
+ if(typeof remote.$stream==='function'&&typeof files.changes==='function')for(const path of paths)void follow(path);
+ else monitor=false;
+ void refresh();
+ return ()=>{
+  controller.abort();clearTimeout(timer);
+  for(const s of streams)s.dispose();
+ };
 }
 // Join only the selected workspace's registered sessions. Neither a matching
 // title nor a matching cwd is evidence of membership. Children belong through
@@ -1278,7 +1984,7 @@ function workspaceSessions(selected,workspaces,byId){
  return {selected,records};
 }
 if(typeof window==='undefined'){
- module.exports={renderWorkspace,readWorkspace,workspaceSessions};
+ module.exports={renderWorkspace,readWorkspace,workspaceSessions,watchWorkspace};
  return;
 }
 window.__ModuleLoader__.load({
@@ -1482,11 +2188,25 @@ function RulesPage({ remote, sessionId, useSessions, onClose }) {
     const child=frame.current?.contentWindow;
     if(child)child.postMessage({kind:'workspace-plan:activity',session:id,data:JSON.parse(json)},'*');
    },[id,json]);
+   const [notice,report]=React.useState(null),latest=React.useRef(null);
+   const updateFrame=()=>{
+    const child=frame.current?.contentWindow,record=latest.current;
+    if(child&&record?.id===id&&record.rev===rev){
+     child.postMessage({kind:'workspace-plan:snapshot',session:id,data:record.data},'*');
+    }
+   };
    React.useEffect(()=>{
+    latest.current=null;report(null);
     if(!id)return;
-    const controller=new AbortController();const {signal}=controller;
-    readWorkspace(remote.workspaceFiles,id,signal).then(data=>{if(!signal.aborted)set({id,rev,title:String(data.plan?.title||'Project'),html:renderWorkspace({...data,activeSession:id})})},error=>{if(!signal.aborted)set({id,rev,error:error.message})});
-    return ()=>controller.abort();
+    return watchWorkspace(remote,id,(data,first)=>{
+     const title=String(data.plan?.title||'Project');
+     if(first)set({id,rev,title,html:renderWorkspace(data)});
+     else{
+      latest.current={id,rev,data};
+      set(prev=>prev?.id===id&&prev.rev===rev&&prev.title!==title?{...prev,title}:prev);
+      updateFrame();
+     }
+    },message=>report(message?{id,rev,message}:null));
    },[id,rev,remote.workspaceFiles]);
    const current=result?.id===id&&result.rev===rev?result:null;
    React.useEffect(()=>{if(current?.html)publish()},[current,publish]);
@@ -1497,7 +2217,7 @@ function RulesPage({ remote, sessionId, useSessions, onClose }) {
     const scheme=matchMedia('(prefers-color-scheme: dark)');scheme.addEventListener('change',update);update();
     return ()=>{observer.disconnect();scheme.removeEventListener('change',update)};
    },[current,id]);
-   const text=!id?'Open the plan from a project chat.':current?.error||'Loading plan…';
+   const text=!id?'Open the plan from a project chat.':notice?.id===id?'':'Loading plan…';
    // Only the trusted header can open the editor. Host commands and drafts
    // are never routed through the snapshot, its HTML overview, or postMessage.
    const show=view=>frame.current?.contentWindow?.postMessage({kind:'workspace-plan:show',session:id,view},'*');
@@ -1512,9 +2232,9 @@ function RulesPage({ remote, sessionId, useSessions, onClose }) {
      action('Requirements',()=>show('requirements'),'M5 3h14v18H5zM9 3v18m3-12h4m-4 4h4',pending),
      action('Overview',()=>show('overview'),'M3 4h18v16H3zM3 10h18M10 10v10',pending),
      action('Rules',()=>setEditing(id),'M6 3h9l4 4v14H6zM9 10h6m-6 4h4',!id),
-     action('Summary',()=>show('projectSummary'),'M3 20h18M6 16v-4m6 4V4m6 12V8',pending),
      action('Refresh',refresh,'M20 5v6h-6M4 19v-6h6M5 9a7.5 7.5 0 0 1 14-1l1 3M4 13l1 3a7.5 7.5 0 0 0 14-1',!id,'wp-refresh')),
-    current?.html?h('iframe',{title:'Project plan',ref:frame,onLoad:()=>{sendTheme(frame,id);publish()},srcDoc:current.html,sandbox:'allow-scripts',referrerPolicy:'no-referrer',style:{width:'100%',border:0,flex:1,minHeight:0}}):h('p',{role:'status',style:{padding:16}},text),
+    notice?.id===id&&notice.rev===rev?h('p',{role:'alert',style:{padding:'6px 12px'}},notice.message):null,
+    current?.html?h('iframe',{key:id+':'+rev,title:'Project plan',ref:frame,onLoad:()=>{sendTheme(frame,id);publish();updateFrame()},srcDoc:current.html,sandbox:'allow-scripts',referrerPolicy:'no-referrer',style:{width:'100%',border:0,flex:1,minHeight:0}}):h('p',{role:'status',style:{padding:16}},text),
     editing&&editing===id?h(RulesPage,{key:id,sessionId:id,remote,useSessions,onClose:()=>setEditing(null)}):null);
   }
   const headerStyles=`

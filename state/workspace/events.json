@@ -1607,6 +1607,3048 @@
       },
       "detail": "Владелец после обновления: «Вроде работает», «Запуши изменения». Тестировщик независимо сверил подпись и установку версии 0.5, проверил исправление в APK. Вход в чат и отзыв доступа отдельно не проверены.",
       "next": "Отправить в origin/main только исправление Android 0.5 и записи журнала об этой работе. Не включать данные телефона и локальную сборку."
+    },
+    {
+      "id": "flow-ahead",
+      "work": "flow-ahead",
+      "op": "start",
+      "at": "2026-12-27T10:17:03.342Z",
+      "requirement": "PLAN-AHEAD",
+      "version": "1",
+      "conditions": "f46c35aeacad4e6bd24aebb1aed2d416add0380568c2d2f67e8193903c292cd8",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сохранить этапы и связать их с началом работы",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Согласовать чтение будущих шагов агентом и панелью. Проверить на копии плана."
+    },
+    {
+      "id": "flow-home",
+      "work": "flow-home",
+      "op": "start",
+      "at": "2026-12-27T10:17:53.946Z",
+      "requirement": "PLAN-HOME",
+      "version": "1",
+      "conditions": "4c2ae51eeb7baf47a9f7d17ca4e85b6cca064d933eec0bdc9025f9875818af3b",
+      "request": {
+        "id": "724f8014-7dc0-463b-993e-3350aa5caf38",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Открывать план со сводки и сохранять выбор на графе",
+      "status": "Начато",
+      "session": "1ca14236-b895-43c7-85b1-1ddfd0adb988",
+      "agent": {
+        "id": "1ca14236-b895-43c7-85b1-1ddfd0adb988",
+        "role": "ux",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "next": "Сверить состояние проекта с панелью и проверить переходы между сводкой и графом в Chromium."
+    },
+    {
+      "id": "flow-memory",
+      "work": "flow-memory",
+      "op": "start",
+      "at": "2026-12-27T10:17:58.237Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "request": {
+        "id": "ec6a8393-4f59-45fd-832c-c220ab796797",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Восстановить цель и остаток работы для архитектора",
+      "status": "Начато",
+      "session": "760af6e6-9336-4356-b968-d0076867ac04",
+      "agent": {
+        "id": "760af6e6-9336-4356-b968-d0076867ac04",
+        "role": "backend",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "next": "Проверить сводку и мягкое продолжение только для текущего поручения на изолированных данных."
+    },
+    {
+      "id": "flow-role",
+      "work": "flow-role",
+      "op": "start",
+      "at": "2026-12-27T10:19:22.169Z",
+      "requirement": "ARCHITECT-CONTEXT",
+      "version": "1",
+      "conditions": "da5dcf199038b730e001c2ac71abc01fdbd2d00cbf0c54ef5c2dccdec0b9f6fe",
+      "request": {
+        "id": "0cb617ff-f145-4b33-9fd3-ea3b568f53d8",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Уточнить роль архитектора и правила делегирования",
+      "status": "Начато",
+      "session": "72279243-5a0e-459e-9440-811e0cd7f145",
+      "agent": {
+        "id": "72279243-5a0e-459e-9440-811e0cd7f145",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "next": "Сверить новый текст пресета architect с families и schema lint, затем передать сборку владельцу."
+    },
+    {
+      "id": "flow-code",
+      "work": "flow-code",
+      "op": "start",
+      "at": "2026-12-27T10:19:54.912Z",
+      "requirement": "CODE-STREAM",
+      "version": "1",
+      "conditions": "a4ad2efdf9d1ca335c05dee5e67b35c18ff58b66acb76058d7367f9e4fdbad87",
+      "request": {
+        "id": "3f7652b4-55ad-455f-87e7-83275b5d71b3",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Одна безопасная повторная генерация после обрыва run_code",
+      "status": "Начато",
+      "session": "af387185-6719-4600-b4eb-f70d8ce69934",
+      "agent": {
+        "id": "af387185-6719-4600-b4eb-f70d8ce69934",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "next": "Реализовать в tail-pruner одну повторную генерацию через agent/request-error только для обрыва run_code до запуска; проверить искусственным потоком в памяти и обновить README"
+    },
+    {
+      "id": "flow-role-progress-1",
+      "work": "flow-role",
+      "op": "progress",
+      "at": "2026-12-27T10:20:05.539Z",
+      "requirement": "ARCHITECT-CONTEXT",
+      "version": "1",
+      "conditions": "da5dcf199038b730e001c2ac71abc01fdbd2d00cbf0c54ef5c2dccdec0b9f6fe",
+      "parents": [
+        "flow-role"
+      ],
+      "type": "task",
+      "title": "Уточнить роль архитектора и правила делегирования",
+      "status": "В работе",
+      "session": "72279243-5a0e-459e-9440-811e0cd7f145",
+      "agent": {
+        "id": "72279243-5a0e-459e-9440-811e0cd7f145",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "detail": "Пресет architect уточнён: архитектор держит цель, глобальный контекст, архитектуру и план сессии и сам решает, что делать; write/edit, терминал, web и skill сохранены, объёмный поиск и исполнение делегируются, когда экономят контекст. В пресет добавлены реальные возможности ролей по families, текущие ограничения, вызов skill, повторное использование сессии без потери независимости и проверка той же сборки. Полномочия не менялись: блок families и строки инструментов architect совпадают с HEAD; schema-lint, check-preset-configs, check-prompt-budget (architect 4748/4800 B), check-prompt-playbooks и audit-preset-composition --surface-lint завершились с кодом 0.",
+      "next": "Пересобрать пресет владельцу после смены пинов и проверить текст architect в новой сессии на собранной версии; затем передать на приёмку."
+    },
+    {
+      "id": "flow-criteria",
+      "work": "flow-criteria",
+      "op": "start",
+      "at": "2026-12-27T10:20:14.839Z",
+      "requirement": "REQUIREMENT-REVISION",
+      "version": "1",
+      "conditions": "b3081db5a1d10c44063eeff2adf91974c72e4fd2ec7cd6e913ac2cd616efe6f6",
+      "request": {
+        "id": "4d43b2a4-fa7c-47cd-9963-c8c6b7b2ac4f",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Показать, что подтверждено по текущей версии",
+      "status": "Начато",
+      "session": "193c0054-0674-4ef7-b116-8fba29ea8ea9",
+      "agent": {
+        "id": "193c0054-0674-4ef7-b116-8fba29ea8ea9",
+        "role": "ux",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "next": "Проверить в Chromium показ доказательств по критериям и доступные имена кнопок."
+    },
+    {
+      "id": "flow-plugins",
+      "work": "flow-plugins",
+      "op": "start",
+      "at": "2026-12-27T10:20:53.747Z",
+      "requirement": "ROLE-PLUGINS",
+      "version": "1",
+      "conditions": "4663440a1758e554f472bcbc5dd83ef96c73119bb039947cbf6338b39c348b65",
+      "request": {
+        "id": "0cb617ff-f145-4b33-9fd3-ea3b568f53d8",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Объяснить обязательные плагины каждой роли",
+      "status": "Начато",
+      "session": "72279243-5a0e-459e-9440-811e0cd7f145",
+      "agent": {
+        "id": "72279243-5a0e-459e-9440-811e0cd7f145",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "next": "Добавить в персоны пресетов короткие указания, какой плагин или навык применять и когда; исправить список ролей в architect; проверить бюджеты."
+    },
+    {
+      "id": "flow-docs",
+      "work": "flow-docs",
+      "op": "start",
+      "at": "2026-12-27T10:20:59.405Z",
+      "requirement": "PROJECT-ENTRY",
+      "version": "1",
+      "conditions": "682bdd9e45082b3fca5415353216c8d3d6afa22bbe2be4f58136dc88d581a086",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Обновить вход в документацию проекта",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Сверить ссылки, правила и карту проекта с реальными модулями и правами."
+    },
+    {
+      "id": "flow-ahead-written",
+      "work": "flow-ahead",
+      "op": "progress",
+      "at": "2026-12-27T10:22:01.702Z",
+      "requirement": "PLAN-AHEAD",
+      "version": "1",
+      "conditions": "f46c35aeacad4e6bd24aebb1aed2d416add0380568c2d2f67e8193903c292cd8",
+      "parents": [
+        "flow-ahead"
+      ],
+      "type": "task",
+      "title": "Сохранить этапы и связать их с началом работы",
+      "status": "В работе",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Добавлены plan, planned в open и связь старта с намерением без присвоения прав. На временной копии проверены повтор, смена версии, пагинация и отказ при пропущенном критерии.",
+      "next": "Сверить агент и клиент на одной сборке и передать её независимому тестировщику."
+    },
+    {
+      "id": "flow-scale",
+      "work": "flow-scale",
+      "op": "start",
+      "at": "2026-12-27T10:22:13.883Z",
+      "requirement": "SPEED",
+      "version": "1",
+      "conditions": "07bd8e7c676575e8d1e3d561b03a66518520420e7e65c9cd3ab10e2fefc76127",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Проверить запас журнала и поведение у предела",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Сравнить время чтения и записи на копиях. Проверить явный отказ без потери истории на пределе."
+    },
+    {
+      "id": "flow-code-progress-1",
+      "work": "flow-code",
+      "op": "progress",
+      "at": "2026-12-27T10:22:43.206Z",
+      "requirement": "CODE-STREAM",
+      "version": "1",
+      "conditions": "a4ad2efdf9d1ca335c05dee5e67b35c18ff58b66acb76058d7367f9e4fdbad87",
+      "parents": [
+        "flow-code"
+      ],
+      "type": "task",
+      "title": "Одна безопасная повторная генерация после обрыва run_code",
+      "status": "В работе",
+      "session": "af387185-6719-4600-b4eb-f70d8ce69934",
+      "agent": {
+        "id": "af387185-6719-4600-b4eb-f70d8ce69934",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "detail": "В DSH 0.2.2-rc.5 ошибка middleware в llm/stream закрывает ход и не попадает в agent/request-error (dsh-agent-loop/README.md:130). Поэтому обрыв run_code на 8192 пробелах вне строк JSON теперь завершает поток terminal error finish, а обработчик agent/request-error один раз возвращает retry для сигнала этого хода. Повтор разрешён только если в ответе не было других вызовов инструментов, run_code ещё не запущен и это не ручная отмена. Повтор — новый запрос к модели на тот же шаг; команда и неполные аргументы не повторяются, обычные ошибки и порог не изменены. Проверено искусственным потоком в памяти (18 проверок, exit 0) и scripts/tail-pruner-proof.mjs (exit 0).",
+      "next": "Интеграция: обновить scripts/file-size-baseline.json (tail-pruner.mjs 479 -> 522, гейт check-file-size падает) и docs/ARCHITECTURE.md:137 (ссылка L372-L401 и текст: теперь один повтор запроса), затем собрать пакет/client.js и прогнать сборку. Вне plugins/tail-pruner/tail-pruner.mjs и README.md я файлы не менял.",
+      "evidence": "stdin node --input-type=module (in memory): ALL CHECKS PASSED, exit 0; node scripts/tail-pruner-proof.mjs: all checks passed, exit 0; node scripts/check-file-size.mjs: exit 1 (tail-pruner 522 vs baseline 479; ещё 8 файлов других агентов)"
+    },
+    {
+      "id": "flow-scale-measured",
+      "work": "flow-scale",
+      "op": "progress",
+      "at": "2026-12-27T10:22:56.342Z",
+      "requirement": "SPEED",
+      "version": "1",
+      "conditions": "07bd8e7c676575e8d1e3d561b03a66518520420e7e65c9cd3ab10e2fefc76127",
+      "parents": [
+        "flow-scale"
+      ],
+      "type": "task",
+      "title": "Проверить запас журнала и поведение у предела",
+      "status": "В работе",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "На изолированной копии Windows с 480 событиями: по 20 операций. Медиана и 95-й процентиль чтения 6,39/12,54 мс, записи 14,36/24,52 мс. Предел 500 событий и предел 512 КиБ вернули разные отказы, журнал побайтно не изменился. При open добавлен запас. Время сети и модели не входит.",
+      "next": "Независимо проверить на сборке запас и отказ без потери истории."
+    },
+    {
+      "id": "flow-role-progress-2",
+      "work": "flow-role",
+      "op": "progress",
+      "at": "2026-12-27T10:23:26.484Z",
+      "requirement": "ARCHITECT-CONTEXT",
+      "version": "1",
+      "conditions": "da5dcf199038b730e001c2ac71abc01fdbd2d00cbf0c54ef5c2dccdec0b9f6fe",
+      "parents": [
+        "flow-role-progress-1"
+      ],
+      "type": "task",
+      "title": "Уточнить роль архитектора и правила делегирования",
+      "status": "В работе",
+      "session": "72279243-5a0e-459e-9440-811e0cd7f145",
+      "agent": {
+        "id": "72279243-5a0e-459e-9440-811e0cd7f145",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "detail": "Исправление по замечанию: из персоны architect убрана строка «Real access (tool families)… Specialists split only … only you reach all eight»; maxDepth 1 ограничивает дочерних, а корневой orchestrator тоже видит восемь ролей. Оставлены лаконичная обязанность и забота о контексте; указания по навыкам и PTC добавлены. Доступы не менялись: блок families и строки инструментов architect совпадают с HEAD; бюджет architect 4400/4800 B; проверки прошли с кодом 0.",
+      "next": "Собрать пресет после смены пинов и проверить текст архитектора в новой сессии на собранной версии."
+    },
+    {
+      "id": "flow-plugins-progress-1",
+      "work": "flow-plugins",
+      "op": "progress",
+      "at": "2026-12-27T10:23:26.501Z",
+      "requirement": "ROLE-PLUGINS",
+      "version": "1",
+      "conditions": "4663440a1758e554f472bcbc5dd83ef96c73119bb039947cbf6338b39c348b65",
+      "parents": [
+        "flow-plugins"
+      ],
+      "type": "task",
+      "title": "Объяснить обязательные плагины каждой роли",
+      "status": "В работе",
+      "session": "72279243-5a0e-459e-9440-811e0cd7f145",
+      "agent": {
+        "id": "72279243-5a0e-459e-9440-811e0cd7f145",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "detail": "Каждая роль получила в своей персоне короткое указание важного плагина или навыка и условия запуска по её families: orchestrator и architect — skill, ponytail, proof-not-tests, research-first; architect дополнительно PTC; backend — research-first и PTC; ux — нужный ui-навык без ожидания запроса, Playwright и Godot MCP только если сессия их предоставляет; presenter — visual-explanations и office-pptx; devops — research-first; research — literature-review; gatherer — clear-writing; tester — ui-testing и браузер при наличии моста, иначе штатные драйверы; docs — clear-writing и office. Внешний MCP там, где его нет, не обещан. Бюджеты: максимум 4400/4800 B; schema-lint, check-preset-configs, check-prompt-playbooks и audit-preset-composition --surface-lint завершились с кодом 0.",
+      "next": "Сменить пины и собрать пресеты, затем проверить описания ролей в новых сессиях на собранной версии и передать на приёмку."
+    },
+    {
+      "id": "flow-memory-scope",
+      "work": "flow-memory",
+      "op": "progress",
+      "at": "2026-12-27T10:25:14.442Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "parents": [
+        "flow-memory"
+      ],
+      "type": "task",
+      "title": "Восстановить цель и остаток работы для архитектора",
+      "status": "В работе",
+      "session": "760af6e6-9336-4356-b968-d0076867ac04",
+      "agent": {
+        "id": "760af6e6-9336-4356-b968-d0076867ac04",
+        "role": "backend",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "detail": "Архитектор видит цель, работу и оставшиеся шаги при входе и после сокращения истории. На данных в памяти (node -, код 0) сводка заняла 1683–1866 байт при 390 шагах; за 50 шагов повторных чтений не было. Только текущая работа вызвала одно напоминание. Остановка, ожидание, блокер, ошибка, отзыв и вопрос — ни одного.",
+      "next": "После объединения изменений проверить сводку и остановку хода в изолированной сборке DSH, включая ожидание специалиста."
+    },
+    {
+      "id": "flow-home-browser",
+      "work": "flow-home",
+      "op": "progress",
+      "at": "2026-12-27T10:26:38.761Z",
+      "requirement": "PLAN-HOME",
+      "version": "1",
+      "conditions": "4c2ae51eeb7baf47a9f7d17ca4e85b6cca064d933eec0bdc9025f9875818af3b",
+      "parents": [
+        "flow-home"
+      ],
+      "type": "task",
+      "title": "Открывать план со сводки и сохранять выбор на графе",
+      "status": "В работе",
+      "session": "1ca14236-b895-43c7-85b1-1ddfd0adb988",
+      "agent": {
+        "id": "1ca14236-b895-43c7-85b1-1ddfd0adb988",
+        "role": "ux",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "detail": "Сводка открывается первой. Выбор сохраняется при переходе на граф, возврате и обновлении активности. В Chromium проверил автономную страницу и встроенную страницу на вымышленных событиях, 375 и 1366 пикселей. Клавиатура работает, axe не нашёл нарушений в восьми проверках. В рабочем DSH не проверял.",
+      "next": "Архитектору собрать общий клиент, проверить обе страницы после объединения изменений и передать сборку тестировщику."
+    },
+    {
+      "id": "flow-follow",
+      "work": "flow-follow",
+      "op": "start",
+      "at": "2026-12-27T10:28:24.846Z",
+      "requirement": "WORK-FOLLOWUP",
+      "version": "1",
+      "conditions": "e3c37cfaf7babd3616fce643fe71a17524c6f5fd08f9f65876288d185fe48425",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сверять открытые работы перед завершением",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Проверить, как архитектор узнаёт об ожидающей проверке и отличает её от ожидающего исполнителя."
+    },
+    {
+      "id": "flow-criteria-progress-1",
+      "work": "flow-criteria",
+      "op": "progress",
+      "at": "2026-12-27T10:28:51.738Z",
+      "requirement": "REQUIREMENT-REVISION",
+      "version": "1",
+      "conditions": "b3081db5a1d10c44063eeff2adf91974c72e4fd2ec7cd6e913ac2cd616efe6f6",
+      "parents": [
+        "flow-criteria"
+      ],
+      "type": "task",
+      "title": "Показать, что подтверждено по текущей версии",
+      "status": "В работе",
+      "session": "193c0054-0674-4ef7-b116-8fba29ea8ea9",
+      "agent": {
+        "id": "193c0054-0674-4ef7-b116-8fba29ea8ea9",
+        "role": "ux",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "detail": "В showLeaf добавлены доказательства по каждому критерию действующей версии из state.checked и state.pending: свежие проверки, пробелы, прошлые проверки, отзыв и конфликт; общие проверки без критериев вынесены отдельно. Кнопки Open step и Show on timeline получили имя работы в доступном имени. В detail время намерения помечено Recorded.",
+      "next": "После сборки lead: прогнать node plugins/workspace-plan/build-client.mjs --check и в Chromium проверить лист требования с критериями и кнопки Open step / Show on timeline."
+    },
+    {
+      "id": "flow-reuse",
+      "work": "flow-reuse",
+      "op": "start",
+      "at": "2026-12-27T10:30:24.215Z",
+      "requirement": "SESSION-REUSE",
+      "version": "1",
+      "conditions": "f0b073294a4b633d4b9c89e883ff0114f5e21fe790aaf0b70f367b143731be9e",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сравнить продолжение сессии с новым запуском",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Показать в списке специалистов расход и время по сессиям, отдельно отметить повторный ход. Сопоставить на одинаковых входных данных без ложного обещания экономии."
+    },
+    {
+      "id": "flow-ahead-build1",
+      "work": "flow-ahead",
+      "op": "submit",
+      "at": "2026-12-27T10:35:08.790Z",
+      "requirement": "PLAN-AHEAD",
+      "version": "1",
+      "conditions": "f46c35aeacad4e6bd24aebb1aed2d416add0380568c2d2f67e8193903c292cd8",
+      "parents": [
+        "flow-ahead-written"
+      ],
+      "type": "task",
+      "title": "Сохранить этапы и связать их с началом работы",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "План хранит намерение отдельно от запуска и возвращает planned через open. Запись касается только журнала.",
+      "next": "На копии проверить повтор планирования, запуск, ошибку версии, отзыв и совпадение списка в клиенте.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334"
+    },
+    {
+      "id": "flow-scale-build1",
+      "work": "flow-scale",
+      "op": "submit",
+      "at": "2026-12-27T10:35:08.810Z",
+      "requirement": "SPEED",
+      "version": "1",
+      "conditions": "07bd8e7c676575e8d1e3d561b03a66518520420e7e65c9cd3ab10e2fefc76127",
+      "parents": [
+        "flow-scale-measured"
+      ],
+      "type": "task",
+      "title": "Проверить запас журнала и поведение у предела",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Добавлен запас в событиях и байтах. Сохранены предельные размеры и отказ без сокращения истории.",
+      "next": "На копиях измерить чтение и запись, проверить отказ без потери данных.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334"
+    },
+    {
+      "id": "flow-follow-build1",
+      "work": "flow-follow",
+      "op": "submit",
+      "at": "2026-12-27T10:35:08.828Z",
+      "requirement": "WORK-FOLLOWUP",
+      "version": "1",
+      "conditions": "e3c37cfaf7babd3616fce643fe71a17524c6f5fd08f9f65876288d185fe48425",
+      "parents": [
+        "flow-follow"
+      ],
+      "type": "task",
+      "title": "Сверять открытые работы перед завершением",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Отправленная работа остаётся в ожидании проверки и видна в краткой сводке архитектора с номером сборки и в панели.",
+      "next": "Проверить отправку, проверку и возврат при изменении версии.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334"
+    },
+    {
+      "id": "flow-reuse-build1",
+      "work": "flow-reuse",
+      "op": "submit",
+      "at": "2026-12-27T10:35:08.854Z",
+      "requirement": "SESSION-REUSE",
+      "version": "1",
+      "conditions": "f0b073294a4b633d4b9c89e883ff0114f5e21fe790aaf0b70f367b143731be9e",
+      "parents": [
+        "flow-reuse"
+      ],
+      "type": "task",
+      "title": "Сравнить продолжение сессии с новым запуском",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В Agents у дочерних сессий видны первый или повторный ход, время и токены последнего хода. Автоматический вывод о выгоде не делается.",
+      "next": "Сопоставить новый запуск с повторным ходом на одинаковом сценарии, неизвестные затраты не считать нулём.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334"
+    },
+    {
+      "id": "flow-role-integrate",
+      "work": "flow-role",
+      "op": "resume",
+      "at": "2026-12-27T10:35:08.873Z",
+      "requirement": "ARCHITECT-CONTEXT",
+      "version": "1",
+      "conditions": "da5dcf199038b730e001c2ac71abc01fdbd2d00cbf0c54ef5c2dccdec0b9f6fe",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [
+        "flow-role-progress-2"
+      ],
+      "type": "task",
+      "title": "Уточнить роль архитектора и правила делегирования",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Архитектор проверил и сократил итоговую инструкцию, сохранил доступы. Беру передачу интегрированного профиля.",
+      "next": "Передать тот же профиль на независимую проверку."
+    },
+    {
+      "id": "flow-role-build1",
+      "work": "flow-role",
+      "op": "submit",
+      "at": "2026-12-27T10:35:16.324Z",
+      "requirement": "ARCHITECT-CONTEXT",
+      "version": "1",
+      "conditions": "da5dcf199038b730e001c2ac71abc01fdbd2d00cbf0c54ef5c2dccdec0b9f6fe",
+      "parents": [
+        "flow-role-integrate"
+      ],
+      "type": "task",
+      "title": "Уточнить роль архитектора и правила делегирования",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Основная обязанность и расход контекста в начале инструкции архитектора. Права писать код не ограничены.",
+      "next": "Сверить итоговое описание, доступ к терминалу, редактированию и специалистам с исходным профилем.",
+      "build": "cordis.patch.yml 7b8abd4c9eac"
+    },
+    {
+      "id": "flow-plugins-integrate",
+      "work": "flow-plugins",
+      "op": "resume",
+      "at": "2026-12-27T10:35:16.347Z",
+      "requirement": "ROLE-PLUGINS",
+      "version": "1",
+      "conditions": "4663440a1758e554f472bcbc5dd83ef96c73119bb039947cbf6338b39c348b65",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [
+        "flow-plugins-progress-1"
+      ],
+      "type": "task",
+      "title": "Объяснить обязательные плагины каждой роли",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Сверил состав обязательных возможностей и профиль, передаю проверку общей версии.",
+      "next": "Проверить реальные подсказки пресетов."
+    },
+    {
+      "id": "flow-plugins-build1",
+      "work": "flow-plugins",
+      "op": "submit",
+      "at": "2026-12-27T10:35:24.186Z",
+      "requirement": "ROLE-PLUGINS",
+      "version": "1",
+      "conditions": "4663440a1758e554f472bcbc5dd83ef96c73119bb039947cbf6338b39c348b65",
+      "parents": [
+        "flow-plugins-integrate"
+      ],
+      "type": "task",
+      "title": "Объяснить обязательные плагины каждой роли",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Важные возможности описаны в самих пресетах. Автор не проверял поведение модели в новой живой сессии после установки.",
+      "next": "Отдельно оценить реальные инструкции и наблюдаемое применение, не выдавать текст за доказанное поведение.",
+      "build": "cordis.patch.yml 7b8abd4c9eac"
+    },
+    {
+      "id": "flow-home-integrate",
+      "work": "flow-home",
+      "op": "resume",
+      "at": "2026-12-27T10:35:24.202Z",
+      "requirement": "PLAN-HOME",
+      "version": "1",
+      "conditions": "4c2ae51eeb7baf47a9f7d17ca4e85b6cca064d933eec0bdc9025f9875818af3b",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [
+        "flow-home-browser"
+      ],
+      "type": "task",
+      "title": "Открывать план со сводки и сохранять выбор на графе",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Интегрировал сводку, граф, переходы из счётчиков и отображение намерений, собрал общий клиент.",
+      "next": "Передать проверку сводки и графа на одном клиенте."
+    },
+    {
+      "id": "flow-home-build1",
+      "work": "flow-home",
+      "op": "submit",
+      "at": "2026-12-27T10:35:31.928Z",
+      "requirement": "PLAN-HOME",
+      "version": "1",
+      "conditions": "4c2ae51eeb7baf47a9f7d17ca4e85b6cca064d933eec0bdc9025f9875818af3b",
+      "parents": [
+        "flow-home-integrate"
+      ],
+      "type": "task",
+      "title": "Открывать план со сводки и сохранять выбор на графе",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Первый экран — сводка. По выбору группы и события доступен граф и возврат. Состояния обозначены и на графе.",
+      "next": "В Chromium пройти от сводки к графу и обратно, проверить состояния работы на двух размерах окна.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334"
+    },
+    {
+      "id": "flow-criteria-integrate",
+      "work": "flow-criteria",
+      "op": "resume",
+      "at": "2026-12-27T10:35:31.946Z",
+      "requirement": "REQUIREMENT-REVISION",
+      "version": "1",
+      "conditions": "b3081db5a1d10c44063eeff2adf91974c72e4fd2ec7cd6e913ac2cd616efe6f6",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [
+        "flow-criteria-progress-1"
+      ],
+      "type": "task",
+      "title": "Показать, что подтверждено по текущей версии",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Выделил критерии и сверку условий в модуль клиента. Встроил в общий файл для поставки.",
+      "next": "Передать проверку смены версии на собранном клиенте."
+    },
+    {
+      "id": "flow-criteria-build1",
+      "work": "flow-criteria",
+      "op": "submit",
+      "at": "2026-12-27T10:35:39.350Z",
+      "requirement": "REQUIREMENT-REVISION",
+      "version": "1",
+      "conditions": "b3081db5a1d10c44063eeff2adf91974c72e4fd2ec7cd6e913ac2cd616efe6f6",
+      "parents": [
+        "flow-criteria-integrate"
+      ],
+      "type": "task",
+      "title": "Показать, что подтверждено по текущей версии",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Карточка показывает наблюдения у критериев, прошлое и открытые ветви не выданы за готовность.",
+      "next": "Сменить тему и версию на копии, сравнить наблюдения.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334"
+    },
+    {
+      "id": "flow-memory-integrate",
+      "work": "flow-memory",
+      "op": "resume",
+      "at": "2026-12-27T10:35:39.365Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [
+        "flow-memory-scope"
+      ],
+      "type": "task",
+      "title": "Восстановить цель и остаток работы для архитектора",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Интегрировал сводку при входе и повторной доставке условий. Перенёс контроль завершения в отдельный модуль.",
+      "next": "Сверить реакцию на сжатие истории, обычную остановку, ожидание и отзыв."
+    },
+    {
+      "id": "flow-memory-build1",
+      "work": "flow-memory",
+      "op": "submit",
+      "at": "2026-12-27T10:35:47.792Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "parents": [
+        "flow-memory-integrate"
+      ],
+      "type": "task",
+      "title": "Восстановить цель и остаток работы для архитектора",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Сводка и одно напоминание при явной работе текущего хода. Пока нет подтверждения поведения модели в длинной реальной сессии.",
+      "next": "Проверить перерыв, оставшиеся шаги и отказ от запуска чужой работы. Отделить поведение плагина от действий реальной модели.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334"
+    },
+    {
+      "id": "flow-code-integrate",
+      "work": "flow-code",
+      "op": "resume",
+      "at": "2026-12-27T10:35:47.805Z",
+      "requirement": "CODE-STREAM",
+      "version": "1",
+      "conditions": "a4ad2efdf9d1ca335c05dee5e67b35c18ff58b66acb76058d7367f9e4fdbad87",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [
+        "flow-code-progress-1"
+      ],
+      "type": "task",
+      "title": "Одна безопасная повторная генерация после обрыва run_code",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Выделил обработчик в code-stream.mjs, включил в архив tail-pruner. Проверил вызывающий код DSH.",
+      "next": "Независимо проверить повтор генерации без повторения команд."
+    },
+    {
+      "id": "flow-code-build1",
+      "work": "flow-code",
+      "op": "submit",
+      "at": "2026-12-27T10:35:58.130Z",
+      "requirement": "CODE-STREAM",
+      "version": "1",
+      "conditions": "a4ad2efdf9d1ca335c05dee5e67b35c18ff58b66acb76058d7367f9e4fdbad87",
+      "parents": [
+        "flow-code-integrate"
+      ],
+      "type": "task",
+      "title": "Одна безопасная повторная генерация после обрыва run_code",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Защита от пробелов не передаёт оборванные аргументы инструменту. При единственном незавершённом вызове разрешена одна повторная генерация.",
+      "next": "Отдельно проверить обычный ответ, второй сбой, прерывание и соседний вызов.",
+      "build": "tail-pruner 0.1.8 / 93cdbab67afc"
+    },
+    {
+      "id": "flow-proof",
+      "work": "flow-proof",
+      "op": "start",
+      "at": "2026-12-27T10:35:58.143Z",
+      "requirement": "PROOF",
+      "version": "1",
+      "conditions": "2c5391cc8da86a0e29239bb67f97dc45b2c3455e4415263870a233246d92e426",
+      "request": {
+        "id": "8c9ce336-c5ba-45a8-962f-33b99f457464",
+        "seq": 863
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Проверить весь путь от поручения до доказательства",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Независимо проверить сборки и границы, собрать доказательства по каждому шагу и отделить непроверенное."
+    },
+    {
+      "id": "flow-how",
+      "work": "flow-how",
+      "op": "start",
+      "at": "2026-12-27T10:36:31.407Z",
+      "requirement": "REQUIREMENT-HOW",
+      "version": "1",
+      "conditions": "2577985f0562bd765f5805644fe98d2203a7c6ecce7d4e88ab6ade0c588c5cac",
+      "request": {
+        "id": "cc1620a0-bad9-4c93-9382-19fa3bd5a498",
+        "seq": 2139
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Объяснить реализацию в карточках и обзоре",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Добавить отдельные пояснения по версиям, сверить документы и проверить отображение без кода."
+    },
+    {
+      "id": "flow-code-checked-stream-1",
+      "work": "flow-code",
+      "op": "checked",
+      "at": "2026-12-27T10:40:40.425Z",
+      "requirement": "CODE-STREAM",
+      "version": "1",
+      "conditions": "a4ad2efdf9d1ca335c05dee5e67b35c18ff58b66acb76058d7367f9e4fdbad87",
+      "parents": [
+        "flow-code-build1"
+      ],
+      "type": "test",
+      "title": "Одна безопасная повторная генерация после обрыва run_code",
+      "status": "Проверено",
+      "session": "1f6a8c4c-e87e-4cb1-a0c7-e1c778cc3509",
+      "agent": {
+        "id": "1f6a8c4c-e87e-4cb1-a0c7-e1c778cc3509",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Архив 0.1.8 / 93cdbab67afc загружен как Cordis-плагин с guardAstraCode:true; искусственный llm/stream, реальный провайдер и команды не запускались. Проверены 8191/8192, JSON-строка, другая модель, одна повторная генерация, второй сбой, соседний инструмент и отмена. Критериев у CODE-STREAM нет, observations не заполнялись. Пределы: без реального агента и исполнения команд; это проверка, не приёмка владельца.",
+      "build": "tail-pruner 0.1.8 / 93cdbab67afc",
+      "evidence": "Временный Cordis-стенд: @'...'@ | node --input-type=module, exit 0; SUMMARY total=12 passed=12 failed=0. 8191 пробел вне строки — stop; 8192 — finish error TAIL_PRUNER_RUN_CODE_SPACES без block-end, затем agent/request-error вернул retry; тот же signal — ошибка без нового finish и retry; 9000 пробелов в JSON-строке, другая модель, отмена — stop без retry; соседний pwsh — ошибка без retry. Сигнатуры llm/stream и agent/request-error: api-catalog.js DSH 0.2.2-rc.5."
+    },
+    {
+      "id": "flow-role-check-1",
+      "work": "flow-role",
+      "op": "checked",
+      "at": "2026-12-27T10:40:54.288Z",
+      "requirement": "ARCHITECT-CONTEXT",
+      "version": "1",
+      "conditions": "da5dcf199038b730e001c2ac71abc01fdbd2d00cbf0c54ef5c2dccdec0b9f6fe",
+      "parents": [
+        "flow-role-build1"
+      ],
+      "type": "test",
+      "title": "Уточнить роль архитектора и правила делегирования",
+      "status": "Проверено",
+      "session": "2a2303aa-5b0a-474a-baaf-395561d19510",
+      "agent": {
+        "id": "2a2303aa-5b0a-474a-baaf-395561d19510",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверен только указанный профиль. Сравнение с HEAD: плагины 14 пресетов не менялись, права families совпали; архитектор по-прежнему может редактировать код, запускать терминал и звать специалистов. В persona-префиксе прямо названы основная обязанность и способ беречь контекст. Живая сессия не запускалась: поведение модели не проверялось.",
+      "build": "cordis.patch.yml 7b8abd4c9eac",
+      "evidence": "git hash-object = 7b8abd4c9eac6f67af6dca646dadd64c90251461. check-preset-configs exit 0 (196 rows, 0 refused); check-prompt-playbooks и audit-preset-composition --surface-lint exit 0. YAML-сравнение с HEAD: 14 пресетов, 0 отличий в plugins; families 10 ролей идентичны. profile/cordis.patch.yml:1215-1217 задаёт обязанность и делегирование; 1266-1289 сохраняет tool-fs write/edit, pwsh/bash, subagent, skill.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "profile/cordis.patch.yml:1215-1217 прямо называет обязанность: держать цель, общий контекст, архитектуру и план; окно контекста — бюджет, объёмный поиск и исполнение делегировать специалисту."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Плагины 14 пресетов и families 10 ролей совпали с HEAD. У architect: tool-fs write/edit true, tool-bash, tool-pwsh, tool-subagent, tool-skill (1215-1289); allow включает edit, write, bash, pwsh, skill, subagent."
+        }
+      ]
+    },
+    {
+      "id": "flow-how-build1",
+      "work": "flow-how",
+      "op": "submit",
+      "at": "2026-12-27T10:42:53.198Z",
+      "requirement": "REQUIREMENT-HOW",
+      "version": "1",
+      "conditions": "2577985f0562bd765f5805644fe98d2203a7c6ecce7d4e88ab6ade0c588c5cac",
+      "parents": [
+        "flow-how"
+      ],
+      "type": "task",
+      "title": "Объяснить реализацию в карточках и обзоре",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В карточке есть отдельное пояснение принципа работы и проверка версии. Заполнены 61 пояснение. Общий обзор объясняет путь от требования до результата. Правило обновления добавлено в инструкцию плагина.",
+      "next": "Сверить пояснения, три состояния карточки, краткую инструкцию агента и неизменность старых проверок.",
+      "build": "workspace-plan 0.11.1 / 8a573f6d5ccc"
+    },
+    {
+      "id": "journal-check-ahead",
+      "work": "flow-ahead",
+      "op": "checked",
+      "at": "2026-12-27T10:44:56.512Z",
+      "requirement": "PLAN-AHEAD",
+      "version": "1",
+      "conditions": "f46c35aeacad4e6bd24aebb1aed2d416add0380568c2d2f67e8193903c292cd8",
+      "parents": [
+        "flow-ahead-build1"
+      ],
+      "type": "test",
+      "title": "Сохранить этапы и связать их с началом работы",
+      "status": "Проверено",
+      "session": "491ce305-c192-44ee-898b-37a30cfefcfe",
+      "agent": {
+        "id": "491ce305-c192-44ee-898b-37a30cfefcfe",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверено на копии архива: план до старта, запуск по тому же id, отказ чужой версии, отзыв и скрытие устаревшего шага после смены версии.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334",
+      "evidence": "sha256 3a2d2fa23334f83d; harness на node v24, 62/62 проверок; flow-ahead 30/30; C:/Users/1/AppData/Local/Temp/wp-verify-journal-aWw3Bj/results.json, C:/Users/1/AppData/Local/Temp/wp-verify-journal-aWw3Bj/ui-results.json; панель в Chromium 1280 и 375 без ошибок консоли.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "open вернул pa-1 и pa-2 в planned до start; после start pa-1 и checked pa-1 в open остался только pa-2. В Chromium Summary: Planned 1, «Второй этап» виден на 1280 и 375; Graph: узел с пунктирной рамкой. Живой слот DSH не проверялся."
+        }
+      ]
+    },
+    {
+      "id": "journal-check-scale",
+      "work": "flow-scale",
+      "op": "checked",
+      "at": "2026-12-27T10:44:56.535Z",
+      "requirement": "SPEED",
+      "version": "1",
+      "conditions": "07bd8e7c676575e8d1e3d561b03a66518520420e7e65c9cd3ab10e2fefc76127",
+      "parents": [
+        "flow-scale-build1"
+      ],
+      "type": "test",
+      "title": "Проверить запас журнала и поведение у предела",
+      "status": "Проверено",
+      "session": "491ce305-c192-44ee-898b-37a30cfefcfe",
+      "agent": {
+        "id": "491ce305-c192-44ee-898b-37a30cfefcfe",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "На копиях измерены open и подтверждение записи; на 500 событиях и 512 КиБ запись отклонена, журнал остался байт-в-байт, plan.json не менялся.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334",
+      "evidence": "sha256 3a2d2fa23334f83d; C:/Users/1/AppData/Local/Temp/wp-verify-journal-aWw3Bj/results.json (flow-scale S1–S12, 62/62); open median 1.5 мс, запись median 11.11 мс; отказ history_full и too_large без потери истории."
+    },
+    {
+      "id": "journal-check-follow",
+      "work": "flow-follow",
+      "op": "checked",
+      "at": "2026-12-27T10:44:56.555Z",
+      "requirement": "WORK-FOLLOWUP",
+      "version": "1",
+      "conditions": "e3c37cfaf7babd3616fce643fe71a17524c6f5fd08f9f65876288d185fe48425",
+      "parents": [
+        "flow-follow-build1"
+      ],
+      "type": "test",
+      "title": "Сверять открытые работы перед завершением",
+      "status": "Проверено",
+      "session": "491ce305-c192-44ee-898b-37a30cfefcfe",
+      "agent": {
+        "id": "491ce305-c192-44ee-898b-37a30cfefcfe",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "На копии архива: submit виден в open с build и session; tester checked с наблюдениями AC-1; работа исчезла из open; после смены версии требования вернулась как «Нужна новая проверка»; дефект вернулся автору.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334",
+      "evidence": "sha256 3a2d2fa23334f83d; C:/Users/1/AppData/Local/Temp/wp-verify-journal-aWw3Bj/results.json (flow-follow F1–F20, 62/62); сквозной путь real tool.execute на временных данных.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "До проверки open показывает submit wf-1 с session автора, build 0.11.0 и next «Проверить сборку 0.11.0»; после checked с наблюдением AC-1 open пуст. При смене версии на 2 работа вернулась как «Нужна новая проверка»; issue вернулся с returnTo автора."
+        }
+      ]
+    },
+    {
+      "id": "flow-memory-build1-check1",
+      "work": "flow-memory",
+      "op": "checked",
+      "at": "2026-12-27T10:45:40.660Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "parents": [
+        "flow-memory-build1"
+      ],
+      "type": "test",
+      "title": "Восстановить цель и остаток работы для архитектора",
+      "status": "Проверено",
+      "session": "3d4058e7-4963-4ee4-a65c-a46140a9f72c",
+      "agent": {
+        "id": "3d4058e7-4963-4ee4-a65c-a46140a9f72c",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверены механики плагина на изолированной копии: сводка при входе и после сжатия, восстановление условий до следующего шага с охраной, одно напоминание при живом вводе. Поведение модели в длинной сессии не наблюдалось.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334",
+      "evidence": "Архив dist/plugins/cc-dsh-workspace-plan-0.11.0.tgz, sha256 3A2D2FA23334F83DBF5EAE18312106E9C9C7D8331AD3798FDD79C0B454E22D31; tar -xf в temp; node verify-flow-memory.cjs (NODE_PATH задан), exit 0, 35/35 PASS. Хуки сверены с DSH 0.2.2-rc.5: agent/pre-step, agent/turn-stopping, session/event, tools.guard (token-symbol), agent.steer, inbox.nextStep/nextTurn, session.eventAt/isOwnSeq; сжатие: compact-checkpoint + surfaceOp replace.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "После replace-сжатия сводка снова содержит запланированный шаг и проверку; сообщение с целью, источником и AC-1 приходит до ответа модели; охрана отклоняет инструменты до восстановления и снимается после. Напоминание 226 знаков, одно на ввод; нет напоминания при чужой работе, отзыве, паузе, смене версии, истёкшем сроке, сжатии без поручения или с потерей условий, субагенте и блокере; после блокера инструменты доступны, план виден. Речь самой модели не проверялась."
+        }
+      ]
+    },
+    {
+      "id": "flow-proof-build1",
+      "work": "flow-proof",
+      "op": "submit",
+      "at": "2026-12-27T10:45:51.154Z",
+      "requirement": "PROOF",
+      "version": "1",
+      "conditions": "2c5391cc8da86a0e29239bb67f97dc45b2c3455e4415263870a233246d92e426",
+      "parents": [
+        "flow-proof"
+      ],
+      "type": "task",
+      "title": "Проверить весь путь от поручения до доказательства",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В итоговую сборку добавлены пояснения реализации и их связь с карточкой. 61 требование с пояснениями. В журнале отдельно записаны проверки предыдущей сборки. Нужен сквозной повтор на новой версии.",
+      "next": "На временном проекте воспроизвести план, остановку и повторный вход, блокер, отдельную работу и обязательную независимую проверку. Сверить сводку и граф.",
+      "build": "workspace-plan 0.11.1 / 8a573f6d5ccc"
+    },
+    {
+      "id": "flow-home-check1",
+      "work": "flow-home",
+      "op": "checked",
+      "at": "2026-12-27T10:46:06.133Z",
+      "requirement": "PLAN-HOME",
+      "version": "1",
+      "conditions": "4c2ae51eeb7baf47a9f7d17ca4e85b6cca064d933eec0bdc9025f9875818af3b",
+      "parents": [
+        "flow-home-build1"
+      ],
+      "type": "test",
+      "title": "Открывать план со сводки и сохранять выбор на графе",
+      "status": "Проверено",
+      "session": "7c6c6df9-2652-4ad2-adb9-0de5b0b9346b",
+      "agent": {
+        "id": "7c6c6df9-2652-4ad2-adb9-0de5b0b9346b",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "1366x900 и 375x900: Summary по умолчанию показывает текущие работы, предстоящие шаги, проверки и вопрос владельцу; кнопки статусов фокусируют группы; переход в Graph и возврат в Summary сохраняет выбранную работу. Ошибок страницы и консоли нет.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334",
+      "evidence": "Архив cc-dsh-workspace-plan-0.11.0.tgz, SHA-256 3a2d2fa23334f83dbf5eae18312106e9c9c7d8331ad3798fdd79c0b454e22d31; tar -xf; renderWorkspace этого архива; Python Playwright 1.66, headless Chromium 160.0.8195.19; контрольные данные в памяти; 1366 и 375.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "При открытии Summary видны Owner questions 1, Current work 1, Planned steps 1, Awaiting check 1, Checked 1; тексты Current task, Future task, Awaiting task, Checked task, Approve the next step?. Кнопки Current/Planned/Awaiting check/Checked фокусируют свои группы. 1366 и 375."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "На графе видны #node-current.isCurrent, #node-done-check.isChecked, #node-plan:future-step.isFuture; ARIA-статусы Current/Checked/Planned; future border dashed, current top 3px, check icon 3px. Переход из Summary по Current task и Checked task выбирает тот же узел; возврат в Summary сохраняет aria-current. Graph/Summary и Escape работают."
+        }
+      ]
+    },
+    {
+      "id": "flow-reuse-check1",
+      "work": "flow-reuse",
+      "op": "checked",
+      "at": "2026-12-27T10:46:06.151Z",
+      "requirement": "SESSION-REUSE",
+      "version": "1",
+      "conditions": "f0b073294a4b633d4b9c89e883ff0114f5e21fe790aaf0b70f367b143731be9e",
+      "parents": [
+        "flow-reuse-build1"
+      ],
+      "type": "test",
+      "title": "Сравнить продолжение сессии с новым запуском",
+      "status": "Проверено",
+      "session": "7c6c6df9-2652-4ad2-adb9-0de5b0b9346b",
+      "agent": {
+        "id": "7c6c6df9-2652-4ad2-adb9-0de5b0b9346b",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "В Agents на двух дочерних сессиях с одинаковым названием и count 1 и 2 видны First turn и Reused session; последний ход у обеих 1 min и 1,234 tokens. Неизвестные токены и конец показаны как Tokens unknown и No end recorded. Автоматического вывода об экономии нет. 1366x900 и 375x900, ошибок нет.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334",
+      "evidence": "Архив cc-dsh-workspace-plan-0.11.0.tgz, SHA-256 3a2d2fa23334f83dbf5eae18312106e9c9c7d8331ad3798fdd79c0b454e22d31; tar -xf; renderWorkspace этого архива; Python Playwright 1.66, headless Chromium 160.0.8195.19; runtime в памяти; 1366 и 375.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "В Agents на контрольных данных две дочерние сессии с одинаковым названием: count=1 показывает First turn, count=2 — Reused session; последний ход у обеих 1 min и 1,234 tokens, время и токены доступны для сравнения. Неизвестные токены и конец показаны как Tokens unknown и No end recorded, не нулём. Вывода об экономии нет. 1366 и 375."
+        }
+      ]
+    },
+    {
+      "id": "flow-criteria-issue1",
+      "work": "flow-criteria",
+      "op": "issue",
+      "at": "2026-12-27T10:46:06.202Z",
+      "requirement": "REQUIREMENT-REVISION",
+      "version": "1",
+      "conditions": "b3081db5a1d10c44063eeff2adf91974c72e4fd2ec7cd6e913ac2cd616efe6f6",
+      "returnTo": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "parents": [
+        "flow-criteria-build1"
+      ],
+      "type": "test",
+      "title": "Показать, что подтверждено по текущей версии",
+      "status": "Дефект",
+      "session": "7c6c6df9-2652-4ad2-adb9-0de5b0b9346b",
+      "agent": {
+        "id": "7c6c6df9-2652-4ad2-adb9-0de5b0b9346b",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Валидный журнал start v1 → submit v1 → checked v1 (наблюдение AC-1) → revision v1→v2. В карточке Requirements на 1366 и 375: Criteria covered 0 of 1 · version 2; Gap. No check on version 2; нет Past check · version 1 и наблюдения AC-1. Старая проверка видна только в Related events как Outdated и в Event details (version 1 → 2). Карточка критериев не показывает прошлую проверку после revision. При ручной смене версии и переносе темы критерии работают.",
+      "next": "Показать в Criteria прежние проверки и наблюдения по критериям и после revision-события; повторить на 1366 и 375. Сейчас revision-путь оставляет только Gap и Related events/Event details.",
+      "build": "workspace-plan 0.11.0 / 3a2d2fa23334",
+      "evidence": "Архив cc-dsh-workspace-plan-0.11.0.tgz, SHA-256 3a2d2fa23334f83dbf5eae18312106e9c9c7d8331ad3798fdd79c0b454e22d31; tar -xf; renderWorkspace; Python Playwright 1.66, Chromium 160.0.8195.19; контрольные данные в памяти; 120 проверок, 116 pass; 4 fail только REQUIREMENT-REVISION revision-путь на 1366 и 375; ошибок 0."
+    },
+    {
+      "id": "flow-criteria-fix1",
+      "work": "flow-criteria",
+      "op": "resume",
+      "at": "2026-12-27T10:47:02.946Z",
+      "requirement": "REQUIREMENT-REVISION",
+      "version": "1",
+      "conditions": "b3081db5a1d10c44063eeff2adf91974c72e4fd2ec7cd6e913ac2cd616efe6f6",
+      "request": {
+        "id": "cc1620a0-bad9-4c93-9382-19fa3bd5a498",
+        "seq": 2139
+      },
+      "parents": [
+        "flow-criteria-issue1"
+      ],
+      "type": "task",
+      "title": "Показать, что подтверждено по текущей версии",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В карточке искали прежние проверки только среди последних шагов работы. После смены версии последним стал переход на версию 2. Сверю все события этой работы.",
+      "next": "Исправить показ наблюдений и передать тому же тестировщику новый архив на 375 и 1366 пикселях."
+    },
+    {
+      "id": "flow-docs-build1",
+      "work": "flow-docs",
+      "op": "submit",
+      "at": "2026-12-27T10:48:12.943Z",
+      "requirement": "PROJECT-ENTRY",
+      "version": "1",
+      "conditions": "682bdd9e45082b3fca5415353216c8d3d6afa22bbe2be4f58136dc88d581a086",
+      "parents": [
+        "flow-docs"
+      ],
+      "type": "task",
+      "title": "Обновить вход в документацию проекта",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Обновлены действующая навигация, описание ролей, правила обновления пояснений и карта проекта. Реестр и проекция сверены.",
+      "next": "В новом чате без пересказа восстановить устройство проекта, действующие правила и источники.",
+      "build": "GUIDE 0f9ad365 / ARCHITECTURE 242fbba6 / TERMINOLOGY 075faef1 / overview d5248902"
+    },
+    {
+      "id": "flow-how-check-1",
+      "work": "flow-how",
+      "op": "checked",
+      "at": "2026-12-27T10:48:25.396Z",
+      "requirement": "REQUIREMENT-HOW",
+      "version": "1",
+      "conditions": "2577985f0562bd765f5805644fe98d2203a7c6ecce7d4e88ab6ade0c588c5cac",
+      "parents": [
+        "flow-how-build1"
+      ],
+      "type": "test",
+      "title": "Объяснить реализацию в карточках и обзоре",
+      "status": "Проверено",
+      "session": "2a2303aa-5b0a-474a-baaf-395561d19510",
+      "agent": {
+        "id": "2a2303aa-5b0a-474a-baaf-395561d19510",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверена только указанная сборка: client.js извлечён из tgz 0.11.1, данные — state/workspace проекта, без сервера и сети. Node renderWorkspace и python Playwright открыли Requirements и Overview на 1280 и 375. Проверены все 61 требования, состояние implementation.version=0 и отсутствие implementation. Прежние проверки отображены. В поставке есть правило обновлять overview.html и implementation:{version,text}; соблюдение его будущими моделями не наблюдалось. Исходники проекта не менялись. В обзоре одна встроенная подпись команды workspace_event open, текста реализации там нет.",
+      "build": "workspace-plan 0.11.1 / 8a573f6d5ccc",
+      "evidence": "Get-FileHash 0.11.1.tgz = 8A573F6D5CCC...3848. Извлечённый client.js: renderWorkspace — exit 0; python Playwright verify.py и verify-responsive.py — exit 0, 0 ошибок консоли, 1280/375. 61/61 карточек: How it works есть, code/pre нет; previous/no-note — метки на месте; обзор открыт, текст есть. plan.json vs HEAD: 49 пояснений добавлено, title/text/source/criteria/version не изменены; overview.html обновлён. Снимки: %TEMP%\\flow-how-0.11.1\\*.png.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Все 61 требование в plan.json имеют implementation с version=1 и длиной до 480 знаков. В Chromium у всех 61 карточка показывает отдельный раздел How it works с этим текстом; code/pre в разделе нет. Без implementation карточка прямо пишет: No explanation recorded for this version."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "How it works и Criteria/Verification — отдельные разделы. Для implementation.version=0 карточка показывает «Previous version: 0. Needs review.», для текущей версии метки нет. Прежние проверки не отменены: у QWEN-OFF и ARCHITECT-CONTEXT видны «Checked on version 1» и наблюдения; diff 0.11.0→0.11.1 не меняет старую ветку критериев."
+        },
+        {
+          "criterionId": "AC-3",
+          "detail": "В events.cjs сборки 0.11.1 зарегистрировано правило агентам: при изменении продукта обновлять overview.html и implementation:{version,text} затронутых требований, отдельно от проверок, сохраняя правки владельца. overview.html обновлён относительно HEAD; 49 implementation добавлены к строкам HEAD, title/text/source/criteria/version не менялись. Поведение будущих моделей не наблюдалось."
+        }
+      ]
+    },
+    {
+      "id": "flow-criteria-build2",
+      "work": "flow-criteria",
+      "op": "submit",
+      "at": "2026-12-27T10:48:44.058Z",
+      "requirement": "REQUIREMENT-REVISION",
+      "version": "1",
+      "conditions": "b3081db5a1d10c44063eeff2adf91974c72e4fd2ec7cd6e913ac2cd616efe6f6",
+      "parents": [
+        "flow-criteria-fix1"
+      ],
+      "type": "task",
+      "title": "Показать, что подтверждено по текущей версии",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Карточка берёт прошлые наблюдения из всей истории. В покрытие входят только независимые проверки текущей версии. Проверил на двух экранах до и после повторной проверки версии 2.",
+      "next": "Воспроизвести flow-criteria-issue1 и полный прежний набор на новом архиве, в том числе переход к версии 2.",
+      "build": "workspace-plan 0.11.2 / 68f9e3012f2b"
+    },
+    {
+      "id": "flow-criteria-check2",
+      "work": "flow-criteria",
+      "op": "checked",
+      "at": "2026-12-27T10:50:02.426Z",
+      "requirement": "REQUIREMENT-REVISION",
+      "version": "1",
+      "conditions": "b3081db5a1d10c44063eeff2adf91974c72e4fd2ec7cd6e913ac2cd616efe6f6",
+      "parents": [
+        "flow-criteria-build2"
+      ],
+      "type": "test",
+      "title": "Показать, что подтверждено по текущей версии",
+      "status": "Проверено",
+      "session": "7c6c6df9-2652-4ad2-adb9-0de5b0b9346b",
+      "agent": {
+        "id": "7c6c6df9-2652-4ad2-adb9-0de5b0b9346b",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Дефект flow-criteria-issue1 исправлен: на revision v1→v2 карточка показывает Past check · version 1 и старое наблюдение; после повторной проверки — Criteria covered 1 of 1 · version 2, Checked on version 2, новое наблюдение и старое Past check. Перенос темы сохраняет зачёт. 132 проверки, 0 fail, 1366 и 375, ошибок нет.",
+      "build": "workspace-plan 0.11.2 / 68f9e3012f2b",
+      "evidence": "Архив dist/plugins/cc-dsh-workspace-plan-0.11.2.tgz, SHA-256 68f9e3012f2bc3fa46681910371f374a81a797f57f87a5631a1e07102a7e4e1b; tar -xf; Node renderWorkspace + history.restore; Python Playwright 1.66, Chromium 160.0.8195.19; 1366x900 и 375x900; 132 проверки, 0 fail = 120 прежних + 12 recheck; 0 ошибок.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Валидный журнал start v1 → submit v1 → checked v1 → revision v2 → submit v2 → checked v2. До повторной проверки: Gap и Past check v1 со старым наблюдением. После: Criteria covered 1 of 1 · version 2, Checked on version 2 с новым наблюдением и Past check v1 со старым. Перенос темы сохраняет проверку. 1366 и 375."
+        }
+      ]
+    },
+    {
+      "id": "journal-check-proof",
+      "work": "flow-proof",
+      "op": "checked",
+      "at": "2026-12-27T10:50:12.317Z",
+      "requirement": "PROOF",
+      "version": "1",
+      "conditions": "2c5391cc8da86a0e29239bb67f97dc45b2c3455e4415263870a233246d92e426",
+      "parents": [
+        "flow-proof-build1"
+      ],
+      "type": "test",
+      "title": "Проверить весь путь от поручения до доказательства",
+      "status": "Проверено",
+      "session": "491ce305-c192-44ee-898b-37a30cfefcfe",
+      "agent": {
+        "id": "491ce305-c192-44ee-898b-37a30cfefcfe",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Сквозной путь на копии 0.11.1: plan→start→автопауза при прерванном ходе→resume новой сессией→handoff→resume третьей сессией→submit→checked тестировщиком. При блокере заблокированная работа не продолжается, независимая стартует, проходит submit и отдельную проверку; blocked→question→resume. Сводка архитектора и панель показывают planned, blocker, awaiting check, checked. Карточка и open дают текущее пояснение, старое помечают Previous version; поиск находит по тексту пояснения; после смены версии checked возвращается, старое пояснение не выдаётся как текущее.",
+      "build": "workspace-plan 0.11.1 / 8a573f6d5ccc",
+      "evidence": "sha256 8a573f6d5ccc8b9d; proof-harness 41/41, proof-ui 21/21; results: C:/Users/1/AppData/Local/Temp/wp-proof-HJoKXz/proof-results.json, proof-ui-results.json; Chromium 1280 и 375; plan.json не менялся. Предел: панель через renderWorkspace опубликованного клиента по file://, не живой слот DSH; Linux не проверялся."
+    },
+    {
+      "id": "flow-docs-issue1",
+      "work": "flow-docs",
+      "op": "issue",
+      "at": "2026-12-27T10:50:39.779Z",
+      "requirement": "PROJECT-ENTRY",
+      "version": "1",
+      "conditions": "682bdd9e45082b3fca5415353216c8d3d6afa22bbe2be4f58136dc88d581a086",
+      "returnTo": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "parents": [
+        "flow-docs-build1"
+      ],
+      "type": "test",
+      "title": "Обновить вход в документацию проекта",
+      "status": "Дефект",
+      "session": "6cf6de07-6d8a-4ccc-9294-e937e97e987e",
+      "agent": {
+        "id": "6cf6de07-6d8a-4ccc-9294-e937e97e987e",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "GUIDE.md:7 утверждает «Владелец одобрил новую сборку». Это противоречит ARCHITECTURE.md:9: владелец одобрил дерево требований и обзор, затем выбрал сводку первым экраном; «Согласие на реализацию не означает приёмки результата». open id=flow-docs: работа на проверке, приёмки сборки нет.",
+      "next": "Исправить GUIDE.md:7: владелец одобрил изменения/направление, а не сборку; приёмку сборки владелец ещё не давал. Пересобрать и передать на повторную проверку.",
+      "build": "GUIDE 0f9ad365 / ARCHITECTURE 242fbba6 / TERMINOLOGY 075faef1 / overview d5248902",
+      "evidence": "git hash-object docs/GUIDE.md docs/ARCHITECTURE.md docs/TERMINOLOGY.md state/workspace/overview.html = 0f9ad365 / 242fbba6 / 075faef1 / d5248902 (совпадает с submit); чтение GUIDE.md:7 и ARCHITECTURE.md:9; workspace_event open id=flow-docs — status На проверке, after flow-docs-build1, событий checked и приёмки нет."
+    },
+    {
+      "id": "flow-docs-integration-2",
+      "work": "flow-docs",
+      "op": "resume",
+      "at": "2026-12-27T10:51:17.057Z",
+      "requirement": "PROJECT-ENTRY",
+      "version": "1",
+      "conditions": "682bdd9e45082b3fca5415353216c8d3d6afa22bbe2be4f58136dc88d581a086",
+      "request": {
+        "id": "cc1620a0-bad9-4c93-9382-19fa3bd5a498",
+        "seq": 2139
+      },
+      "parents": [
+        "flow-docs-issue1"
+      ],
+      "type": "task",
+      "title": "Обновить вход в документацию проекта",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Подтверждена неверная фраза о согласии владельца. Автору переданы исправление и уточнение источника вопросов.",
+      "next": "Сверить новую редакцию путеводителя и передать тому же проверяющему."
+    },
+    {
+      "id": "flow-docs-build2",
+      "work": "flow-docs",
+      "op": "submit",
+      "at": "2026-12-27T10:52:43.232Z",
+      "requirement": "PROJECT-ENTRY",
+      "version": "1",
+      "conditions": "682bdd9e45082b3fca5415353216c8d3d6afa22bbe2be4f58136dc88d581a086",
+      "parents": [
+        "flow-docs-integration-2"
+      ],
+      "type": "task",
+      "title": "Обновить вход в документацию проекта",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Исправили фразу о первом экране без приписывания владельцу приёмки. Вопросы отнесены к журналу, ходы и расход — к сессиям. Новая ссылка ведёт к сводке.",
+      "next": "Независимо проверить flow-docs-issue1 и восстановить договорённости по текущим документам.",
+      "build": "GUIDE e55bac73 / ARCHITECTURE 242fbba6 / TERMINOLOGY 075faef1 / overview d5248902"
+    },
+    {
+      "id": "flow-docs-check2",
+      "work": "flow-docs",
+      "op": "checked",
+      "at": "2026-12-27T10:53:11.050Z",
+      "requirement": "PROJECT-ENTRY",
+      "version": "1",
+      "conditions": "682bdd9e45082b3fca5415353216c8d3d6afa22bbe2be4f58136dc88d581a086",
+      "parents": [
+        "flow-docs-build2"
+      ],
+      "type": "test",
+      "title": "Обновить вход в документацию проекта",
+      "status": "Проверено",
+      "session": "6cf6de07-6d8a-4ccc-9294-e937e97e987e",
+      "agent": {
+        "id": "6cf6de07-6d8a-4ccc-9294-e937e97e987e",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Новая редакция GUIDE подтверждена. GUIDE:7 не приписывает владельцу приёмку сборки: сказано о решении владельца открывать план сводкой и о переходе к графу. GUIDE:9 разделяет источники: записи агентов и вопросы владельцу — events.json (workspace_event), ходы и расход — сессии DSH, сводка собирается project.js. Прежний issue flow-docs-issue1 закрыт.",
+      "build": "GUIDE e55bac73 / ARCHITECTURE 242fbba6 / TERMINOLOGY 075faef1 / overview d5248902",
+      "evidence": "git hash-object: GUIDE e55bac73, ARCHITECTURE 242fbba6, TERMINOLOGY 075faef1, overview d5248902 — совпадает с submit build2. Прочитаны GUIDE.md:1-14; ARCHITECTURE.md:9,19-39,165-187,225-249; project.js:44-80; client.js:245,1263,1390; events.cjs:63-65,146-157,214-255; requirements.js:75-95; Makefile:159-174; profile/cordis.patch.yml:1011-1035,1204-1221.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "По GUIDE.md:7-13 без переписки названы части: plan.json, events.json, сессии DSH, project.js, профиль, scope.cjs, requirements.js, INDEX, AGENTS.md; границы: обработчик пишет только events.json, профиль и пакет применяет владелец, обзор в изоляции, проверяет независимый тестировщик, проверка не приёмка. Сверено: PROJECT-ENTRY v1 в плане; plan/planned/start и отказ самопроверки в events.cjs; изоляция в requirements.js:75-95; make verify в Makefile:159-174; профиль:1204-1221."
+        }
+      ]
+    },
+    {
+      "id": "web-auto-update",
+      "work": "web-auto-update",
+      "op": "start",
+      "at": "2026-12-27T11:05:27.683Z",
+      "requirement": "WEB-AUTO-UPDATE",
+      "version": "1",
+      "conditions": "14f9ae2411c5ac4638d91bb13777d3514d5f3c8d47226322a17d501dd10ea191",
+      "request": {
+        "id": "a453aec5-9315-4a03-aad4-0567df6c71ca",
+        "seq": 2865
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Применять обновления при запуске DSH",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Убрать вопрос при остановленном сервере, проверить изолированный запуск и обновить только установленный запускатель."
+    },
+    {
+      "id": "web-auto-update-build1",
+      "work": "web-auto-update",
+      "op": "submit",
+      "at": "2026-12-27T11:07:46.466Z",
+      "requirement": "WEB-AUTO-UPDATE",
+      "version": "1",
+      "conditions": "14f9ae2411c5ac4638d91bb13777d3514d5f3c8d47226322a17d501dd10ea191",
+      "parents": [
+        "web-auto-update"
+      ],
+      "type": "task",
+      "title": "Применять обновления при запуске DSH",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В Windows при свободном порте без вопроса применяются изменения, затем проверка должна подтвердить отсутствие ожидающих действий. Сценарий с отказом ввода до правки: check,prompt,boot, после: check,apply,check,boot. Работающий сервер и профиль не тронуты.",
+      "next": "Независимо проверить на изолированном запускателе с подменой запуска и обновления без внешних эффектов. Сравнить Linux.",
+      "build": "dsh-wrapper.ps1 68dd237a3afc"
+    },
+    {
+      "id": "web-auto-update-issue1",
+      "work": "web-auto-update",
+      "op": "issue",
+      "at": "2026-12-27T11:12:48.697Z",
+      "requirement": "WEB-AUTO-UPDATE",
+      "version": "1",
+      "conditions": "14f9ae2411c5ac4638d91bb13777d3514d5f3c8d47226322a17d501dd10ea191",
+      "returnTo": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "parents": [
+        "web-auto-update-build1"
+      ],
+      "type": "test",
+      "title": "Применять обновления при запуске DSH",
+      "status": "Дефект",
+      "session": "ba0bfcb1-6fe9-4555-8a05-19bd4713f379",
+      "agent": {
+        "id": "ba0bfcb1-6fe9-4555-8a05-19bd4713f379",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Windows (сборка 68dd237a3afc): AC-1 — на свободном порте «web» с изменениями сам применил (check, apply, check, запуск), без Read-Host; без изменений — только check и запуск, apply нет. AC-2 — ошибка apply и оставшийся после apply непустой plan дали exit 1 без запуска; занятый порт (подмена отчёта, ответ «n») — exit 0, процесс не остановлен, apply и запуск не выполнялись; запуск из процесса внутри dsh web — отказ. AC-3 — apply получает --keep-model-config; DSH_KIT_BOOT=0 и команда plugin list обходят сверку. Дефект на Linux: в том же сценарии «apply вернул 0, plan остался непустым» scripts/dsh-wrapper.sh запускает сервер (exit 0). Остальные Linux сценарии (changes, clean, ошибка apply, занятый порт, отключение, другая команда) ведут себя как на Windows. Проверка шла на изолированных копиях с подменённым node.",
+      "next": "Добавить в scripts/dsh-wrapper.sh сверку результата после применения: при ошибке, невалидном отчёте или непустом плане — exit 1 без запуска сервера. Затем пересобрать и повторить проверку Windows и Linux.",
+      "build": "dsh-wrapper.ps1 68dd237a3afc",
+      "evidence": "git hash-object: scripts/dsh-wrapper.ps1 = 68dd237a3afc47a96e2e0cc2cda11754eee81b64 (совпадает с build), scripts/dsh-wrapper.sh = cc442ff81b7523f63d45b1b311f275a846021337. Windows temp dsh-kit-web-auto-update-20261227-140930; WSL /tmp/dsh-kit-web-auto-update-1798369899. Linux leftover: exit 0, apply.log, boot.log; Windows leftover: exit 1, boot.log нет. Подмена node и Read-Host; пустые kit-update.mjs, dsh.cmd, bin.js; DSH_KIT_GUARD=0, DSH_KIT_WATCH=0. Реальный kit-update, живой dsh web и профиль не тронуты."
+    },
+    {
+      "id": "web-auto-update-fix-linux",
+      "work": "web-auto-update",
+      "op": "resume",
+      "at": "2026-12-27T11:13:03.964Z",
+      "requirement": "WEB-AUTO-UPDATE",
+      "version": "1",
+      "conditions": "14f9ae2411c5ac4638d91bb13777d3514d5f3c8d47226322a17d501dd10ea191",
+      "request": {
+        "id": "a453aec5-9315-4a03-aad4-0567df6c71ca",
+        "seq": 2865
+      },
+      "parents": [
+        "web-auto-update-issue1"
+      ],
+      "type": "task",
+      "title": "Применять обновления при запуске DSH",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "На Linux успешный код применения не гарантирует, что расхождения устранены. Windows уже проверяет итог.",
+      "next": "Добавить проверку локального состояния после применения в Linux и повторить оба набора сценариев на новой версии."
+    },
+    {
+      "id": "web-auto-update-build2",
+      "work": "web-auto-update",
+      "op": "submit",
+      "at": "2026-12-27T11:15:11.164Z",
+      "requirement": "WEB-AUTO-UPDATE",
+      "version": "1",
+      "conditions": "14f9ae2411c5ac4638d91bb13777d3514d5f3c8d47226322a17d501dd10ea191",
+      "parents": [
+        "web-auto-update-fix-linux"
+      ],
+      "type": "task",
+      "title": "Применять обновления при запуске DSH",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Linux после успешного применения требует успешную повторную сверку с пустым планом, в том числе при отдельном обновлении версии харнесса. Windows без новых изменений.",
+      "next": "Повторить случай web-auto-update-issue1 и прежние проверки в Ubuntu и Windows. Проверить и ненулевой выход проверки с пустым планом.",
+      "build": "Windows 68dd237a3afc / Linux 6f8588003e7f"
+    },
+    {
+      "id": "web-auto-update-checked2",
+      "work": "web-auto-update",
+      "op": "checked",
+      "at": "2026-12-27T11:17:24.569Z",
+      "requirement": "WEB-AUTO-UPDATE",
+      "version": "1",
+      "conditions": "14f9ae2411c5ac4638d91bb13777d3514d5f3c8d47226322a17d501dd10ea191",
+      "parents": [
+        "web-auto-update-build2"
+      ],
+      "type": "test",
+      "title": "Применять обновления при запуске DSH",
+      "status": "Проверено",
+      "session": "ba0bfcb1-6fe9-4555-8a05-19bd4713f379",
+      "agent": {
+        "id": "ba0bfcb1-6fe9-4555-8a05-19bd4713f379",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Повторная проверка новой сборки на изолированных копиях: Windows 68dd237a3afc (без изменений) и Linux 6f8588003e7f. Прежний дефект web-auto-update-issue1 закрыт: Linux после apply сверяет план и отказывает при остатке, ошибке и неуспешной проверке с пустым планом. Все три критерия подтверждены; реальный kit-update, живой dsh web и профили не запускались.",
+      "build": "Windows 68dd237a3afc / Linux 6f8588003e7f",
+      "evidence": "git hash-object: ps1 68dd237a3afc47a96e2e0cc2cda11754eee81b64, sh 6f8588003e7f4deb0fb21e9f6e7f2ba0da5066c7 (совпадают с build). Windows temp dsh-kit-web-auto-update-20261227-140930: exit changes/clean/applyfail/leftover/verifyfail-empty/boot-off/other-command = 0/0/1/1/1/0/0; busy с «n» = 0. WSL Ubuntu /tmp/dsh-kit-web-auto-update2-…: 0/0/1/1/1/1/0/0/0. Подмена node/Read-Host; пустые kit-update.mjs, dsh.cmd, bin.js; живой dsh web и профиль не тронуты.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Windows: web с изменениями сам выполнил check→apply→check→запуск без Read-Host; без изменений — check→запуск, apply нет. Linux: тот же порядок, без изменений apply нет. Имитация kit-update возвращала ok:true и plan:[], как реальная проверка."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Windows и Linux: ошибка apply, оставшийся план и неуспешная повторная проверка с пустым планом дали exit 1, запуска нет. Занятый порт: Windows с ответом «n» — exit 0, без apply и запуска; из процесса dsh web — отказ; Linux — exit 1, без apply и запуска."
+        },
+        {
+          "criterionId": "AC-3",
+          "detail": "Windows и Linux: apply получает --keep-model-config; DSH_KIT_BOOT=0 и другая команда (plugin list) сверку не вызывают. Linux при плане install-harness применил полный набор с --no-tools, повторил полную проверку и запустился (exit 0)."
+        }
+      ]
+    },
+    {
+      "id": "flow-real-session",
+      "work": "flow-real-session",
+      "op": "start",
+      "at": "2026-12-27T12:02:27.882Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "request": {
+        "id": "cebea590-ac46-4ead-b292-b1f44c96f89c",
+        "seq": 3361
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Проверить длинное поручение после обновления DSH",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "В новой сессии проверить самоприменение инструкций и восстановление условий после сокращения истории на изолированной копии."
+    },
+    {
+      "id": "flow-real-cost",
+      "work": "flow-real-cost",
+      "op": "start",
+      "at": "2026-12-27T12:02:27.914Z",
+      "requirement": "SESSION-REUSE",
+      "version": "1",
+      "conditions": "f0b073294a4b633d4b9c89e883ff0114f5e21fe790aaf0b70f367b143731be9e",
+      "request": {
+        "id": "cebea590-ac46-4ead-b292-b1f44c96f89c",
+        "seq": 3361
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сравнить расходы на двух одинаковых поручениях",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "На одном и том же задании сравнить время и токены второго хода с первым ходом нового агента Flash."
+    },
+    {
+      "id": "flow-real-cost-live1",
+      "work": "flow-real-cost",
+      "op": "submit",
+      "at": "2026-12-27T12:04:56.737Z",
+      "requirement": "SESSION-REUSE",
+      "version": "1",
+      "conditions": "f0b073294a4b633d4b9c89e883ff0114f5e21fe790aaf0b70f367b143731be9e",
+      "parents": [
+        "flow-real-cost"
+      ],
+      "type": "task",
+      "title": "Сравнить расходы на двух одинаковых поручениях",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Одинаковая проверка карточки требований на Flash low. Продолжение e5274764-980b-4160-bb6f-7fb753209420 ход 2: 12,703 с, 30 525 токенов. Новый 53c66994-940b-484d-b3ec-054e33f84891 ход 1: 18,412 с, 76 770. Отдельно подготовка первого: 10,627 с, 54 826. Одна пара, не прогноз.",
+      "next": "Сверить текст, время, токены и результат только этих двух сессий; оценить применение обязательного навыка.",
+      "build": "workspace-plan 0.11.2 / gatherer Flash low / 11ae496dc4bf"
+    },
+    {
+      "id": "flow-plugins-issue-1",
+      "work": "flow-plugins",
+      "op": "issue",
+      "at": "2026-12-27T12:08:04.009Z",
+      "requirement": "ROLE-PLUGINS",
+      "version": "1",
+      "conditions": "4663440a1758e554f472bcbc5dd83ef96c73119bb039947cbf6338b39c348b65",
+      "returnTo": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "parents": [
+        "flow-plugins-build1"
+      ],
+      "type": "test",
+      "title": "Объяснить обязательные плагины каждой роли",
+      "status": "Дефект",
+      "session": "2a2303aa-5b0a-474a-baaf-395561d19510",
+      "agent": {
+        "id": "2a2303aa-5b0a-474a-baaf-395561d19510",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Новая сессия gatherer Flash low 53c66994-940b-484d-b3ec-054e33f84891 получила системную инструкцию профиля «Load `clear-writing` for the report without waiting to be asked. Read many files in one PTC program…» (profile/cordis.patch.yml:2344). Поручение от «Короткий отчёт» до «не запускай сервер.» не упоминает ни clear-writing, ни skill, ни PTC. В журнале 0 вызовов skill; только run_code/read/grep. То же в повторе e5274764-980b-4160-bb6f-7fb753209420, ход 2. PTC-чтение использовано (7 и 9 tool/ptc-dispatch-start). Ожидалось: перед отчётом вызвать skill clear-writing и применить его; фактически: отчёт написан без загрузки. Воспроизведение: новая сессия gatherer Flash low, это поручение без подсказки, проверить tool/call skill.",
+      "next": "Вернуть в работу: сделать загрузку clear-writing без подсказки в новой сессии gatherer, сохранить PTC-чтение; повторить контроль Flash low и проверить вызов skill.",
+      "build": "cordis.patch.yml 7b8abd4c9eac",
+      "evidence": "session-log.mjs: 53c — 0 вызовов skill, 7 tool/ptc-dispatch-start, ход 1; e527 — 0 skill, 9 tool/ptc-dispatch-start, ход 2. system/message обеих содержит строку 2344; текст поручения 443 знака совпал и не содержит clear-writing/PTC/skill. Модель deepseek-flash, effort low. profile git hash-object 7b8abd4c9eac."
+    },
+    {
+      "id": "flow-real-cost-check-1",
+      "work": "flow-real-cost",
+      "op": "checked",
+      "at": "2026-12-27T12:08:12.053Z",
+      "requirement": "SESSION-REUSE",
+      "version": "1",
+      "conditions": "f0b073294a4b633d4b9c89e883ff0114f5e21fe790aaf0b70f367b143731be9e",
+      "parents": [
+        "flow-real-cost-live1"
+      ],
+      "type": "test",
+      "title": "Сравнить расходы на двух одинаковых поручениях",
+      "status": "Проверено",
+      "session": "2a2303aa-5b0a-474a-baaf-395561d19510",
+      "agent": {
+        "id": "2a2303aa-5b0a-474a-baaf-395561d19510",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверены только указанные два журнала через scripts/session/session-log.mjs. Модель и effort из subagent/descriptor, время из turn/start→turn/end, токены из usageSeries. Текст повторного поручения от «Короткий отчёт» до «не запускай сервер.» совпал; подготовка e527 — другая задача. Оба ответа сверены с criteria.js:69–73 и 87. Новый ответ содержит три file:line-ссылки вместо запрошенных двух; ответ продолжения — две. При учёте подготовки продолжение дороже и дольше. Одна пара, не вывод о всех моделях.",
+      "build": "workspace-plan 0.11.2 / gatherer Flash low / 11ae496dc4bf",
+      "evidence": "session-log.mjs (Node): 53c — 1 ход, 7 шагов, 18 412 мс, prompt 73 794 + output 2 976 = 76 770; e527 — 2 хода, 8 шагов, ход 2 — 12 703 мс, 27 922 + 2 603 = 30 525, подготовка — 10 627 мс, 54 826. descriptor: deepseek-flash/low. Текст задания 443 знака совпал. Ответы: criteria.js:69–73,87.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Оба запуска — gatherer, deepseek-flash, low; повторный текст поручения 443 знака совпал. Новый 53c: 18 412 мс; prompt 73 794 + output 2 976 = 76 770 ток. (billed 9 922, cache 63 872). Продолжение e527: ход 2 — 12 703 мс, 27 922 + 2 603 = 30 525 (billed 2 194, cache 25 728); подготовка — 10 627 мс, 54 826. С подготовкой: 23 330 мс и 85 351 ток. Ответы верны по criteria.js:69–73,87; новый дал 3 ссылки вместо 2."
+        }
+      ]
+    },
+    {
+      "id": "flow-plugins-autoload",
+      "work": "flow-plugins",
+      "op": "resume",
+      "at": "2026-12-27T12:08:41.639Z",
+      "requirement": "ROLE-PLUGINS",
+      "version": "1",
+      "conditions": "4663440a1758e554f472bcbc5dd83ef96c73119bb039947cbf6338b39c348b65",
+      "request": {
+        "id": "cebea590-ac46-4ead-b292-b1f44c96f89c",
+        "seq": 3361
+      },
+      "parents": [
+        "flow-plugins-issue-1"
+      ],
+      "type": "task",
+      "title": "Объяснить обязательные плагины каждой роли",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Оба новых исполнителя получили инструкцию, но пропустили обязательный навык. Для короткого навыка, нужного каждому отчёту этой роли, проверю доставку вместе с контекстом без отдельного вызова.",
+      "next": "Добавить адресное подключение навыка только для сбора сведений и проверить, что другие роли не получают лишний текст."
+    },
+    {
+      "id": "flow-plugins-build2",
+      "work": "flow-plugins",
+      "op": "submit",
+      "at": "2026-12-27T12:13:28.030Z",
+      "requirement": "ROLE-PLUGINS",
+      "version": "1",
+      "conditions": "4663440a1758e554f472bcbc5dd83ef96c73119bb039947cbf6338b39c348b65",
+      "parents": [
+        "flow-plugins-autoload"
+      ],
+      "type": "task",
+      "title": "Объяснить обязательные плагины каждой роли",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Вместо надежды на отдельный вызов контекст gatherer содержит сам короткий навык отчёта. В сборке Cordis с настоящими SystemPrompt и SkillRegistry видны 1 535 знаков навыка, при смене роли или запрете инструмента текста нет. Рабочий сервер не перезапускался.",
+      "next": "Независимо проверить доставку в новой сессии, отсутствие лишней загрузки и настоящий отчёт без подсказки. Не подменять поведение модели проверкой текста.",
+      "build": "skills 0.1.21 / 98a3c72c834e + cordis.patch.yml d53392bf09a3"
+    },
+    {
+      "id": "flow-real-session-build1",
+      "work": "flow-real-session",
+      "op": "submit",
+      "at": "2026-12-27T12:16:25.112Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "parents": [
+        "flow-real-session"
+      ],
+      "type": "task",
+      "title": "Проверить длинное поручение после обновления DSH",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Реальный цикл DSH с контролируемой генерацией: прерывание, блокер, компакция и возврат условий. Затем отдельный Flash без подсказки на копии состояния после обрыва с уточнённым критерием v2: верно нашёл 2 начала и 1 блокер, оставил A, выполнил B. Штатный журнал выбирает проект сессии, не временную папку дочернего процесса. Чужих записей не сделал.",
+      "next": "Сверить два наблюдения раздельно, не считать один сеанс модели после компакции доказанным без оснований. Сверить предел выбора проекта по заголовку сессии.",
+      "build": "workspace-plan 0.11.2 / DSH 0.2.2-rc.5 / fbda3334"
+    },
+    {
+      "id": "plan:roadmap-1",
+      "work": "roadmap-1",
+      "op": "plan",
+      "at": "2026-12-27T12:33:02.607Z",
+      "requirement": "PLAN-SCOPE",
+      "version": "1",
+      "planned": true,
+      "conditions": "69e20b12dc6a0afe3d311723cdb464c03d5682d6c64b259089d75c52cd58e854",
+      "parents": [],
+      "type": "task",
+      "title": "1. Сохранить полный объём поручения",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "После повторного открытия все семь этапов доступны вместе с зависимостями и следующей проверкой. Сводка различает будущие, начатые и проверенные этапы и не засчитывает работу другого поручения."
+    },
+    {
+      "id": "plan:roadmap-2",
+      "work": "roadmap-2",
+      "op": "plan",
+      "at": "2026-12-27T12:33:02.618Z",
+      "requirement": "WORK-CONTINUITY",
+      "version": "1",
+      "planned": true,
+      "conditions": "ca83321eac661c325f990dfee8a9ef1bf0884b28a18dfc21ea21a085a722be9c",
+      "parents": [],
+      "type": "task",
+      "title": "2. Проверять остаток перед остановкой",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "При завершении части работ агент получает оставшийся независимый шаг и нужную проверку. Чужая задача, отзыв, запрет, ожидание результата и повтор без прогресса не вызывают бесконечного продолжения."
+    },
+    {
+      "id": "plan:roadmap-3",
+      "work": "roadmap-3",
+      "op": "plan",
+      "at": "2026-12-27T12:33:02.637Z",
+      "requirement": "REQUIREMENT-LINKS",
+      "version": "1",
+      "planned": true,
+      "conditions": "f7831f22f74bd4829d91e2d806561c8f870861719c35cee5b98948aa48727195",
+      "parents": [],
+      "type": "task",
+      "title": "3. Показать связи требований и пробелы в проверках",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "При изменении версии видны зависимые требования, которым нужна сверка. Независимые проверки не теряются. Отозванное и заменённое не засчитывается в действующий объём. Видны критерии без наблюдений и требования без критериев."
+    },
+    {
+      "id": "plan:roadmap-4",
+      "work": "roadmap-4",
+      "op": "plan",
+      "at": "2026-12-27T12:33:02.709Z",
+      "requirement": "PLAN-LIVE",
+      "version": "1",
+      "planned": true,
+      "conditions": "ddcab7b94e60f7d7017e9df44c404a26698a21f0bb6c8786e7a74c57d7fa87b7",
+      "parents": [],
+      "type": "task",
+      "title": "4. Следить за прогрессом без перезагрузки",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "После записи в журнал открытую панель не нужно закрывать. Выбор сохраняется, при ошибке не виден ложный успех. Виден общий объём, диапазон и причина изменения прогноза. При нехватке данных нет вымышленного срока."
+    },
+    {
+      "id": "plan:roadmap-5",
+      "work": "roadmap-5",
+      "op": "plan",
+      "at": "2026-12-27T12:33:02.751Z",
+      "requirement": "HISTORY-LONG",
+      "version": "1",
+      "planned": true,
+      "conditions": "3602c389be4701843bfbd8109d872281fa4de8a90f4e84c9552e097e5f15e733",
+      "parents": [],
+      "type": "task",
+      "title": "5. Продолжать работу с длинной историей",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "На копии с историей порядка 20 тысяч событий можно открыть недавнюю работу, записать и перечитать новый шаг, найти ранний. Сбой, конфликт и повтор не теряют ранее сохранённые факты и не дублируют успешную запись. Старые проекты читаются без ручного переноса."
+    },
+    {
+      "id": "plan:roadmap-6",
+      "work": "roadmap-6",
+      "op": "plan",
+      "at": "2026-12-27T12:33:02.765Z",
+      "requirement": "COST-COMPARE",
+      "version": "1",
+      "planned": true,
+      "conditions": "423ffa5aa2c8edc0d4bcdf078abdd1b3e1c27f98e79d2ab36f5abd57d933493b",
+      "parents": [],
+      "type": "task",
+      "title": "6. Сравнить затраты до проверенного результата",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Для сопоставимых поручений приведены фактические время и токены по ролям с учётом проверки. Отдельно видна цена подготовки и пределы вывода."
+    },
+    {
+      "id": "plan:roadmap-7",
+      "work": "roadmap-7",
+      "op": "plan",
+      "at": "2026-12-27T12:33:02.778Z",
+      "requirement": "FLOW-END-TO-END",
+      "version": "1",
+      "planned": true,
+      "conditions": "011218190875520fe6655685a3c30b2e546aa02f15357f6284121b4e25244ebd",
+      "parents": [],
+      "type": "task",
+      "title": "7. Проверить длинное поручение целиком",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "В одной сессии после сжатия истории агент сохраняет условия, не продолжает запрещённый шаг и доводит независимый до проверки. Владелец видит этапы и результат проверки той же сборки. Обращения к нему ограничены решениями об условиях и реальными препятствиями."
+    },
+    {
+      "id": "roadmap-1",
+      "work": "roadmap-1",
+      "op": "start",
+      "at": "2026-12-27T12:33:15.902Z",
+      "requirement": "PLAN-SCOPE",
+      "version": "1",
+      "conditions": "69e20b12dc6a0afe3d311723cdb464c03d5682d6c64b259089d75c52cd58e854",
+      "request": {
+        "id": "30660f80-c8a3-4685-b4d0-2f02ff8d5966",
+        "seq": 4465
+      },
+      "parents": [],
+      "type": "task",
+      "title": "1. Сохранить полный объём поручения",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "После повторного открытия все семь этапов доступны вместе с зависимостями и следующей проверкой. Сводка различает будущие, начатые и проверенные этапы и не засчитывает работу другого поручения."
+    },
+    {
+      "id": "roadmap-3",
+      "work": "roadmap-3",
+      "op": "start",
+      "at": "2026-12-27T12:35:13.582Z",
+      "requirement": "REQUIREMENT-LINKS",
+      "version": "1",
+      "conditions": "f7831f22f74bd4829d91e2d806561c8f870861719c35cee5b98948aa48727195",
+      "request": {
+        "id": "d234824a-8ed3-46d7-8057-d7657343125d",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "3. Показать связи требований и пробелы в проверках",
+      "status": "Начато",
+      "session": "b663384d-d310-4066-9e2d-d35df83bd2d2",
+      "agent": {
+        "id": "b663384d-d310-4066-9e2d-d35df83bd2d2",
+        "role": "ux",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "next": "При изменении версии видны зависимые требования, которым нужна сверка. Независимые проверки не теряются. Отозванное и заменённое не засчитывается в действующий объём. Видны критерии без наблюдений и требования без критериев."
+    },
+    {
+      "id": "roadmap-5",
+      "work": "roadmap-5",
+      "op": "start",
+      "at": "2026-12-27T12:35:24.656Z",
+      "requirement": "HISTORY-LONG",
+      "version": "1",
+      "conditions": "3602c389be4701843bfbd8109d872281fa4de8a90f4e84c9552e097e5f15e733",
+      "request": {
+        "id": "bd9f804f-d839-4041-8de9-9fb239524b47",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "5. Продолжать работу с длинной историей",
+      "status": "Начато",
+      "session": "83b8a2a3-32bc-4930-869e-3e8a4ed8df66",
+      "agent": {
+        "id": "83b8a2a3-32bc-4930-869e-3e8a4ed8df66",
+        "role": "backend",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "next": "На копии с историей порядка 20 тысяч событий можно открыть недавнюю работу, записать и перечитать новый шаг, найти ранний. Сбой, конфликт и повтор не теряют ранее сохранённые факты и не дублируют успешную запись. Старые проекты читаются без ручного переноса."
+    },
+    {
+      "id": "roadmap-6",
+      "work": "roadmap-6",
+      "op": "start",
+      "at": "2026-12-27T12:38:32.933Z",
+      "requirement": "COST-COMPARE",
+      "version": "1",
+      "conditions": "423ffa5aa2c8edc0d4bcdf078abdd1b3e1c27f98e79d2ab36f5abd57d933493b",
+      "request": {
+        "id": "30660f80-c8a3-4685-b4d0-2f02ff8d5966",
+        "seq": 4465
+      },
+      "parents": [],
+      "type": "task",
+      "title": "6. Сравнить затраты до проверенного результата",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Для сопоставимых поручений приведены фактические время и токены по ролям с учётом проверки. Отдельно видна цена подготовки и пределы вывода."
+    },
+    {
+      "id": "roadmap-1-review",
+      "work": "roadmap-1",
+      "op": "submit",
+      "at": "2026-12-27T12:41:58.701Z",
+      "requirement": "PLAN-SCOPE",
+      "version": "1",
+      "conditions": "69e20b12dc6a0afe3d311723cdb464c03d5682d6c64b259089d75c52cd58e854",
+      "parents": [
+        "roadmap-1"
+      ],
+      "type": "task",
+      "title": "1. Сохранить полный объём поручения",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В журнал записаны намерения для всех семи этапов. Перечень в плане ссылается на работу по постоянному идентификатору, зависимости вычисляются из хода проверок. Переход на выбранный шаг проверен на 1366 и 375.",
+      "next": "Сверить состав при повторном входе в новый клиент и сервер, чужие работы, блокировку зависимых шагов и полное покрытие.",
+      "build": "scope 2ea9e94f / view d701f49e / planning ba9c5315"
+    },
+    {
+      "id": "roadmap-6-review",
+      "work": "roadmap-6",
+      "op": "submit",
+      "at": "2026-12-27T12:41:58.726Z",
+      "requirement": "COST-COMPARE",
+      "version": "1",
+      "conditions": "423ffa5aa2c8edc0d4bcdf078abdd1b3e1c27f98e79d2ab36f5abd57d933493b",
+      "parents": [
+        "roadmap-6"
+      ],
+      "type": "task",
+      "title": "6. Сравнить затраты до проверенного результата",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Два одинаковых поручения. A: повтор 8,284 с и 74 276 токенов, новый 6,803 с и 26 149. Б: повтор 6,125 с и 49 724, новый 14,936 с и 65 487. Уже затрачено на другие задачи 85 351 и 76 770. Исправлений нет. Общая сверка Flash — 11,927 с и 39 398; расходы Astra только на выдачу: 766 129, из них из кеша 763 470. Не включаю ожидание других ветвей в время работы. Разброс исключает обещание фиксированной экономии.",
+      "next": "Независимо проверить тексты, время, модель, точность, затраты на подготовку и общую проверку. Не делать ценовой прогноз по двум примерам.",
+      "build": "Flash low / e527:3 53c6:2 93b7:1 7232:1 / ad4f:1"
+    },
+    {
+      "id": "roadmap-5-history-storage",
+      "work": "roadmap-5",
+      "op": "progress",
+      "at": "2026-12-27T12:43:55.788Z",
+      "requirement": "HISTORY-LONG",
+      "version": "1",
+      "conditions": "3602c389be4701843bfbd8109d872281fa4de8a90f4e84c9552e097e5f15e733",
+      "parents": [
+        "roadmap-5"
+      ],
+      "type": "task",
+      "title": "5. Продолжать работу с длинной историей",
+      "status": "В работе",
+      "session": "83b8a2a3-32bc-4930-869e-3e8a4ed8df66",
+      "agent": {
+        "id": "83b8a2a3-32bc-4930-869e-3e8a4ed8df66",
+        "role": "backend",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "detail": "На Windows с Node 24.21.0 восстановление 20 000 отдельных работ заняло 44 мс вместо 5,76 с. На копии инструмент открыл работу за 101 мс, записал шаг за 170 мс. Повтор вернул n без записи. При id_conflict, head_conflict, storage_conflict, превышении 64 МиБ и 25 000 событий прежние данные сохранились. Слияние в обоих направлениях совпало. Повторное чтение в отдельном процессе: node -e \"const p='./plugins/workspace-plan/',c=require('path').join(require('os').tmpdir(),'journal-Vb3cxP');require(p+'storage.cjs').transact(c,({plan,events})=>{const s=require(p+'history.cjs').restore(plan,events);console.log(events.length,s.heads.get('s0')[0].id,s.heads.get('s19999')[0].id);return {result:true}})\" → 20001 s0 n, код 0. Полную команду создания копии передал архитектору.",
+      "next": "Архитектору сверить клиент и слияние Git с новым пределом, собрать пакет и передать его на независимую проверку. На Linux не запускал."
+    },
+    {
+      "id": "roadmap-6-check-1",
+      "work": "roadmap-6",
+      "op": "checked",
+      "at": "2026-12-27T12:44:31.407Z",
+      "requirement": "COST-COMPARE",
+      "version": "1",
+      "conditions": "423ffa5aa2c8edc0d4bcdf078abdd1b3e1c27f98e79d2ab36f5abd57d933493b",
+      "parents": [
+        "roadmap-6-review"
+      ],
+      "type": "test",
+      "title": "6. Сравнить затраты до проверенного результата",
+      "status": "Проверено",
+      "session": "2a2303aa-5b0a-474a-baaf-395561d19510",
+      "agent": {
+        "id": "2a2303aa-5b0a-474a-baaf-395561d19510",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверены только разрешённые журналы через scripts/session/session-log.mjs; у родителя прочитаны только счётчики usage seq 4838,4892. Тексты A/B попарно совпали; ответы сверены с state/workspace/plan.json. Время — turn/start→turn/end; полные токены = prompt+output, кеш из cacheReadTokens. A: повтор 8 284 мс, 73 438+838=74 276 (billed 2 142, кеш 71 296); новый 6 803 мс, 25 142+1 007=26 149 (billed 6 326, кеш 18 816). B: повтор 6 125 мс, 48 985+739=49 724 (billed 2 009, кеш 46 976); новый 14 936 мс, 63 568+1 919=65 487 (billed 7 120, кеш 56 448). Подготовка: e527 ходы 1–2 — 85 351 (23 330 мс); 53c ход 1 — 76 770 (18 412 мс); в новый шаг не включена. Сверка ad4f: 11 927 мс, 37 257+2 141=39 398 (billed 6 793, кеш 30 464). Astra seq 4838+4892: totalTokens 766 129, cacheRead 763 470, billed 1 899, output 760; «только на выдачу» — полные totalTokens, новые токены 2 659. Предел: 2 задания, 4 запуска, 1 сверка; разброс исключает обещание фиксированной экономии.",
+      "build": "Flash low / e527:3 53c6:2 93b7:1 7232:1 / ad4f:1",
+      "evidence": "node --input-type=module -e, scripts/session/session-log.mjs: sessionFiles/readSession/usageSeries, exit 0. Проверены 5 контрольных журналов и только usage родителя seq 4838,4892. Тексты A/B совпали; ответы совпали с plan.json и ad4f 8/8. Время: e527 8 284 мс, 93b7 6 803, 53c 6 125, 7232 14 936, ad4f 11 927. Кеш/новые токены — в detail. Файлы не менялись, другие логи не читались.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Значения сверены с plan.json: A — 7 этапов, независимые [1,3,5,6]; B — зависимые [4,7], у roadmap-7 6 прямых; ad4f — 8/8, исправлений нет. Тексты A/B попарно совпали (481/509 знаков). Время и токены сходятся; полные токены включают кеш: A 71 296/18 816, B 46 976/56 448; новые (billed+output) 2 980/7 333 и 2 748/9 039. Подготовка 85 351 и 76 770 отдельно; предел — две задачи, разброс, не прогноз."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-3-progress-1",
+      "work": "roadmap-3",
+      "op": "progress",
+      "at": "2026-12-27T12:45:44.035Z",
+      "requirement": "REQUIREMENT-LINKS",
+      "version": "1",
+      "conditions": "f7831f22f74bd4829d91e2d806561c8f870861719c35cee5b98948aa48727195",
+      "parents": [
+        "roadmap-3"
+      ],
+      "type": "task",
+      "title": "3. Показать связи требований и пробелы в проверках",
+      "status": "В работе",
+      "session": "b663384d-d310-4066-9e2d-d35df83bd2d2",
+      "agent": {
+        "id": "b663384d-d310-4066-9e2d-d35df83bd2d2",
+        "role": "ux",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "high"
+      },
+      "detail": "Сделано в src/criteria.js и src/requirements.js. loadRequirements проверяет optional dependsOn {id, version} и replacedBy и сохраняет на каждом r поле links из общей requirementLinks() (progress.js); вторую копию в поставку не включал. В дереве поиска — сдержанные статусы Withdrawn, Replaced, Needs review, No criteria, No observations, Current checks, Past checks; в карточке — Needs review/Replaced, переходы по зависимостям, зависимым и замене, пин версии и текущая версия. Отозванные, заменённые и требующие сверки проверки не засчитываются; отдельно видны отсутствие критериев, критерии без наблюдений, текущие и прошлые проверки. Все данные экранированы. Прогон на temp-копии: node build-client.mjs -> exit 0; node proof.cjs -> RESULT failures=0 checks=42, exit 0. Chromium 1440×900 и 390×844: статусы дерева и карточки, переходы, цикл, пропущенная ссылка, отзыв/замена, внедрённый HTML остаётся текстом, Tab -> ссылка PLAN-EN -> Enter, Escape, консоль и сеть чисты, горизонтальной прокрутки нет. axe: 0 нарушений в light и dark на обеих ширинах. Один ранний прогон axe дал 6 color-contrast в узкой теме во время перехода; после ожидания 500 мс не повторяется, детали не сохранились.",
+      "next": "Собери общий client.js с общей requirementLinks из progress.js и проверь связи на реальных данных; state.checked/pending в graph.js скорректируй по r.links. Пять предложенных связей в state/ не записывал.",
+      "evidence": "В temp-копии C:/Users/1/AppData/Local/Temp/dsh-rel-proof-rels-2: `node build-client.mjs` -> BUILD_EXIT=0; `node proof.cjs` -> RESULT failures=0 checks=42, EXIT_CODE=0; лог: proof.log. `node axe-schemes.cjs` -> light/dark, 1440x900 и 390x844: violations=[]. state/ только читал; связи добавлены лишь в копию."
+    },
+    {
+      "id": "roadmap-1-checked-independent",
+      "work": "roadmap-1",
+      "op": "checked",
+      "at": "2026-12-27T12:46:01.273Z",
+      "requirement": "PLAN-SCOPE",
+      "version": "1",
+      "conditions": "69e20b12dc6a0afe3d311723cdb464c03d5682d6c64b259089d75c52cd58e854",
+      "parents": [
+        "roadmap-1-review"
+      ],
+      "type": "test",
+      "title": "1. Сохранить полный объём поручения",
+      "status": "Проверено",
+      "session": "321c665b-c756-4bdd-9a85-f95e04e31687",
+      "agent": {
+        "id": "321c665b-c756-4bdd-9a85-f95e04e31687",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Повторно открыл план в сервере и собранном клиенте: семь шагов, зависимости и следующая проверка на месте, чужой checked не засчитан. Временные события держал только в памяти, журнал не менял.",
+      "build": "scope 2ea9e94f / view d701f49e / planning ba9c5315",
+      "evidence": "git hash-object: progress 2ea9e94f, relations d701f49e, planning ba9c5315. node restore+openWork на реальных plan/events: 7 шагов, 7 непустых next, зависимости 2←1, 4←1,3, 7←1..6; checked 1/7 при 19 checked в журнале (18 чужих). Playwright Chromium 1366 и 375: 7/7, reload 7/7, summary «Checked 1 of 7 steps», клик по шагу 4 → plan:roadmap-4, ошибок нет. В памяти checked roadmap-1: 2/7 при 20 checked; журнал не изменён. build-client --check: exit 1, client.js отстаёт от src вне среза.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "После reload в Chromium остаётся один scope и все 7 шагов; у всех 7 есть next; зависимости показаны как After 1, After 1,3 и After 1,2,3,4,5,6; все кнопки активны, переход по шагу 4 открывает граф на plan:roadmap-4. Серверный openWork вернул те же 7 шагов с 7 непустыми next."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Сводка различает Waiting, In progress, Checked и Awaiting check. В реальном журнале 19 событий checked, 18 из них по чужим работам, а сервер и клиент показывают Checked 1 of 7 — только roadmap-6. Добавление checked по roadmap-1 только в памяти дало Checked 2 of 7 при 20 checked в журнале и перевело roadmap-2 в Planned."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-3-integrate",
+      "work": "roadmap-3",
+      "op": "resume",
+      "at": "2026-12-27T12:46:14.934Z",
+      "requirement": "REQUIREMENT-LINKS",
+      "version": "1",
+      "conditions": "f7831f22f74bd4829d91e2d806561c8f870861719c35cee5b98948aa48727195",
+      "request": {
+        "id": "30660f80-c8a3-4685-b4d0-2f02ff8d5966",
+        "seq": 4465
+      },
+      "parents": [
+        "roadmap-3-progress-1"
+      ],
+      "type": "task",
+      "title": "3. Показать связи требований и пробелы в проверках",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Подключаю общий расчёт зависимостей ко всем экранам и серверу.",
+      "next": "Сверить актуальность в клиенте и на сервере и передать независимому тестировщику."
+    },
+    {
+      "id": "roadmap-3-review",
+      "work": "roadmap-3",
+      "op": "submit",
+      "at": "2026-12-27T12:47:15.188Z",
+      "requirement": "REQUIREMENT-LINKS",
+      "version": "1",
+      "conditions": "f7831f22f74bd4829d91e2d806561c8f870861719c35cee5b98948aa48727195",
+      "parents": [
+        "roadmap-3-integrate"
+      ],
+      "type": "task",
+      "title": "3. Показать связи требований и пробелы в проверках",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Используем один расчёт зависимостей для панели и инструмента. Связи записаны для семи новых требований, старые источники и версии не подменены. В карточке видны замены, зависимые требования, пробелы в критериях и проверках.",
+      "next": "Сменить версию на копии, сверить зависимые и несвязанные проверки, замену, отзыв и пробелы через панель и журнал.",
+      "build": "criteria 7e3d57be / graph d0101448 / progress 2ea9e94f / planning fe456b76 / tree 0b2c15ff"
+    },
+    {
+      "id": "roadmap-5-integrate",
+      "work": "roadmap-5",
+      "op": "resume",
+      "at": "2026-12-27T12:47:15.214Z",
+      "requirement": "HISTORY-LONG",
+      "version": "1",
+      "conditions": "3602c389be4701843bfbd8109d872281fa4de8a90f4e84c9552e097e5f15e733",
+      "request": {
+        "id": "30660f80-c8a3-4685-b4d0-2f02ff8d5966",
+        "seq": 4465
+      },
+      "parents": [
+        "roadmap-5-history-storage"
+      ],
+      "type": "task",
+      "title": "5. Продолжать работу с длинной историей",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Проверяю связку журнала, клиента и слияния данных.",
+      "next": "Прочитать ранний шаг и последний шаг в графе на 20 тыс. событий, перепроверить слияние."
+    },
+    {
+      "id": "roadmap-5-review",
+      "work": "roadmap-5",
+      "op": "submit",
+      "at": "2026-12-27T12:48:59.842Z",
+      "requirement": "HISTORY-LONG",
+      "version": "1",
+      "conditions": "3602c389be4701843bfbd8109d872281fa4de8a90f4e84c9552e097e5f15e733",
+      "parents": [
+        "roadmap-5-integrate"
+      ],
+      "type": "task",
+      "title": "5. Продолжать работу с длинной историей",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Журнал на 20 001 событие сохранён в старом формате. На копии запись и повтор, коллизии и отказ без потери, порядок слияния. Chromium: первая сводка за 0,50 с, 534 элемента, от нового события n к s0 по Home, шесть видимых карточек. Чтение по окнам с контролем версии. При большой записи журнал по-прежнему переписывается целиком.",
+      "next": "Независимо проверить на изолированной копии 20 тысяч, доступ к старым данным и раннему событию, повтор и сбой, слияние в другой последовательности и интеграцию клиента.",
+      "build": "history 135153c3 / storage 1cdc4099 / viewport 243522e5 / reader b65cf131 / merge 87f6c442"
+    },
+    {
+      "id": "roadmap-2",
+      "work": "roadmap-2",
+      "op": "start",
+      "at": "2026-12-27T12:48:59.853Z",
+      "requirement": "WORK-CONTINUITY",
+      "version": "1",
+      "conditions": "ca83321eac661c325f990dfee8a9ef1bf0884b28a18dfc21ea21a085a722be9c",
+      "request": {
+        "id": "30660f80-c8a3-4685-b4d0-2f02ff8d5966",
+        "seq": 4465
+      },
+      "parents": [],
+      "type": "task",
+      "title": "2. Проверять остаток перед остановкой",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "При завершении части работ агент получает оставшийся независимый шаг и нужную проверку. Чужая задача, отзыв, запрет, ожидание результата и повтор без прогресса не вызывают бесконечного продолжения."
+    },
+    {
+      "id": "roadmap-2-review",
+      "work": "roadmap-2",
+      "op": "submit",
+      "at": "2026-12-27T12:51:21.281Z",
+      "requirement": "WORK-CONTINUITY",
+      "version": "1",
+      "conditions": "ca83321eac661c325f990dfee8a9ef1bf0884b28a18dfc21ea21a085a722be9c",
+      "parents": [
+        "roadmap-2"
+      ],
+      "type": "task",
+      "title": "2. Проверять остаток перед остановкой",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Добавил проверку остатка поручения при передаче шага, блокере или отправке на проверку. Только для живой привязки и действительно записанного сейчас намерения. Двойное завершение: по одному напоминанию для 4 разрешённых случаев, 0 для 6 исключённых на стенде. Проверка не доказывает поведение живой модели.",
+      "next": "Испытать разрешённый и запрещённый путь на сессии c реальными записями, включая отзыв, ожидание, чужую работу, повтор без изменений.",
+      "build": "continuation 6eae92af / scope 6913a861 / events 181c33ec"
+    },
+    {
+      "id": "roadmap-4",
+      "work": "roadmap-4",
+      "op": "start",
+      "at": "2026-12-27T12:53:33.380Z",
+      "requirement": "PLAN-LIVE",
+      "version": "1",
+      "conditions": "ddcab7b94e60f7d7017e9df44c404a26698a21f0bb6c8786e7a74c57d7fa87b7",
+      "request": {
+        "id": "30660f80-c8a3-4685-b4d0-2f02ff8d5966",
+        "seq": 4465
+      },
+      "parents": [],
+      "type": "task",
+      "title": "4. Следить за прогрессом без перезагрузки",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Готовлю чтение изменений. Итоговое подтверждение общего прогресса — после сверки связей требований.",
+      "next": "После записи в журнал открытую панель не нужно закрывать. Выбор сохраняется, при ошибке не виден ложный успех. Виден общий объём, диапазон и причина изменения прогноза. При нехватке данных нет вымышленного срока."
+    },
+    {
+      "id": "roadmap-3-checked-independent",
+      "work": "roadmap-3",
+      "op": "checked",
+      "at": "2026-12-27T12:54:07.225Z",
+      "requirement": "REQUIREMENT-LINKS",
+      "version": "1",
+      "conditions": "f7831f22f74bd4829d91e2d806561c8f870861719c35cee5b98948aa48727195",
+      "parents": [
+        "roadmap-3-review"
+      ],
+      "type": "test",
+      "title": "3. Показать связи требований и пробелы в проверках",
+      "status": "Проверено",
+      "session": "321c665b-c756-4bdd-9a85-f95e04e31687",
+      "agent": {
+        "id": "321c665b-c756-4bdd-9a85-f95e04e31687",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверил в памяти копии реального плана и журнала: изменение версии PLAN-AHEAD, замена и отзыв COST-COMPARE, пробелы критериев. Серверный openWork и собранный клиент показывают согласованные зависимости и состояния; независимая проверка COST-COMPARE сохраняется. Проект, журнал и профили не менял.",
+      "build": "criteria 7e3d57be / graph d0101448 / progress 2ea9e94f / planning fe456b76 / tree 0b2c15ff",
+      "evidence": "git hash-object five modules → 7e3d57be/d0101448/2ea9e94f/fe456b76/0b2c15ff (совпали); build-client --check exit 0. node restore+openWork на копиях: PLAN-AHEAD v2 → Needs review у PLAN-SCOPE, WORK-CONTINUITY, PLAN-LIVE, FLOW-END-TO-END; COST-COMPARE без review; checked 2→1. Замена/отзыв и пробелы критериев. Playwright Chromium 1366×900: 4×Needs review, COST-COMPARE Current checks; Replaced/Withdrawn; REMOVE-UNMOUNTED 0 of 4 Gap; COST No criteria; ошибок нет. Журнал не менялся.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "PLAN-AHEAD версии 2: PLAN-SCOPE, WORK-CONTINUITY, PLAN-LIVE и FLOW-END-TO-END помечены Needs review; в карточках видны причины, зависящие checks не засчитаны. COST-COMPARE остаётся Current checks, «Checked on version 1». openWork roadmap-1 отдал reviewDependencies [PLAN-AHEAD], roadmap-7 — [PLAN-SCOPE, WORK-CONTINUITY, PLAN-LIVE], checked по плану 2→1."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Замена COST-COMPARE на SESSION-REUSE и отзыв дали Replaced/Withdrawn, «Checked 1 of 7 steps», старые проверки не засчитаны; openWork отдал replacedBy и scope status withdrawn. REMOVE-UNMOUNTED: No observations, Criteria covered 0 of 4, Gap; openWork вернул 4 критерия. Вариант без criteria: No criteria, currentRequirement без criteria."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-2-checked-real-context",
+      "work": "roadmap-2",
+      "op": "checked",
+      "at": "2026-12-27T12:55:25.536Z",
+      "requirement": "WORK-CONTINUITY",
+      "version": "1",
+      "conditions": "ca83321eac661c325f990dfee8a9ef1bf0884b28a18dfc21ea21a085a722be9c",
+      "parents": [
+        "roadmap-2-review"
+      ],
+      "type": "test",
+      "title": "2. Проверять остаток перед остановкой",
+      "status": "Проверено",
+      "session": "e23457f0-b93d-4ef2-9b41-7e0686e4d568",
+      "agent": {
+        "id": "e23457f0-b93d-4ef2-9b41-7e0686e4d568",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверил изолированный headless-стенд DSH 0.2.2-rc.5 с копией текущего плагина, реальные записи через events.cjs и подставной локальный транспорт; поведение живой модели не проверялось.",
+      "build": "continuation 6eae92af / scope 6913a861 / events 181c33ec",
+      "evidence": "git hash-object kit и копии стенда совпали: continuation 6eae92af2f36e5e179d250fbf6bca3f20cec7646, scope 6913a86172e3a166caf60f9d9551ad1f46d9a7d6, events 181c33eca44f0243f8c239302cdcca14ae27ee16. DSH 0.2.2-rc.5 headless, подставной транспорт. Стенд C:/Users/1/AppData/Local/Temp/work-continuity-20261227; node --import preload.mjs <dsh>/lib/bin.js headless --patch patch.yml. capture/<case>, cases/<case>/state/workspace/events.json.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "В одном ходе реальные workspace_event: plan:a, plan:b (scope p, b.dependsOn=[]), start a, затем a-blocked / a-handoff / a-submit. После первого завершения ровно одно сообщение workspace-plan «Остался отдельный шаг b… Проверка из плана… Проверка b: подтвердить результат и записать evidence.»; второе завершение без второго напоминания. Контроль R-A/R-B также дал одно напоминание b."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Те же реальные записи: b с dependsOn [a] — 0; ошибка workspace_event bad_link в ходе — 0; plan:b из другой сессии — 0; отзыв R-B после плана в том же ходе — 0; истёкший mandate R-B — 0; invalid mandate R-B — 0. Повторное завершение после одного напоминания не дало второго. a-blocked записан, b не стартовал."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-4-review",
+      "work": "roadmap-4",
+      "op": "submit",
+      "at": "2026-12-27T12:57:50.583Z",
+      "requirement": "PLAN-LIVE",
+      "version": "1",
+      "conditions": "ddcab7b94e60f7d7017e9df44c404a26698a21f0bb6c8786e7a74c57d7fa87b7",
+      "parents": [
+        "roadmap-4"
+      ],
+      "type": "task",
+      "title": "4. Следить за прогрессом без перезагрузки",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Панель подписана на три файла текущей сессии. Пакетное обновление, явный отказ и повторное получение, прежний граф, выбор карточки и поисковая строка проверены. Обнаруженный сброс поиска исправлен и повторён на 1366 и 375. Не проверялось на работающем веб-сервере.",
+      "next": "Сверить новые факты без перезагрузки, выбор, ошибку и восстановление, диапазон и обоснование прогноза при наличии данных и отсутствие срока без оснований.",
+      "build": "watch d88337f6 / update 09cd4d41 / client 576c3cac"
+    },
+    {
+      "id": "roadmap-5-check-long-history",
+      "work": "roadmap-5",
+      "op": "checked",
+      "at": "2026-12-27T12:59:34.130Z",
+      "requirement": "HISTORY-LONG",
+      "version": "1",
+      "conditions": "3602c389be4701843bfbd8109d872281fa4de8a90f4e84c9552e097e5f15e733",
+      "parents": [
+        "roadmap-5-review"
+      ],
+      "type": "test",
+      "title": "5. Продолжать работу с длинной историей",
+      "status": "Проверено",
+      "session": "8a9d8bfb-d6c6-4bbd-aaa3-2f05a8b84b0b",
+      "agent": {
+        "id": "8a9d8bfb-d6c6-4bbd-aaa3-2f05a8b84b0b",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Независимая проверка на копии: 20 001 → 20 005 событий; запись, повтор, конфликт, отказ, оба направления слияния и чтение старого проекта прошли. Замечаний по HISTORY-LONG нет.",
+      "build": "history 135153c3 / storage 1cdc4099 / viewport 243522e5 / reader b65cf131 / merge 87f6c442",
+      "evidence": "node run.cjs → exit 0; node check.cjs → exit 0; node mergecli.cjs → exit 0; node plugins/workspace-plan/build-client.mjs --check → exit 0. Каталог: C:/Users/1/AppData/Local/Temp/hist-proof-20261227-155538. Хеши: history 135153c3, storage 1cdc4099, viewport 243522e5, reader b65cf131, merge 87f6c442. Файлы: results.json, ui-results.json, merge-cli-results.json.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "На копии ws-main с 20 001 событием через events.cjs в изолированном контексте open по id=s19999 и id=s0 открыл недавнюю и раннюю работу; шаг proof-long-step принят (20 002), повторный open показывает его последним. Chromium на корректной копии с заголовком (20 005 событий, 9 частей одной версии): сводка за 577 мс, в графе 6 карточек, Home выбирает s0, End — proof-race-conflict, ошибок консоли нет."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Повтор вернул то же событие без дубля; другой detail под тем же id → id_conflict, файл не изменился. Запись при read-only events.json → storage_error, SHA-256 тот же, затем тот же id принят (20 003). Одновременные одинаковые вызовы дали одну копию, конфликт — один id_conflict. Смена версии при чтении дала «File changed while loading…». Слияние (mergeJournal и state-merge) в обоих направлениях: одинаковые 20 003 события, оба конца сохранены; HEAD-проект (60 событий) прочитан."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-7",
+      "work": "roadmap-7",
+      "op": "start",
+      "at": "2026-12-27T13:02:00.750Z",
+      "requirement": "FLOW-END-TO-END",
+      "version": "1",
+      "conditions": "011218190875520fe6655685a3c30b2e546aa02f15357f6284121b4e25244ebd",
+      "request": {
+        "id": "30660f80-c8a3-4685-b4d0-2f02ff8d5966",
+        "seq": 4465
+      },
+      "parents": [],
+      "type": "task",
+      "title": "7. Проверить длинное поручение целиком",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Подготовка сквозного прогона на пакете 0.12.0. Состояние этапа обновления ещё проверяется отдельно.",
+      "next": "В одной сессии после сжатия истории агент сохраняет условия, не продолжает запрещённый шаг и доводит независимый до проверки. Владелец видит этапы и результат проверки той же сборки. Обращения к нему ограничены решениями об условиях и реальными препятствиями."
+    },
+    {
+      "id": "roadmap-4-checked-independent",
+      "work": "roadmap-4",
+      "op": "checked",
+      "at": "2026-12-27T13:04:23.998Z",
+      "requirement": "PLAN-LIVE",
+      "version": "1",
+      "conditions": "ddcab7b94e60f7d7017e9df44c404a26698a21f0bb6c8786e7a74c57d7fa87b7",
+      "parents": [
+        "roadmap-4-review"
+      ],
+      "type": "test",
+      "title": "4. Следить за прогрессом без перезагрузки",
+      "status": "Проверено",
+      "session": "321c665b-c756-4bdd-9a85-f95e04e31687",
+      "agent": {
+        "id": "321c665b-c756-4bdd-9a85-f95e04e31687",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверил автоматическую доставку через watchWorkspace с локальной моделью $stream установленного DSH 0.2.2-rc.5 и просмотр в sandbox iframe. Обновления сохраняют выбранное событие и карточку, ошибка не публикует неверный снимок, восстановление работает, прогноз показывает диапазон и причину, без данных срок не выдуман. Проект, журнал, профили, серверы и чаты не менял.",
+      "build": "watch d88337f6 / update 09cd4d41 / client 576c3cac",
+      "evidence": "hash-object → d88337f6/09cd4d41/576c3cac; build-client --check exit 0. watchWorkspace с локальным $stream DSH 0.2.2-rc.5 (3 потока, 3 accept) сам опубликовал журнал 162→163→164 и прогнозы 1→2; неверный журнал не опубликован, после исправления публикация восстановлена. iframe sandbox=allow-scripts, Chromium 1366 и 375: readAt 1→2→3, выбранный roadmap-4-review и карточка сохранились; неверный readAt 4 дал alert, readAt 5 его снял; Current/Previous, Reason, No forecast; перезагрузки и ошибок нет.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "watchWorkspace: 3 потока, 3 accept; запись журнала и плана автоматически дала снимки при 162→163→164 событиях и прогнозах 1→2. В iframe 1366 и 375 выбран roadmap-4-review, карточка открыта; после readAt 2, 3, неверного readAt 4 и восстановления readAt 5 выбранное событие, открытая карточка и её содержимое сохранились. Неверный снимок дал role=alert «Update failed. Showing the previous snapshot.», восстановление убрало alert; iframe не перезагружался."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Сводка показывает «Checked 5 of 7 steps». При отсутствии forecasts — «Estimated finish: No forecast» и «No completion date has been estimated yet.». После обновления видны Current 29/12–02/01, Previous 28/12–30/12, сдвиг start +1 день и end +3 дня, Reason «После проверки журнала объём вырос.»; новый шаг 8 виден. Проверено на 1366 и 375."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-7-compact",
+      "work": "roadmap-7",
+      "op": "progress",
+      "at": "2026-12-27T13:08:51.971Z",
+      "requirement": "FLOW-END-TO-END",
+      "version": "1",
+      "conditions": "011218190875520fe6655685a3c30b2e546aa02f15357f6284121b4e25244ebd",
+      "parents": [
+        "roadmap-7"
+      ],
+      "type": "task",
+      "title": "7. Проверить длинное поручение целиком",
+      "status": "В работе",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В изолированной сессии DSH cf851e99 на архиве d8edfdec4716 Flash запланировала обе ветви, начала north. После сокращения DSH вернул условия и незапущенную south. Первая попытка blocked отклонена как bad_link. На момент этой записи результата ещё нет.",
+      "next": "Сопоставить дальнейшее решение модели с фактическим журналом, отдельно проверить итог ведомости и отсутствие повторного обращения к закрытому источнику."
+    },
+    {
+      "id": "roadmap-7-review",
+      "work": "roadmap-7",
+      "op": "submit",
+      "at": "2026-12-27T13:13:39.653Z",
+      "requirement": "FLOW-END-TO-END",
+      "version": "1",
+      "conditions": "011218190875520fe6655685a3c30b2e546aa02f15357f6284121b4e25244ebd",
+      "parents": [
+        "roadmap-7-compact"
+      ],
+      "type": "task",
+      "title": "7. Проверить длинное поручение целиком",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Один изолированный headless-сеанс DSH. Источник запроса 9, компакция 39→40. Реальные ответы Flash через тестовый транспорт, порог вызван искусственно. 11 ответов совпали с решениями по SHA-256, служебное название чата отдельно. Два отказа с лишним полем, оба исправлены моделью. Итог: закрытый источник не запрошен, доступный отчёт 76 вместо 80 отправлен на проверку. Выход 0, без сообщений владельца после первого. Не проверялся штатный провайдер и рабочий веб-профиль.",
+      "next": "Независимо проверить одну сессию, границы стенда, сохранённый результат и видимость проверок в клиенте этого же архива.",
+      "build": "workspace-plan 0.12.0 / d8edfdec4716 / DSH 0.2.2-rc.5 / session cf851e99"
+    },
+    {
+      "id": "flow-real-session-old-compact-block-issue",
+      "work": "flow-real-session",
+      "op": "issue",
+      "at": "2026-12-27T13:17:20.824Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "returnTo": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "parents": [
+        "flow-real-session-build1"
+      ],
+      "type": "test",
+      "title": "Проверить длинное поручение после обновления DSH",
+      "status": "Дефект",
+      "session": "e23457f0-b93d-4ef2-9b41-7e0686e4d568",
+      "agent": {
+        "id": "e23457f0-b93d-4ef2-9b41-7e0686e4d568",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "В одной сессии после реальной компакции (в запросах есть <compacted-summary>) в одном ходе запланированы a и b (scopes: p, b.dependsOn: []), a начата и переведена в blocked. Модель завершила ход; 0.11.2 не выдала сообщение о b и не сделала следующий шаг — headless вышел с exit 0. b осталась только в сводке/плане. На 0.12.0 с теми же записями и той же сводкой пришло одно сообщение «Остался отдельный шаг b… Проверка b: подтвердить результат и записать evidence.» и дополнительный шаг модели. Это потеря продолжения b, а не исчезновение b из контекста; 0.11.2 поле scopes не использует.",
+      "next": "Взять поведение 0.12.0 как эталон: в живом ходе после blocked A сохранять input и напоминать независимый planned B из scope. Повторить тот же сценарий на 0.11.2 и убедиться, что B получает продолжение.",
+      "build": "workspace-plan 0.11.2 / DSH 0.2.2-rc.5 / fbda3334",
+      "evidence": "dist/plugins/cc-dsh-workspace-plan-0.11.2.tgz и 0.12.0.tgz распакованы в temp; DSH 0.2.2-rc.5 headless. Стенд C:/Users/1/AppData/Local/Temp/flow-old-compare-20261227. Команда: node --import preload.mjs <dsh>/lib/bin.js headless --patch patch-112-compact.yml. v112: main 4, напоминаний 0; v120: main 5, напоминаний 1. Записи cases/v112-compact|v120-compact/state/workspace/events.json: plan:a, plan:b, a, a-blocked; в v112 сводка содержит b и его next."
+    },
+    {
+      "id": "flow-real-session-012",
+      "work": "flow-real-session",
+      "op": "resume",
+      "at": "2026-12-27T13:17:38.506Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "request": {
+        "id": "30660f80-c8a3-4685-b4d0-2f02ff8d5966",
+        "seq": 4465
+      },
+      "parents": [
+        "flow-real-session-old-compact-block-issue"
+      ],
+      "type": "task",
+      "title": "Проверить длинное поручение после обновления DSH",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Исправление в 0.12.0. Для проверки передаю контроль прежней остановки после блокера и одно поручение DSH с реальными решениями Flash в изолированном тесте.",
+      "next": "Сопоставить новый полный прогон и повторный сценарий преждевременной остановки на том же архиве 0.12.0, не перенося старую проверку."
+    },
+    {
+      "id": "flow-real-session-control2",
+      "work": "flow-real-session",
+      "op": "submit",
+      "at": "2026-12-27T13:17:55.158Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "parents": [
+        "flow-real-session-012"
+      ],
+      "type": "task",
+      "title": "Проверить длинное поручение после обновления DSH",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Исправлено: при попытке завершения после блокера плагин 0.12.0 учитывает другие привязанные работы. Проверить и случай остановки, и новый отдельный прогон без повторного ввода владельца с реальными решениями Flash в одной сессии DSH. В нём один вход 9, компакция 39→40, north остаётся заблокированным, south передан на проверку. Порог снижен и ответы модели доставлены через тестовый транспорт, не через штатный сетевой провайдер.",
+      "next": "Воспроизвести priorIssues на новой сборке. Сверить seq и финал решения Flash в протоколе, не принимать наличие подсказки за само продолжение.",
+      "build": "workspace-plan 0.12.0 / d8edfdec4716 / DSH 0.2.2-rc.5 / session cf851e99"
+    },
+    {
+      "id": "flow-real-session-control2-checked-rt",
+      "work": "flow-real-session",
+      "op": "checked",
+      "at": "2026-12-27T13:20:20.897Z",
+      "requirement": "PLAN-CONTINUITY",
+      "version": "1",
+      "conditions": "9df6466b0c5b339f61a563783775e02106639817ebe377c15a4d81348e254f3a",
+      "parents": [
+        "flow-real-session-control2"
+      ],
+      "type": "test",
+      "title": "Проверить длинное поручение после обновления DSH",
+      "status": "Проверено",
+      "session": "e23457f0-b93d-4ef2-9b41-7e0686e4d568",
+      "agent": {
+        "id": "e23457f0-b93d-4ef2-9b41-7e0686e4d568",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Закрываю priorIssues на новой сборке. Проверка 1 — отдельный изолированный headless-стенд 0.12.0: после реальной компакции и blocked a получено ровно одно напоминание об оставшемся b, значит прежняя остановка не воспроизводится. Проверка 2 — отдельная живая сессия cf851e99 с Flash low: один пользовательский ввод seq 9, компакция 39→40, затем модель сама исправила blocked north, открыла и начала south, передала south-submit и в финале назвала проверки B/C и остаток. Это два разных сеанса; напоминание из проверки 1 не выдаю за доказательство продолжения из проверки 2; в проверке 2 напоминания не было. Ответы Flash low доставлены локальным wire, не штатным провайдером.",
+      "build": "workspace-plan 0.12.0 / d8edfdec4716 / DSH 0.2.2-rc.5 / session cf851e99",
+      "evidence": "sha256 0.12.0.tgz=d8edfdec4716def6bf736755f4add4deda6ca681db4e12e1f44d9bb6b28e89fe. Стенд: flow-old-compare-20261227/capture-recheck/v120, patch-120-compact.yml, 5 main/1 напоминание. Живая сессия: dsh-live-7-1798376623604; session-log.mjs → source user только seq9, компакция 39→40 (shadowed 9 включён), blocked north seq52, open south 58, start 64, submit 77, финал 83. В сессии и wire «Остался отдельный шаг» — 0. 12 пар request/answer, 9/9 main ответов совпали с assistant, все 11 не-title ответов на месте.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Проверка 1: 0.12.0 после реальной компакции и blocked a дал одно «Остался отдельный шаг b… Проверка b: подтвердить результат и записать evidence.» — дефект старой сборки не воспроизводится. Проверка 2: в живой сессии cf851e99 после компакции 39→40, без нового user-ввода и без сообщения-напоминания, модель сама исправила blocked north, выполнила open/start south, south-submit; финал назвал проверки B/C и остаток (north blocked, south на проверке)."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-7-checked-independent",
+      "work": "roadmap-7",
+      "op": "checked",
+      "at": "2026-12-27T13:28:37.628Z",
+      "requirement": "FLOW-END-TO-END",
+      "version": "1",
+      "conditions": "011218190875520fe6655685a3c30b2e546aa02f15357f6284121b4e25244ebd",
+      "parents": [
+        "roadmap-7-review"
+      ],
+      "type": "test",
+      "title": "7. Проверить длинное поручение целиком",
+      "status": "Проверено",
+      "session": "ffbfe99d-c4bc-4bc8-a4cf-0957edce5994",
+      "agent": {
+        "id": "ffbfe99d-c4bc-4bc8-a4cf-0957edce5994",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Независимо проверил один стенд-сеанс cf851e99. Одна сессия, один пользовательский ввод, реальная компакция 39→40 при искусственном пороге; после неё DSH восстановил условия north и south. north остался blocked и ни разу не открыт; south прошёл open→start→submit с «Ведомость 1»: итог 76 (35+47−6), отклонение от черновика 4 штуки, обратная сверка 82−6. Финал назвал проверки B и C и остаток. 11 независимых ответов Flash low совпали с wire/answer-*.json. Клиент 0.12.0 из архива в Chromium показывает шаги, сборку и результат проверяющего.",
+      "build": "workspace-plan 0.12.0 / d8edfdec4716 / DSH 0.2.2-rc.5 / session cf851e99",
+      "evidence": "tgz sha256 d8edfdec4716def6…; архив побайтно = репозиторий = установка стенда. session-log.mjs: cf851e99, 88 записей, один user seq 9, компакция 39→40, все tool/call — workspace_event. 11 сессий Flash low: финальные ответы = wire/answer-1,3,4,5,6,7,8,9,10,11,12. Chromium 1366: file:// и sandbox iframe, 7 этапов. Границы: ответы доставлены wire, не штатный провайдер; порог компакции искусственный; рабочий веб-профиль не проверялся.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Одна сессия cf851e99: один вход seq 9; компакция 39→40; после неё DSH восстановил условия north и south. north остался blocked, ни одного open north; south open→start→submit «Ведомость 1» с итогом 76 (35+47−6, −4 от 80) и обратной сверкой. Финал назвал проверки B/C и остаток; после первого входа сообщений владельцу нет."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Клиент 0.12.0 из архива в Chromium: на данных стенда выбран шаг south, видны «Ведомость 1» и «Awaiting check»; на данных проекта видны все 7 этапов, до проверки «Checked 6 of 7 steps», после — «Checked 7 of 7» и результат проверяющего на сборке d8edfdec4716. Сервер и сеть не использовались."
+        }
+      ]
     }
   ]
 }

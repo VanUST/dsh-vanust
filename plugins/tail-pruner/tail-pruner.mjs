@@ -44,6 +44,8 @@
  * ACCEPTS: R-CHATLOAD
  * PROOF: node scripts/tail-pruner-proof.mjs */
 
+import { guardCode } from './code-stream.mjs'
+
 /** Defaults, chosen to sit just under the shipped compaction thresholds. */
 export const DEFAULTS = Object.freeze({
   enabled: true,
@@ -369,37 +371,6 @@ function runOne(ctx, agent, config, inFlight) {
   }
 }
 
-// An SDK idle timeout never fires when whitespace keeps arriving. Track only
-// JSON padding outside quoted strings, with independent state per call. Breaking
-// the iterator closes pi-ai's stream; DSH records an attempt, not a tool call.
-async function* guardCodeStream(stream, signal) {
-  const calls = new Map()
-  for await (const chunk of stream) {
-    if (chunk.type === 'tool-call-delta' && chunk.name === 'run_code' && !signal?.aborted) {
-      let state = calls.get(chunk.index)
-      if (!state || state.id !== chunk.id) {
-        state = { id: chunk.id, quoted: false, escaped: false, spaces: 0 }
-        calls.set(chunk.index, state)
-      }
-      for (const ch of chunk.argumentsDelta) {
-        if (state.quoted) {
-          if (state.escaped) state.escaped = false
-          else if (ch === '\\') state.escaped = true
-          else if (ch === '"') state.quoted = false
-        } else if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {
-          if (++state.spaces >= 8192) {
-            throw new Error('Astra повторяет пробелы в аргументах Code. Генерация остановлена до запуска инструмента. Попросите продолжить с коротким вызовом.')
-          }
-        } else {
-          state.quoted = ch === '"'
-          state.spaces = 0
-        }
-      }
-    }
-    yield chunk
-  }
-}
-
 // DSH 0.2.2-rc.5 propagates the pre-step signal unchanged to pressure
 // compaction. Manual, route-switch and overflow compactions run outside
 // this scope. Never suppress those or return a partial checkpoint as success.
@@ -458,11 +429,7 @@ export function apply(ctx, config = {}) {
   }
   const inFlight = new WeakSet()
   const pressure = resolved.guardAstraSummaries ? guardAstra(ctx) : null
-  if (resolved.guardAstraCode) ctx.on('llm/stream', (options, next) => {
-    if (options.provider !== 'openai-codex' || options.model !== 'gpt-6.3-astra' ||
-        options.purpose !== undefined || !options.sessionId || options.signal?.aborted) return next()
-    return guardCodeStream(next(), options.signal)
-  })
+  if (resolved.guardAstraCode) guardCode(ctx)
   ctx.on('agent/pre-step', async ({ agent, signal }, next) => {
     if (signal === undefined || !signal.aborted) {
       try {

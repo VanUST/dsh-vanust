@@ -168,23 +168,23 @@ async function workspaceMerge(checkOnly) {
   if (stages.status !== 0) fail('cannot read workspace journal stages')
   if (!stages.stdout) return inMerge && !unmerged('state/workspace').length ? currentWorkspace() : null
   if (!inMerge || explicitOurs || explicitTheirs || arg('--base')) fail('resolve the actual workspace merge without ref overrides', 1)
+  const { reconcile, JOURNAL_LIMIT } = await import('../plugins/workspace-plan/storage.cjs')
   const sources = [null, null, null]
   for (const row of stages.stdout.split('\0').filter(Boolean)) {
     const [mode, oid, stage] = row.split('\t')[0].split(' ')
     if (mode !== '100644' || !/^[1-3]$/.test(stage)) fail('unsupported workspace journal stage', 1)
-    const file = git(['cat-file', 'blob', oid], { encoding: null, maxBuffer: 512 * 1024 + 1 })
-    if (file.status !== 0 || file.stdout.length > 512 * 1024) fail('cannot read bounded workspace journal', 1)
+    const file = git(['cat-file', 'blob', oid], { encoding: null, maxBuffer: JOURNAL_LIMIT + 1 })
+    if (file.status !== 0 || file.stdout.length > JOURNAL_LIMIT) fail('cannot read bounded workspace journal', 1)
     try { sources[Number(stage) - 1] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(file.stdout)) }
     catch { fail('invalid JSON or UTF-8 in workspace journal', 1) }
   }
   if (!sources[1] || !sources[2]) fail('workspace journal deleted on one side; resolve explicitly', 1)
-  const automatic = git(['show', 'AUTO_MERGE:' + workspacePath], { maxBuffer: 512 * 1024 + 1 })
+  const automatic = git(['show', 'AUTO_MERGE:' + workspacePath], { maxBuffer: JOURNAL_LIMIT + 1 })
   const { mergeJournal } = await import('../plugins/workspace-plan/history.cjs')
-  const { reconcile } = await import('../plugins/workspace-plan/storage.cjs')
   const answer = await reconcile(cwd, ({ plan, prior }) => {
     const { journal, conflicts } = mergeJournal(plan, ...sources)
     const text = JSON.stringify(journal, null, 2) + '\n'
-    if (Buffer.byteLength(text) > 512 * 1024) throw Object.assign(Error(), { code: 'too_large' })
+    if (Buffer.byteLength(text) > JOURNAL_LIMIT) throw Object.assign(Error(), { code: 'too_large' })
     if (prior !== text && (automatic.status !== 0 || automatic.stdout !== prior)) {
       throw Object.assign(Error(), { code: 'keep_worktree_edits' })
     }

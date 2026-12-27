@@ -24,8 +24,9 @@ function showLeaf(id,focus){
   '<div class="row muted"><b class="mono">'+esc(r.id)+'</b>'+(r.version?'Version '+esc(r.version):'')+'</div>'+
   '<p class="body">'+esc(r.text)+'</p>'+(r.source||r.mandate?'<p class="source">Source: '+esc(r.source||'not set')+'</p>':'')+mandateView(r.mandate)+
   (r.withdrawn?'<p class="handoff"><strong>Mandate withdrawn.</strong> Do not continue.</p>':'')+
-  (r.criteria.length?section('Criteria',r.criteria.map(c=>'<p class="handoff"><b class="mono">'+esc(c.id)+'</b> · '+esc(c.text)+'</p>').join('')):'')+
-  section('Related events',links.map(n=>eventRow(n)).join('')||'<p class="muted">'+(graphError?'History unavailable.':'No events for this requirement yet.')+'</p>');
+  linksView(r)+implementationView(r)+criteriaView(r)+
+  section('Related events',paged('related',links,n=>eventRow(n))||'<p class="muted">'+(graphError?'History unavailable.':'No events for this requirement yet.')+'</p>');
+ $('leaf').querySelectorAll('[data-req-link]').forEach(b=>b.addEventListener('click',()=>showLeaf(b.dataset.reqLink,true)));
  $('leaf').scrollTop=0;
  if(focus){$('split').classList.add('reading');$('leaf').focus({preventScroll:true})}
 }
@@ -33,7 +34,7 @@ function renderTree(){
  const words=query.trim().toLocaleLowerCase('ru').split(/\s+/).filter(Boolean);
  const root={groups:new Map(),items:[],count:0};let first=null,found=false;
  for(const r of byId.values()){
-  const hay=[r.id,r.title,r.text,r.source,...r.path,...r.criteria.flatMap(c=>[c.id,c.text])].join(' ').toLocaleLowerCase('ru');
+  const hay=[r.id,r.title,r.text,r.source,r.implementation?.text,...r.path,...r.criteria.flatMap(c=>[c.id,c.text])].join(' ').toLocaleLowerCase('ru');
   if(!words.every(w=>hay.includes(w)))continue;
   first??=r.id;if(r.id===activeRequirement)found=true;
   let group=root;group.count++;
@@ -49,7 +50,7 @@ function renderTree(){
    const names=path.concat(name),key=JSON.stringify(names);
    html+='<details data-group="'+esc(key)+'"'+(words.length||expanded.has(key)?' open':'')+'><summary>'+icon('right',14)+'<span>'+esc(name)+'</span><small>'+child.count+'</small></summary><div class="inner">'+subtree(child,names)+'</div></details>';
   }
-  for(const r of group.items)html+=button('leaf','<small>'+esc(r.id)+'</small><span>'+esc(r.title)+'</span>',r.id,'leafButton');
+  for(const r of group.items){const s=requirementStatus(r);html+=button('leaf','<small>'+esc(r.id)+'</small><span>'+esc(r.title)+(s?' <small class="muted">· '+esc(s)+'</small>':'')+'</span>',r.id,'leafButton')}
   return html;
  }
  $('resultCount').textContent=words.length?root.count+' of '+byId.size:String(byId.size);
@@ -122,27 +123,26 @@ function transfer(n,inList=false){
    (conflict&&inList?'':'<small class="mono">'+(group&&!conflict&&!stopped?'after: ':'id: ')+esc(n.id)+'</small>')+'</div>';
 }
 function pendingStep(n,conflict){
- const suffix=conflict?'<span class="sr"> · '+esc(n.id)+'</span>':'';
  const who=n.actor!==n.sid&&n.actor!=='none'?n.actor+' · '+n.sid:n.sid;
  return '<article>'+(conflict?'<b class="mono">'+esc(n.id)+'</b>':'')+
   '<small>'+esc(conflict&&!n.warning&&n.record.op!=='question'?operationName.get(n.record.op)||n.status:status(n))+' · '+esc(clock(n.t))+' · '+esc(who)+'</small>'+
   (conflict?'<small>After: '+esc(n.parents.join(', '))+'</small>':'')+
   (n.note?'<p class="handoff">'+esc(n.note)+'</p>':'')+transfer(n,true)+
-  row(button('follow','Open step'+suffix,n.id)+button('goto','Show on timeline'+suffix,n.id))+'</article>';
+  stepButtons(n,conflict?n.id:'')+'</article>';
 }
 function hasWithdrawn(){return state.pending.some(steps=>steps[0].req.withdrawn)}
 function pendingView(){
- return state.pending.map(steps=>{
+ return paged('open',state.pending,steps=>{
   const first=steps[0];
   if(steps.length===1)return section(first.title,pendingStep(first,false));
   return section(get(first.record.work).title,'<p class="conflict">Conflict · variants: '+steps.length+' · '+esc(first.record.work)+'</p>'+
    '<div class="variants">'+steps.map(n=>pendingStep(n,true)).join('')+'</div>');
- }).join('');
+ });
 }
 function detail(n){
  const session=state.sessions.find(s=>s[0]===n.sid);
  const timing=n.duration?'<p><strong>'+(n.future?'Estimate':'Duration')+':</strong> '+n.duration+' min · '+clock(n.t)+'–'+clock(n.t+n.duration)+'</p>':'';
- let html=section('','<div class="meta">'+badge(n)+'<time>'+(n.future?'≈ ':'')+clock(n.t)+'</time></div><div class="kickerless"><b>'+esc(n.title)+'</b></div><p><strong>'+esc(status(n))+'</strong> · '+esc(session[1])+'</p><p>'+esc(n.note)+'</p>'+timing);
+ let html=section('','<div class="meta">'+badge(n)+'<time>'+(n.intent?'Recorded: ':n.future?'≈ ':'')+clock(n.t)+'</time></div><div class="kickerless"><b>'+esc(n.title)+'</b></div><p><strong>'+esc(status(n))+'</strong> · '+esc(session[1])+'</p><p>'+esc(n.note)+'</p>'+timing);
  if(n.record)html+=transfer(n);
  html+=section(n.future?'Assignment · not run':'Who took part',actor(n,true)+(people[n.actor]?'<p>'+esc(fullName(n))+'</p>'+row(button('profile','All agent steps',n.actor)):'')+row(button('session','Session '+esc(session[1]),n.sid)));
  if(live.has(n.sid))html+=row(button('activity','Session turns',n.sid));
@@ -154,5 +154,5 @@ function detail(n){
 }
 function profile(v){const p=people[v],actual=ordered().filter(n=>n.actor===v&&!n.future),future=ordered().filter(n=>n.actor===v&&n.future);
  return section('',idtag(v)+'<p>'+esc(p.name)+'</p>'+row(button('actor','Highlight on timeline',v,'btn primary')))+
- (actual.length?section('Participation',actual.map(n=>eventRow(n)).join('')):'')+(future.length?section('Planned only',future.map(n=>eventRow(n)).join('')):'');
+ (actual.length?section('Participation',paged('actual',actual,n=>eventRow(n))):'')+(future.length?section('Planned only',paged('future',future,n=>eventRow(n))):'');
 }

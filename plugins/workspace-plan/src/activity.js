@@ -4,7 +4,7 @@ let live=new Map(),sessionRows=new Map(),agentIds=new Set();
 function installActivity(data){
  live=new Map((data?.records??[]).map(r=>[r.id,r]));
  sessionRows=new Map(state.sessions.map(([id,title,,status])=>[id,{id,title,status:badgeNames.get(status)??status}]));
- agentIds=new Set(Object.keys(people).filter(id=>ordered().some(n=>n.actor===id)));
+ agentIds=new Set(Object.keys(people));
  // Allocate collisions in ID order, not session arrival or graph order.
  [...live.keys()].sort().forEach(compactId);
  for(const a of live.values()){
@@ -17,9 +17,11 @@ function installActivity(data){
  $('people').disabled=agentIds.size===0;
  $('sessions').innerHTML=icon('sessions')+'Sessions · '+sessionRows.size;
  $('people').innerHTML=icon('people')+'Agents · '+agentIds.size;
- if(drawer.open&&activePanel?.type==='projectSummary'){
-  // Leave the selected work, scroll and keyboard focus intact on a new turn.
-  for(const [id,html] of Object.entries(summaryParts())){
+ if(!$('home').hasChildNodes())$('home').innerHTML=projectSummary();
+ else{
+  // Only runtime totals change between snapshots. Keep the work list, disclosures and focus.
+  const {runtimeFigures,runtimeTime,runtimeCost}=summaryParts();
+  for(const [id,html] of Object.entries({runtimeFigures,runtimeTime,runtimeCost})){
    if($(id).innerHTML!==html)$(id).innerHTML=html;
   }
  }
@@ -55,13 +57,22 @@ function renderTurn(t){
   '<small>'+known+(t.attempts&&t.totalTokens!=null?' · recorded replies only':'')+'</small>');
 }
 function matchingEvents(id){return state.nodes.filter(n=>n.sid===id||n.actor===id)}
+// Compare individual worker turns. A shared ID shows reuse, not equal tasks or savings.
+function workerTurn(a){
+ const v=a?.activity,t=v?.turns?.at(-1);
+ if(!a?.child||!t)return '';
+ const mode=v.count>1?'Reused session':'First turn';
+ const elapsed=t.endedAt>=t.startedAt?elapsedText(t.endedAt-t.startedAt):'No end recorded';
+ const tokens=t.totalTokens==null?'Tokens unknown':t.totalTokens.toLocaleString('en-GB')+' tokens';
+ return ' · '+mode+' · Last turn: '+elapsed+' · '+tokens+(t.attempts?' (replies only)':'');
+}
 function sessionItem(id){
  const record=sessionRows.get(id),a=live.get(id),count=matchingEvents(id).length;
  const suffix=a?.activity?(' · turns: '+a.activity.count):a?' · no turn data':'';
  const extra=a?.child?'Subagent · ':'';
  const last=a?.activity?.turns?.at(-1)?.routes?.at(-1);
  const hint=last?' · '+(last.provider||'Unknown provider'):'';
- return entry(record.title,extra+record.status+suffix+' · events: '+count+hint,'activity',id,icon(a?.child?'people':'sessions'),false,last);
+ return entry(record.title,extra+record.status+suffix+' · events: '+count+hint+workerTurn(a),'activity',id,icon(a?.child?'people':'sessions'),false,last);
 }
 function sessionPanel(id){
  const record=sessionRows.get(id),a=live.get(id),v=a?.activity;
@@ -69,7 +80,7 @@ function sessionPanel(id){
  const linked=matchingEvents(id),kids=[...live.values()].filter(r=>r.parentId===id);
  let html=section(record.title,'<p class="mono">'+esc(id)+'</p>'+
   '<p>'+esc(a?.child?'Subagent':'Session')+(v?.role?' · '+esc(v.role):'')+' · '+esc(record.status)+'</p>'+
-  (v?'<p>Created '+displayTime(v.createdAt)+' · turns: '+v.count+'</p>':'')+
+  (v?'<p>Created '+displayTime(v.createdAt)+' · turns: '+v.count+esc(workerTurn(a))+'</p>':'')+
   (a?.parentId&&sessionRows.has(a.parentId)?button('activity',icon('left')+'Parent session',a.parentId):''));
  if(linked.length)html+=section('Plan events',linked.map(n=>eventRow(n)).join('')+
   row(button('highlightSession','Highlight on timeline',id)));
@@ -111,6 +122,7 @@ function forecastSummary(metrics){
  if(previous){
   const start=current.start-previous.start,end=current.end-previous.end;
   text+=range('Previous',previous)+'<p>'+(start===end?'Both dates: '+shift(start):'Range start: '+shift(start)+'. End: '+shift(end))+'.</p>';
+  if(rows.length>2)text+=range('Initial',rows[0]);
  }
  return show(text+'<p class="handoff"><strong>Reason:</strong> '+esc(current.reason)+'</p>');
 }
@@ -220,37 +232,4 @@ function runtimeSummary(metrics){
    '<p>DSH session history included: '+known+' of '+rows.length+'. Replies recorded: '+replies.calls+', summaries: '+summaries.calls+'.</p>'+
    (replies.missing+summaries.missing?'<p>Without exact usage: '+(replies.missing+summaries.missing)+'.</p>':'')+
    '<small>Cache included. Attempts without a reply ('+attempts+') are not added.</small>':'<p>No aggregate counters in this data version.</p>');
-}
-// The headline figures and the expanded breakdown use the same validated totals.
-function summaryParts(){
- const m={},schedule=forecastSummary(m),runtimeCost=costSummary(m),runtimeTime=runtimeSummary(m);
- const metric=(label,value,note,cls='')=>'<div class="metric '+cls+'"><dt>'+esc(label)+'</dt><dd'+(value?'':' class="missing"')+'>'+esc(value||'—')+(note?'<small>'+esc(note)+'</small>':'')+'</dd></div>';
- const runtimeFigures=metric('Active time',m.time,m.coverage||'No recorded durations')+
-  metric('Tokens',m.tokens,m.tokenNote||'No usage data')+
-  metric('Estimated cost',m.cost,m.budget||'Check plan rates',m.over?'attention':'')+
-  metric('Estimated finish',m.finish,m.finish?'UTC · Not a deadline':'No forecast', 'finish');
- return {runtimeFigures,runtimeCost,runtimeTime,schedule};
-}
-function projectSummary(){
- const parts=summaryParts();
- const figures='<dl class="metrics" id="runtimeFigures" aria-live="polite">'+parts.runtimeFigures+'</dl>';
- const breakdown='<div class="breakdown">'+[['runtimeCost','Cost and budget'],['schedule','Forecast history'],['runtimeTime','Time and token usage']].map(([key,title])=>
-  '<details><summary>'+title+'</summary><div id="'+key+'">'+parts[key]+'</div></details>').join('')+'</div>';
- if(graphError)return section('History unavailable','<p>'+esc(graphError)+'</p>')+figures+breakdown;
- const groups=state.pending,withdrawn=groups.filter(g=>g[0].req.withdrawn).length;
- const flagged=groups.filter(g=>!g[0].req.withdrawn&&(g.length>1||g[0].stale||['blocked','issue'].includes(g[0].record.op)));
- const checks=state.checked,recent=checks.slice(-3).reverse(),latest=state.nodes.filter(n=>!n.future).at(-1);
- const count=(label,n,cls='')=>'<div class="'+cls+'"><dt>'+label+'</dt><dd>'+n+'</dd></div>';
- let result='<dl class="totals">'+count('Checked',checks.length,'done')+count('Open',groups.length-withdrawn)+count('Needs attention',flagged.length+state.questions.size,flagged.length||state.questions.size?'attention':'')+'</dl>'+figures;
- if(state.questions.size)result+=section('Owner questions',[...state.questions].map(n=>entry(n.note,n.title+' · To continue: '+n.record.next,'follow',n.id,icon('ask'))).join(''));
- result+=section('Recent activity',(!checks.length&&!groups.length?'<p>No work has been logged yet.</p>':'')+
-  (withdrawn?'<p>Withdrawn: '+withdrawn+'.</p>':'')+
-  (checks.length?recent.map(n=>entry(n.title,'Checked · '+n.record.build+' · '+clock(n.t),'follow',n.id,icon('check'))).join(''):'<small>Manual entries and completed turns do not count as independent checks.</small>')+
-  (latest&&latest.record?.op!=='question'&&!recent.includes(latest)&&!flagged.slice(0,3).some(g=>g.includes(latest))?entry('Latest event',latest.title+' · '+status(latest),'follow',latest.id,icon('clock')):''));
- if(groups.length)result+=section('Open work',flagged.slice(0,3).map(g=>entry(g[0].title,g.length>1?'Conflict · options: '+g.length:status(g[0])+(!g[0].stale&&g[0].record.returnTo?' · Returned to session '+g[0].record.returnTo:'')+(g[0].note&&!g[0].stale?' · '+g[0].note.slice(0,140):''),'follow',g[0].id,icon('stop'))).join('')+
-   row(button('pending','View open work · '+groups.length)));
- const planned=state.nodes.filter(n=>n.future&&!n.req?.withdrawn);
- result+=section('Planned steps',planned.length?planned.slice(0,3).map(n=>entry(n.title,clock(n.t)+(n.duration?' · estimate: '+elapsedText(n.duration*60000):''),'follow',n.id,icon('target'))).join('')+
-  '<small>Plan dates, not confirmation of completion or the overall project deadline.</small>':'<p>No upcoming steps in the plan.</p>');
- return result+breakdown;
 }

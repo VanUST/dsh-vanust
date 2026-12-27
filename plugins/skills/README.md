@@ -3,6 +3,8 @@
 The deployment's reusable skills, registered from one tarball through
 `ctx.skills.register` — no `$DSH_HOME/skills` copy and no per-machine drift.
 
+The gatherer always delivers a report. When that preset has access to the skill tool, the kit includes its short, bundled `clear-writing` instructions in DSH runtime context. No user request or extra model turn is needed. The source is the packaged Markdown, never text read from the workspace. Other roles still load skills as needed. This does not add a tool permission or count as a user invocation.
+
 ## The set
 
 | Skill | Invocation | Source |

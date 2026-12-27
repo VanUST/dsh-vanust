@@ -17,19 +17,19 @@ import { Script } from 'node:vm'
 
 const output = join(import.meta.dirname, 'client.js')
 const read = name => {
-  const file = name === 'rules' ? '../project-rules/client.js' : 'src/' + name + '.js'
+  const file = name === 'rules' ? '../project-rules/client.js' : 'src/' + name + (name === 'summary' ? '.css' : '.js')
   return readFileSync(join(import.meta.dirname, file), 'utf8').replaceAll('\r\n', '\n')
 }
-const fragments = new Set(['shell', 'graph', 'timeline', 'requirements', 'activity', 'rules'])
-const client = read('client').replace(/^\/\/ @include ([a-z]+)\n/gm, (_, name) => {
+const fragments = new Set(['shell', 'summary', 'progress', 'graph', 'criteria', 'timeline', 'viewport', 'requirements', 'activity', 'project', 'relations', 'reader', 'watch', 'update', 'rules'])
+const expand = source => source.replace(/^\/\/ @include ([a-z]+)\n/gm, (_, name) => {
   if (!fragments.delete(name)) throw Error('Unknown or repeated client fragment: ' + name)
-  const text = read(name)
+  const text = expand(read(name))
   if (!text.trim()) throw Error('Empty client fragment: ' + name)
   return text.endsWith('\n') ? text : text + '\n'
 })
+const client = expand(read('client'))
 if (fragments.size) throw Error('Missing client fragments: ' + [...fragments].join(', '))
 new Script(client, { filename: output }) // syntax check only; do not run the viewer
-
 if (process.argv.includes('--check')) {
   if (readFileSync(output, 'utf8').replaceAll('\r\n', '\n') !== client) {
     throw Error('Stale workspace-plan client; run node plugins/workspace-plan/build-client.mjs')

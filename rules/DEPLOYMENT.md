@@ -235,15 +235,18 @@ start script's own check, but the installed `dsh` wrapper it starts still applie
 profile port is free and refuses while a server runs; `DSH_KIT_BOOT=0` skips the wrapper.
 
 **A plain `dsh web` converges too, since 2026-11-11.** The installer puts a wrapper at
-`$DSH_HOME/bin/dsh` (canonical source `scripts/dsh-wrapper.sh`) after the nvm/npm PATH lines, so
-it wins over the npm bin. Before the harness boots it runs
-`scripts/kit-update.mjs --apply --no-harness --no-tools --keep-model-config`, logging to
-`$DSH_HOME/kit-boot.log`. Five consequences worth knowing: (1) it never edits a live
-profile. The Windows wrapper reports that dsh is already running when nothing is pending, and
-with work pending asks once, stops the server on the requested port, applies, and boots the new
-version. It refuses when the wrapper itself runs inside a `dsh web` server, so an agent cannot
-kill the session that hosts it; the POSIX wrapper refuses to boot while a server runs when drift is pending;
-(2) it preserves the machine's
+`$DSH_HOME/bin/dsh` — `scripts/dsh-wrapper.sh` on Linux and `scripts/dsh-wrapper.ps1` on
+Windows — after the nvm/npm PATH lines, so it wins over the npm bin. Before the harness boots it
+asks `scripts/kit-update.mjs --check --json` what differs locally and whether a server answers
+on the port; it never runs `git pull`. Five consequences worth knowing: (1) it never edits a live
+profile. With a free port the wrapper applies the pending local changes by itself, with no
+question and no separate command, logging to `$DSH_HOME/kit-boot.log`; both wrappers then
+verify with `--check --json` (exit 0, `ok` true, empty `plan`) and boot only when that passes.
+With a live server the restart stays a human decision: the Windows wrapper asks once whether to
+stop the server, apply and start the new version, and refuses to stop the server when the wrapper
+runs inside it; the POSIX wrapper refuses to boot while a server runs with drift pending and names
+`dsh web --restart`. When nothing is pending the Windows wrapper reports that dsh is already
+running; (2) it preserves the machine's
 `agent-default-model` row, so an automatic update cannot change provider/model/reasoning effort;
 (3) it does not install the optional external binaries; `node scripts/kit-update.mjs --apply`
 (or `./start.sh`) remains the full convergence for those; (4) on Windows it starts the Hindsight supervisor when the daemon is installed but its port is
@@ -894,12 +897,15 @@ node "$KIT/scripts/kit-update.mjs" --apply                  # converge, then rec
   form). Every `--apply` first keeps the patch and the MCP server list in
   `$DSH_HOME/.dsh-kit-backups/<stamp>/` and prints that path; §4 is the rollback procedure.
 - Restart `dsh web` afterwards — the profile is composed once, at boot. The installed launcher
-  (`$DSH_HOME/bin/dsh`, generated from `scripts/dsh-wrapper.sh`) applies drift before boot when
-  the profile port is free and refuses while a server is running; `./start.sh` starts that same
-  launcher. Its prompt is an additional apply path: with no interactive stdin it prints
-  "no interactive stdin; booting without applying the kit update" and the wrapper still converges.
-  `DSH_KIT_BOOT=0` skips the wrapper; an explicit `node "$KIT/scripts/kit-update.mjs --apply"` is
-  for a wrapper that is missing or disabled. Proof that the right build is live:
+  (`$DSH_HOME/bin/dsh`, generated from `scripts/dsh-wrapper.sh` on Linux and
+  `scripts/dsh-wrapper.ps1` on Windows) applies local drift before boot when the port is free,
+  with no question and no separate command; both launchers verify the result with
+  `kit-update --check --json` and boot only on an empty `plan`. With drift pending and a live
+  server, the POSIX launcher refuses and names `dsh web --restart`; Windows asks once, and
+  refuses when the wrapper runs inside that server. Neither runs `git pull`; `./start.sh`
+  (`start.ps1` on Windows) starts that same launcher. `DSH_KIT_BOOT=0` skips the wrapper; an
+  explicit `node "$KIT/scripts/kit-update.mjs" --apply` is for a wrapper that is missing or
+  disabled. Proof that the right build is live:
   `node "$KIT/scripts/kit-update.mjs" --check --json` reports no drift.
 - **Do not run `--apply` against a live server that is watching its own profile.** The web
   app reloads when the profile changes, and `--apply` changes the profile files FIRST and
@@ -916,15 +922,22 @@ node "$KIT/scripts/kit-update.mjs" --apply                  # converge, then rec
   failure.
 
 **A plain `dsh web` runs this sequence by itself.** The `dsh` on `PATH` is the kit's wrapper
-(`$DSH_HOME/bin/dsh`, generated from `scripts/dsh-wrapper.sh` by the installer): it asks
-`kit-update --check --json` whether the machine differs from the kit and whether a server answers
-on the profile port, then takes one of three paths — no divergence, exec immediately; divergence
-with a free port, `--apply --no-harness --no-tools --keep-model-config` and then exec; divergence
-with a live server, **refuse** with exit 1 and name `dsh web --restart`, which stops the server by
-the pid the check reported, waits for the port, converges when the kit differs, and starts. A convergence that fails
-stops the boot instead of running the previous profile (`DSH_KIT_BOOT=0` is the escape hatch), and
-every decision is appended to `$DSH_HOME/kit-boot.log`. The manual `--apply` above is for a machine
-whose wrapper is missing or disabled — not the normal update path.
+(`$DSH_HOME/bin/dsh`, generated from `scripts/dsh-wrapper.sh` on Linux and
+`scripts/dsh-wrapper.ps1` on Windows by the installer): it asks `kit-update --check --json`
+whether the local kit differs from the machine and whether a server answers on the profile port,
+never running `git pull`. It then takes one of three paths — no divergence, exec immediately;
+divergence with a free port, apply with no question and then exec (Windows runs `--apply
+--no-harness --no-tools --keep-model-config`; both wrappers then check `--check --json` for exit
+0, `ok` true and an empty `plan` before booting; a failed apply or check stops the boot and the
+previous profile does not start); divergence with a live server, **a human decision**: the Windows wrapper
+asks once whether to stop the server, apply and start the new version (with no interactive
+input it leaves the server untouched and exits 0), and refuses to stop a server that hosts the
+wrapper; the POSIX wrapper **refuses** with exit 1 and names `dsh web --restart`, which stops the
+server by the pid the check reported, waits for the port, converges when the kit differs, and
+starts. Neither wrapper stops a live server on its own. The POSIX wrapper appends every decision
+to `$DSH_HOME/kit-boot.log`; on Windows the apply and check output goes to that file. The manual
+`--apply` above is for a machine whose wrapper is missing or disabled — not the normal update
+path.
 
 **The measured Web fixes survive reinstalls and updates.** `node scripts/harness-web-ui.mjs --check` writes nothing and reports `patched` (exit 0), `unpatched` (exit 3) or `busy`/`unsupported`/`absent` (exit 1). Run `--apply` or `--restore` only while DSH is stopped; a running server or agent session makes them return `busy`. `install.sh`, `install.ps1` and `kit-update --apply` (when it may change the harness, i.e. no `--no-harness`) reapply the fixes, and both wrappers check them at every start; `DSH_KIT_BOOT=0` skips that check and does not reapply. An unrecognized build is reported `unsupported` and left alone — it is neither edited nor re-measured; measure and review it before adding a recipe.
 

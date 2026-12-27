@@ -1,40 +1,17 @@
 'use strict'
-
-// The journal rules live outside DSH and zod so the event tool and the Git
-// resolver validate and restore the same history. Inputs are plain JSON objects.
+// The event tool and the Git resolver validate the same plain JSON history.
 const { isDeepStrictEqual } = require('node:util')
-const { createHash } = require('node:crypto')
-
-// A revision number alone is not proof that the reviewed conditions still match.
-const digest = row => createHash('sha256').update(JSON.stringify([
-  row.title, row.text, row.source, row.criteria, row.mandate,
-])).digest('hex')
-const outdated = (e, row) => String(row.version ?? '') !== e.version ||
-  (e.conditions !== undefined && e.conditions !== digest(row))
-
-const LIMIT = 500
+const { projectSteps, withScopes, validId, compareIds, filled, fail, checks, digest, outdated, LIMIT } = require('./planning.cjs')
 const writers = new Set(['architect', 'backend', 'ux', 'devops'])
-const checks = new Set(['issue', 'checked'])
 const active = new Set(['start', 'resume', 'revision', 'progress'])
 const labels = {
+  plan: 'Запланировано',
   start: 'Начато', progress: 'В работе', blocked: 'Блокер', handoff: 'Передача',
   resume: 'Продолжено', pause: 'Прервано', submit: 'На проверке', issue: 'Дефект', checked: 'Проверено',
   resolve: 'Согласовано продолжение', question: 'Вопрос владельцу', revision: 'Требование изменено',
 }
 const kind = op => op === 'question' ? 'ask' : op === 'revision' ? 'req'
   : checks.has(op) ? 'test' : ['blocked', 'pause'].includes(op) ? 'stop' : 'task'
-const idPattern = /^[A-Za-z0-9_-][A-Za-z0-9._:-]{0,95}$/
-const validId = value => typeof value === 'string' && idPattern.test(value) && !Object.hasOwn(Object.prototype, value)
-const compareIds = (left, right) => left < right ? -1 : left > right ? 1 : 0
-const filled = value => typeof value === 'string' && !!value.trim()
-
-// A fixed code only: merge errors must not expose event ids or their contents.
-function fail(code) {
-  const error = new Error(code)
-  error.code = code
-  throw error
-}
-
 // A list, when present, belongs to one requirement revision. No implicit
 // criteria for a simple task and no credit for a duplicate or foreign id.
 function coverage(requirement, observations) {
@@ -63,6 +40,9 @@ function validStep(e, prior, authors) {
       !filled(e.request?.id) || !Number.isSafeInteger(e.request.seq) || e.request.seq < 0)) return false
   if (e.fromVersion !== undefined && e.op !== 'revision') return false
   if (e.returnTo !== undefined && (e.op !== 'issue' || e.returnTo !== prior?.session)) return false
+  if (e.op === 'plan') return e.agent.role === 'architect' && e.planned === true &&
+    e.id === 'plan:' + e.work && !!e.conditions && !e.build && !e.evidence
+  if (e.planned !== undefined || prior?.op === 'plan') return false
   if (e.op === 'start') return writers.has(e.agent.role)
   if (!prior || !filled(e.detail) || e.title !== prior.title || Date.parse(e.at) < Date.parse(prior.at)) return false
   if (checks.has(e.op)) {
@@ -86,19 +66,42 @@ function historyEvents(history) {
   return history.events
 }
 
-// A resolve joins every end of its own observed prefix, not a later concurrent branch.
-function observedEnds(e, byId) {
-  const seen = new Set()
-  const stack = [...e.parents]
+// Walk a branch only on demand. A resolve need not look before its earliest parent.
+function* ancestors(e, byId, positions) {
+  const floor = positions && Math.min(...e.parents.map(id => positions.get(id)))
+  const seen = new Set(), stack = [...e.parents]
   while (stack.length) {
     const id = stack.pop()
-    if (seen.has(id)) continue
+    if (seen.has(id) || (positions && positions.get(id) < floor)) continue
     seen.add(id)
-    for (const parent of byId.get(id).parents) stack.push(parent)
+    const parent = byId.get(id)
+    yield parent
+    for (const p of parent.parents) stack.push(p)
   }
-  const linked = new Set()
-  for (const id of seen) for (const parent of byId.get(id).parents) linked.add(parent)
-  return [...seen].filter(id => !linked.has(id))
+}
+
+// A min-heap preserves the smallest-ready-id rule as new children become ready.
+function takeFirst(ready) {
+  const first = ready[0], last = ready.pop()
+  if (!ready.length) return first
+  let i = 0
+  while (2 * i + 1 < ready.length) {
+    let child = 2 * i + 1
+    if (child + 1 < ready.length && compareIds(ready[child + 1], ready[child]) < 0) child++
+    if (compareIds(last, ready[child]) <= 0) break
+    ready[i] = ready[child]
+    i = child
+  }
+  ready[i] = last
+  return first
+}
+function enqueue(ready, id) {
+  let i = ready.length
+  while (i && compareIds(id, ready[(i - 1) >> 1]) < 0) {
+    ready[i] = ready[(i - 1) >> 1]
+    i = (i - 1) >> 1
+  }
+  ready[i] = id
 }
 
 function restore(plan, events) {
@@ -129,7 +132,9 @@ function restore(plan, events) {
       const target = requirements.get(e.requirement)
       if (!outdated(e, target) && !coverage(target, e.observations).ok) fail('invalid_history')
     }
-    if (e.op === 'start') {
+    if (e.op === 'plan') {
+      if (e.parents.length) fail('invalid_history')
+    } else if (e.op === 'start') {
       if (e.work !== e.id || e.parents.length) fail('invalid_history')
     } else if (e.op === 'resolve') {
       if (e.parents.length < 2 || new Set(e.parents).size !== e.parents.length) fail('invalid_history')
@@ -145,62 +150,56 @@ function restore(plan, events) {
     children.get(id).push(e.id)
   }
 
-  const left = new Map()
-  for (const e of byId.values()) left.set(e.id, e.parents.length)
-  const ready = [...left].filter(([, count]) => !count).map(([id]) => id)
-  const order = []
+  const left = new Map(), ready = [], positions = new Map()
+  for (const e of byId.values()) {
+    if (e.parents.length) left.set(e.id, e.parents.length)
+    else enqueue(ready, e.id)
+  }
   while (ready.length) {
-    ready.sort(compareIds)
-    const id = ready.shift()
-    order.push(id)
+    const id = takeFirst(ready)
+    positions.set(id, positions.size)
     for (const child of children.get(id) ?? []) {
       const count = left.get(child) - 1
       left.set(child, count)
-      if (!count) ready.push(child)
+      if (!count) enqueue(ready, child)
     }
   }
-  if (order.length !== byId.size) fail('invalid_history')
-
-  const authors = new Map()
+  if (positions.size !== byId.size) fail('invalid_history')
+  const order = [...positions.keys()]
+  const authors = { get(id) {
+    if (!byId.has(id)) return undefined
+    const result = new Set()
+    for (const e of ancestors(byId.get(id), byId)) if (!checks.has(e.op)) result.add(e.session)
+    return result
+  } }
+  const heads = new Map(), writersSeen = new Set(), empty = new Set()
   for (const id of order) {
     const e = byId.get(id)
-    const inherited = new Set()
-    for (const parentId of e.parents) {
-      const parent = byId.get(parentId)
-      for (const session of authors.get(parentId) ?? []) inherited.add(session)
-      if (!checks.has(parent.op)) inherited.add(parent.session)
-    }
-    authors.set(id, inherited)
-    if (e.op === 'start') {
-      if (!validStep(e, null, inherited)) fail('invalid_history')
-      continue
-    }
     const parents = e.parents.map(parentId => byId.get(parentId))
     if (parents.some(parent => parent.requirement !== e.requirement)) fail('invalid_history')
+    let prior = parents[0]
     if (e.op === 'resolve') {
-      if (parents.some(parent => parent.title !== parents[0].title)) fail('invalid_history')
+      if (parents.some(parent => parent.title !== prior.title)) fail('invalid_history')
       const at = new Date(Math.max(...parents.map(parent => Date.parse(parent.at)))).toISOString()
-      if (!validStep(e, { title: parents[0].title, at }, inherited)) fail('invalid_history')
-      const ends = observedEnds(e, byId)
-      if (ends.length !== e.parents.length || e.parents.some(parentId => !ends.includes(parentId))) {
-        fail('invalid_history')
+      prior = { title: prior.title, at }
+      // A joined end cannot be an ancestor of another joined end.
+      const ends = new Set(e.parents)
+      for (const ancestor of ancestors(e, byId, positions)) {
+        if (ancestor.parents.some(p => ends.has(p))) fail('invalid_history')
       }
-    } else if (!validStep(e, parents[0], inherited)) fail('invalid_history')
-  }
-
-  const heads = new Map()
-  for (const id of order) {
-    const e = byId.get(id)
-    if (children.get(id)?.length) continue
+    }
+    if (!checks.has(e.op)) writersSeen.add(e.session)
+    const inherited = checks.has(e.op) && writersSeen.has(e.session) ? authors.get(id) : empty
+    if (!validStep(e, prior, inherited)) fail('invalid_history')
+    if (e.op === 'plan' || children.get(id)?.length) continue
     if (!heads.has(e.work)) heads.set(e.work, [])
     heads.get(e.work).push(e)
   }
   for (const list of heads.values()) list.sort((leftEvent, rightEvent) => compareIds(leftEvent.id, rightEvent.id))
-  return { requirements, base, byId, heads, authors, order }
+  return withScopes(plan, { requirements, base, byId, heads, authors, order, ...projectSteps(manual, events, byId, requirements, base) })
 }
 
-// Append-only union of two histories against their common base. The result is
-// ordered by parents, then by id, so repeated and reversed merges are identical.
+// Append-only union ordered by parents, then by id, independent of merge direction.
 function mergeJournal(plan, base, ours, theirs) {
   const baseState = restore(plan, historyEvents(base))
   const oursState = restore(plan, historyEvents(ours))

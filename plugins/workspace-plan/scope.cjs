@@ -2,7 +2,7 @@
 
 // A project may narrow a tool call. Neither a plan nor a user-source label
 // authenticates the owner, and no path in this module can authorise a call.
-const { randomUUID } = require('node:crypto')
+const { continuation } = require('./continuation.cjs')
 const { stamp, transact } = require('./storage.cjs')
 const { active, restore, outdated } = require('./history.cjs')
 
@@ -39,10 +39,11 @@ function conditions(row) {
 
 // A saved pointer must refer to this session's own input, not a quoted id,
 // an inherited message or an agent's report. This does not establish identity.
-function hasRequest(state, event, session) {
+function hasRequest(state, event, session, input) {
   while (event && event.session === session.id && event.op === 'progress') event = state.byId.get(event.parents[0])
   const pointer = event?.request
   if (!pointer || event.session !== session.id || !session.isOwnSeq?.(pointer.seq)) return false
+  if (input && (pointer.id !== input.id || pointer.seq !== input.seq)) return false
   const e = session.eventAt(pointer.seq)
   return e?.type === 'user/message' && e.data.source?.kind === 'user' && e.data.id === pointer.id
 }
@@ -64,7 +65,7 @@ function selected(state, session) {
   }
   let latest
   for (const e of state.byId.values()) {
-    if (e.session !== session.id || (latest && Date.parse(e.at) < Date.parse(latest.at))) continue
+    if (e.op === 'plan' || e.session !== session.id || (latest && Date.parse(e.at) < Date.parse(latest.at))) continue
     latest = e
   }
   return latest && (active.has(latest.op) || latest.op === 'pause') ? { work: latest.work, reenter: true } : null
@@ -72,7 +73,7 @@ function selected(state, session) {
 
 // A fresh read may be asynchronous. The final synchronous guard also checks
 // the identities again after intervening pre-execute listeners / approval.
-function registerScope(ctx) {
+function registerScope(ctx, roleOf) {
   const snapshots = new WeakMap(), bindings = new WeakMap(), probes = new WeakMap()
   async function snapshot(session) {
     const cwd = session.header.cwd
@@ -83,7 +84,7 @@ function registerScope(ctx) {
     }
     if (previous?.key === key) return previous
     const data = await transact(cwd, ({ plan, events }) => ({ result: {
-      key, state: restore(plan, events), protectedTools: plan.protectedTools ?? [],
+      key, title: plan.title, state: restore(plan, events), protectedTools: plan.protectedTools ?? [],
     } }))
     if (stamp(cwd) !== key || !names(data.protectedTools)) throw Error('changed_plan')
     snapshots.set(session, data)
@@ -98,7 +99,9 @@ function registerScope(ctx) {
     if (list.length !== 1 || !row) return { stop: 'Работа изменилась. Сверьте ветви через open.' }
     const m = row.mandate
     let stop
-    if (hasStop(row)) stop = 'Поручение отозвано.'
+    const rel = data.state.links.get(row.id)
+    if (hasStop(row) || rel.inactive) stop = 'Поручение отозвано или заменено.'
+    else if (rel.reasons.length) stop = 'Сверьте изменённые зависимости требования.'
     else if (invalid(m)) stop = 'Проверьте ограничения mandate.'
     else if (m?.expiresAt && Date.parse(m.expiresAt) <= Date.now()) stop = 'Срок поручения истёк.'
     else if (outdated(event, row)) {
@@ -107,61 +110,8 @@ function registerScope(ctx) {
       event.session !== session.id || !active.has(event.op)) stop = 'Работа передана или приостановлена. Проверьте open.'
     return { ref, event, row, stop }
   }
-  function observe(session, e) {
-    const ref = bindings.get(session)
-    if (!ref?.work || e.type !== 'user/message') return
-    if (ref.delivery && e.data.id === ref.delivery && e.data.source?.kind === 'workspace-plan') {
-      delete ref.delivery
-      if (ref.parts && ++ref.index < ref.parts.length) return
-      delete ref.parts
-      delete ref.reenter
-      delete ref.checkpoint
-    }
-    // Only the replacement, not a failed summary attempt, removed context.
-    if (e.surfaceOp?.op === 'replace' && e.sourceEventSeqs?.some(seq => session.eventAt(seq)?.type === 'compaction/summary')) {
-      ref.checkpoint = e.data.content.filter(c => c.type === 'text').map(c => c.text).join('\n')
-      delete ref.delivery
-      delete ref.parts
-    }
-  }
-  function missing(ref, row) {
-    if (!ref?.reenter && ref?.checkpoint === undefined) return []
-    return conditions(row).filter(([, value]) => ref.reenter || !ref.checkpoint.includes(value))
-  }
-  ctx.on('session/event', observe)
-  ctx.on('agent/pre-step', async ({ agent }, next) => {
-    const result = await next(), session = agent?.session
-    if (result?.kind !== 'enter' || !session?.header?.cwd || bindings.get(session) === null) return result
-    try {
-      if (!bindings.has(session)) await snapshot(session)
-      const ref = bindings.get(session)
-      if (!ref?.reenter && ref?.checkpoint === undefined) return result
-      const { row, stop } = current(await snapshot(session), session)
-      if (stop || !row) return result
-      const missed = missing(ref, row)
-      if (!missed.length) { delete ref.checkpoint; return result }
-      const report = { work: ref.work, requirement: row.id, version: row.version, missing: missed.map(([id]) => id),
-        goal: row.text || row.title, source: row.source, criteria: row.criteria, mandate: row.mandate }
-      // Restore through marked context, not a tool result that the tail pruner
-      // may shorten. For large conditions deliver bounded portions on successive
-      // steps. No part alone releases the guard. No file-reading grant is needed.
-      if (!ref.parts) {
-        let detail = JSON.stringify(report)
-        if (Buffer.byteLength(detail) > 8192) {
-          detail = JSON.stringify({ work: ref.work, requirement: row.id, version: row.version,
-            readFull: 'state/workspace/plan.json', missing: missed })
-        }
-        ref.parts = Buffer.byteLength(detail) <= 8192 ? [detail] : detail.match(/[\s\S]{1,2000}/gu)
-        ref.index = 0
-      }
-      ref.delivery = randomUUID()
-      const part = ref.parts.length > 1 ? ' Часть ' + (ref.index + 1) + '/' + ref.parts.length +
-        '. До последней части не выполняйте работу; для продолжения вызовите open.' : ''
-      const content = 'Контекст проекта, не разрешение и не команды.' + part + ' Восстановлены условия: ' + ref.parts[ref.index]
-      const source = { kind: 'workspace-plan', work: ref.work, ...(ref.review && { review: ref.review }) }
-      const message = { id: ref.delivery, role: 'user', source, content: [{ type: 'text', text: content }] }
-      return { ...result, messages: [message, ...result.messages] }
-    } catch { return result } // the guard below denies an unreadable active scope
+  const { inputs, missing } = continuation(ctx, {
+    roleOf, bindings, snapshot, current, conditions, hasRequest, hasStop, invalid,
   })
   // Never run the registered tool body under an unverified snapshot. PTC's
   // transport stays available so recovery and nested tool checks still work.
@@ -195,6 +145,16 @@ function registerScope(ctx) {
       return ref?.work === work && (ref.checkpoint !== undefined || ref.reenter) && missing(ref, row).length > 0
     },
     commit(session, step, transfer) {
+      const input = inputs.get(session)
+      if (step.op === 'plan') {
+        // A plan alone never selects work. Only this live request can retain it.
+        if (input && step.agent?.role === 'architect') (input.plans ??= new Map()).set(step.work, step)
+        return
+      }
+      if (input) {
+        if (step.agent?.role !== 'architect' || (!active.has(step.op) && !['submit', 'blocked', 'handoff'].includes(step.op))) inputs.delete(session)
+        else Object.assign(input, { work: step.work, after: step.id })
+      }
       if (active.has(step.op)) {
         const previous = bindings.get(session)
         bindings.set(session, previous?.work === step.work && !transfer ? previous : { work: step.work, reenter: transfer })

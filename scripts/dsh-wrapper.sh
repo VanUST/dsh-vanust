@@ -13,7 +13,7 @@
 #   kit" and "does a server answer on the profile port" - and then takes exactly
 #   one of three paths:
 #     no drift            -> exec the harness (fast, touches nothing)
-#     drift, port free    -> --apply --no-tools --keep-model-config, then exec. The
+#     drift, port free    -> apply, verify the remaining plan is empty, then exec. The
 #                            harness is skipped (--no-harness) unless the check's plan
 #                            names install-harness: a kit that pins another harness is
 #                            one drift a boot cannot survive.
@@ -137,14 +137,15 @@ fi
 # burned a core, and the only evidence was a screenshot of `htop`.
 log_line "launch: pid $$ args '$*' port ${PORT:-default}"
 
-# One question, one owner. `unknown` means the check itself failed: that is not
-# evidence of drift, so the boot proceeds and says so.
+check_kit() {
+  if [ -n "$PORT" ]; then set -- "$@" --port "$PORT"; fi
+  "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" "$@"
+}
+
+# An unavailable initial check is not evidence of drift. After an apply,
+# however, we must positively verify the result before launching.
 STATUS=$(
-  if [ -n "$PORT" ]; then
-    "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" --port "$PORT" 2>/dev/null
-  else
-    "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" 2>/dev/null
-  fi |
+  check_kit 2>/dev/null |
   "$NODE" -e '
     let raw = ""
     process.stdin.setEncoding("utf8")
@@ -178,7 +179,19 @@ apply_kit() {
     "$NODE" "$KIT/scripts/kit-update.mjs" --apply $HARNESS_ARG --no-tools --keep-model-config --kit "$KIT" --home "$HOME_DIR" --port "$PORT" >>"$LOG" 2>&1
   else
     "$NODE" "$KIT/scripts/kit-update.mjs" --apply $HARNESS_ARG --no-tools --keep-model-config --kit "$KIT" --home "$HOME_DIR" >>"$LOG" 2>&1
-  fi
+  fi || return 1
+  # A successful installer exit alone does not mean every pending action ran.
+  # Keep pipefail local: a failed check must not pass even if it printed JSON.
+  (
+    set -o pipefail
+    check_kit $HARNESS_ARG --no-tools | "$NODE" -e '
+      const report = JSON.parse(require("node:fs").readFileSync(0, "utf8"))
+      if (report.ok !== true || !Array.isArray(report.plan) || report.plan.length) {
+        console.error("dsh: update verification failed; expected an empty plan")
+        process.exitCode = 1
+      }
+    '
+  ) >>"$LOG" 2>&1
 }
 
 converge() {
@@ -216,11 +229,7 @@ stop_running_server() {
     sleep 0.5
     tries=$((tries + 1))
     still=$(
-      if [ -n "$PORT" ]; then
-        "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" --port "$PORT" 2>/dev/null
-      else
-        "$NODE" "$KIT/scripts/kit-update.mjs" --check --json --kit "$KIT" --home "$HOME_DIR" 2>/dev/null
-      fi |
+      check_kit 2>/dev/null |
       "$NODE" -e '
         let raw = ""
         process.stdin.setEncoding("utf8")

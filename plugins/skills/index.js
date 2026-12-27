@@ -11,8 +11,8 @@
  *   this module.
  *
  * OUTPUTS
- *   One registration per skill, each disposed with this plugin. No tool, prompt
- *   section, session event or file is written.
+ *   Skills in the registry, plus the bundled report instructions in the
+ *   gatherer's runtime context. No new tool or file is written.
  *
  * KEYWORDS
  *   skills, ponytail, grill-me, grilling, clear-writing,
@@ -35,15 +35,8 @@ import { readFileSync } from 'node:fs'
 
 export const name = 'skills'
 
-/** The one service this plugin cannot work without. */
 export const inject = ['skills']
 
-/**
- * The skill set, in registration order.
- *
- * `invocation` is the only deployment policy here: `grill-me` stays a human
- * action, while `grilling` is the model-loadable procedure behind it.
- */
 const SKILLS = [
   {
     file: 'ponytail.md',
@@ -180,22 +173,23 @@ const SKILLS = [
   },
 ]
 
-/**
- * Registers every skill on the calling plugin's context.
- *
- * @param ctx - Cordis context; `ctx.skills` is guaranteed by `inject`.
- */
 export function apply(ctx) {
-  for (const skill of SKILLS) {
-    const content = readFileSync(new URL(`./skills/${skill.file}`, import.meta.url), 'utf8')
-    const dispose = ctx.skills.register({
-      name: skill.name,
-      description: skill.description,
-      ...(skill.whenToUse === undefined ? {} : { whenToUse: skill.whenToUse }),
-      content,
-      source: 'runtime',
-      invocation: skill.invocation,
-    })
+  for (const { file, ...skill } of SKILLS) {
+    const content = readFileSync(new URL(`./skills/${file}`, import.meta.url), 'utf8')
+    const dispose = ctx.skills.register({ ...skill, content, source: 'runtime' })
     ctx.effect(() => dispose)
+    // Only the short, packaged report skill is unconditional for this role.
+    // DSH retains unchanged context and refreshes it on role or history changes.
+    if (skill.name !== 'clear-writing' || !skill.invocation.modelInvocable) continue
+    const prompt = ctx.get?.('systemPrompt')
+    if (!prompt?.context) continue
+    ctx.effect(() => prompt.context({
+      name: 'skills:gatherer-report', order: 510, interpolate: false, required: true,
+      text: ({ scope, toolSet }) => {
+        if (!scope?.session || ctx.get('toolFamilies')?.presetFor(scope.session) !== 'gatherer') return ''
+        if (!ctx.get('tools')?.get('skill', scope, toolSet)) return ''
+        return 'Bundled report instructions (already loaded):\n<skill_content name="clear-writing">\n' + content + '\n</skill_content>'
+      },
+    }), 'skills.gatherer-report')
   }
 }

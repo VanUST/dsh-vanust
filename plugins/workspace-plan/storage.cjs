@@ -1,18 +1,15 @@
 'use strict'
-
-// A reader sees either the previous complete snapshot or the next one. Only the
-// small project journal is replaced; the owner's requirements are never rewritten.
+// Only the journal is replaced; readers see either complete snapshot.
 const fs = require('node:fs/promises')
 const { constants, lstatSync } = require('node:fs')
 const { isAbsolute, join } = require('node:path')
 const { randomUUID } = require('node:crypto')
 const { setTimeout: delay } = require('node:timers/promises')
-const LIMIT = 512 * 1024
+const PLAN_LIMIT = 512 * 1024, JOURNAL_LIMIT = 64 * 1024 * 1024
+exports.JOURNAL_LIMIT = JOURNAL_LIMIT
 
 function fail(code, message) {
-  const e = new Error(message)
-  e.code = code
-  throw e
+  throw Object.assign(new Error(message), { code })
 }
 
 async function folder(cwd) {
@@ -28,16 +25,15 @@ async function folder(cwd) {
   return dir
 }
 
-async function load(path, optional = false) {
-  let entry
-  try { entry = await fs.lstat(path) }
-  catch (e) { if (optional && e.code === 'ENOENT') return null; throw e }
-  if (!entry.isFile() || entry.isSymbolicLink() || entry.nlink !== 1) fail('invalid_path', 'Ожидался обычный файл проекта без ссылок.')
+async function load(path, journal = false) {
+  const info = journal ? await entry(path) : await fs.lstat(path)
+  if (!info) return null
+  if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1) fail('invalid_path', 'Ожидался обычный файл проекта без ссылок.')
   const h = await fs.open(path, constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0))
   try {
     const st = await h.stat()
-    if (!st.isFile() || st.ino !== entry.ino || st.dev !== entry.dev) fail('storage_conflict', 'Файл заменён во время чтения.')
-    if (st.size > LIMIT) fail('too_large', 'Файл проекта превышает 512 КиБ.')
+    if (!st.isFile() || st.nlink !== 1 || st.ino !== info.ino || st.dev !== info.dev) fail('storage_conflict', 'Файл заменён во время чтения.')
+    if (st.size > (journal ? JOURNAL_LIMIT : PLAN_LIMIT)) fail('too_large', journal ? 'Журнал превышает 64 МиБ.' : 'План превышает 512 КиБ.')
     const bytes = Buffer.alloc(st.size + 1)
     let used = 0
     while (used < bytes.length) {
@@ -84,12 +80,17 @@ async function lock(dir, signal) {
 }
 
 async function save(dir, path, text, verify) {
-  if (Buffer.byteLength(text) > LIMIT) fail('too_large', 'Журнал превысит 512 КиБ. Запись не добавлена.')
+  const size = Buffer.byteLength(text)
+  if (size > JOURNAL_LIMIT) fail('too_large', 'Журнал превысит 64 МиБ. Запись не добавлена.')
   const tmp = join(dir, '.events-' + randomUUID() + '.tmp')
   const h = await fs.open(tmp, 'wx', 0o600)
   let committed = false
   try {
-    try { await h.writeFile(text); await h.sync() } finally { await h.close() }
+    try {
+      await h.writeFile(text)
+      await h.sync()
+      if ((await h.stat()).size !== size) fail('storage_conflict', 'Размер журнала изменился при записи.')
+    } finally { await h.close() }
     await verify()
     await fs.rename(tmp, path)
     committed = true
@@ -116,7 +117,8 @@ async function transact(cwd, decide, { write = false, signal } = {}, merging = f
       fail('invalid_history', 'Нет требований или неверный формат журнала проекта.')
     }
     signal?.throwIfAborted()
-    const { result, append, replacement } = decide(merging ? { plan, prior } : { plan, events: history.events })
+    const snapshot = { plan, events: history?.events, journalBytes: Buffer.byteLength(prior ?? ''), journalLimit: JOURNAL_LIMIT }
+    const { result, append, replacement } = decide(merging ? { plan, prior } : snapshot)
     if (append || (merging && replacement)) {
       if (!write) fail('read_only', 'Операция только для чтения.')
       if (merging) history = replacement
@@ -144,8 +146,7 @@ async function checked(...args) {
   }
 }
 
-// Cheap change detector for the final synchronous DSH guard. Never follow a
-// redirected project directory. Actual reads still go through folder/load.
+// Cheap change detector for the synchronous guard; never follow redirected directories.
 exports.stamp = function stamp(cwd) {
   const dir = join(cwd, 'state', 'workspace')
   const marks = []
@@ -153,10 +154,9 @@ exports.stamp = function stamp(cwd) {
     const st = lstatSync(path, { bigint: true, throwIfNoEntry: false })
     const directory = marks.length < 2
     if (!st) return marks.length < 3 ? null : marks.join('/')
-    // A project may use a file or symlink named state for its own purposes.
-    // Do not follow it or claim that project; a lost active plan still fails closed.
+    // A project may use its own file or symlink named state. Never follow it.
     if (directory && !st.isDirectory()) return null
-    if (!directory && (!st.isFile() || st.nlink !== 1n || st.size > BigInt(LIMIT))) {
+    if (!directory && (!st.isFile() || st.nlink !== 1n || st.size > BigInt(marks.length === 2 ? PLAN_LIMIT : JOURNAL_LIMIT))) {
       fail('invalid_path', 'Небезопасный путь к данным проекта.')
     }
     marks.push(directory ? [st.dev, st.ino] : [st.dev, st.ino, st.size, st.ctimeNs, st.mtimeNs])

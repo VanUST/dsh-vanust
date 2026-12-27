@@ -21,11 +21,11 @@ set.
 | work in the repository: layout, tools, presets, deployment, verification, traps | [docs/GUIDE.md](docs/GUIDE.md) |
 | install, update, roll back or operate a machine | [rules/DEPLOYMENT.md](rules/DEPLOYMENT.md) |
 | write a report or a task in the project's words | [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) |
-| know what a preset is supposed to prove | [docs/GUIDE.md](docs/GUIDE.md) §4 |
+| know what a preset is supposed to prove | the role personas in [profile/cordis.patch.yml](profile/cordis.patch.yml) |
 
 New machine in one line: `./install.sh` then `./start.sh`. Before the first change in this
-repository, read `docs/GUIDE.md` §8-9: where the working rules live, and the traps that already
-cost a retry.
+repository, read [AGENTS.md](AGENTS.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the
+working rules and the boundaries. The traps measured earlier stay in the guide's archive.
 
 
 
@@ -113,7 +113,7 @@ cost a retry.
   refused at call time. Measured on a BACKEND child: 76,959 B of 114,989 B of tool schema
   (67%) is a family the role never uses. `mcp__godot__*` is project-gated — kept only for a
   session whose cwd holds `project.godot` — and `hindsight_*` is in no row at all.
-- **`@cc/dsh-workspace-plan`** (one of the 20 packages, **enabled** in `profile/cordis.patch.yml`; `plugins/inventory.json` marks it `mounted: true`) — the project panel opens from the session header button «Plan» (title «Project plan») and shows the event timeline, the topic tree and the HTML overview, read from `state/workspace/` on open and on «Refresh»; a new record and a hand-made event appear on the same graph. The same client hosts the **Rules** editor: **Plan → Rules → Save**, for the currently open live session only; the standalone report has no editor. `workspace_event` writes only `state/workspace/events.json`. The eleven retired project plugins are not installed; their source directories and 15 archives are removed from the repository. `retiredLocalPins` in `plugins/inventory.json` names those retired packages with their exact old `file:` paths only for the transition of earlier profiles: `node scripts/kit-update.mjs --check` reports the plan and `node scripts/kit-update.mjs --apply` performs it. Applying the working profile and restarting DSH are the owner's steps. Rebuild with `node plugins/workspace-plan/build-client.mjs` from the six sources in `src/` plus `plugins/project-rules/client.js`; `node plugins/workspace-plan/build-client.mjs --check` exits 0 when the installed `client.js` matches those sources.
+- **`@cc/dsh-workspace-plan`** (one of the 20 packages, **enabled** in `profile/cordis.patch.yml`; `plugins/inventory.json` marks it `mounted: true`) — the project panel opens from the session header button «Plan» (title «Project plan») on the project summary, which has a separate progress block for each scope (`scopes`); it also shows the event timeline, the topic tree and the HTML overview, and a new record and a hand-made event appear on the same graph. The panel actively watches the three files in `state/workspace/` through DSH and updates live; «Refresh» is the fallback when live updates are unavailable. The same client hosts the **Rules** editor: **Plan → Rules → Save**, for the currently open live session only; the standalone report has no editor. `workspace_event` writes only `state/workspace/events.json`. The eleven retired project plugins are not installed; their source directories and 15 archives are removed from the repository. `retiredLocalPins` in `plugins/inventory.json` names those retired packages with their exact old `file:` paths only for the transition of earlier profiles: `node scripts/kit-update.mjs --check` reports the plan and `node scripts/kit-update.mjs --apply` performs it. New local changes are applied automatically by the next ordinary `dsh web` on a free port; this is neither a restart for the user nor a manual apply. Rebuild with `node plugins/workspace-plan/build-client.mjs` from `plugins/workspace-plan/src/` and `plugins/project-rules/client.js`; `node plugins/workspace-plan/build-client.mjs --check` compares the generated `client.js` with a fresh build, not the installed copy.
 - **`@cc/dsh-phone`** — the phone connection for this desktop profile: the «Телефон» button opens a one-time QR code and takes the 8-character code from the phone, and pairing is managed only in the browser on this PC (`127.0.0.1`). The plugin is a bundle in `profile/package.json`. The install and pairing procedure is [§8.4 of rules/DEPLOYMENT.md](rules/DEPLOYMENT.md#84-телефон-через-tailscale-personal).
 
 ### Filling the register from the sources
@@ -134,34 +134,28 @@ invent a justification.
   running, `codex_signin_status` reports pending/authorized/cancelled/failed, and
   `codex_signin_cancel` withdraws it. The pi-ai flow writes the grant; the tools never see a
   token.
-- **Role presets** — eleven `@deepseek-ai/dsh-agent-preset` declarations in
+- **Role presets** — ten of the fourteen `@deepseek-ai/dsh-agent-preset` declarations in
   `profile/cordis.patch.yml`: `orchestrator`, `architect`, `ux`, `presenter`, `backend`, `devops`,
-  `research`, `gatherer`, `reviewer`, `tester`, `docs`. **`presenter`** makes an idea
-  land for a person outside the subject: it storyboards the explanation, renders it with
-  `presentation`/`dashboard` and proves every slide in a browser — the deck is
-  deployment: it deploys, switches the dev/prod version, rolls back and cleans up, one live
-  deployment task per chat (`delegate_task` refuses a second with `devops_lane_busy`), and
-  proves the live runtime from outside the process it restarted.
+  `research`, `gatherer`, `tester`, `docs`; the other four are `standard`, `ptc`, `minimal`, `cordis`.
+  **`presenter`** makes an idea land for a person outside the subject: it storyboards the
+  explanation, renders it with `presentation`/`dashboard` and proves every slide in a browser.
+  **`devops`** owns the running deployment: it deploys, switches the dev/prod version, rolls back
+  and cleans up, one live deployment task per chat, and proves the live runtime from outside the
+  process it restarted.
   A role is its persona and its tool list, not a request in the brief: the orchestrator has no
-  shell, but it DOES carry `write`/`edit` (a small self-evident change is its own to make; a
-  change whose proof is a command's output still goes to a role that can run one), research has
-  no shell, and the reviewer has its `write`/`edit` tools disabled (it keeps `bash`, and a
-  shell can write - the rule is the tool surface, not a jail). **`gatherer`** (`CONTEXT`) is
-  reconnaissance for the orchestrator: read/grep/glob/bash with no write or edit tool, it maps the
-  current architecture and algorithm and returns one `file:line`-cited report, so the root designs
-  from the report instead of filling its own context with the reading. New
-  chats default to the orchestrator; `standard` stays in the picker as the hands-on escape
-  hatch. The kit's role-specific tools gate on the same id (`papers_*` research).
-  **`tester` is the independent acceptance tester and the one acceptance seat**: it writes the
-  acceptance case and its test/driver from the requirement and the task constraints, never from
-  the implementation, and it attacks a running behaviour on a disposable copy — realistic
-  non-trivial inputs that crash, hang, corrupt state or return a wrong answer — reporting the
-  smallest reproducible failure, never a fix. It is not the reviewer (which judges a diff) and
-  not UX/UI (which tests an interface). Its `write`/`edit` tools are scoped to `docs/cases/` and
-  the test roots by `proof-guard` (`WRITE_SCOPE` otherwise), and it never fixes product code.
-  A case records `failsWhen`, `trigger`, `oracle` and `realism`; a red run is made against the
-  previous version or a named wrong implementation, not only against `CASE_NEGATIVE_CONTROL`.
-  `delegate_task` maps TESTER / QA / TEST / CRITIC / CRITIC-GENERAL to it.
+  shell but does carry `write`/`edit` (a small self-evident change is its own to make; a change
+  whose proof is a command's output still goes to a role that can run one), and research has no
+  shell. **`gatherer`** (`CONTEXT`) is reconnaissance for the root agent: read/grep/glob/bash with
+  no write or edit tool; it maps the current architecture and algorithm and returns one
+  `file:line`-cited report, so the root designs from the report instead of filling its own context
+  with the reading. New chats default to the architect; `standard` stays in the picker as the
+  hands-on escape hatch. The kit's role-specific tools gate on the same id (`papers_*` research).
+  Delegation is one level deep: the root agent starts specialists with the native `subagent` tool,
+  and a child specialist does not start another agent.
+  **`tester` is the independent tester**: it gets the original requirement and checks the same
+  build, without fixing product code; it records observations, and each explicit criterion needs
+  its own. It writes a repeatable test only when the check is worth keeping, not for every request.
+  Its check does not replace the owner's acceptance.
 - **`@cc/dsh-papers`** — the literature-research tool family: `papers_search` across arXiv
   and Hugging Face, `papers_trending` for the HF daily list, and `papers_download` to save an
   arXiv PDF under `.dsh/papers/` with a `pdftotext` extraction. No API key; one source can
@@ -190,7 +184,7 @@ invent a justification.
   4 791 B (−94.2 %, ~0.4 s), and the same call twice returns the same bytes. The section
   teaches the pairing:
   outline an unfamiliar file first, then `read` only the range of the symbol that matters. It
-  is mounted on the HOST row, so the root and all nine presets get it. With the binary
+  is mounted on the HOST row, so the root and all presets get it. With the binary
   absent no tool is registered and the section says `outline unavailable` and where it looked.
 - **`@cc/dsh-run-code-projection`** — bounds what one large tool result costs the step, for
   `run_code`, `read`, `bash`, `web_fetch`, the Hindsight pages, `grep`/`glob`/`outline` and
@@ -347,9 +341,11 @@ node scripts/kit-update.mjs --check --fetch    # same, after asking git for new 
 node scripts/kit-update.mjs --apply            # converge this machine, then record it
 ```
 
-A normal launch also checks: `./start.sh` starts the installed `dsh` wrapper
-(`scripts/dsh-wrapper.sh`), which applies drift before boot when the profile port is free and
-refuses while a server runs. `DSH_KIT_BOOT=0` skips convergence.
+A normal launch also checks: the installed `dsh` wrapper (`scripts/dsh-wrapper.sh` on
+Linux, `scripts/dsh-wrapper.ps1` on Windows; `./start.sh` starts it) applies local drift before
+boot when the profile port is free, with no question. Both wrappers verify the result before booting;
+a live server is a human decision: Linux refuses and names `dsh web --restart`, Windows asks
+before stopping it. `DSH_KIT_BOOT=0` skips convergence.
 
 `kit-update.mjs` is the update path for a machine that is already installed —
 including one where a plugin was added to the kit after that machine was set up
@@ -368,9 +364,11 @@ verified on and the procedure for reproducing that verification are `rules/DEPLO
 
 - **Plugin source** — `plugins/<name>/` and `mobile/`;
   `plugins/inventory.json` is the set.
-- **Working guide** — [docs/GUIDE.md](docs/GUIDE.md): the repository map, the 20 packages and the
-  12 presets with their tool sets, the deployment and verification principles, the working rules
-  and the traps measured here. It is the page a session reads before changing anything.
+- **Working guide** — [docs/GUIDE.md](docs/GUIDE.md): the current entry for a session and the owner
+  (the plan's summary screen, sources of work, boundaries, continuation, independent checks, the `How it works`
+  duty). The previous version's repository map, presets, deployment and traps are archived below;
+  shared rules live in [AGENTS.md](AGENTS.md). It is the page a session reads before changing
+  anything.
 - **Durable contracts** — `docs/ARCHITECTURE.md` (boundaries, invariants and the decisions that
   constrain work), `docs/TERMINOLOGY.md` (the words). `docs/analysis/` holds the design record per
   initiative and `docs/cases/` the observed acceptance cases. Runtime records (dated audits, handoffs, proofs, plans) are not

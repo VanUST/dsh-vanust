@@ -181,7 +181,6 @@ body{height:100dvh}main.wrap{min-height:fit-content}.shell{flex:1 0 auto}.timeli
 .near.next{margin-left:auto}.near:hover,.near:focus-visible{background:var(--hover)}.near span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:900px){.trackTitle small{display:none}}
 @media (max-width:680px){.neighbors{padding:0 5px}.near{font-size:11px;padding:6px;gap:3px}.near:only-child{max-width:100%}.near:not(:only-child){max-width:48%}}
-.totals{display:flex;margin:14px 0;gap:32px}.totals dt{color:var(--sub);font-size:13px}.totals dd{margin:0;color:var(--ink);font-size:22px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
 #body .transfer .mono{font-size:var(--code-size)}.summaryText p:empty{display:none}
 @media (prefers-reduced-motion:no-preference){#column{transition:left .2s var(--ease)}#split.reading #leaf{animation:enter .16s var(--ease)}.near{animation:veil .16s var(--ease)}}
 .timeline:has(#canvas:focus-visible)::after{content:'';position:absolute;inset:0 0 0 var(--label);box-shadow:inset 0 0 0 2px var(--accent);z-index:8;pointer-events:none}
@@ -190,13 +189,7 @@ body{height:100dvh}main.wrap{min-height:fit-content}.shell{flex:1 0 auto}.timeli
 @media (max-width:860px){#participants{order:-1;width:100%;justify-content:flex-end}.controls{padding:5px 8px}#participants #sessions{margin-right:auto}#participants button svg{display:block}}
 @media (max-width:560px){#participants button svg,.controls #jumps svg{display:none}.controls{padding:3px 6px;gap:2px}.controls .row{width:auto;gap:2px;flex-wrap:nowrap}.controls #participants{width:100%;justify-content:space-between}.controls .tool,.controls .choice button,#participants button{padding-inline:5px}.zoom{margin-left:3px}.controls .zoom .tool{padding:3px;min-width:36px}.zoom .icon{width:25px}#summary{padding:9px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.summaryText .mono{display:none}.summaryText .context{gap:6px}.summaryText h2{margin-top:2px}#summary>.row button{min-height:34px}.summaryText p{display:none}#summary>.row button svg{display:none}footer{padding:2px 10px}}
 @media (max-width:420px){#jumps [data-val=plan]:disabled{display:none}.controls #jumps{gap:1px}.controls .choice button{padding-inline:5px}.controls .tool{padding-inline:4px}.controls #scaleGroup{margin-left:auto}}
-.aside:has(#runtimeFigures){width:min(500px,100vw)}
-.totals{display:grid;grid-template-columns:1fr .85fr 1.4fr;gap:12px;margin:0 0 16px}.totals dd{font-size:26px}.done dd{color:var(--teal)}.attention dd,.attention small{color:color-mix(in srgb,var(--amber) 70%,var(--ink))}
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;padding:15px 16px;background:var(--ghost);border-block:1px solid var(--stroke);margin:0 -4px 4px;line-height:1.35}
-.metric dt{color:var(--sub);font-size:13px}.metric dd{font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:18px;margin:4px 0 2px;overflow-wrap:anywhere}.metric small{display:block;font-size:12px;font-weight:400;letter-spacing:normal;margin-top:3px}.metric dd.missing{font-size:15px;font-weight:500;color:var(--sub)}.finish dd{font-size:15px;letter-spacing:0}
-.breakdown summary{cursor:pointer;padding:12px 0;font-weight:500}.breakdown details{border-bottom:1px solid var(--stroke)}.breakdown summary:hover{color:var(--blue)}#body .breakdown section{padding:2px 0 14px}.breakdown section:first-child h3{display:none}
-@media (max-width:440px){.metrics{padding:12px;gap:13px 10px}.metric dd{font-size:16px}.finish dd,.metric dd.missing{font-size:14px}.totals{gap:4px}.totals dt{font-size:12px}}
-/* Source hues are mixed with foreground for small labels, not used as backgrounds for white text. */
+// @include summary
 .model,.eff{--tone:var(--sub);font-weight:550;color:color-mix(in srgb,var(--tone) 66%,var(--ink));display:inline-block}
 .model.astra{--tone:#000}.model.deepseek{--tone:#4d6bfe}.model.qwen{--tone:#5945d0}
 [data-scheme=dark] .model.astra{--tone:#fff}[data-scheme=dark] .model.deepseek{--tone:#6799fe}
@@ -211,23 +204,25 @@ body{height:100dvh}main.wrap{min-height:fit-content}.shell{flex:1 0 auto}.timeli
 <body>
 <header><div class="wrap crumb">
  <div class="brand"><span class="mark" data-icon="flow"></span><span id="project"></span></div>
- <nav class="spacer tabs" aria-label="Project"><button class="nav" data-act="requirements"><span data-icon="book"></span>Requirements</button><button class="nav" data-act="overview"><span data-icon="map"></span>Overview</button><button class="nav" data-act="projectSummary"><span data-icon="clock"></span>Summary</button></nav>
+ <nav class="spacer tabs" aria-label="Project"><button class="nav" data-act="requirements"><span data-icon="book"></span>Requirements</button><button class="nav" data-act="overview"><span data-icon="map"></span>Overview</button></nav>
 </div></header>
 <main class="wrap">
- <h1 class="sr">Timeline</h1>
  <div class="controls">
+  <div id="views" class="choice" aria-label="Plan view" role="group"><button data-act="projectSummary" aria-pressed="true">Summary</button><button data-act="graph" aria-pressed="false">Graph</button></div>
   <div class="row" id="jumps"><button class="tool" data-act="jump" data-val="past" title="Go to the first event"><span data-icon="left"></span>Start</button><button class="tool" data-act="jump" data-val="now" title="Go to the latest event"><span data-icon="target"></span>Latest</button><button class="tool" data-act="jump" data-val="plan" title="Go to upcoming work">Planned<span data-icon="right"></span></button></div>
   <div class="row" id="scaleGroup"><div class="choice" aria-label="Timeline scale" role="group"><button data-act="axis" data-val="step" title="One column per event">Steps</button><button data-act="axis" data-val="time" title="Space events by elapsed time">Time</button></div><div class="zoom"><button class="icon" data-act="zoom" data-val="-1" aria-label="Zoom out" data-icon="minus"></button><button id="scale" class="tool" data-act="zoom" data-val="0" title="Reset zoom"></button><button class="icon" data-act="zoom" data-val="1" aria-label="Zoom in" data-icon="plus"></button></div></div>
   <div class="row" id="participants"><button class="btn" data-act="sessions" id="sessions"></button><button class="btn" data-act="people" id="people"></button><button class="btn primary" data-act="pending" id="pending" hidden></button></div>
  </div>
+ <section id="home" aria-label="Project summary" tabindex="0" hidden></section>
  <section id="shell" class="shell" aria-label="Project timeline">
+ <h1 class="sr">Timeline</h1>
  <div id="focusbar" class="row" hidden></div>
  <div class="timeline"><div id="labels"></div><div id="canvas" tabindex="0" role="region" aria-label="Timeline. Use the arrow keys to select events or drag to pan."><div id="stage"></div></div></div>
  <div id="overview"><div class="overlabel"><span data-icon="flow"></span>Navigator</div><div id="mini"><div class="mapbox" id="mapbox" role="slider" tabindex="0" aria-label="Timeline position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg id="map" preserveAspectRatio="none" aria-hidden="true"></svg><div id="window"></div></div><span id="stats"></span></div></div>
  <div id="summary" aria-live="polite"></div>
  </section>
  <div id="empty" hidden></div>
- <footer><span><span id="statusline"></span></span><button data-act="help" class="footlink"><span data-icon="help"></span>Timeline guide</button></footer>
+ <footer id="graphFooter"><span><span id="statusline"></span></span><button data-act="help" class="footlink"><span data-icon="help"></span>Timeline guide</button></footer>
 </main>
 <dialog class="aside" id="drawer" aria-labelledby="panelTitle"><header><button class="icon" id="panelBack" data-act="back" aria-label="Back" data-icon="left"></button><h2 id="panelTitle"></h2><button class="icon" data-act="close" aria-label="Close" data-icon="close"></button></header><div id="body"></div></dialog>
 <dialog id="library" aria-labelledby="libraryTitle"><header><h2 id="libraryTitle"></h2><span id="resultCount" class="muted" aria-live="polite"></span><button class="icon" id="closeLibrary" aria-label="Close" data-icon="close"></button></header><div id="viewer"></div></dialog>`
