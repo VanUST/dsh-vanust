@@ -4649,6 +4649,1028 @@
           "detail": "Клиент 0.12.0 из архива в Chromium: на данных стенда выбран шаг south, видны «Ведомость 1» и «Awaiting check»; на данных проекта видны все 7 этапов, до проверки «Checked 6 of 7 steps», после — «Checked 7 of 7» и результат проверяющего на сборке d8edfdec4716. Сервер и сеть не использовались."
         }
       ]
+    },
+    {
+      "id": "plan:metrics-data",
+      "work": "metrics-data",
+      "op": "plan",
+      "at": "2026-12-27T14:35:40.112Z",
+      "requirement": "METRICS-DATA",
+      "version": "1",
+      "planned": true,
+      "conditions": "4502ec1019767cbf1c4df4f1d48fceac12b6fd033dbf5e2f1a0b3258d441cdc4",
+      "parents": [],
+      "type": "task",
+      "title": "Собирать показатели без отчётов агентов",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "В сводке данных различимы обычный и вложенный вызов, ошибка, повтор, расход и пропуск измерения. Наследование не дублирует затраты. Объём передаваемых данных ограничен, старые записи доступны. Текст сообщений, параметры и ответы инструментов в счётчики не входят."
+    },
+    {
+      "id": "plan:metrics-quality",
+      "work": "metrics-quality",
+      "op": "plan",
+      "at": "2026-12-27T14:35:40.128Z",
+      "requirement": "METRICS-QUALITY",
+      "version": "1",
+      "planned": true,
+      "conditions": "bbf3bb36bb763b2fb3b06928b4aad6a834e64c804dd68ac37b6026d0375aec6b",
+      "parents": [],
+      "type": "task",
+      "title": "Измерять результат, качество и сроки",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Повторная проверка не удваивает результат, заметны возвраты, исправления, пробелы в доказательствах и дефекты после проверки. Показать время до первой передачи и проверки, ожидание проверки, простой, блокеры и точность прогноза. Параллельное время не складывается."
+    },
+    {
+      "id": "plan:metrics-cost",
+      "work": "metrics-cost",
+      "op": "plan",
+      "at": "2026-12-27T14:35:40.144Z",
+      "requirement": "METRICS-COST",
+      "version": "1",
+      "planned": true,
+      "conditions": "4d293ac7e0549882a2fb116bdf40b7c564c8cd814c209bf92a11883c78880289",
+      "parents": [],
+      "type": "task",
+      "title": "Сравнивать затраты и работу специалистов",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Стоимость учитывает тарифы, кеш, пропуски и неполные данные. Нельзя дважды отнести ход к разным результатам. Видна работа ролей и моделей, повторное использование сессий, смена модели и вклад проверок и исправлений. Нет обещания экономии при несопоставимых данных."
+    },
+    {
+      "id": "plan:metrics-control",
+      "work": "metrics-control",
+      "op": "plan",
+      "at": "2026-12-27T14:35:40.163Z",
+      "requirement": "METRICS-CONTROL",
+      "version": "1",
+      "planned": true,
+      "conditions": "a455825bf8d837a54063c45fe8f46cfeeb1ebc24ebdd43eda8626c8182838222",
+      "parents": [],
+      "type": "task",
+      "title": "Показывать автономность и сбои харнесса",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Нулевое число вопросов не выдаётся за автономность. Видны факты участия, ограничения оценки времени владельца, признаки незавершённых работ и продолжение после сжатия. Известны источники показателей контекста, повторов, вызовов инструментов и соблюдения инструкций. Недостаток данных не маскируется нулём."
+    },
+    {
+      "id": "plan:metrics-version",
+      "work": "metrics-version",
+      "op": "plan",
+      "at": "2026-12-27T14:35:40.179Z",
+      "requirement": "METRICS-VERSION",
+      "version": "1",
+      "planned": true,
+      "conditions": "b76ac0a6336262c627d0d3acd6bea8827079bed5764080ee94e775c29d21f9a0",
+      "parents": [],
+      "type": "task",
+      "title": "Сравнивать версии харнесса",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Версия относится к моменту работы, старые события без версии не приписываются текущей. При сравнении видны размеры выборок, затраты, сроки, качество, вмешательства и ограничения сопоставимости."
+    },
+    {
+      "id": "plan:metrics-panel",
+      "work": "metrics-panel",
+      "op": "plan",
+      "at": "2026-12-27T14:35:40.197Z",
+      "requirement": "METRICS-PANEL",
+      "version": "1",
+      "planned": true,
+      "conditions": "ad52d0006ae59f89e1077a8d2d44ff0ba5dbf8e0bce8d221856f82409d09a411",
+      "parents": [],
+      "type": "task",
+      "title": "Открывать показатели из панели плана",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Отдельная вкладка доступна с клавиатуры на широком и узком экране. Обновление сохраняет выбор; Summary и Graph продолжают работать. Фильтры меняют значения и расшифровку согласованно. Можно открыть основания показателя, увидеть пропуски, а не единый балл."
+    },
+    {
+      "id": "metrics-quality",
+      "work": "metrics-quality",
+      "op": "start",
+      "at": "2026-12-27T14:37:07.071Z",
+      "requirement": "METRICS-QUALITY",
+      "version": "1",
+      "conditions": "bbf3bb36bb763b2fb3b06928b4aad6a834e64c804dd68ac37b6026d0375aec6b",
+      "request": {
+        "id": "a3d49f51-a33d-4fe1-a3ce-e41c8e7ec4bc",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Измерять результат, качество и сроки",
+      "status": "Начато",
+      "session": "db03f903-83b6-4c28-b243-b80578954f16",
+      "agent": {
+        "id": "db03f903-83b6-4c28-b243-b80578954f16",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "next": "Повторная проверка не удваивает результат, заметны возвраты, исправления, пробелы в доказательствах и дефекты после проверки. Показать время до первой передачи и проверки, ожидание проверки, простой, блокеры и точность прогноза. Параллельное время не складывается."
+    },
+    {
+      "id": "metrics-panel",
+      "work": "metrics-panel",
+      "op": "start",
+      "at": "2026-12-27T14:37:07.965Z",
+      "requirement": "METRICS-PANEL",
+      "version": "1",
+      "conditions": "ad52d0006ae59f89e1077a8d2d44ff0ba5dbf8e0bce8d221856f82409d09a411",
+      "request": {
+        "id": "85a32b94-216c-45a2-a1ed-1853a8cef216",
+        "seq": 7164
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Открывать показатели из панели плана",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Отдельная вкладка доступна с клавиатуры на широком и узком экране. Обновление сохраняет выбор; Summary и Graph продолжают работать. Фильтры меняют значения и расшифровку согласованно. Можно открыть основания показателя, увидеть пропуски, а не единый балл."
+    },
+    {
+      "id": "metrics-cost",
+      "work": "metrics-cost",
+      "op": "start",
+      "at": "2026-12-27T14:37:08.011Z",
+      "requirement": "METRICS-COST",
+      "version": "1",
+      "conditions": "4d293ac7e0549882a2fb116bdf40b7c564c8cd814c209bf92a11883c78880289",
+      "request": {
+        "id": "85a32b94-216c-45a2-a1ed-1853a8cef216",
+        "seq": 7164
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сравнивать затраты и работу специалистов",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Стоимость учитывает тарифы, кеш, пропуски и неполные данные. Нельзя дважды отнести ход к разным результатам. Видна работа ролей и моделей, повторное использование сессий, смена модели и вклад проверок и исправлений. Нет обещания экономии при несопоставимых данных."
+    },
+    {
+      "id": "metrics-control",
+      "work": "metrics-control",
+      "op": "start",
+      "at": "2026-12-27T14:37:08.039Z",
+      "requirement": "METRICS-CONTROL",
+      "version": "1",
+      "conditions": "a455825bf8d837a54063c45fe8f46cfeeb1ebc24ebdd43eda8626c8182838222",
+      "request": {
+        "id": "85a32b94-216c-45a2-a1ed-1853a8cef216",
+        "seq": 7164
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Показывать автономность и сбои харнесса",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Нулевое число вопросов не выдаётся за автономность. Видны факты участия, ограничения оценки времени владельца, признаки незавершённых работ и продолжение после сжатия. Известны источники показателей контекста, повторов, вызовов инструментов и соблюдения инструкций. Недостаток данных не маскируется нулём."
+    },
+    {
+      "id": "metrics-version",
+      "work": "metrics-version",
+      "op": "start",
+      "at": "2026-12-27T14:37:19.050Z",
+      "requirement": "METRICS-VERSION",
+      "version": "1",
+      "conditions": "b76ac0a6336262c627d0d3acd6bea8827079bed5764080ee94e775c29d21f9a0",
+      "request": {
+        "id": "a269b79e-b4c7-40fd-9cbb-34ac855e90c5",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сравнивать версии харнесса",
+      "status": "Начато",
+      "session": "d0ab58e3-b1bf-44e5-a359-bd7e8c4f9b17",
+      "agent": {
+        "id": "d0ab58e3-b1bf-44e5-a359-bd7e8c4f9b17",
+        "role": "backend",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "next": "Версия относится к моменту работы, старые события без версии не приписываются текущей. При сравнении видны размеры выборок, затраты, сроки, качество, вмешательства и ограничения сопоставимости."
+    },
+    {
+      "id": "metrics-data",
+      "work": "metrics-data",
+      "op": "start",
+      "at": "2026-12-27T14:37:25.143Z",
+      "requirement": "METRICS-DATA",
+      "version": "1",
+      "conditions": "4502ec1019767cbf1c4df4f1d48fceac12b6fd033dbf5e2f1a0b3258d441cdc4",
+      "request": {
+        "id": "b744c4d9-7b79-4270-adf3-757fedfa2a61",
+        "seq": 11
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Собирать показатели без отчётов агентов",
+      "status": "Начато",
+      "session": "75cd352d-3425-4e75-87d5-35cd028e5433",
+      "agent": {
+        "id": "75cd352d-3425-4e75-87d5-35cd028e5433",
+        "role": "backend",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "next": "В сводке данных различимы обычный и вложенный вызов, ошибка, повтор, расход и пропуск измерения. Наследование не дублирует затраты. Объём передаваемых данных ограничен, старые записи доступны. Текст сообщений, параметры и ответы инструментов в счётчики не входят."
+    },
+    {
+      "id": "metrics-version-snapshot",
+      "work": "metrics-version",
+      "op": "progress",
+      "at": "2026-12-27T14:41:54.871Z",
+      "requirement": "METRICS-VERSION",
+      "version": "1",
+      "conditions": "b76ac0a6336262c627d0d3acd6bea8827079bed5764080ee94e775c29d21f9a0",
+      "parents": [
+        "metrics-version"
+      ],
+      "type": "task",
+      "title": "Сравнивать версии харнесса",
+      "status": "В работе",
+      "session": "d0ab58e3-b1bf-44e5-a359-bd7e8c4f9b17",
+      "agent": {
+        "id": "d0ab58e3-b1bf-44e5-a359-bd7e8c4f9b17",
+        "role": "backend",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "detail": "Во временном проекте новая запись и пауза сохранили версии и номер хода 7. Повтор не изменил журнал, у старой записи версия осталась неизвестной.",
+      "next": "Подключить передачу версий при запуске и проверить сравнение в панели на общем архиве."
+    },
+    {
+      "id": "metrics-quality-outcomes",
+      "work": "metrics-quality",
+      "op": "progress",
+      "at": "2026-12-27T14:43:48.190Z",
+      "requirement": "METRICS-QUALITY",
+      "version": "1",
+      "conditions": "bbf3bb36bb763b2fb3b06928b4aad6a834e64c804dd68ac37b6026d0375aec6b",
+      "parents": [
+        "metrics-quality"
+      ],
+      "type": "task",
+      "title": "Измерять результат, качество и сроки",
+      "status": "В работе",
+      "session": "db03f903-83b6-4c28-b243-b80578954f16",
+      "agent": {
+        "id": "db03f903-83b6-4c28-b243-b80578954f16",
+        "role": "backend",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Добавлен src/outcomes.js с outcomeRows(state, plan, now). Реальный state из loadGraph: 35 начатых работ, 26 проверенных; owner-execution — 7 проверенных, firstPass=true; 25 тыс. событий — 103 мс. Устаревшие проверки не засчитаны, старый формат plan.events даёт пустой список.",
+      "next": "Подключить outcomes.js в mount и сверить вкладку метрик на реальных данных; проверить 7 этапов owner-execution после обновления state."
+    },
+    {
+      "id": "metrics-data-projection",
+      "work": "metrics-data",
+      "op": "progress",
+      "at": "2026-12-27T14:45:32.941Z",
+      "requirement": "METRICS-DATA",
+      "version": "1",
+      "conditions": "4502ec1019767cbf1c4df4f1d48fceac12b6fd033dbf5e2f1a0b3258d441cdc4",
+      "parents": [
+        "metrics-data"
+      ],
+      "type": "task",
+      "title": "Собирать показатели без отчётов агентов",
+      "status": "В работе",
+      "session": "75cd352d-3425-4e75-87d5-35cd028e5433",
+      "agent": {
+        "id": "75cd352d-3425-4e75-87d5-35cd028e5433",
+        "role": "backend",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "high"
+      },
+      "detail": "В журнале cf851e99 проекция насчитала 9 ответов и одно сокращение, 9 вызовов инструментов и два отказа. Сводка заняла 654 байта. В копии с вложенными вызовами число вызовов не выросло.",
+      "next": "Подключить сводку к панели Metrics и проверить её в общей сборке."
+    },
+    {
+      "id": "metrics-control-review",
+      "work": "metrics-control",
+      "op": "submit",
+      "at": "2026-12-27T15:01:00.046Z",
+      "requirement": "METRICS-CONTROL",
+      "version": "1",
+      "conditions": "a455825bf8d837a54063c45fe8f46cfeeb1ebc24ebdd43eda8626c8182838222",
+      "parents": [
+        "metrics-control"
+      ],
+      "type": "task",
+      "title": "Показывать автономность и сбои харнесса",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Различены наблюдаемые вопросы, запросы продолжения, сигналы возможной остановки, подтверждённые вмешательства и отсутствие наблюдений. Контекст — пиковый вход относительно окна, ошибки, повторы и восстановление отдельно.",
+      "next": "Сверить формулы и отсутствие выдуманных нулей, ошибки и повторы, фактическое продолжение, источники и ограничения.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb"
+    },
+    {
+      "id": "metrics-cost-review",
+      "work": "metrics-cost",
+      "op": "submit",
+      "at": "2026-12-27T15:01:00.068Z",
+      "requirement": "METRICS-COST",
+      "version": "1",
+      "conditions": "4d293ac7e0549882a2fb116bdf40b7c564c8cd814c209bf92a11883c78880289",
+      "parents": [
+        "metrics-cost"
+      ],
+      "type": "task",
+      "title": "Сравнивать затраты и работу специалистов",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Затраты по тарифам и кешу учитываются только на однозначно связанных ходах. Две измеренные работы в контрольной выборке: 18 USD по тестовым ставкам, 9 USD за результат. Стоимость не выведена из исторических сумм.",
+      "next": "Сверить на тестовых ставках, при неизвестной цене и общем ходе. Проверить исполнителей и расшифровку.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb"
+    },
+    {
+      "id": "metrics-panel-review",
+      "work": "metrics-panel",
+      "op": "submit",
+      "at": "2026-12-27T15:01:00.090Z",
+      "requirement": "METRICS-PANEL",
+      "version": "1",
+      "conditions": "ad52d0006ae59f89e1077a8d2d44ff0ba5dbf8e0bce8d221856f82409d09a411",
+      "parents": [
+        "metrics-panel"
+      ],
+      "type": "task",
+      "title": "Открывать показатели из панели плана",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Вкладка Metrics, фильтры, динамика, восемь разделов и расшифровка до конкретной записи. На реальном плане owner-execution показала 7/7, медианы 12м45с и 6м33с в Chromium на 1366 и 375.",
+      "next": "Открыть архив в браузере, проверить клавиатуру, переходы, смену снимка, пустое состояние и изоляцию.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb"
+    },
+    {
+      "id": "metrics-data-integrated",
+      "work": "metrics-data",
+      "op": "resume",
+      "at": "2026-12-27T15:01:00.104Z",
+      "requirement": "METRICS-DATA",
+      "version": "1",
+      "conditions": "4502ec1019767cbf1c4df4f1d48fceac12b6fd033dbf5e2f1a0b3258d441cdc4",
+      "request": {
+        "id": "85a32b94-216c-45a2-a1ed-1853a8cef216",
+        "seq": 7164
+      },
+      "parents": [
+        "metrics-data-projection"
+      ],
+      "type": "task",
+      "title": "Собирать показатели без отчётов агентов",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Подключена схема 6 к поставке панели. Сохранены старые счётчики и исправлена обработка ответа с одним общим числом токенов.",
+      "next": "Сверка на новой сборке по контрольному журналу, вложенным вызовам, неполным ответам и границам передачи."
+    },
+    {
+      "id": "metrics-data-review",
+      "work": "metrics-data",
+      "op": "submit",
+      "at": "2026-12-27T15:01:14.809Z",
+      "requirement": "METRICS-DATA",
+      "version": "1",
+      "conditions": "4502ec1019767cbf1c4df4f1d48fceac12b6fd033dbf5e2f1a0b3258d441cdc4",
+      "parents": [
+        "metrics-data-integrated"
+      ],
+      "type": "task",
+      "title": "Собирать показатели без отчётов агентов",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Из контрольного журнала получено 9 вызовов, 2 ошибки, восстановление истории и ответ после него. На смешанных данных ответ с одним итогом не стирает предыдущее измерение. Передаётся до 32 ходов без содержимого сообщений.",
+      "next": "Сверить v6 через DSH, реальную структуру событий, частичную статистику и отсутствие текста в передаваемых данных.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb"
+    },
+    {
+      "id": "metrics-quality-integrated",
+      "work": "metrics-quality",
+      "op": "resume",
+      "at": "2026-12-27T15:01:14.841Z",
+      "requirement": "METRICS-QUALITY",
+      "version": "1",
+      "conditions": "bbf3bb36bb763b2fb3b06928b4aad6a834e64c804dd68ac37b6026d0375aec6b",
+      "request": {
+        "id": "85a32b94-216c-45a2-a1ed-1853a8cef216",
+        "seq": 7164
+      },
+      "parents": [
+        "metrics-quality-outcomes"
+      ],
+      "type": "task",
+      "title": "Измерять результат, качество и сроки",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Связал вычисления с вкладкой Metrics, уточнил учёт версий и простоя, пересечения времени и отклонения прогнозов.",
+      "next": "Сверить на семи этапах и отрицательных примерах в общем пакете."
+    },
+    {
+      "id": "metrics-quality-review",
+      "work": "metrics-quality",
+      "op": "submit",
+      "at": "2026-12-27T15:01:28.940Z",
+      "requirement": "METRICS-QUALITY",
+      "version": "1",
+      "conditions": "bbf3bb36bb763b2fb3b06928b4aad6a834e64c804dd68ac37b6026d0375aec6b",
+      "parents": [
+        "metrics-quality-integrated"
+      ],
+      "type": "task",
+      "title": "Измерять результат, качество и сроки",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Подсчёт по одной актуальной работе. Сроки и первый результат относятся к текущей версии; дефект после проверки и время простоя только по наблюдению, не из пауз чата. В Chromium на 7 этапах медиана до проверки 12м45с, сама проверка с ожиданием 6м33с.",
+      "next": "Испытать расчёт на известных фактах, смене условий, неполной и неоднозначной истории.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb"
+    },
+    {
+      "id": "metrics-version-integrated",
+      "work": "metrics-version",
+      "op": "resume",
+      "at": "2026-12-27T15:01:28.963Z",
+      "requirement": "METRICS-VERSION",
+      "version": "1",
+      "conditions": "b76ac0a6336262c627d0d3acd6bea8827079bed5764080ee94e775c29d21f9a0",
+      "request": {
+        "id": "85a32b94-216c-45a2-a1ed-1853a8cef216",
+        "seq": 7164
+      },
+      "parents": [
+        "metrics-version-snapshot"
+      ],
+      "type": "task",
+      "title": "Сравнивать версии харнесса",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Согласовал сохранение версий с обеими обёртками и таблицей сравнения при выборе двух версий.",
+      "next": "Сверить новую и прежнюю историю, неполные версии, размеры выборок и отсутствие переноса текущей версии в прошлое."
+    },
+    {
+      "id": "metrics-version-review",
+      "work": "metrics-version",
+      "op": "submit",
+      "at": "2026-12-27T15:01:58.862Z",
+      "requirement": "METRICS-VERSION",
+      "version": "1",
+      "conditions": "b76ac0a6336262c627d0d3acd6bea8827079bed5764080ee94e775c29d21f9a0",
+      "parents": [
+        "metrics-version-integrated"
+      ],
+      "type": "task",
+      "title": "Сравнивать версии харнесса",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Новые события хранят версию запущенного комплекта; прошлые не меняются. Тарифы, время, качество, вмешательства и размер выборки доступны для сравнения двух версий. Неполные значения обозначены явно.",
+      "next": "Сверить сохранение через инструмент, передаваемый отпечаток, две версии и старые события в клиенте.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb"
+    },
+    {
+      "id": "metrics-panel-ux-recheck",
+      "work": "metrics-panel",
+      "op": "checked",
+      "at": "2026-12-27T15:04:54.177Z",
+      "requirement": "METRICS-PANEL",
+      "version": "1",
+      "conditions": "ad52d0006ae59f89e1077a8d2d44ff0ba5dbf8e0bce8d221856f82409d09a411",
+      "parents": [
+        "metrics-panel-review"
+      ],
+      "type": "test",
+      "title": "Открывать показатели из панели плана",
+      "status": "Проверено",
+      "session": "66149eb2-7eb1-45a1-aa08-bbe9d583b1f4",
+      "agent": {
+        "id": "66149eb2-7eb1-45a1-aa08-bbe9d583b1f4",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Независимо перепроверено на архиве 0.13.0 (client d56b8d3a) в Chromium, широкий 1366x900 и узкий 375x812. Вкладка Metrics открывается с клавиатуры; фильтры меняют значения, фокус сохраняется. Клик по числу Verified work открывает работы; раскрытие Events показывает события; переход по работе и по событию открывает Graph и выделяет узел. В iframe смена снимка добавила работу 14→15 и событие 6→7: фильтр topic=Интерфейс и выбранный узел сохранены. Пустой снимок и нулевая выборка фильтром: сообщение есть, alert-ошибок и console errors нет.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb",
+      "evidence": "SHA256 dist/plugins/cc-dsh-workspace-plan-0.13.0.tgz = BBEF04C5C3F1D43B…; git hash-object plugins/workspace-plan/client.js = d56b8d3af470…; client.js из архива побайтно равен рабочему. node %TEMP%/metric-ux-final/wide.cjs; node %TEMP%/metric-ux-final/rest.cjs; артефакты wide.json, rest.json и снимки в %TEMP%/metric-ux-final. axe 4.14.1: 0 нарушений; console/pageerror: []. Вне AC: в Graph после Zoom in (Enter) фокус уходит на BODY (1366).",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "1366 и 375: до вкладки Metrics 5 нажатий Tab, Enter открывает её; 37–39 остановок фокуса внутри Metrics, у всех видимый outline. В iframe снимок с новой работой и событием применён: 14→15 работ и 6→7 узлов, фильтр topic=Интерфейс и выбранный узел сохранены, фокус остался на m-topic. Summary и Graph открываются; переход из панели показателя в Graph выделил узел (aria-current=true). На пустом снимке вкладка тоже доступна с клавиатуры."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Клавиатурой Scope 35→7 работ, затем Topic 7→1; KPI изменились (Verified work 26 / 35 → 7 / 7 → 1 / 1), фокус остался на select. Клик по числу открыл Verified work: в панели список работ с Events · N, раскрытие показывает строки событий, переход по событию и по работе открыл Graph. Пропуски видны: «Cost per result — No valid rates», «Autonomous delivery — 0 of 26 assessed». Пустые выборы: «No work started in this selection…», без ошибок."
+        }
+      ]
+    },
+    {
+      "id": "metrics-data-checked",
+      "work": "metrics-data",
+      "op": "checked",
+      "at": "2026-12-27T15:09:27.710Z",
+      "requirement": "METRICS-DATA",
+      "version": "1",
+      "conditions": "4502ec1019767cbf1c4df4f1d48fceac12b6fd033dbf5e2f1a0b3258d441cdc4",
+      "parents": [
+        "metrics-data-review"
+      ],
+      "type": "test",
+      "title": "Собирать показатели без отчётов агентов",
+      "status": "Проверено",
+      "session": "31f82bf3-afee-4e8a-a9ac-8cb7ab7a247d",
+      "agent": {
+        "id": "31f82bf3-afee-4e8a-a9ac-8cb7ab7a247d",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверен архив 0.13.0: SHA256 bbef04c5c3f1…, client.js d56b8d3a…; проекция v6 контрольного журнала и синтетические события.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb",
+      "evidence": "C:/Users/1/AppData/Local/Temp/metrics-data-result.json; node audit-metrics-data.mjs (exit 0); node audit-extra.mjs (exit 0)",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Повторная проекция контрольного журнала v6: 9 вызовов инструментов, 2 ошибки, 10 вызовов модели (9 ответов + 1 сводка), 24 000 пикового входа, 31 400 токенов. PTC: 3 инструмента при 2 вложенных (обёртка не удвоена). Провал попытки даёт 1 повтор и 2 вызова. Неполный usage: missing=1, tokens отсутствует. inheritedEventCount=5 отсекает ранние события, затраты не дублируются."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "При 40 ходах передано окно 32 (count=40, итог 80 токенов сохранён). Схема отвергает 33-й ход, 5-й маршрут, 7-ю работу; маршрутов в сводке не более 4, работ 6. Маркеры текста сообщений, аргументов и результата инструмента в сериализованной проекции отсутствуют."
+        }
+      ]
+    },
+    {
+      "id": "metrics-control-checked",
+      "work": "metrics-control",
+      "op": "checked",
+      "at": "2026-12-27T15:09:33.554Z",
+      "requirement": "METRICS-CONTROL",
+      "version": "1",
+      "conditions": "a455825bf8d837a54063c45fe8f46cfeeb1ebc24ebdd43eda8626c8182838222",
+      "parents": [
+        "metrics-control-review"
+      ],
+      "type": "test",
+      "title": "Показывать автономность и сбои харнесса",
+      "status": "Проверено",
+      "session": "31f82bf3-afee-4e8a-a9ac-8cb7ab7a247d",
+      "agent": {
+        "id": "31f82bf3-afee-4e8a-a9ac-8cb7ab7a247d",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверен архив 0.13.0 в браузере на изолированных плане и журнале контрольной сессии; синтетика с измерениями и без DSH.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb",
+      "evidence": "C:/Users/1/AppData/Local/Temp/metrics-control-result.json; C:/Users/1/AppData/Local/Temp/audit-control.html; node audit-metrics-control.mjs (exit 0)",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Браузер реального клиента: автономность «—» (0 из 0 оценено), вопросы 0 (0 работ), вмешательства и время владельца — «Not observed». С measurements: вмешательства 1, время владельца 1m, ранняя остановка 1, забыто 1. «Ожидают проверки» 1, «Не завершено после хода» 0, «Без обновления 24 ч» 0, «Паузы» 0. «Восстановление контекста» 100% (1 из 1 замен). Ноль вопросов не превращён в автономность."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "В формулировках карточек назван источник: пик контекста 2,29% = 24 000 из 1 048 576; повторы 0 из 10 (attempts=0), вызовы 9, вложенные 0, ошибки 2, невалидные 2; соблюдение инструкций «—» при 0 оценок, с синтетикой 50% (2 оценки). Без DSH-сессии счётчики «—», пик — «No prompt counters», стоимость — «No valid rates»; флаги «No rates · No session data». Недостаток данных не равен нулю."
+        }
+      ]
+    },
+    {
+      "id": "metrics-version-checked",
+      "work": "metrics-version",
+      "op": "checked",
+      "at": "2026-12-27T15:10:17.643Z",
+      "requirement": "METRICS-VERSION",
+      "version": "1",
+      "conditions": "b76ac0a6336262c627d0d3acd6bea8827079bed5764080ee94e775c29d21f9a0",
+      "parents": [
+        "metrics-version-review"
+      ],
+      "type": "test",
+      "title": "Сравнивать версии харнесса",
+      "status": "Проверено",
+      "session": "1cc58eb8-01d3-497a-91fd-5b5b96acaeb7",
+      "agent": {
+        "id": "1cc58eb8-01d3-497a-91fd-5b5b96acaeb7",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверка на извлечённом из bbef04c5c3f1 архиве; все 13 файлов совпали с plugins/workspace-plan. `node release-test.cjs` — exit 0: release читает env один раз, полный/частичный снимок, неверные поля отбрасываются. `node events-driver.cjs` — exit 0: rel-a, rel-b, rel-c получили release (у rel-c только plan+harness); повтор checked не добавил событие (6/6, 9/9, 12/12); три события old-work без release не изменились. Chromium/Playwright по архивному client.js (secure fixture): A/B, old и partial проверены. Обёртки: temp-драйверы Win PS 5.1 и WSL bash — exit 0, версия/отпечатки переданы, port 59999 закрыт. Предел: offline-снимок и фиктивные данные, без DSH-хоста, живых сессий, чатов, сети и перезапуска.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb",
+      "evidence": "sha256 bbef04c5c3f1; client d56b8d3a; 13 файлов archive=project; release/event tests exit 0; 9 новых событий; retry checked no append (6→6, 9→9, 12→12); old 3 unchanged; wrappers PS5.1/WSL exit 0, version/hash/plugins match, port 59999 closed; Chromium A/B: n=1, 0.002→0.008 USD, 1500→3000 tokens, <1s, 100%, interventions 1; C partial change —; Incomplete 2/4: old-work, rel-c. Без живых чатов/профиля.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "release.cjs читает env один раз; events.cjs добавляет release новому событию. Изолированные rel-a/b/c получили соответствующие release (C — только plan+harness). Повтор checked с тем же id не добавил запись. Старые old-work события без release не изменились. В Chromium архивный client.js показывает old-work и rel-c в Incomplete versions (2 из 4); old-work отсутствует среди вариантов версий."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Chromium, архивный client.js: A vs B — n=1 у каждой; Started/Verified 1; Median delivery <1s; Cost per result 0.002→0.008 USD (+0.006); Tokens 1,500→3,000; First pass 100%; Interventions 1; Architect tokens 1,000→2,000. Compare с C (??) не показывает Change (—). Видны подписи об ограничениях: A ? means unknown, Compare like tasks, not just versions."
+        }
+      ]
+    },
+    {
+      "id": "metrics-quality-check",
+      "work": "metrics-quality",
+      "op": "checked",
+      "at": "2026-12-27T15:15:24.664Z",
+      "requirement": "METRICS-QUALITY",
+      "version": "1",
+      "conditions": "bbf3bb36bb763b2fb3b06928b4aad6a834e64c804dd68ac37b6026d0375aec6b",
+      "parents": [
+        "metrics-quality-review"
+      ],
+      "type": "test",
+      "title": "Измерять результат, качество и сроки",
+      "status": "Проверено",
+      "session": "895fb31b-f3b9-4248-9d51-657e087e4ab0",
+      "agent": {
+        "id": "895fb31b-f3b9-4248-9d51-657e087e4ab0",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверен архив cc-dsh-workspace-plan-0.13.0.tgz (SHA256 bbef04c5c3f1…, client d56b8d3a…), распакованный в temp; клиент открыт в Chromium (Chrome, file://). Реальный срез owner-execution: 7 из 7 проверено, медианы до проверки 12м45с и проверки 6м33с, первый результат 8м42с, покрытие 13 из 13 критериев и 7 из 7 требований; совпало с ручным пересчётом по events.json. Контрольная копия: возврат с исправлением, повторная проверка после новой версии, прогноз, простой, блокер, частичное покрытие; повторная проверка не удвоила результат. Пределы: проверены только owner-execution и контрольная копия; реальные сессии пересчитаны проекцией из архива на копии логов; сервер и провайдер не запускались.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb",
+      "evidence": "SHA256 архива BBEF04C5C3F1D43BE0000D211ED77747D4660B83BDF8CBE17357AC32E67BE03C; client d56b8d3af470d79afe63526623d7877d84a52ed1. tar -xf в C:\\Users\\1\\AppData\\Local\\Temp\\audit-wp-0130-36a73a63; node groups.cjs, traces.cjs, manual.cjs — exit 0. Скриншоты real.png и controlled.png.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "На контрольной копии audit-w3: проверка v1, revision v2 и вторая проверка дали одну проверенную работу (3 из 4, не 4); повторная проверка не удвоила результат. Возврат audit-w2: Review issues 1, Reopened work 1, Rework cost ≥1.35 USD (≥279 000 токенов). Пробел в доказательствах виден: Evidence coverage 7 из 9 критериев при 3 из 4 требованиях. Дефект после проверки из measurements (escapedDefect) показан: 1. На реальном owner-execution — 0 возвратов и 0 дефектов после проверки."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Медианы сверены с ручным расчётом: owner-execution — до проверки 12м45с, проверка 6м33с, первый результат 8м42с; контроль — 15м, 5м, 9м. Ожидание проверки: Awaiting review 1. Простой из measurements — 10м, блокер — 1м. Ошибка прогноза — 1м30с (2 из 3). Активное время 29м при сумме длительностей ходов 31м: пересечение параллельных ходов не сложено. В реальном owner-execution активное время 47м28с при сумме 74м35с."
+        }
+      ]
+    },
+    {
+      "id": "metrics-cost-check",
+      "work": "metrics-cost",
+      "op": "checked",
+      "at": "2026-12-27T15:15:44.508Z",
+      "requirement": "METRICS-COST",
+      "version": "1",
+      "conditions": "4d293ac7e0549882a2fb116bdf40b7c564c8cd814c209bf92a11883c78880289",
+      "parents": [
+        "metrics-cost-review"
+      ],
+      "type": "test",
+      "title": "Сравнивать затраты и работу специалистов",
+      "status": "Проверено",
+      "session": "895fb31b-f3b9-4248-9d51-657e087e4ab0",
+      "agent": {
+        "id": "895fb31b-f3b9-4248-9d51-657e087e4ab0",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверен архив cc-dsh-workspace-plan-0.13.0.tgz (SHA256 bbef04c5c3f1…, client d56b8d3a…), распакованный в temp, в Chromium (Chrome, file://). В копию плана добавлены тестовые тарифы; настоящие сессии owner-execution пересчитаны проекцией из архива по копиям логов, activity.metrics.turns. Ручной пересчёт стоимости, кеша, фаз, ролей и токенов совпал с панелью; расшифровки показывают ходы с ролью, маршрутом, токенами, стоимостью и фазой. На реальном owner-execution — Observed spend 90.63423 USD, 70 238 479 токенов, кеш 69 165 060 (99,23%); результаты по работе не выводятся (7 из 7 неполные по покрытию ходов). Пределы: проверены только owner-execution и контрольная копия; сервер и внешний провайдер не запускались.",
+      "build": "workspace-plan 0.13.0 / bbef04c5c3f1 / client d56b8d3a / launch 6410c9fe+108928cb",
+      "evidence": "SHA256 архива BBEF04C5C3F1D43BE0000D211ED77747D4660B83BDF8CBE17357AC32E67BE03C; client d56b8d3af470d79afe63526623d7877d84a52ed1. tar -xf в C:\\Users\\1\\AppData\\Local\\Temp\\audit-wp-0130-36a73a63; node groups.cjs, traces.cjs, manual-cost.cjs — exit 0. Скриншот controlled.png.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Тарифы 10/30/1/12,5 USD за млн: owner-execution — Observed spend 90.63423 USD (12/12 ходов), фазы 4.526044+67.48846+18.619726=90.63423, токены 70 238 479, кеш 69 165 060 (99,23%). Контроль: missing-ход даёт ≥17.263 USD и ≥3 328 600 токенов (13/14 ходов); Cost per result 1.575 USD и Tokens per result 325 500 — только по работе без общих и неполных ходов. Общий ход w1+w2 вошёл в общий расход 19.138 USD один раз, в результаты работ не отнесён. Сумма ролей и фаз равна Observed spend."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Agents показывает роли и модели: architect/audit-arch, architect/audit-review, tester/audit-review, developer/audit-dev; Route changes 1. Повторное использование сессии: First turn 2м и 361 100 токенов, Reused session 2м и 124 000 токенов. Вклад: Architect 8.138, Verification 6.875, Rework 1.35, Implementation 0.9 USD; Returns 1. Текст предупреждает, что сравнение не измеряет экономию и выборки не равноценны."
+        }
+      ]
+    },
+    {
+      "id": "plan:plan-stable-counters",
+      "work": "plan-stable-counters",
+      "op": "plan",
+      "at": "2026-12-27T15:48:01.579Z",
+      "requirement": "PLAN-STABLE-COUNTERS",
+      "version": "1",
+      "planned": true,
+      "conditions": "7a09ea887cd820e9436edba92a507dc655bfab003b0c6edb673115d5cd141424",
+      "parents": [],
+      "type": "task",
+      "title": "Обновлять показатели без мерцания",
+      "status": "Запланировано",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Измерить замены узлов и частоту обновления до и после исправления на данных 130/115/3. Проверить последние значения, фокус и вкладки в Chromium."
+    },
+    {
+      "id": "plan-stable-counters",
+      "work": "plan-stable-counters",
+      "op": "start",
+      "at": "2026-12-27T15:48:01.605Z",
+      "requirement": "PLAN-STABLE-COUNTERS",
+      "version": "1",
+      "conditions": "7a09ea887cd820e9436edba92a507dc655bfab003b0c6edb673115d5cd141424",
+      "request": {
+        "id": "c69f67e4-3ee2-4357-b0ce-2b5de5b93a54",
+        "seq": 8533
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Обновлять показатели без мерцания",
+      "status": "Начато",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Измерить замены узлов и частоту обновления до и после исправления на данных 130/115/3. Проверить последние значения, фокус и вкладки в Chromium."
+    },
+    {
+      "id": "plan-counters-review",
+      "work": "plan-stable-counters",
+      "op": "submit",
+      "at": "2026-12-27T16:02:53.389Z",
+      "requirement": "PLAN-STABLE-COUNTERS",
+      "version": "1",
+      "conditions": "7a09ea887cd820e9436edba92a507dc655bfab003b0c6edb673115d5cd141424",
+      "parents": [
+        "plan-stable-counters"
+      ],
+      "type": "task",
+      "title": "Обновлять показатели без мерцания",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Исправлен повторный запуск подписки из-за меняющейся ссылки на службу Cordis. При бурном потоке показателей обновляется только изменившийся текст. На React 18 за 1,15 с было 41 загрузка на 0.11.2, теперь одна. На 460 px 100 обновлений: последнее 131/116, после файловой записи 4 открытых, фокус и прокрутка сохранены.",
+      "next": "Независимо проверить по архиву 0.13.1 отсутствие повторных загрузок и подмен чисел при неизменных данных, настоящие изменения и ручное обновление.",
+      "build": "workspace-plan 0.13.1 / 414b1417fe7f / client 9364d379"
+    },
+    {
+      "id": "plan-stable-counters-empty-gap-1",
+      "work": "plan-stable-counters",
+      "op": "issue",
+      "at": "2026-12-27T16:11:40.266Z",
+      "requirement": "PLAN-STABLE-COUNTERS",
+      "version": "1",
+      "conditions": "7a09ea887cd820e9436edba92a507dc655bfab003b0c6edb673115d5cd141424",
+      "returnTo": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "parents": [
+        "plan-counters-review"
+      ],
+      "type": "test",
+      "title": "Обновлять показатели без мерцания",
+      "status": "Дефект",
+      "session": "c75d81c9-643d-4377-ac8d-5b149f6bdbb3",
+      "agent": {
+        "id": "c75d81c9-643d-4377-ac8d-5b149f6bdbb3",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Краткое отсутствие данных удерживается меньше темпа публикации ~1 с. После пустого сообщения и восстановления через 1000 мс счётчики показывают «Sessions · 1» и «Agents · 0», затем возвращаются к 130/115. На 950 мс вспышки нет. Это промежуточный ноль, запрещённый AC-1.",
+      "next": "Увеличить окно удержания пустого ответа с запасом относительно 1-секундной публикации Page (или не публиковать одиночный пустой срез) и повторить стенд на 130/115/3 с восстановлением через ~1 с.",
+      "build": "workspace-plan 0.13.1 / 414b1417fe7f / client 9364d379",
+      "evidence": "Архив 0.13.1 SHA256 414b1417… и blob 9364d379… совпали. Chromium 160.0.8195.19, renderWorkspace + sandbox iframe: одинаковые данные — 0 изменений DOM; 131/116 и 100 сообщений до 160/145 видны; выбор m-days=30, фокус, scrollTop 120, .mForecast и поиск «Open» сохранены. Page React 18: loads 1, refresh 2, смена сессии 3. Дефект: gap_probe.py / gap-probe-results.json в C:\\Users\\1\\AppData\\Local\\Temp\\wp-counters-before-689f6722 — 130/115 → 1/0 → 130/115 при паузе 1000 мс; 400–950 мс без изменений."
+    },
+    {
+      "id": "counters-gap-fix",
+      "work": "plan-stable-counters",
+      "op": "resume",
+      "at": "2026-12-27T16:12:07.863Z",
+      "requirement": "PLAN-STABLE-COUNTERS",
+      "version": "1",
+      "conditions": "7a09ea887cd820e9436edba92a507dc655bfab003b0c6edb673115d5cd141424",
+      "request": {
+        "id": "c69f67e4-3ee2-4357-b0ce-2b5de5b93a54",
+        "seq": 8533
+      },
+      "parents": [
+        "plan-stable-counters-empty-gap-1"
+      ],
+      "type": "task",
+      "title": "Обновлять показатели без мерцания",
+      "status": "Продолжено",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Исправляю подтверждённый сброс чисел в момент, когда следующий снимок приходит одновременно с истечением ожидания. Пустое сообщение не должно считаться новым числом сессий.",
+      "next": "Различить отсутствие данных и реальное изменение состава, проверить краткую и длительную паузу с восстановлением и повторить исходный опыт."
+    },
+    {
+      "id": "plan-counters-review2",
+      "work": "plan-stable-counters",
+      "op": "submit",
+      "at": "2026-12-27T16:15:40.766Z",
+      "requirement": "PLAN-STABLE-COUNTERS",
+      "version": "1",
+      "conditions": "7a09ea887cd820e9436edba92a507dc655bfab003b0c6edb673115d5cd141424",
+      "parents": [
+        "counters-gap-fix"
+      ],
+      "type": "task",
+      "title": "Обновлять показатели без мерцания",
+      "status": "На проверке",
+      "session": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+      "agent": {
+        "id": "session-0022a232-436f-4ee3-9f8a-873e7f45fd07",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Пустой ответ больше не превращается в счётчик. Проверено на React и Chromium: пропуск на один цикл и на 4,45 секунды не заменяет 130/115/3; после трёх секунд заметно предупреждение. При реальном уменьшении приходит 129/114, в другой сессии счётчики не наследуются.",
+      "next": "Повторить границу 1000 мс из замечания на 0.13.2, проверить обычные обновления, длительный пропуск, смену сессии, фокус, прокрутку и выбор с исходными числами 130/115/3.",
+      "build": "workspace-plan 0.13.2 / e07d087522e5 / client 18e13be5"
+    },
+    {
+      "id": "plan-stable-counters-check-0132-1",
+      "work": "plan-stable-counters",
+      "op": "checked",
+      "at": "2026-12-27T16:19:32.053Z",
+      "requirement": "PLAN-STABLE-COUNTERS",
+      "version": "1",
+      "conditions": "7a09ea887cd820e9436edba92a507dc655bfab003b0c6edb673115d5cd141424",
+      "parents": [
+        "plan-counters-review2"
+      ],
+      "type": "test",
+      "title": "Обновлять показатели без мерцания",
+      "status": "Проверено",
+      "session": "c75d81c9-643d-4377-ac8d-5b149f6bdbb3",
+      "agent": {
+        "id": "c75d81c9-643d-4377-ac8d-5b149f6bdbb3",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверка 0.13.2 по архиву: пустые ответы больше не численные; граница 1000 мс и длительный разрыв не меняют 130/115/3, предупреждение появляется через 3024 мс, после непустого 129/114 число снижается. Обычные обновления, выбор, фокус, прокрутка, поиск, ручной Refresh и смена сессии проверены.",
+      "build": "workspace-plan 0.13.2 / e07d087522e5 / client 18e13be5",
+      "evidence": "0.13.2: SHA256 e07d0875…; blob 18e13be5…. gap_probe 400–2200 мс, включая 1000: 0 изменений 130/115/3. Долгий разрыв: 130/115/3, предупреждение через 3024 мс; непустой 129/114 показан. Одинаковые данные: 0 DOM; 100 сообщений → 160/145; фокус/скролл/поиск/выбор сохранены. React Page: loads 1, Refresh 2, switch 3; после Refresh/switch при пропуске старые 130/115 сброшены. Ошибок 0.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Одинаковые 10 сообщений: 0 изменений текста/DOM. При смене только Tokens 1,301→1,310 счётчики 130/115/3 не менялись. Пустые ответы 400–2200 мс, включая 1000 мс, и длительный разрыв оставляют 130/115/3; через 3024 мс появляется «Session activity unavailable…». После непустого 129/114 число снижается. Промежуточного 0 нет."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "100 быстрых сообщений → окончательные 160/145 (ожидание до 3 с); новое 131/116 видно. В Metrics сохранены Timing, m-days=30, фокус m-days, scrollTop 120, открытый .mForecast; поиск Open и фокус; drawer scroll 12361. React 18: новый remote.workspaceFiles Proxy на чтение, loads 1; Refresh 2, switch 3; старые 130/115 при Refresh/switch сброшены. Ошибок 0."
+        }
+      ]
     }
   ]
 }

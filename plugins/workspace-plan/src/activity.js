@@ -1,8 +1,9 @@
 // Runtime facts are read-only. Keep turn activity separate from plan events:
 // a finished model turn is not a finished task or a successful check.
 let live=new Map(),sessionRows=new Map(),agentIds=new Set();
-function installActivity(data){
+function installActivity(data,reloading=false){
  live=new Map((data?.records??[]).map(r=>[r.id,r]));
+ if(!reloading&&!$('insights').hidden)scheduleMetrics();
  sessionRows=new Map(state.sessions.map(([id,title,,status])=>[id,{id,title,status:badgeNames.get(status)??status}]));
  agentIds=new Set(Object.keys(people));
  // Allocate collisions in ID order, not session arrival or graph order.
@@ -13,23 +14,24 @@ function installActivity(data){
   sessionRows.set(a.id,{id:a.id,title,status:a.running?'Running':'DSH'});
   if(a.child)agentIds.add(a.id);
  }
- $('sessions').disabled=sessionRows.size===0;
- $('people').disabled=agentIds.size===0;
- $('sessions').innerHTML=icon('sessions')+'Sessions · '+sessionRows.size;
- $('people').innerHTML=icon('people')+'Agents · '+agentIds.size;
- if(!$('home').hasChildNodes())$('home').innerHTML=projectSummary();
+ for(const [id,title,count] of [['sessions','Sessions',sessionRows.size],['people','Agents',agentIds.size]]){
+  const element=$(id);
+  if(element.disabled!==(count===0))element.disabled=!count;
+  if(!element.firstChild)element.innerHTML=icon(id)+'<span></span>';
+  setLabel(element.lastElementChild,title+' · '+count);
+ }
+ if(reloading)refreshContent($('home'),projectSummary());
+ else if(!$('home').hasChildNodes())$('home').innerHTML=projectSummary();
  else{
   // Only runtime totals change between snapshots. Keep the work list, disclosures and focus.
   const {runtimeFigures,runtimeTime,runtimeCost}=summaryParts();
   for(const [id,html] of Object.entries({runtimeFigures,runtimeTime,runtimeCost})){
-   if($(id).innerHTML!==html)$(id).innerHTML=html;
+   refreshContent($(id),html);
   }
  }
- if(drawer.open&&['sessions','people','activity'].includes(activePanel?.type)){
-  const {type,v}=activePanel,scroll=drawer.scrollTop;
-  const focused=document.activeElement,act=focused?.dataset?.act,val=focused?.dataset?.val;
-  panel(type,v,true);drawer.scrollTop=scroll;
-  if(act)[...drawer.querySelectorAll('button')].find(b=>b.dataset.act===act&&b.dataset.val===val)?.focus({preventScroll:true});
+ if(!reloading&&drawer.open&&['sessions','people','activity'].includes(activePanel?.type)){
+  const {type,v}=activePanel;
+  if(type==='activity'&&!sessionRows.has(v))closePanel();else panel(type,v,true,true);
  }
 }
 function displayTime(ms){return new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}

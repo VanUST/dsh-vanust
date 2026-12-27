@@ -17,10 +17,10 @@ import { Script } from 'node:vm'
 
 const output = join(import.meta.dirname, 'client.js')
 const read = name => {
-  const file = name === 'rules' ? '../project-rules/client.js' : 'src/' + name + (name === 'summary' ? '.css' : '.js')
+  const file = name === 'rules' ? '../project-rules/client.js' : 'src/' + name + (['summary', 'visuals'].includes(name) ? '.css' : '.js')
   return readFileSync(join(import.meta.dirname, file), 'utf8').replaceAll('\r\n', '\n')
 }
-const fragments = new Set(['shell', 'summary', 'progress', 'graph', 'criteria', 'timeline', 'viewport', 'requirements', 'activity', 'project', 'relations', 'reader', 'watch', 'update', 'rules'])
+const fragments = new Set(['shell', 'summary', 'visuals', 'dashboard', 'compare', 'outcomes', 'accounting', 'indicators', 'economy', 'progress', 'graph', 'criteria', 'timeline', 'viewport', 'requirements', 'refresh', 'activity', 'project', 'relations', 'reader', 'watch', 'update', 'rules'])
 const expand = source => source.replace(/^\/\/ @include ([a-z]+)\n/gm, (_, name) => {
   if (!fragments.delete(name)) throw Error('Unknown or repeated client fragment: ' + name)
   const text = expand(read(name))

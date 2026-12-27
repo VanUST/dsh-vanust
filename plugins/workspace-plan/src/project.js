@@ -11,14 +11,17 @@ const section=(title,body)=>'<section>'+(title?'<h3>'+esc(title)+'</h3>':'')+bod
 const row=content=>'<div class="row actions">'+content+'</div>';
 
 function closePanel(){if(drawer.open)drawer.close();activePanel=null;historyStack=[]}
-function showPlan(graph){
+function showPlan(graph,metrics=false){
  closePanel();if(library.open)library.close();
  const home=$('home'),hasEvents=!!state.nodes.length;
- const returning=home.hidden&&!graph&&layout;
- home.hidden=graph;
+ const returning=home.hidden&&!graph&&!metrics&&layout;
+ home.hidden=graph||metrics;
+ $('insights').hidden=!metrics;
  $('shell').hidden=$('jumps').hidden=$('scaleGroup').hidden=$('graphFooter').hidden=!graph||!hasEvents;
  $('empty').hidden=!graph||hasEvents;
- for(const b of $('views').children)b.setAttribute('aria-pressed',String((b.dataset.act==='graph')===graph));
+ const view=metrics?'metrics':graph?'graph':'projectSummary';
+ for(const b of $('views').children)b.setAttribute('aria-pressed',String(b.dataset.act===view));
+ if(metrics){renderMetrics();return}
  if(graph&&hasEvents){
   if(!layout)draw();
   center(state.selected);

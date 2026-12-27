@@ -4,26 +4,36 @@ function watchWorkspace(remote,sessionId,publish,notify){
  const controller=new AbortController(),{signal}=controller,files=remote.workspaceFiles;
  const paths=['plan.json','events.json','overview.html'].map(name=>ROOT+'/'+name);
  const streams=[];
- let timer,writing=false,queued=false,again=false,monitor=true,first=true;
+ let timer,writing=false,queued=false,again=false,monitor=true,first=true,lastVersion,lastRead=-Infinity;
  function queue(){
   if(signal.aborted)return;
   queued=true;
-  if(!writing&&!timer)timer=setTimeout(()=>{timer=undefined;void refresh()},160);
+  if(!writing&&!timer){
+   const delay=Math.max(160,lastRead+1000-performance.now());
+   timer=setTimeout(()=>{timer=undefined;void refresh()},delay);
+  }
  }
  async function refresh(){
   if(writing||signal.aborted)return;
-  queued=false;writing=true;
+  queued=false;writing=true;lastRead=performance.now();
   try{
-   const data=await readWorkspace(files,sessionId,signal);
-   if(signal.aborted||queued)return;
+   const versions={};
+   const data=await readWorkspace(files,sessionId,signal,versions);
+   if(signal.aborted)return;
    if(!first&&(data.planError||data.eventError||data.overviewError||!data.plan)){
     notify('Update failed. Showing the previous snapshot.');
     if(!again){again=true;queue()}
     return;
    }
    again=false;
-   publish({...data,activeSession:sessionId,readAt:Date.now()},first);
-   first=false;
+   // A ready frame may repeat the initial snapshot. Only deduplicate when
+   // all present files have an authoritative revision and parsed cleanly.
+   const key=Object.values(versions).every(Boolean)&&!data.planError&&!data.eventError&&!data.overviewError?
+    JSON.stringify(Object.entries(versions).sort()):null;
+   if(!key||first||key!==lastVersion){
+    publish({...data,activeSession:sessionId,readAt:Date.now()},first);
+    lastVersion=key;first=false;
+   }
    notify(monitor?'':'Live updates unavailable. Use Refresh.');
   }catch{
    if(signal.aborted)return;

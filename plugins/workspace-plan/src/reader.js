@@ -1,5 +1,5 @@
 // DSH's list confines and resolves directories; byte reads alone permit absolute paths.
-async function readWorkspace(files,sessionId,signal){
+async function readWorkspace(files,sessionId,signal,versions){
  const listing=await files.list(sessionId,ROOT,signal);
  if(!listing.ok){
   if(listing.error?.code==='workspace-file/not-found')return {plan:null,overview:null};
@@ -20,7 +20,10 @@ async function readWorkspace(files,sessionId,signal){
        (offset&&(!stamp||stamp!==version))||(!eof&&(!data.byteLength||!stamp))||
        (eof&&bytes!==undefined&&bytes!==offset+data.byteLength))throw Error('File changed while loading '+path+'. Refresh to retry.');
    try{text+=decoder.decode(data,{stream:!eof})}catch{throw Error('Could not read '+path+': expected UTF-8 text.')}
-   if(eof)return text;
+   if(eof){
+    if(versions)versions[name]=stamp||null;
+    return text;
+   }
    offset+=data.byteLength;
   }
  }

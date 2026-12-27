@@ -1,6 +1,8 @@
 'use strict'
 
 const { z } = require('zod')
+const telemetry = require('./telemetry.cjs')
+const { exactTotal, validCount } = telemetry
 
 const MAX_TURNS = 8
 const MAX_ROUTES = 4
@@ -22,17 +24,7 @@ const turn = z.object({
 // A missing counter is not zero. Failed streams are not committed replies.
 const usageBucket = z.object({ calls: count, missing: count, tokens: count })
 const emptyBucket = () => ({ calls: 0, missing: 0, tokens: 0 })
-const validCount = n => Number.isSafeInteger(n) && n >= 0
-function exactTotal(usage) {
-  if (!usage) return
-  const { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, totalTokens } = usage
-  const parts = [inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens].filter(n => n !== undefined)
-  if (!parts.every(validCount)) return
-  const sum = parts.reduce((a, b) => a + b, 0)
-  if (!validCount(sum)) return
-  if (totalTokens === undefined) return parts.length === 4 ? sum : undefined
-  if (validCount(totalTokens) && (parts.length === 4 ? totalTokens === sum : totalTokens >= sum)) return totalTokens
-}
+
 function addUsage(bucket, amount) {
   const valid = amount !== undefined && Number.isSafeInteger(bucket.tokens + amount)
   return { calls: bucket.calls + 1, missing: bucket.missing + (valid ? 0 : 1), tokens: bucket.tokens + (valid ? amount : 0) }
@@ -49,14 +41,13 @@ function addCost(costs, source, usage, total) {
   if (total === undefined) return costs
   const { provider, model } = source ?? {}
   if (![provider, model].every(name => typeof name === 'string' && name.trim() && name.length <= 256)) return costs
-  const { inputTokens: input, outputTokens: output, cacheReadTokens: cacheRead = 0,
-    cacheWriteTokens: cacheWrite = 0 } = usage
-  if (input + output + cacheRead + cacheWrite !== total) return costs
+  const counters = telemetry.parts(usage, total)
+  if (!counters) return costs
 
   const index = costs.findIndex(r => r.provider === provider && r.model === model)
   if (index < 0 && costs.length >= MAX_COST_ROUTES) return costs
   const previous = costs[index]
-  const row = { provider, model, calls: (previous?.calls ?? 0) + 1, input, output, cacheRead, cacheWrite }
+  const row = { provider, model, calls: (previous?.calls ?? 0) + 1, ...counters }
   if (previous) {
     for (const key of ['input', 'output', 'cacheRead', 'cacheWrite']) {
       row[key] += previous[key]
@@ -68,6 +59,7 @@ function addCost(costs, source, usage, total) {
   return next
 }
 const viewSchema = z.object({
+  metrics: telemetry.schema,
   createdAt: count,
   role: z.string().optional(),
   count,
@@ -107,8 +99,7 @@ function recordReply(current, source, request, tokens) {
   return updated
 }
 
-function apply(state, { seq, type, time, data }) {
-  if (seq < state.inheritedEventCount) return state
+function activity(state, { type, time, data }) {
   let { view } = state
   // Count a child reply even if the opening turn marker belongs to its parent.
   let tokens
@@ -158,18 +149,22 @@ exports.inject = ['sessionProjections', 'tools', 'sandboxPolicy']
 exports.apply = async function (ctx) {
   await ctx.sessionProjections.register({
     key: 'workspacePlanActivity',
-    stateVersion: 5,
+    stateVersion: 6,
     stateSchema: z.object({
+      ...telemetry.stateSchema,
       inheritedEventCount: count,
       request: route.nullable(),
       view: viewSchema,
     }),
     init({ createdAt, agentPreset }, inheritedEventCount) {
-      const view = { createdAt, count: 0, turns: [], replies: emptyBucket(), summaries: emptyBucket(), costs: [], attempts: 0 }
+      const view = { createdAt, metrics: { turns: [] }, count: 0, turns: [], replies: emptyBucket(), summaries: emptyBucket(), costs: [], attempts: 0 }
       if (agentPreset !== undefined) view.role = agentPreset
-      return { inheritedEventCount, request: null, view }
+      return { inheritedEventCount, request: null, pending: [], feedback: [], view }
     },
-    apply,
+    apply(state, event) {
+      if (event.seq < state.inheritedEventCount) return state
+      return telemetry.update(activity(state, event), event)
+    },
     wire: { viewSchema, view: state => state.view },
   })
   require('./events.cjs').register(ctx)

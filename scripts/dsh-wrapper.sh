@@ -384,6 +384,13 @@ DSH_LAUNCH_STARTED_AT="${DSH_LAUNCH_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 # before the profile composes, so the application's command line no longer carries it (D1).
 # This block runs only on the `web` path above, so the launcher states what it started.
 DSH_LAUNCH_SURFACE="${DSH_LAUNCH_SURFACE:-web}"
+# The tailnet name is machine state: refresh it on every boot, not only on drift.
+if [ -f "$KIT/scripts/kit-update.mjs" ]; then
+  "$NODE" "$KIT/scripts/kit-update.mjs" --tailnet-row --home "$HOME_DIR" --profile web >>"$LOG" 2>&1 || true
+fi
+# Capture only the package this entry point will actually start.
+DSH_LOADED_HARNESS_VERSION=$("$NODE" -e 'try{const p=require(require("path").resolve(require("path").dirname(process.argv[1]),"../package.json"));if(p.name==="@deepseek-ai/dsh"&&typeof p.version==="string")process.stdout.write(p.version)}catch{}' "$ENTRY" 2>/dev/null || true)
+export DSH_LOADED_HARNESS_VERSION
 # One measurement, two exports: the same kit-update call yields the profile fingerprint and the
 # versions of the plugin rows the profile mounts. The process never asks the loader (it does not
 # expose the composition at readiness); a launch outside this wrapper leaves both unset and the
@@ -410,10 +417,6 @@ if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
 # state this boot starts from. The watcher then covers deletion while the server
 # runs: on POSIX unlink succeeds against an open file, so a handle lock (the Windows
 # guard) cannot stop it; the copy outside the home can.
-# The tailnet name is machine state: refresh it on every boot, not only on drift.
-if [ -f "$KIT/scripts/kit-update.mjs" ]; then
-  "$NODE" "$KIT/scripts/kit-update.mjs" --tailnet-row --home "$HOME_DIR" --profile web >>"$LOG" 2>&1 || true
-fi
 VAULT="$HOME/.cache/dsh-kit/session-backups"
 SESSION_BACKUP="$KIT/scripts/session-backup.mjs"
 if [ -f "$SESSION_BACKUP" ]; then

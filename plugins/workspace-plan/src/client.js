@@ -38,12 +38,14 @@ function button(action,title,v='',cls='btn',attr=''){return '<button class="'+cl
 // @include timeline
 
 // @include requirements
+// @include refresh
 // @include activity
-function panel(type,v='',back=false){
+function panel(type,v='',back=false,refresh=false){
  if(drawer.open&&!back&&activePanel)historyStack.push(activePanel);else if(!drawer.open)historyStack=[];
  activePanel={type,v};let h='',title='';const n=get(v)||get(state.selected);
  switch(type){
  case 'open':title='Event details';h=detail(n);break;
+ case 'metric':title=metricCards.get(v)?.title||'Metric details';h=metricTrace(v);break;
  case 'pending':title=hasWithdrawn()?'Project work':'Open work';h=pendingView();break;
  case 'people':title='Agents';h=[...agentIds].map(id=>live.has(id)?sessionItem(id):entry(people[id].name,'Events: '+ordered().filter(n=>n.actor===id).length,'profile',id,idtag(id))).join('');break;
  case 'profile':title='Agent activity';h=profile(v);break;
@@ -53,10 +55,14 @@ function panel(type,v='',back=false){
  section('Move around','<p>Drag the timeline, use the navigator below it, or press the left and right arrow keys. Home and End take you to the first and last events. Press Escape to return to the summary.</p>')+
  section('Follow a thread','<p>Select a session or agent ID to highlight its events. In Details, select Highlight related events to see what led to an event and what followed. A target marks current work. A check mark identifies an independent check. Dashed cards show upcoming work. In Steps, upcoming work comes last; Time uses the original timestamps.</p>')+colorGuide();
  }
+ if(refresh){
+  setLabel($('panelTitle'),title);refreshContent($('body'),h);return;
+ }
  $('panelTitle').textContent=title;$('body').innerHTML=h;$('panelBack').hidden=!historyStack.length;
  if(!drawer.open)drawer.showModal();drawer.scrollTop=0;drawer.querySelector('[data-act=close]').focus({preventScroll:true});
 }
 // @include project
+// @include dashboard
 function openNode(id){select(id,false);panel('open',id)}
 let suppress=false;
 document.addEventListener('click',e=>{
@@ -76,11 +82,18 @@ document.addEventListener('click',e=>{
  if(act==='moreRows'){
   const prev=el.previousElementSibling;el.insertAdjacentHTML('beforebegin',listPage(v,+el.dataset.offset));el.remove();prev?.nextElementSibling?.focus();return;
  }
+ if(act==='metrics'){showPlan(false,true);return}
+ if(act==='metric'){panel('metric',v);return}
+ if(act==='metricTrend'){metricChoice.trend=v;renderMetrics();return}
+ if(act==='metricGroup'){
+  metricChoice.group=v;renderMetrics();const tab=document.querySelector('.mGroups [aria-pressed=true]');
+  tab?.focus({preventScroll:true});tab?.parentElement.scrollIntoView({block:'start'});return;
+ }
  if(act==='workGroup'){$('group-'+v)?.focus();return}
  if(act==='projectSummary'||act==='graph'){showPlan(act==='graph');return}
  if(['help','people','profile','sessions','activity','pending'].includes(act)){panel(act,v);return}
  if(act==='goto'&&library.open)library.close();
- if(!$('home').hidden&&['goto','actor','session','highlightSession','branch'].includes(act))showPlan(true);
+ if((!$('home').hidden||!$('insights').hidden)&&['goto','actor','session','highlightSession','branch'].includes(act))showPlan(true);
  closePanel();
  switch(act){
  case 'close':break;
@@ -120,7 +133,7 @@ canvas.addEventListener('wheel',e=>{
  }
 },{passive:false});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!e.defaultPrevented&&!drawer.open&&!library.open&&$('home').hidden&&state?.nodes.length){
+ if(e.key==='Escape'&&!e.defaultPrevented&&!drawer.open&&!library.open&&$('home').hidden&&(state?.nodes.length||!$('insights').hidden)){
   showPlan(false);
   ($('home').querySelector('[aria-current=true]')||$('views').firstElementChild).focus({preventScroll:true});
  }
@@ -160,7 +173,7 @@ if(snapshot.activeSession&&window.parent!==window)window.addEventListener('messa
   if(!state)return;
   const view=e.data.view;
   if(view==='requirements'||view==='overview')display(view);
-  else if(view==='projectSummary'||view==='graph')showPlan(view==='graph');
+  else if(view==='projectSummary'||view==='graph'||view==='metrics')showPlan(view==='graph',view==='metrics');
   return;
  }
  if(e.data.kind==='workspace-plan:theme'){
@@ -177,7 +190,7 @@ if(snapshot.activeSession&&window.parent!==window)window.addEventListener('messa
   if(Number.isFinite(size))root.style.setProperty('--content-size',Math.min(22,Math.max(10,size))+'px');
   if(Number.isFinite(code))root.style.setProperty('--code-size',Math.min(16,Math.max(10,code))+'px');
  }else if(e.data.kind==='workspace-plan:activity'){
-  if(state)installActivity(e.data.data);else initialActivity=e.data.data;
+  receiveActivity(e.data.data);
  }
 });
 if(snapshot.activeSession&&window.parent!==window)document.querySelector('body>header').hidden=true;
@@ -267,12 +280,24 @@ window.__ModuleLoader__.load({
    const [editing,setEditing]=React.useState(null);
    const workspaces=useWorkspaces?.(s=>s.items),sessions=useSessions?.(s=>s.byId);
    const frame=React.useRef(null);
-   // Send only metadata. Avoid resetting the graph, open tree or scroll on a new turn.
-   const json=React.useMemo(()=>JSON.stringify(workspaceSessions(id,workspaces,sessions)),[id,workspaces,sessions]);
-   const publish=React.useCallback(()=>{
-    const child=frame.current?.contentWindow;
-    if(child)child.postMessage({kind:'workspace-plan:activity',session:id,data:JSON.parse(json)},'*');
-   },[id,json]);
+   // Send the newest metadata once per burst, not once per streaming delta.
+   const feed=React.useRef(null);
+   const publish=()=>{
+    const child=frame.current?.contentWindow,slot=feed.current;
+    if(!child||!slot||slot.id!==id||slot.rev!==rev)return;
+    const data=workspaceSessions(id,slot.workspaces,slot.sessions),json=JSON.stringify(data);
+    if(json===slot.sent)return;
+    slot.sent=json;
+    child.postMessage({kind:'workspace-plan:activity',session:id,data},'*');
+   };
+   React.useLayoutEffect(()=>{
+    const slot=feed.current={id,rev};
+    return ()=>{clearTimeout(slot.timer);feed.current=null};
+   },[id,rev]);
+   React.useLayoutEffect(()=>{
+    const slot=feed.current;Object.assign(slot,{workspaces,sessions});
+    if(id&&slot.sent!==undefined&&!slot.timer)slot.timer=setTimeout(()=>{slot.timer=null;publish()},1000);
+   },[id,rev,workspaces,sessions]);
    const [notice,report]=React.useState(null),latest=React.useRef(null);
    const updateFrame=()=>{
     const child=frame.current?.contentWindow,record=latest.current;
@@ -292,9 +317,10 @@ window.__ModuleLoader__.load({
       updateFrame();
      }
     },message=>report(message?{id,rev,message}:null));
-   },[id,rev,remote.workspaceFiles]);
+   // Cordis creates a new proxy on each namespace access. Its identity must
+   // never drive this effect: set(result) would restart it and reload srcDoc.
+   },[id,rev]);
    const current=result?.id===id&&result.rev===rev?result:null;
-   React.useEffect(()=>{if(current?.html)publish()},[current,publish]);
    React.useEffect(()=>{
     if(!current?.html)return;
     const update=()=>sendTheme(frame,id),observer=new MutationObserver(update);

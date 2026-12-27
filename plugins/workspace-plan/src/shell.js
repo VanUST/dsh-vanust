@@ -190,6 +190,7 @@ body{height:100dvh}main.wrap{min-height:fit-content}.shell{flex:1 0 auto}.timeli
 @media (max-width:560px){#participants button svg,.controls #jumps svg{display:none}.controls{padding:3px 6px;gap:2px}.controls .row{width:auto;gap:2px;flex-wrap:nowrap}.controls #participants{width:100%;justify-content:space-between}.controls .tool,.controls .choice button,#participants button{padding-inline:5px}.zoom{margin-left:3px}.controls .zoom .tool{padding:3px;min-width:36px}.zoom .icon{width:25px}#summary{padding:9px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.summaryText .mono{display:none}.summaryText .context{gap:6px}.summaryText h2{margin-top:2px}#summary>.row button{min-height:34px}.summaryText p{display:none}#summary>.row button svg{display:none}footer{padding:2px 10px}}
 @media (max-width:420px){#jumps [data-val=plan]:disabled{display:none}.controls #jumps{gap:1px}.controls .choice button{padding-inline:5px}.controls .tool{padding-inline:4px}.controls #scaleGroup{margin-left:auto}}
 // @include summary
+// @include visuals
 .model,.eff{--tone:var(--sub);font-weight:550;color:color-mix(in srgb,var(--tone) 66%,var(--ink));display:inline-block}
 .model.astra{--tone:#000}.model.deepseek{--tone:#4d6bfe}.model.qwen{--tone:#5945d0}
 [data-scheme=dark] .model.astra{--tone:#fff}[data-scheme=dark] .model.deepseek{--tone:#6799fe}
@@ -208,12 +209,14 @@ body{height:100dvh}main.wrap{min-height:fit-content}.shell{flex:1 0 auto}.timeli
 </div></header>
 <main class="wrap">
  <div class="controls">
-  <div id="views" class="choice" aria-label="Plan view" role="group"><button data-act="projectSummary" aria-pressed="true">Summary</button><button data-act="graph" aria-pressed="false">Graph</button></div>
+  <div id="views" class="choice" aria-label="Plan view" role="group"><button data-act="projectSummary" aria-pressed="true">Summary</button><button data-act="graph" aria-pressed="false">Graph</button><button data-act="metrics" aria-pressed="false">Metrics</button></div>
   <div class="row" id="jumps"><button class="tool" data-act="jump" data-val="past" title="Go to the first event"><span data-icon="left"></span>Start</button><button class="tool" data-act="jump" data-val="now" title="Go to the latest event"><span data-icon="target"></span>Latest</button><button class="tool" data-act="jump" data-val="plan" title="Go to upcoming work">Planned<span data-icon="right"></span></button></div>
   <div class="row" id="scaleGroup"><div class="choice" aria-label="Timeline scale" role="group"><button data-act="axis" data-val="step" title="One column per event">Steps</button><button data-act="axis" data-val="time" title="Space events by elapsed time">Time</button></div><div class="zoom"><button class="icon" data-act="zoom" data-val="-1" aria-label="Zoom out" data-icon="minus"></button><button id="scale" class="tool" data-act="zoom" data-val="0" title="Reset zoom"></button><button class="icon" data-act="zoom" data-val="1" aria-label="Zoom in" data-icon="plus"></button></div></div>
   <div class="row" id="participants"><button class="btn" data-act="sessions" id="sessions"></button><button class="btn" data-act="people" id="people"></button><button class="btn primary" data-act="pending" id="pending" hidden></button></div>
  </div>
+ <p id="activityGap" role="status" class="mMuted" hidden></p>
  <section id="home" aria-label="Project summary" tabindex="0" hidden></section>
+ <section id="insights" aria-label="Harness metrics" tabindex="0" hidden></section>
  <section id="shell" class="shell" aria-label="Project timeline">
  <h1 class="sr">Timeline</h1>
  <div id="focusbar" class="row" hidden></div>

@@ -395,6 +395,17 @@ if ($isWeb) {
   $tailnetRow = Join-Path (Join-Path $Kit 'scripts') 'kit-update.mjs'
   if (Test-Path $tailnetRow) {
     try { & node $tailnetRow --tailnet-row --home $dshHome --profile web *>> $log } catch { Add-Content -Path $log -Value ('tailnet-row: skipped: ' + $_.Exception.Message) }
+    # Fingerprint this launch, not whatever a later install leaves on disk.
+    $env:DSH_LOADED_HARNESS_VERSION = Get-InstalledHarnessVersion
+    $env:DSH_LOADED_PROFILE_HASH = $null
+    $env:DSH_LOADED_PLUGINS = $null
+    try {
+      $loaded = & node $tailnetRow --profile-hash --json --home $dshHome --profile web 2>> $log | ConvertFrom-Json
+      if ($LASTEXITCODE -eq 0 -and $loaded.ok -eq $true) {
+        if ($loaded.profileHash -match '^[0-9a-f]{64}$') { $env:DSH_LOADED_PROFILE_HASH = $loaded.profileHash }
+        if ($loaded.pluginVersions) { $env:DSH_LOADED_PLUGINS = ConvertTo-Json -InputObject $loaded.pluginVersions -Compress }
+      }
+    } catch { Add-Content -Path $log -Value 'Launch fingerprint unavailable.' }
   }
   New-Item -ItemType Directory -Force -Path $dshHome | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Kit '.cache') | Out-Null

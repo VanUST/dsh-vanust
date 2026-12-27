@@ -8,6 +8,7 @@ const { resolve } = require('node:path')
 const { isDeepStrictEqual } = require('node:util')
 const { defineTool } = require('@deepseek-ai/dsh-tools')
 const { transact } = require('./storage.cjs')
+const { release } = require('./release.cjs')
 const { restore, digest, outdated, labels, kind, writers, checks, active, coverage } = require('./history.cjs')
 const { invalid, requestOf, registerScope } = require('./scope.cjs')
 
@@ -174,6 +175,7 @@ function decide({ plan, events, journalBytes, journalLimit }, request, who) {
     parents: op === 'resolve' ? [...ends].sort((left, right) => left < right ? -1 : left > right ? 1 : 0) : previous ? [after] : [],
     type: kind(recordedOp), title, status: labels[recordedOp], session: who.id,
     agent: { id: who.id, role: who.role, ...who.route },
+    ...(release && { release }), ...(who.turn && { turn: who.turn }),
     ...(detail && { detail }), ...(next && { next }), ...(build && { build }), ...(evidence && { evidence }),
     ...(observations && { observations }) }
   return { append: event, result: receipt(event), transfer: op === 'resume' || (op === 'start' && !!target.mandate) }
@@ -208,6 +210,7 @@ async function run(request, who, signal, onCommit) {
 
 exports.register = function register(ctx) {
   // Only watch work explicitly linked by the current agent. No chat scraping.
+  const turns = new WeakMap()
   const attached = new WeakMap()
   const draining = new WeakMap()
   function writable(session) {
@@ -246,6 +249,7 @@ exports.register = function register(ctx) {
       if (req.op !== 'open' && !writable(session)) return { ok: false, code: 'read_only', message: 'Запись в этой сессии не разрешена.' }
       if (draining.has(session)) await draining.get(session)
       // Only a new commit can rebind the session. A receipt retry is read-only.
+      who.turn = turns.get(session)
       who.pending = (work, target) => scope.pending(session, work, target)
       if (req.op === 'start' || req.op === 'resume') who.request = requestOf(session)
       const response = await run(req, who, exec.signal, (result, transfer) => {
@@ -270,7 +274,14 @@ exports.register = function register(ctx) {
       : '',
   })
   ctx.on('session/event', (session, event) => {
+    if (event.type === 'turn/start') {
+      const turn = event.data.turn
+      if (Number.isSafeInteger(turn) && turn > 0) turns.set(session, turn)
+      else turns.delete(session)
+      return
+    }
     if (event.type !== 'turn/end') return
+    turns.delete(session)
     const refs = attached.get(session)
     attached.delete(session)
     if (!refs?.size || event.data.reason.kind === 'completed' || !writable(session)) return

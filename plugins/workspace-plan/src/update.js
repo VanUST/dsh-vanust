@@ -14,8 +14,7 @@ try{
  state=loadGraph();
 }catch(e){document.body.inert=false;graphError=e.message;state={nodes:[],sessions:[]}}
 if(prior&&graphError)throw Error(graphError);
-$('project').textContent=String(plan.title||'Project');
-$('pending').hidden=true;
+setLabel($('project'),String(plan.title||'Project'));
 // Short aliases are display-only; reserve the same labels when plan rows reorder.
 [...new Set([...state.sessions.map(s=>s[0]),...Object.keys(people)])].sort().forEach(compactId);
 if(!state.nodes.length){
@@ -25,7 +24,9 @@ if(!state.nodes.length){
  document.querySelector('[data-val=plan]').disabled=!state.nodes.some(n=>n.future);
  document.querySelector('[data-val=now]').disabled=!state.nodes.some(n=>!n.future);
 }
-if(state.pending?.length){$('pending').hidden=false;$('pending').textContent=(hasWithdrawn()?'Work':'Open work')+' · '+state.pending.length}
+const pending=$('pending'),count=state.pending?.length??0;
+if(pending.hidden!==!count)pending.hidden=!count;
+if(count)setLabel(pending,(hasWithdrawn()?'Work':'Open work')+' · '+count);
 }
 let queuedSnapshot,busy=true;
 function receive(data){
@@ -54,11 +55,11 @@ async function drain(){
  }finally{busy=false}
 }
 function restorePlace(before){
- const old=before.state,home=$('home'),graph=home.hidden,top=home.scrollTop;
+ const old=before.state,home=$('home'),graph=home.hidden&&$('insights').hidden,top=home.scrollTop;
  const focused=document.activeElement,focusId=focused?.id,values=focused?.dataset;
  const selected=old.selected,near=layout?.pos[selected];
  const left=canvas.scrollLeft,vertical=canvas.scrollTop;
- const open=[...home.querySelectorAll('details')].map(d=>d.open);
+
  const panelScroll=drawer.scrollTop,popup=activePanel;
  const activeTree=!!$('tree'),reading=$('split')?.classList.contains('reading');
  const treeTop=$('tree')?.scrollTop,leafTop=$('leaf')?.scrollTop;
@@ -73,9 +74,9 @@ function restorePlace(before){
   }
  }
  layout=null;
- lists.clear();home.replaceChildren();
- installActivity({records:[...live.values()]});
- [...home.querySelectorAll('details')].forEach((item,i)=>{if(open[i]!==undefined)item.open=open[i]});
+ lists.clear();
+ installActivity({records:[...live.values()]},true);
+ if(!$('insights').hidden)renderMetrics(false,true);
  home.scrollTop=top;
  if(graph){
   const has=!!state.nodes.length;
@@ -98,8 +99,8 @@ function restorePlace(before){
  }else if(drawer.open&&popup){
   const {type,v}=popup;
   if((type==='open'&&!get(v))||(type==='profile'&&!people[v])||(type==='activity'&&!sessionRows.has(v)))closePanel();
-  else{panel(type,v,true);drawer.scrollTop=panelScroll}
+  else{panel(type,v,true,true);drawer.scrollTop=panelScroll}
  }
  const target=(focusId&&$(focusId))||(values?.act&&[...document.querySelectorAll('button[data-act]')].find(el=>el.dataset.act===values.act&&el.dataset.val===values.val));
- if(target){target.focus({preventScroll:true});if(selection)target.setSelectionRange(...selection)}
+ if(target&&!focused.isConnected){target.focus({preventScroll:true});if(selection)target.setSelectionRange(...selection)}
 }

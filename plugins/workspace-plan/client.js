@@ -236,6 +236,50 @@ main.wrap:has(#home:not([hidden])){min-height:0}
 @media(max-width:860px){#views{order:-2}#participants{width:auto}#participants #sessions{margin-right:0}}
 @media(max-width:720px){.workCounts{grid-template-columns:1fr 1fr}.statusJump{font-size:13px;gap:6px;min-height:38px;justify-content:start;padding:4px}.statusJump b{font-size:14px}.workColumns{display:block}.homeTitle{padding:14px 0 10px}.homeTitle h1{font-size:19px}#home h2{margin-top:17px;font-size:16px}.metrics{padding:10px 0;gap:10px}.metric dd{font-size:16px}}
 @media(max-width:560px){.controls #views{flex:1}.controls #views button{flex:1;min-height:30px}.controls #participants{width:100%}.metrics{grid-template-columns:1fr}.metric{display:grid;grid-template-columns:1fr 2fr;gap:6px;align-items:baseline}.metric dd{margin:0}}
+/* The read-only dashboard remains within the same scroll boundary as Summary. */
+#insights{flex:1;overflow:auto;min-height:0;border-top:1px solid var(--stroke);font-size:var(--content-size);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;scroll-padding-block:12px}
+#insights:focus-visible{outline-offset:-3px}
+.mPage{max-width:1250px;margin:auto;padding:22px clamp(14px,3vw,44px) 48px}
+.mHeader,.mControls,.mSectionHead,.mGroups,.mData,.mVersions,.mInfo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mHeader,.mSectionHead{justify-content:space-between}
+.mHeader{margin-bottom:20px;align-items:end}.mHeader h1,#insights>h1{font-size:22px;font-weight:650}
+.mHeader p,.mMuted,.mData,.mPage small,.mSectionHead>span,.mRead span{color:var(--sub);font-size:max(12px,.92em);line-height:1.55}
+.mHeader p{margin-top:5px}.mControls{gap:9px;min-width:0;max-width:100%}
+.mSelect{display:grid;align-content:start;gap:5px;font-size:13px;font-weight:500;max-width:100%;min-width:0}
+.mSelect span{color:var(--sub);font-size:12px}
+.mSelect select{color:var(--ink);background:var(--paper);border:1px solid color-mix(in srgb,var(--sub) 62%,var(--paper));border-radius:7px;min-height:35px;max-width:190px;padding:4px 9px;text-overflow:ellipsis;font-family:inherit;font-weight:400}
+.mSelect #m-scope{max-width:min(28vw,258px)}.mSelect select:hover{border-color:var(--blue)}
+.mEmpty{padding:10px 0 18px;font-size:14px}
+.mTop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--stroke);border-radius:12px;background:var(--paper);overflow:hidden}
+.mKpi,.mLine{display:grid;align-items:start;gap:6px;position:relative;padding:16px 15px;min-width:0;overflow-wrap:anywhere}
+.mKpi{grid-template-rows:auto 1fr auto}.mKpi+.mKpi{border-left:1px solid var(--stroke)}
+.mKpi>span,.mLine>span{font-size:max(.94em,13px);font-weight:550;padding-right:10px}.mKpi strong{font-size:clamp(20px,1.8vw,26px);font-weight:600;letter-spacing:-.03em;align-self:end}
+.mKpi:first-child{background:color-mix(in srgb,var(--green) 6%,var(--paper))}.mKpi:first-child strong{color:var(--teal)}
+.mKpi svg,.mLine svg{position:absolute;right:9px;top:17px;color:var(--sub)}.mKpi:focus-visible,.mLine:focus-visible{outline-offset:-3px}
+.mPage :is(.mBar,.mLegend,.mKpi,.mLine,.mGroups button):hover{background:var(--wash)}
+.mData{gap:7px;margin:9px 0 18px}.mData span{flex:1}.mInfo{gap:2px;min-height:32px;font-weight:500;color:var(--blue)}
+.mVisual{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:16px}.mPanel{background:var(--paper);padding:17px 19px;border:1px solid var(--stroke);border-radius:12px;min-width:0}
+.mSectionHead{min-height:35px;gap:7px}.mSectionHead h2{font-size:16px;font-weight:600}.mPage .choice{flex-wrap:wrap}.mPage .choice button{padding:5px 10px;font-size:13px}
+.mBars{display:grid;gap:3px;margin-top:12px}.mBar{display:grid;grid-template-columns:minmax(65px,1fr) minmax(60px,2fr) minmax(76px,.85fr);align-items:center;min-height:27px;font-size:13px;gap:12px;border-radius:4px}
+.mBar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mBar b{text-align:right;font-weight:550}.mBar>i{background:var(--soft);border-radius:3px}.mBar>i>i{display:block;border-radius:3px;height:9px;background:var(--blue)}
+.mStrip{height:10px;display:flex;overflow:hidden;border-radius:3px;background:var(--soft);margin:14px 0 10px}
+.mTone0{background:var(--teal)}.mTone1{background:var(--violet)}.mTone2{background:var(--blue)}.mTone3{background:var(--amber)}.mTone4{background:var(--sub)}
+.mLegend{display:grid;width:100%;min-height:32px;grid-template-columns:8px 1fr auto 16px;align-items:center;gap:10px;padding:5px 2px;font-size:13px}.mLegend i{width:8px;height:8px;border-radius:2px}.mLegend svg{color:var(--sub)}
+.mGroups{margin-top:22px;gap:6px 19px;border-bottom:1px solid var(--stroke);padding-top:4px;scroll-margin-top:12px}
+.mGroups button{font-size:14px;min-height:39px;font-weight:500;color:var(--sub);border-bottom:2px solid transparent}
+.mGroups button[aria-pressed=true]{color:var(--ink);border-color:var(--blue);font-weight:600}
+.mLower>p{margin-top:12px}.mGrid{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;margin-top:5px}
+.mLine{padding:13px 24px 13px 5px;grid-template-columns:1.35fr 1fr;gap:5px 9px;border-bottom:1px solid var(--stroke);align-items:baseline}
+.mLine>strong{font-size:1.02em;text-align:right;font-weight:600}.mLine>small{grid-column:1/-1}.mLine svg{right:1px;top:15px}
+.mScroll{overflow:auto;max-height:380px;margin:14px 0}.mScroll table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%;text-align:right}
+.mScroll th,.mScroll td{border-bottom:1px solid var(--stroke);font-weight:400;padding:9px 13px}.mScroll thead th{position:sticky;top:0;background:var(--paper);color:var(--sub);font-weight:500}
+.mScroll tr>:first-child{text-align:left;padding-left:4px}.mScroll tr:hover{background:var(--soft)}.mLink{color:var(--blue);font-weight:550;min-height:32px;overflow-wrap:anywhere}.mLink:hover{text-decoration:underline}
+.mScroll small{display:block;font-size:12px}.mVersions{margin-top:12px}.mVersions .mSelect{max-width:100%;flex:1;min-width:min(100%,290px)}.mVersions select{width:100%;max-width:100%}
+.mForecast summary,.mTrace summary{padding:9px 0;cursor:pointer;font-size:13px;font-weight:500}.mTrace{border-bottom:1px solid var(--stroke)}.mTrace summary{color:var(--sub)}.mTrace details{padding-left:12px}
+.mRead{display:grid;gap:4px}.mRead strong{font-size:23px;font-weight:600}.mExplain{font-size:14px;margin:12px 0;color:var(--sub)}
+@media(max-width:1110px){.mTop{grid-template-columns:repeat(3,minmax(0,1fr))}.mKpi:nth-child(n+4){border-top:1px solid var(--stroke)}.mKpi:nth-child(4){border-left:0}.mKpi{padding:14px 15px}.mKpi svg{top:15px}}
+@media(max-width:790px){.mVisual,.mGrid{grid-template-columns:1fr}.mControls{width:100%}.mSelect{flex:1}.mSelect select,.mSelect #m-scope{width:100%;max-width:100%}.mPage{padding-top:16px}.mBar{min-height:32px}.mPanel{padding:12px 14px}.mLegend{min-height:36px}}
+@media(max-width:540px){.mHeader h1{font-size:20px}.mHeader{margin-bottom:14px}.mPage{padding:15px 9px 28px}.mTop{grid-template-columns:repeat(2,minmax(0,1fr))}.mKpi{gap:4px;padding:12px 11px}.mKpi:nth-child(3){border-top:1px solid var(--stroke)}.mKpi:nth-child(odd){border-left:0}.mKpi:nth-child(4){border-left:1px solid var(--stroke)}.mKpi svg{top:14px;right:4px}.mKpi>span{font-size:12px}.mKpi strong{font-size:20px}.mKpi small{font-size:12px}.mControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mControls label:first-child{grid-column:1/-1}.mSelect select{min-height:38px}.mBar{font-size:12px;gap:6px}.mGroups{gap:3px 14px}.mGroups button{font-size:13px}.mVisual{gap:12px}.mData{margin-bottom:12px}.mData svg:first-child{display:none}.mPage .choice{width:100%}.mPage .choice button{flex:1;min-height:32px;white-space:nowrap;padding:4px}}
 .model,.eff{--tone:var(--sub);font-weight:550;color:color-mix(in srgb,var(--tone) 66%,var(--ink));display:inline-block}
 .model.astra{--tone:#000}.model.deepseek{--tone:#4d6bfe}.model.qwen{--tone:#5945d0}
 [data-scheme=dark] .model.astra{--tone:#fff}[data-scheme=dark] .model.deepseek{--tone:#6799fe}
@@ -254,12 +298,14 @@ main.wrap:has(#home:not([hidden])){min-height:0}
 </div></header>
 <main class="wrap">
  <div class="controls">
-  <div id="views" class="choice" aria-label="Plan view" role="group"><button data-act="projectSummary" aria-pressed="true">Summary</button><button data-act="graph" aria-pressed="false">Graph</button></div>
+  <div id="views" class="choice" aria-label="Plan view" role="group"><button data-act="projectSummary" aria-pressed="true">Summary</button><button data-act="graph" aria-pressed="false">Graph</button><button data-act="metrics" aria-pressed="false">Metrics</button></div>
   <div class="row" id="jumps"><button class="tool" data-act="jump" data-val="past" title="Go to the first event"><span data-icon="left"></span>Start</button><button class="tool" data-act="jump" data-val="now" title="Go to the latest event"><span data-icon="target"></span>Latest</button><button class="tool" data-act="jump" data-val="plan" title="Go to upcoming work">Planned<span data-icon="right"></span></button></div>
   <div class="row" id="scaleGroup"><div class="choice" aria-label="Timeline scale" role="group"><button data-act="axis" data-val="step" title="One column per event">Steps</button><button data-act="axis" data-val="time" title="Space events by elapsed time">Time</button></div><div class="zoom"><button class="icon" data-act="zoom" data-val="-1" aria-label="Zoom out" data-icon="minus"></button><button id="scale" class="tool" data-act="zoom" data-val="0" title="Reset zoom"></button><button class="icon" data-act="zoom" data-val="1" aria-label="Zoom in" data-icon="plus"></button></div></div>
   <div class="row" id="participants"><button class="btn" data-act="sessions" id="sessions"></button><button class="btn" data-act="people" id="people"></button><button class="btn primary" data-act="pending" id="pending" hidden></button></div>
  </div>
+ <p id="activityGap" role="status" class="mMuted" hidden></p>
  <section id="home" aria-label="Project summary" tabindex="0" hidden></section>
+ <section id="insights" aria-label="Harness metrics" tabindex="0" hidden></section>
  <section id="shell" class="shell" aria-label="Project timeline">
  <h1 class="sr">Timeline</h1>
  <div id="focusbar" class="row" hidden></div>
@@ -1218,11 +1264,73 @@ function profile(v){const p=people[v],actual=ordered().filter(n=>n.actor===v&&!n
  return section('',idtag(v)+'<p>'+esc(p.name)+'</p>'+row(button('actor','Highlight on timeline',v,'btn primary')))+
  (actual.length?section('Participation',paged('actual',actual,n=>eventRow(n))):'')+(future.length?section('Planned only',paged('future',future,n=>eventRow(n))):'');
 }
+// Update text in place in the viewer’s own markup. Never parse project HTML
+// here: the isolated Overview retains its separate sandbox and CSP.
+function setLabel(node,text){
+ if(node.textContent===text)return;
+ if(node.childNodes.length===1&&node.firstChild.nodeType===3)node.firstChild.nodeValue=text;
+ else node.textContent=text;
+}
+function refreshContent(root,html){
+ const template=document.createElement('template');template.innerHTML=html;
+ function sync(parent,fresh){
+  const incoming=Array.from(fresh.childNodes);
+  for(const [index,next] of incoming.entries()){
+   const node=parent.childNodes[index];
+   if(!node){parent.append(next);continue}
+   if(node.isEqualNode(next))continue;
+   if(node.nodeType!==next.nodeType||node.nodeName!==next.nodeName){node.replaceWith(next);continue}
+   if(node.nodeType!==1){node.nodeValue=next.nodeValue;continue}
+   // A reordered or different action must not inherit another button's focus.
+   if(node.id!==next.id||node.dataset.act!==next.dataset.act||node.dataset.val!==next.dataset.val){node.replaceWith(next);continue}
+   const keepOpen=node.tagName==='DETAILS';
+   for(const name of node.getAttributeNames())if(!(keepOpen&&name==='open')&&!next.hasAttribute(name))node.removeAttribute(name);
+   for(const {name,value} of next.attributes)if(!(keepOpen&&name==='open')&&node.getAttribute(name)!==value)node.setAttribute(name,value);
+   sync(node,next);
+  }
+  while(parent.childNodes.length>incoming.length)parent.lastChild.remove();
+ }
+ sync(root,template.content);
+}
+
+// A missing snapshot is not a measurement. Keep the last complete view for
+// this session, flag a prolonged gap, and accept real decreases immediately
+// on the next batch. A session switch or Refresh creates a fresh viewer.
+let activityTimer,pendingActivity,lastActivity='',lastPaint=0,gapTimer;
+function receiveActivity(data){
+ if(data?.selected&&data.selected!==snapshot.activeSession)return;
+ const note=$('activityGap');
+ if(!Array.isArray(data?.records)||!data.records.length){
+  if(!gapTimer&&note.hidden)gapTimer=setTimeout(()=>{
+   gapTimer=null;
+   setLabel(note,live.size?'Session activity unavailable. Showing the last snapshot.':'Session activity unavailable.');
+   note.hidden=false;
+  },3000);
+  return;
+ }
+ clearTimeout(gapTimer);gapTimer=null;
+ if(!note.hidden)note.hidden=true;
+ if(!state){initialActivity=data;return}
+ pendingActivity=data;
+ if(activityTimer)return;
+ const flush=()=>{
+  activityTimer=null;
+  const latest=pendingActivity;pendingActivity=null;
+  const key=JSON.stringify(latest.records);
+  if(key===lastActivity)return;
+  lastActivity=key;lastPaint=performance.now();
+  installActivity(latest);
+ };
+ // A trailing update is guaranteed even during a continuous stream.
+ const delay=Math.max(0,lastPaint+850-performance.now());
+ if(!lastActivity||delay===0)flush();else activityTimer=setTimeout(flush,delay);
+}
 // Runtime facts are read-only. Keep turn activity separate from plan events:
 // a finished model turn is not a finished task or a successful check.
 let live=new Map(),sessionRows=new Map(),agentIds=new Set();
-function installActivity(data){
+function installActivity(data,reloading=false){
  live=new Map((data?.records??[]).map(r=>[r.id,r]));
+ if(!reloading&&!$('insights').hidden)scheduleMetrics();
  sessionRows=new Map(state.sessions.map(([id,title,,status])=>[id,{id,title,status:badgeNames.get(status)??status}]));
  agentIds=new Set(Object.keys(people));
  // Allocate collisions in ID order, not session arrival or graph order.
@@ -1233,23 +1341,24 @@ function installActivity(data){
   sessionRows.set(a.id,{id:a.id,title,status:a.running?'Running':'DSH'});
   if(a.child)agentIds.add(a.id);
  }
- $('sessions').disabled=sessionRows.size===0;
- $('people').disabled=agentIds.size===0;
- $('sessions').innerHTML=icon('sessions')+'Sessions · '+sessionRows.size;
- $('people').innerHTML=icon('people')+'Agents · '+agentIds.size;
- if(!$('home').hasChildNodes())$('home').innerHTML=projectSummary();
+ for(const [id,title,count] of [['sessions','Sessions',sessionRows.size],['people','Agents',agentIds.size]]){
+  const element=$(id);
+  if(element.disabled!==(count===0))element.disabled=!count;
+  if(!element.firstChild)element.innerHTML=icon(id)+'<span></span>';
+  setLabel(element.lastElementChild,title+' · '+count);
+ }
+ if(reloading)refreshContent($('home'),projectSummary());
+ else if(!$('home').hasChildNodes())$('home').innerHTML=projectSummary();
  else{
   // Only runtime totals change between snapshots. Keep the work list, disclosures and focus.
   const {runtimeFigures,runtimeTime,runtimeCost}=summaryParts();
   for(const [id,html] of Object.entries({runtimeFigures,runtimeTime,runtimeCost})){
-   if($(id).innerHTML!==html)$(id).innerHTML=html;
+   refreshContent($(id),html);
   }
  }
- if(drawer.open&&['sessions','people','activity'].includes(activePanel?.type)){
-  const {type,v}=activePanel,scroll=drawer.scrollTop;
-  const focused=document.activeElement,act=focused?.dataset?.act,val=focused?.dataset?.val;
-  panel(type,v,true);drawer.scrollTop=scroll;
-  if(act)[...drawer.querySelectorAll('button')].find(b=>b.dataset.act===act&&b.dataset.val===val)?.focus({preventScroll:true});
+ if(!reloading&&drawer.open&&['sessions','people','activity'].includes(activePanel?.type)){
+  const {type,v}=activePanel;
+  if(type==='activity'&&!sessionRows.has(v))closePanel();else panel(type,v,true,true);
  }
 }
 function displayTime(ms){return new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
@@ -1453,11 +1562,12 @@ function runtimeSummary(metrics){
    (replies.missing+summaries.missing?'<p>Without exact usage: '+(replies.missing+summaries.missing)+'.</p>':'')+
    '<small>Cache included. Attempts without a reply ('+attempts+') are not added.</small>':'<p>No aggregate counters in this data version.</p>');
 }
-function panel(type,v='',back=false){
+function panel(type,v='',back=false,refresh=false){
  if(drawer.open&&!back&&activePanel)historyStack.push(activePanel);else if(!drawer.open)historyStack=[];
  activePanel={type,v};let h='',title='';const n=get(v)||get(state.selected);
  switch(type){
  case 'open':title='Event details';h=detail(n);break;
+ case 'metric':title=metricCards.get(v)?.title||'Metric details';h=metricTrace(v);break;
  case 'pending':title=hasWithdrawn()?'Project work':'Open work';h=pendingView();break;
  case 'people':title='Agents';h=[...agentIds].map(id=>live.has(id)?sessionItem(id):entry(people[id].name,'Events: '+ordered().filter(n=>n.actor===id).length,'profile',id,idtag(id))).join('');break;
  case 'profile':title='Agent activity';h=profile(v);break;
@@ -1466,6 +1576,9 @@ function panel(type,v='',back=false){
  default:title='Timeline guide';h=section('Steps and time','<p>Each row groups one type of event. Arrows connect related events. Use Steps for one column per event or Time to see the gaps between them.</p>')+
  section('Move around','<p>Drag the timeline, use the navigator below it, or press the left and right arrow keys. Home and End take you to the first and last events. Press Escape to return to the summary.</p>')+
  section('Follow a thread','<p>Select a session or agent ID to highlight its events. In Details, select Highlight related events to see what led to an event and what followed. A target marks current work. A check mark identifies an independent check. Dashed cards show upcoming work. In Steps, upcoming work comes last; Time uses the original timestamps.</p>')+colorGuide();
+ }
+ if(refresh){
+  setLabel($('panelTitle'),title);refreshContent($('body'),h);return;
  }
  $('panelTitle').textContent=title;$('body').innerHTML=h;$('panelBack').hidden=!historyStack.length;
  if(!drawer.open)drawer.showModal();drawer.scrollTop=0;drawer.querySelector('[data-act=close]').focus({preventScroll:true});
@@ -1483,14 +1596,17 @@ const section=(title,body)=>'<section>'+(title?'<h3>'+esc(title)+'</h3>':'')+bod
 const row=content=>'<div class="row actions">'+content+'</div>';
 
 function closePanel(){if(drawer.open)drawer.close();activePanel=null;historyStack=[]}
-function showPlan(graph){
+function showPlan(graph,metrics=false){
  closePanel();if(library.open)library.close();
  const home=$('home'),hasEvents=!!state.nodes.length;
- const returning=home.hidden&&!graph&&layout;
- home.hidden=graph;
+ const returning=home.hidden&&!graph&&!metrics&&layout;
+ home.hidden=graph||metrics;
+ $('insights').hidden=!metrics;
  $('shell').hidden=$('jumps').hidden=$('scaleGroup').hidden=$('graphFooter').hidden=!graph||!hasEvents;
  $('empty').hidden=!graph||hasEvents;
- for(const b of $('views').children)b.setAttribute('aria-pressed',String((b.dataset.act==='graph')===graph));
+ const view=metrics?'metrics':graph?'graph':'projectSummary';
+ for(const b of $('views').children)b.setAttribute('aria-pressed',String(b.dataset.act===view));
+ if(metrics){renderMetrics();return}
  if(graph&&hasEvents){
   if(!layout)draw();
   center(state.selected);
@@ -1607,6 +1723,786 @@ function projectSummary(){
  return heading+counts+stageView()+'<div class="workColumns"><div>'+work+review+'</div><div>'+future+
   list('Other events',latest,'flow',n=>status(n)+' · '+clock(n.t))+'</div></div>'+breakdown;
 }
+// One row per recorded start. Reopens count changes across the history;
+// issues, times, firstPass and coverage describe the current revision. Intents are
+// history and forecasts, not part of the work's lifecycle chain.
+function outcomeRows(state, plan, now) {
+  const nodes = Array.isArray(state?.nodes) ? state.nodes : [];
+  const clock = value => {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.getTime() : null;
+    if (typeof value === 'string') {
+      const time = Date.parse(value);
+      return Number.isFinite(time) ? time : null;
+    }
+    return null;
+  };
+  const nowMs = clock(now);
+  const checked = new Set();
+  for (const node of Array.isArray(state?.checked) ? state.checked : []) {
+    const id = node?.record?.id;
+    if (typeof id === 'string') checked.add(id);
+  }
+
+  // A step intent can live in the journal or in the legacy manual events.
+  const forecasts = new Map();
+  const noteForecast = event => {
+    if (!event || event.planned !== true || typeof event.work !== 'string' || !event.work) return;
+    const minutes = event.durationMinutes;
+    if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes < 0) return;
+    const at = clock(event.at);
+    const previous = forecasts.get(event.work);
+    if (previous && !(at !== null && (previous.at === null || at >= previous.at))) return;
+    forecasts.set(event.work, { at, durationMs: minutes * 60000 });
+  };
+  for (const node of nodes) noteForecast(node?.record);
+  if (Array.isArray(plan?.events)) for (const event of plan.events) noteForecast(event);
+
+  const byWork = new Map();
+  for (const node of nodes) {
+    const record = node?.record;
+    if (!record || typeof record.work !== 'string' || !record.work) continue;
+    let group = byWork.get(record.work);
+    if (!group) {
+      group = { nodes: [], start: null };
+      byWork.set(record.work, group);
+    }
+    group.nodes.push(node);
+    if (record.op === 'start' && !group.start) group.start = node;
+  }
+
+  const rows = [];
+  for (const [work, group] of byWork) {
+    if (!group.start) continue;
+    const items = group.nodes.map(node => ({ node, record: node.record }));
+    items.sort((left, right) => {
+      const a = clock(left.record.at), b = clock(right.record.at);
+      if (a === null) return b === null ? 0 : 1;
+      if (b === null) return -1;
+      return a - b;
+    });
+    const events = items.map(item => item.record);
+    // A plan record is a root of its own and is never a work head.
+    const life = items.filter(item => item.record.op !== 'plan');
+    const byId = new Map(life.map(item => [item.record.id, item]));
+    const parentIds = new Set();
+    for (const item of life) {
+      if (!Array.isArray(item.record.parents)) continue;
+      for (const id of item.record.parents) parentIds.add(id);
+    }
+    const heads = life.filter(item => !parentIds.has(item.record.id));
+    const conflict = heads.length > 1;
+    const headItem = conflict ? null : heads[0] ?? null;
+    const head = headItem?.record ?? null;
+    const startRecord = group.start.record;
+    const requirement = group.start.req ?? headItem?.node.req ?? null;
+    const criteria = Array.isArray(requirement?.criteria) ? requirement.criteria : [];
+    const criterionIds = new Set(criteria.map(criterion => criterion?.id).filter(id => typeof id === 'string'));
+
+    const onVersion=life.filter(item=>item.record.version===head?.version);
+    const submissions=onVersion.filter(item=>item.record.op==='submit').length;
+    const issues=onVersion.filter(item=>item.record.op==='issue').length;
+    const questions=onVersion.filter(item=>item.record.op==='question').length;
+    let reopens=0;
+    // A reopen is a new version directly after a confirmed result. Old journals
+    // recorded that version change as a resume.
+    for (const { record } of life) {
+      if (record.op !== 'revision' && record.op !== 'resume') continue;
+      if (!Array.isArray(record.parents) || record.parents.length !== 1) continue;
+      const parent = byId.get(record.parents[0]);
+      if (!parent || parent.record.op !== 'checked') continue;
+      if (record.op === 'revision' || String(parent.record.version) !== String(record.version)) reopens++;
+    }
+
+    const verified = !!head && checked.has(head.id);
+    const stale = conflict
+      ? heads.some(item => !!item.node.stale)
+      : !!headItem?.node.stale;
+    const inactive = !!requirement && (
+      (requirement.withdrawn !== undefined && requirement.withdrawn !== false) ||
+      requirement.replacedBy != null ||
+      !!requirement.links?.inactive
+    );
+
+    let start = null, end = null, deliveryMs = null, firstMs = null, reviewMs = null, blockedMs = null;
+    let firstPass = null, covered = 0;
+    if (head && !conflict) {
+      const lineage = [];
+      const seen = new Set();
+      const stack = [headItem];
+      while (stack.length) {
+        const item = stack.pop();
+        if (seen.has(item.record.id)) continue;
+        seen.add(item.record.id);
+        lineage.push(item);
+        if (!Array.isArray(item.record.parents)) continue;
+        for (const id of item.record.parents) {
+          const parent = byId.get(id);
+          if (parent) stack.push(parent);
+        }
+      }
+      const version = String(head.version);
+      const current = lineage.filter(item => String(item.record.version) === version);
+      const currentTimes = current.map(item => clock(item.record.at));
+      if (current.length && !currentTimes.some(time => time === null)) start = Math.min(...currentTimes);
+
+      const submitTimes = current.filter(item => item.record.op === 'submit').map(item => clock(item.record.at));
+      const submitTimesValid = submitTimes.length > 0 && !submitTimes.some(time => time === null);
+      if (submitTimesValid) {
+        const first = Math.min(...submitTimes);
+        if (start !== null && first >= start) firstMs = first - start;
+      }
+
+      if (verified) {
+        end = clock(head.at);
+        if (start !== null && end !== null && end >= start) deliveryMs = end - start;
+        if (submitTimesValid && end !== null) {
+          const last = Math.max(...submitTimes);
+          if (end >= last) reviewMs = end - last;
+        }
+        firstPass = submissions===1 && issues===0;
+        if (Array.isArray(head.observations)) {
+          const confirmed = new Set();
+          for (const observation of head.observations) {
+            const id = observation?.criterionId;
+            if (criterionIds.has(id)) confirmed.add(id);
+          }
+          covered = confirmed.size;
+        }
+      }
+
+      // Measure the union of blocked intervals once, even across a branch join.
+      let from=null, total=0;
+      for(const {record} of onVersion){
+        if(record.op==='blocked'||record.op==='pause')from??=clock(record.at);
+        if(from!==null&&['resume','resolve'].includes(record.op)){
+          total+=clock(record.at)-from;from=null;
+        }
+      }
+      if(start!==null&&(from===null||nowMs!==null&&nowMs>=from))blockedMs=total+(from===null?0:nowMs-from);
+
+    }
+
+    let forecastErrorMs = null;
+    const forecast = forecasts.get(work);
+    if (verified && forecast && start !== null && deliveryMs !== null) {
+      forecastErrorMs = Math.abs(deliveryMs - forecast.durationMs);
+    }
+
+    rows.push({
+      work,
+      requirement: requirement?.id ?? startRecord.requirement ?? null,
+      version: head ? String(head.version) : null,
+      title: String(startRecord.title ?? group.start.title ?? work),
+      events,
+      head,
+      start,
+      end,
+      verified,
+      firstPass,
+      submissions,
+      issues,
+      questions,
+      reopens,
+      deliveryMs,
+      firstMs,
+      reviewMs,
+      blockedMs,
+      stale,
+      conflict,
+      inactive,
+      build: head?.build ?? null,
+      criteria: criteria.length,
+      covered,
+      forecastErrorMs
+    });
+  }
+  return rows;
+}
+// Build a ledger of observed effort. A session is not a work item. Join a turn
+// only once, and only if all of its explicit references agree. Never pro-rate.
+const metricNumber=n=>Number.isFinite(n)&&n>=0;
+const metricCount=n=>Number.isSafeInteger(n)&&n>=0;
+const metricSum=(rows,fn)=>rows.reduce((n,r)=>n+fn(r),0);
+const metricMedian=values=>{
+ const v=values.filter(metricNumber).sort((a,b)=>a-b),mid=Math.floor(v.length/2);
+ return v.length?v.length%2?v[mid]:(v[mid-1]+v[mid])/2:null;
+};
+function metricSpan(spans){
+ let end=-Infinity,ms=0;
+ for(const [a,b] of spans.filter(v=>metricNumber(v[0])&&v[1]>=v[0]).sort((a,b)=>a[0]-b[0])){
+  if(b>end)ms+=b-Math.max(a,end);
+  end=Math.max(end,b);
+ }
+ return ms;
+}
+function metricGroups(rows,key){
+ const result=new Map();
+ for(const r of rows){const k=key(r);if(!result.has(k))result.set(k,[]);result.get(k).push(r)}
+ return result;
+}
+function metricRelease(r){
+ if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).some(k=>!['plan','harness','profile','plugins'].includes(k)))return '';
+ const version=v=>typeof v==='string'&&v.length<=64&&/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(v);
+ const hash=v=>typeof v==='string'&&/^[a-f0-9]{16}$/.test(v);
+ if(!version(r.plan)||r.harness!==undefined&&!version(r.harness)||r.profile!==undefined&&!hash(r.profile)||r.plugins!==undefined&&!hash(r.plugins))return '';
+ return [r.plan,r.harness||'?',r.profile||'?',r.plugins||'?'].join(' / ');
+}
+function metricRates(budget){
+ const prices=new Map(),valid=Array.isArray(budget?.rates)&&typeof budget.currency==='string'&&/^[A-Z]{3}$/.test(budget.currency)&&
+  (budget.limit===undefined||metricNumber(budget.limit));
+ if(!valid)return null;
+ for(const r of budget.rates){
+  if(![r?.model,r?.provider].every(v=>typeof v==='string'&&v.trim())||!metricNumber(r.input)||!metricNumber(r.output)||
+    ['cacheRead','cacheWrite'].some(k=>r[k]!==undefined&&!metricNumber(r[k])))return null;
+  const key=JSON.stringify([r.provider,r.model]);if(prices.has(key))return null;prices.set(key,r);
+ }
+ return prices.size?{prices,currency:budget.currency}:null;
+}
+function metricRoute(r,rates){
+ const fields=['input','output','cacheRead','cacheWrite'];
+ const rate=rates?.prices.get(JSON.stringify([r.provider,r.model]));
+ const split=fields.every(k=>metricCount(r[k])),total=split?metricSum(fields,k=>r[k]):null;
+ const complete=split&&!r.missing&&metricCount(total);
+ const cost=rate&&complete&&fields.every(k=>!r[k]||metricNumber(rate[k]))?
+  metricSum(fields,k=>r[k]?r[k]*rate[k]/1000000:0):null;
+ return {...r,tokens:complete?total:null,cost:metricNumber(cost)?cost:null};
+}
+function metricPhase(row,turn,matched){
+ const checks=matched.some(e=>['checked','issue'].includes(e.op));
+ if(checks||turn.role==='tester')return 'Verification';
+ const previous=row.lastIssue;
+ if(previous!==null&&previous<=(turn.endedAt??turn.startedAt))return 'Rework';
+ if(turn.role==='architect'||turn.role==='orchestrator')return 'Architect';
+ return 'Execution';
+}
+function metricLedger(state,plan,live,now){
+ const rows=outcomeRows(state,plan,now),byWork=new Map(),anchors=new Map(),rates=metricRates(plan.budget);
+ const releases=new Map(),requirements=new Map((plan.requirements??[]).map(r=>[r.id,r]));
+ const recordIndex=new Map();
+ for(const item of rows){
+  const r=requirements.get(item.requirement),owner=r?.path?.[0];
+  item.topic=typeof owner==='string'?owner:'';
+  item.risk=typeof r?.risk==='string'?r.risk.slice(0,60):'';
+  item.observations=[];item.turns=[];item.lastIssue=null;
+  item.currentEvents=item.events.filter(e=>e.op!=='plan'&&String(e.version)===String(item.version));
+  const versions=new Set();
+  for(const e of item.events){
+   recordIndex.set(e.id,e);
+   if(e.op==='plan')continue;
+   if(!anchors.has(e.session))anchors.set(e.session,[]);
+   anchors.get(e.session).push(e);
+  }
+  for(const e of item.currentEvents){
+   const signature=metricRelease(e.release);
+   versions.add(signature);
+   if(e.op==='issue'&&item.lastIssue===null)item.lastIssue=Date.parse(e.at);
+  }
+  item.release=versions.size>1?'mixed':versions.values().next().value||'';
+  if(item.release&&item.release!=='mixed')releases.set(item.release,Math.max(item.start??0,releases.get(item.release)??0));
+  byWork.set(item.work,item);
+ }
+ // Optional observations must name a real ledger event. They do not change a
+ // check, grant permission, override system counters or imply owner acceptance.
+ const observed=new Set();
+ for(const a of Array.isArray(plan.measurements)?plan.measurements:[]){
+  const e=recordIndex.get(a?.event),item=byWork.get(e?.work);
+  if(!item||String(item.version)!==e.version||!['intervention','ownerTime','escapedDefect','earlyStop','forgotten','instructionPass','instructionFail','idle','overhead','autonomous','assisted'].includes(a?.kind))continue;
+  if(typeof a.source!=='string'||!a.source.trim()||observed.has(e.id+':'+a.kind))continue;
+  if(['idle','ownerTime','overhead'].includes(a.kind)&&!metricCount(a.ms))continue;
+  if(a.kind==='escapedDefect'&&e.op!=='checked')continue;
+  observed.add(e.id+':'+a.kind);item.observations.push({...a,source:a.source.slice(0,320)});
+ }
+ const turns=[],shared=[],unassigned=[],ambiguous=new Set();let totalTurns=0,unknownSessions=0;
+ for(const [id,session] of live){
+  const v=session.activity,detail=v?.metrics?.turns;
+  if(!v){unknownSessions++;continue}
+  totalTurns+=v.count??0;
+  const history=anchors.get(id)??[],ordered=history.slice().sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+  const numbered=metricGroups(history.filter(e=>metricCount(e.turn)&&e.turn>0),e=>e.turn);
+  const list=Array.isArray(detail)?detail:v.turns??[];
+  let pos=0;
+  for(const [i,t] of list.entries()){
+   if(!metricNumber(t.startedAt))continue;
+   const until=t.endedAt??Math.min(now,list[i+1]?.startedAt??Infinity);
+   const known=numbered.get(t.turn)??[],matched=[...known];
+   while(pos<ordered.length&&Date.parse(ordered[pos].at)<t.startedAt)pos++;
+   while(pos<ordered.length&&Date.parse(ordered[pos].at)<=until){
+    const e=ordered[pos++];if(!e.turn)matched.push(e);
+   }
+   const ids=new Set([...(t.workIds||[]),...matched.map(e=>e.work)]);
+   const reports=Array.isArray(detail)?(t.routes??[]).map(r=>metricRoute(r,rates)):[];
+   const aggregate=k=>reports.length&&reports.every(r=>metricNumber(r[k]))?metricSum(reports,r=>r[k]):null;
+   const role=t.role||matched[0]?.agent?.role||v.role||'Unknown';
+   const turn={...t,id,role,child:!!session.child,routes:reports,measured:Array.isArray(detail),matched,
+    tokens:metricCount(t.totalTokens)?t.totalTokens:t.missing||t.routesTruncated?null:aggregate('tokens'),
+    cost:t.missing||t.routesTruncated?null:aggregate('cost'),
+    duration:metricNumber(t.endedAt)&&t.endedAt>=t.startedAt?t.endedAt-t.startedAt:null};
+   turns.push(turn);
+   if(ids.size>1||t.ambiguous||t.workOverflow||t.truncated){
+    for(const work of ids)ambiguous.add(work);
+    turn.shared=true;shared.push(turn);continue;
+   }
+   const item=byWork.get(ids.values().next().value);
+   if(!item||t.startedAt>now||!metricNumber(item.start)||until<item.start||
+      (metricNumber(item.end)&&t.startedAt>item.end)||matched.some(e=>e.version!==String(item.version))){unassigned.push(turn);continue}
+   turn.work=item.work;turn.phase=metricPhase(item,turn,matched);item.turns.push(turn);
+  }
+ }
+ for(const item of rows){
+  item.turns.sort((a,b)=>a.startedAt-b.startedAt);
+  const represented=new Set(item.turns.flatMap(t=>t.matched.map(e=>e.id)));
+  item.coveredTurns=!ambiguous.has(item.work)&&item.turns.length>0&&item.currentEvents.every(e=>represented.has(e.id));
+  const complete=k=>item.coveredTurns&&item.turns.every(t=>metricNumber(t[k])&&t.duration!==null)?metricSum(item.turns,t=>t[k]):null;
+  item.tokens=complete('tokens');item.cost=complete('cost');
+  item.interventions=item.observations.filter(a=>a.kind==='intervention');
+  const signals=item.turns.filter(t=>!t.child&&['architect','orchestrator'].includes(t.role));
+  item.ownerCalls=metricSum(signals,t=>t.nudges??0);
+  const explicit=kind=>item.observations.some(a=>a.kind===kind);
+  const completeSignals=item.coveredTurns&&signals.length&&signals.every(t=>metricCount(t.userInputs)&&metricCount(t.nudges)&&t.duration!==null);
+  // One owner instruction, all recorded steps covered and no second prompt.
+  // This is an observed proxy, never proof that no human intervened elsewhere.
+  const inputs=metricSum(signals,t=>t.userInputs??0);
+  item.autonomy=item.interventions.length||explicit('assisted')?false:explicit('autonomous')?true:
+   !completeSignals?null:item.ownerCalls?false:inputs===1&&!item.questions&&signals.every(t=>!t.asks&&!t.ownerAborts)?true:null;
+ }
+ return {rows,byWork,turns,totalTurns,unassigned,shared,unknownSessions,rates,releases,requirements};
+}
+// Definitions are shared by the headline, chart, comparison and the evidence drawer.
+const metricNum=n=>metricNumber(n)?n.toLocaleString('en-GB',{maximumFractionDigits:2}):'—';
+const metricTime=n=>!metricNumber(n)?'—':n<1000?(n?'<1s':'0s'):n>=86400000?
+ Math.floor(n/86400000)+'d '+Math.floor(n/3600000%24)+'h':elapsedText(n).replaceAll(' min','m').replaceAll(' h','h').replaceAll(' s','s');
+const metricMoney=(n,rates)=>metricNumber(n)&&rates?n.toLocaleString('en-GB',{maximumFractionDigits:6})+' '+rates.currency:'—';
+const metricPercent=(n,d)=>d?metricNum(n*100/d)+'%':'—';
+function metricSummary(rows){
+ const active=rows.filter(r=>!r.inactive),verified=active.filter(r=>r.verified),first=verified.filter(r=>r.firstPass);
+ const known=verified.filter(r=>r.autonomy!==null),alone=known.filter(r=>r.autonomy);
+ const typed=verified.filter(r=>metricNumber(r.cost)),metered=verified.filter(r=>metricNumber(r.tokens));
+ const delivery=metricMedian(verified.map(r=>r.deliveryMs)),review=metricMedian(verified.map(r=>r.reviewMs));
+ const money=metricSum(typed,r=>r.cost),tokens=metricSum(metered,r=>r.tokens);
+ return {active,verified,first,known,alone,typed,metered,delivery,review,money,tokens,
+  price:typed.length?money/typed.length:null,perWork:metered.length?tokens/metered.length:null};
+}
+function metricPeak(rows){return rows.reduce((v,r)=>metricNumber(r)?Math.max(v??0,r):v,null)}
+function metricReport(book,rows,turns,now){
+ const cards=new Map(),add=(group,key,title,value,note,formula,data=rows,usage=[],extra={})=>{
+  const card={key,title,value,note,formula,rows:data,turns:usage,group,...extra};cards.set(key,card);return card;
+ };
+ const summary=metricSummary(rows);
+ const {active,verified,first,known,alone,typed,metered,delivery,review,price,perWork}=summary;
+ const real=turns.filter(t=>t.measured),money=n=>metricMoney(n,book.rates);
+ const counted=(key,caption,fn)=>{
+  const source=active.filter(fn);
+  return add('Quality',key,caption,active.length?metricNum(source.length):'—','of '+active.length+' current works',caption+' in this selection.',source);
+ };
+ const med=(group,key,title,base,field,hint)=>{
+  const valid=base.filter(r=>metricNumber(r[field]));
+  add(group,key,title,metricTime(metricMedian(valid.map(r=>r[field]))),valid.length+' of '+base.length+' timed',hint,valid,[],{field});
+ };
+ const observation=(group,key,title,kind,field,hint)=>{
+  const matches=rows.flatMap(r=>r.observations.filter(a=>a.kind===kind)),ids=new Set(matches.map(a=>a.event));
+  const works=rows.filter(r=>r.observations.some(a=>ids.has(a.event)));
+  const n=matches.length?field?metricSum(matches,a=>a[field]):matches.length:null;
+  return add(group,key,title,field==='ms'?metricTime(n):field==='amount'?money(n):metricNum(n),matches.length?matches.length+' recorded':'Not observed',hint,works,[],{facts:matches});
+ };
+ const measured=(group,key,title,field,hint)=>{
+  const available=real.filter(t=>metricCount(t[field]));
+  const n=available.length?metricSum(available,t=>t[field]):null;
+  add(group,key,title,metricNum(n),available.length+' measured turns',hint,[],available.filter(t=>t[field]>0),{field});
+  return n;
+ };
+ const timed=verified.filter(r=>metricNumber(r.start)&&metricNumber(r.end));
+ const beginning=timed.reduce((n,r)=>Math.min(n,r.start),Infinity),end=metricPeak(timed.map(r=>r.end));
+ add('Quality','verified','Verified work',active.length?verified.length+' / '+active.length:'—','Independent checks','Current verified work divided by started work, excluding withdrawn and replaced requirements. A check is not acceptance.',active);
+ add('Quality','first','First-pass success',metricPercent(first.length,verified.length),first.length+' of '+verified.length+' verified','One submission on the current revision and no returned issue. Failed tool calls are tracked separately.',verified);
+ med('Timing','delivery','Median delivery',verified,'deliveryMs','From start of the current revision to a valid independent check. Includes waits.');
+ med('Timing','review','Median review',verified,'reviewMs','From the last submission to its independent check, including the review queue.');
+ med('Timing','firstResult','First result',active,'firstMs','Median from the start of this revision to the first submission. A submission is not proof.');
+ add('Timing','elapsed','Elapsed',metricTime(timed.length?end-beginning:null),timed.length+' timed results','First start to last check across verified work. Parallel work is not added twice.',timed);
+ const done=turns.filter(t=>metricNumber(t.duration));
+ add('Timing','active','Active time',metricTime(done.length?metricSpan(done.map(t=>[t.startedAt,t.endedAt])):null),done.length+' closed turns','Union of observed intervals. No double counting parallel turns or counting time between them.',[],done);
+ const blocked=active.filter(r=>metricNumber(r.blockedMs)&&r.blockedMs>0);
+ add('Timing','block','Blocked time',metricTime(active.length?metricSum(blocked,r=>r.blockedMs):null),blocked.length+' affected works','Sum of blocked time per work, including open blockers. Overlap between different jobs is not elapsed time.',blocked,[],{field:'blockedMs'});
+ const waiting=active.filter(r=>r.head?.op==='submit');
+ add('Timing','queue','Awaiting review',active.length?metricNum(waiting.length):'—','Current queue','Submitted but not yet checked. Select a work item to see when and on which build.',waiting);
+ observation('Timing','idle','Idle time','idle','ms','Only documented idle time with permitted work available. Gaps between sessions do not prove idleness.');
+ med('Timing','forecast','Forecast error',verified,'forecastErrorMs','Median absolute error of the original duration estimate for an individual work item. No estimate means no sample.');
+ add('Autonomy','autonomy','Autonomous delivery',metricPercent(alone.length,known.length),known.length+' of '+verified.length+' assessed','Verified work with a documented assessment, or one recorded input and no further prompt across covered architect turns. An unanswered question or a gap is not proof. Unassessed work is excluded.',verified,verified.flatMap(r=>r.turns.filter(t=>!t.child)));
+ observation('Autonomy','interventions','Owner interventions','intervention',null,'Confirmed forced interventions only. A clarification is not an intervention; absence of evidence is not zero.');
+ measured('Autonomy','nudges','Continuation prompts','nudges','Explicit short prompts to continue in the visible turns. These are signals, not necessarily corrections.');
+ measured('Autonomy','ownerAborts','Owner cancellations','ownerAborts','A user cancellation can be intentional. It is not automatically a failure.');
+ observation('Autonomy','ownerTime','Owner time','ownerTime','ms','Documented time spent by the owner. Time waiting for a response is not time spent by a person.');
+ const questions=active.filter(r=>r.questions);
+ add('Autonomy','questions','Owner questions',active.length?metricNum(metricSum(questions,r=>r.questions)):'—',questions.length+' works','Recorded questions connected to blockers. These may be necessary decisions, not forced intervention.',questions);
+ measured('Autonomy','workspaceReminders','Plan reminders','workspaceReminders','Plan context or continuation notices tied to work. A notice is not a new owner request.');
+ measured('Autonomy','asks','Clarification calls','asks','Calls to ask the owner, separate from recorded blockers. A question may be justified.');
+ observation('Autonomy','early','Premature stops','earlyStop',null,'Confirmed stops with authorised work still available. A pause alone does not establish a defect.');
+ observation('Autonomy','forgotten','Forgotten tasks','forgotten',null,'Requires a documented omission. Waiting, withdrawal and a missing owner decision do not qualify.');
+ const open=active.filter(r=>['start','progress','resume','revision'].includes(r.head?.op)&&!r.stale&&!r.conflict);
+ const ended=open.filter(r=>r.turns.some(t=>t.reason==='completed'&&t.matched.includes(r.head)));
+ add('Autonomy','unfinished','Still open after turn',real.length?metricNum(ended.length):'—','Check the latest step','A normal turn ended with this work still active. The next step may be waiting or delegated. This is a signal, not a confirmed premature stop.',ended,ended.flatMap(r=>r.turns));
+ const stale=open.filter(r=>now-Date.parse(r.head.at)>86400000);
+ add('Autonomy','aging','No update in 24h',active.length?metricNum(stale.length):'—','Active work only','Active work with no journal update for 24 hours. Age alone is not evidence that it was forgotten.',stale);
+ const paused=active.filter(r=>r.head?.op==='pause');
+ add('Autonomy','pauses','Unresolved pauses',active.length?metricNum(paused.length):'—','Inspect before acting','Currently interrupted work with no continuation. Not proof it was forgotten.',paused);
+ const interrupted=active.filter(r=>r.currentEvents.some(e=>e.op==='pause'));
+ const resumed=interrupted.filter(r=>{
+  const paused=r.currentEvents.findLastIndex(e=>e.op==='pause');
+  return r.head&&!r.conflict&&r.currentEvents.slice(paused+1).some(e=>e.op==='resume');
+ });
+ add('Autonomy','recovery','Recovery rate',metricPercent(resumed.length,interrupted.length),resumed.length+' of '+interrupted.length+' interrupted','Interrupted works explicitly resumed after a pause on this version. Does not certify semantic recovery after a summary.',interrupted);
+ const needs=active.filter(r=>r.issues>0);
+ add('Quality','issues','Review issues',active.length?metricNum(metricSum(needs,r=>r.issues)):'—',needs.length+' works returned','All returns by an independent tester on the current revision.',needs);
+ counted('reopened','Reopened work',r=>r.reopens>0).formula='New revisions after a previous check. A changed requirement does not imply a defect.';
+ counted('stale','Needs review',r=>r.stale||r.conflict);
+ observation('Quality','escaped','Escaped defects','escapedDefect',null,'A later defect explicitly linked to an earlier check. A revision or an issue before a check is not a missed defect.');
+ const manual=new Map((plan.events??[]).map(e=>[e.id,e.work]));
+ const intents=new Set(state.nodes.filter(n=>n.intent).map(n=>n.record?.work??manual.get(n.id)));
+ const planned=active.filter(r=>intents.has(r.work));
+ add('Harness','priorPlan','Plan coverage',metricPercent(planned.length,active.length),planned.length+' of '+active.length+' started','Started work with a matching recorded intention. Not every small action requires a plan. This measures a process, not quality.',active);
+ const reqs=new Map();for(const r of active){if(!reqs.has(r.requirement))reqs.set(r.requirement,{seen:new Set(),checked:false});
+  if(r.verified){const v=reqs.get(r.requirement);v.checked=true;for(const o of r.head?.observations??[])v.seen.add(o.criterionId)}
+ }
+ const requirements=[...book.requirements.values()].filter(r=>book.reqIds.has(r.id)&&!book.links.get(r.id)?.inactive);
+ let total=0,passed=0,missing=0,proven=0;
+ for(const r of requirements){const seen=reqs.get(r.id);if(seen?.checked)proven++;
+  if(!r.criteria?.length)missing++;else{total+=r.criteria.length;passed+=r.criteria.filter(c=>seen?.seen.has(c.id)).length}
+ }
+ add('Quality','proof','Verified requirements',metricPercent(proven,requirements.length),proven+' of '+requirements.length+' requirements','Distinct active requirements with a current independent check. A requirement without work still counts in the full project.',active,[],{requirements});
+ add('Quality','coverage','Evidence coverage',metricPercent(passed,total),passed+' of '+total+' criteria','Distinct criteria with a matching observation for this version. Requirements without criteria are separate.',active,[],{requirements});
+ add('Quality','noCriteria','Missing criteria',requirements.length?metricNum(missing):'—','Requirements','Requirements with no recorded criteria. No observations are inferred.',[],[],{requirements:requirements.filter(r=>!r.criteria?.length)});
+// The scope limits work and effort together. Workspace-wide unlinked turns are
+// visible as gaps, never silently charged to a result, a specialist or a build.
+const knownCost=turns.filter(t=>metricNumber(t.cost)),knownTokens=turns.filter(t=>metricNumber(t.tokens));
+const attributed=turns.filter(t=>t.work),routes=real.flatMap(t=>t.routes);
+const observedTotal=(sample,all,field,format)=>!sample.length?'—':(sample.length<all.length?'≥ ':'')+format(metricSum(sample,t=>t[field]));
+const portion=(data,all=turns)=>data.length+' of '+all.length+' turns';
+add('Cost','cost','Observed spend',observedTotal(knownCost,turns,'cost',money),book.rates?portion(knownCost):'No valid rates',
+ 'Sum of measured model calls in this selection. Rates per million tokens from the plan, including separate cache rates. Only recent visible turns, not a bill.',[],knownCost);
+add('Cost','tokens','Observed tokens',observedTotal(knownTokens,turns,'tokens',metricNum),portion(knownTokens),'Input, output and cache tokens with exact counters. Not a monetary price. Missing turns never count as zero.',[],knownTokens);
+add('Cost','resultCost','Cost per result',money(price),book.rates?typed.length+' of '+verified.length+' results':'No valid rates',
+ 'Mean recorded cost for verified works with measured turns covering each journal step, including reviews and fixes. Shared or unmatched calls cannot be allocated. Not total project cost.',typed,typed.flatMap(r=>r.turns));
+add('Cost','resultTokens','Tokens per result',metricNum(perWork),metered.length+' of '+verified.length+' results','Mean measured tokens for verified works with all recorded steps covered. Not an estimate for missing turns.',metered,metered.flatMap(r=>r.turns));
+const phase=(key,name,label,hint)=>{
+ const sample=attributed.filter(t=>t.phase===name),priced=sample.filter(t=>metricNumber(t.cost));
+ const counted=sample.filter(t=>metricNumber(t.tokens));
+ add('Cost',key,label,observedTotal(priced,sample,'cost',money),counted.length?observedTotal(counted,sample,'tokens',metricNum)+' tokens':sample.length+' linked turns',hint+' These buckets classify whole linked turns, not individual messages.',[],sample);
+};
+phase('execution','Execution','Implementation cost','Non-reviewer specialists outside correction work.');
+phase('reviewCost','Verification','Verification cost','Tester turns or turns linked to a check or an issue.');
+phase('rework','Rework','Rework cost','Implementation after a returned issue, excluding the independent check itself.');
+phase('architect','Architect','Architect cost','Architect and orchestrator turns outside corrections. This includes direct work and is not pure coordination.');
+const meteredWork=attributed.filter(t=>metricNumber(t.tokens)),fixes=meteredWork.filter(t=>t.phase==='Rework');
+add('Cost','reworkRate','Rework share',metricPercent(metricSum(fixes,t=>t.tokens),metricSum(meteredWork,t=>t.tokens)),portion(fixes,meteredWork),
+ 'Share of measured linked tokens spent on corrections. Counts the turn containing a fix, not a second copy of the reviewer effort.',[],meteredWork);
+const splits=routes.filter(r=>metricNumber(r.tokens)),input=metricSum(splits,r=>r.input+r.cacheRead+r.cacheWrite),cached=metricSum(splits,r=>r.cacheRead);
+add('Cost','cache','Cache read share',metricPercent(cached,input),input?metricNum(cached)+' cached input tokens':'No split counters','Cache reads divided by all measured input (fresh, read and written). Cache hits are not a claim of savings. See cost for actual rates.',[],real.filter(t=>t.routes.length));
+const observedAttempts=real.filter(t=>t.attempts);
+function routeSubset(field,base){
+ const details=base.flatMap(t=>t.routes.filter(r=>r[field]).map(r=>metricRoute({provider:r.provider,model:r.model,...r[field]},book.rates)));
+ const measured=details.filter(r=>metricNumber(r.cost)),amount=metricSum(measured,r=>r.cost);
+ const calls=metricSum(measured,r=>r.calls),all=metricSum(base,t=>field==='failed'?t.attempts:t.compactions);
+ return {value:calls?(calls<all?'≥ ':'')+money(amount):'—',note:calls+' of '+all+' priced',tokens:metricSum(details,r=>r.tokens??0)};
+}
+const failed=routeSubset('failed',observedAttempts);
+add('Cost','failureCost','Failed attempt cost',failed.value,failed.note,'Failed streams with reported usage and matching rates. A subset of spend, not an additional charge. Unreported attempts are not free.',[],observedAttempts);
+const summaries=real.filter(t=>t.compactions),maintenance=routeSubset('summary',summaries);
+add('Harness','summaryCost','Summary overhead',maintenance.value,maintenance.tokens?metricNum(maintenance.tokens)+' measured tokens':maintenance.note,'Measured summary calls, a subset of spend. Does not include orchestration, system instructions or lost context.',[],summaries);
+observation('Cost','overhead','Coordination time','overhead','ms','Only explicitly measured management intervals. All architect time is not overhead. See Harness for automatic signals.');
+const tools=measured('Harness','tools','Tool calls','tools','Native and nested tool executions. The outer program is not counted twice.');
+const failures=measured('Harness','errors','Tool failures','errors','Tool errors and explicit rejections, not an assessment of answer quality.');
+add('Harness','failureRate','Tool failure rate',metricPercent(failures,tools),metricNum(failures)+' of '+metricNum(tools)+' calls','Failed tool calls divided by executed tool calls. No calls means no rate.',[],real.filter(t=>t.tools));
+measured('Harness','invalid','Invalid calls','invalid','Requests rejected for invalid arguments. This is a subset of tool failures.');
+measured('Harness','nested','Nested calls','nestedTools','Calls inside a program. Already included in tool calls.');
+measured('Harness','attempts','Attempts without reply','attempts','Failed model attempts, not necessarily billable retries. Only measured usage enters cost.');
+const calls=measured('Harness','calls','Model calls','calls','Recorded replies, failed attempts and model-based summaries.');
+const retries=measured('Harness','retries','Retries','retries','A further non-summary model call after an incomplete attempt in the same turn.');
+add('Harness','retry','Retry rate',metricPercent(retries,calls),metricNum(retries)+' of '+metricNum(calls)+' calls','Share of model calls that followed a failed attempt. A failed final attempt alone is not a retry.',[],real);
+measured('Harness','reminders','Repeat warnings','reminders','Repeat-tool warnings issued by DSH. Not every repeated read is a waste.');
+const compactions=measured('Harness','compactions','Compactions','compactions','Recorded history summaries. A summary is not proof of restored constraints.');
+add('Harness','frequency','Compactions per turn',metricNum(real.length?compactions/real.length:null),real.length+' measured turns','Recorded compactions per visible measured turn.',[],real.filter(t=>t.compactions));
+const after=real.filter(t=>t.compactions&&t.duration!==null),finished=after.filter(t=>!t.compactionErrors&&['completed','end-turn','end_turn'].includes(t.reason));
+add('Harness','afterCompact','Finished after compaction',metricPercent(finished.length,after.length),finished.length+' of '+after.length+' closed turns','Normal endings of turns that included compaction, without a recorded compaction error. Not proof the right task was completed.',[],after);
+const peak=real.filter(t=>metricNumber(t.peakTokens)),windows=peak.filter(t=>t.contextWindow>0);
+add('Harness','peak','Peak context',metricPercent(metricPeak(windows.map(t=>t.peakTokens/t.contextWindow)),windows.length?1:0),peak.length?metricNum(metricPeak(peak.map(t=>t.peakTokens)))+' peak input tokens':'No prompt counters',
+ 'Largest measured request as a share of its known context window. Without a denominator, only the input high-water mark is available.',[],peak);
+const architects=peak.filter(t=>['architect','orchestrator'].includes(t.role));
+add('Harness','archContext','Architect context',metricNum(metricPeak(architects.map(t=>t.peakTokens))),architects.length+' measured turns','Largest architect request in input tokens. This is not a sum of repeated context.',[],architects);
+const arch=meteredWork.filter(t=>t.phase==='Architect');
+add('Harness','coord','Architect share',metricPercent(metricSum(arch,t=>t.tokens),metricSum(meteredWork,t=>t.tokens)),portion(arch,meteredWork),'Architect tokens outside review and correction turns divided by all measured linked tokens. An upper bound for coordination, not measured waste.',[],meteredWork);
+const rated=rows.flatMap(r=>r.observations.filter(a=>['instructionPass','instructionFail'].includes(a.kind))),pass=rated.filter(a=>a.kind==='instructionPass');
+add('Harness','instructions','Instruction compliance',metricPercent(pass.length,rated.length),rated.length+' explicit assessments','Recorded assessments only. A successful tool call is not proof an instruction was followed.',[],[],{facts:rated});
+measured('Harness','feedback','Instruction complaints','instructionFeedback','Turns with recorded negative feedback about following instructions. Missing feedback does not count as positive.');
+const replacements=metricSum(real,t=>t.replacements??0),continued=metricSum(real,t=>t.continued??0);
+add('Harness','continuation','Context recovery',metricPercent(continued,replacements),continued+' of '+replacements+' replacements','History replacements followed by a model reply in the same turn. This does not certify recall of every instruction.',[],real.filter(t=>t.replacements));
+const switched=real.filter(t=>new Set(t.routes.map(r=>JSON.stringify([r.provider,r.model,r.effort]))).size>1);
+add('Agents','switches','Route changes',real.length?metricNum(switched.length):'—','Turns with multiple routes','Turns using several providers, models or effort levels. A different route does not necessarily mean a more expensive model.',[],switched);
+const delegation=attributed.filter(t=>t.child);
+add('Agents','delegation','Delegated turns',metricPercent(delegation.length,attributed.length),portion(delegation,attributed),'Linked child turns divided by all linked turns. Delegation is a choice, not a score.',[],attributed);
+for(const reuse of [false,true]){
+ const sample=turns.filter(t=>reuse?t.turn>1:t.turn===1);
+ const cost=sample.filter(t=>metricNumber(t.cost));
+ add('Agents',reuse?'reused':'fresh',reuse?'Reused session':'First turn',metricTime(metricMedian(sample.map(t=>t.duration))),
+  sample.length+' turns · '+metricNum(metricMedian(sample.map(t=>t.tokens)))+' median tokens','Median turn time and tokens. Preparation is counted separately as the first turn. Median spend: '+money(metricMedian(cost.map(t=>t.cost)))+'. Compare similar work; this is not measured savings.',[],sample);
+}
+const shared=turns.filter(t=>t.shared),unassigned=turns.filter(t=>!t.work&&!t.shared);
+if(shared.length||unassigned.length){
+ add('Data','shared','Shared turns',metricNum(shared.length),'Not split across works','A turn with several work references or incomplete identifiers stays outside per-result totals.',[],shared);
+ add('Data','unassigned','Unlinked turns',metricNum(unassigned.length),'No matching step','Missing work references or time outside the revision. Included once in total observed spend.',[],unassigned);
+}
+const untagged=rows.filter(r=>!r.release||r.release==='mixed'||r.release.includes('?'));
+add('Data','builds','Incomplete versions',metricNum(untagged.length),'of '+rows.length+' works','Missing release, mixed builds or a partial fingerprint. Never assigned to the currently installed version.',untagged);
+add('Data','meter','Work attribution',metricPercent(attributed.length,turns.length),portion(attributed),'Turn references must agree on one work. Ambiguous turns are not split or charged to a result.',[],attributed);
+add('Data','prices','Priced turns',metricPercent(knownCost.length,turns.length),portion(knownCost),book.rates?'Every route must have matching provider and model rates for its non-zero fields.':'Define unique model rates per million tokens and a currency in the plan budget. Missing rates are not free usage.',[],turns);
+add('Data','uncosted','Incomplete results',metricNum(verified.length-typed.length),'of '+verified.length+' verified','Verified work with no uniquely linked, completely priced set of recorded steps.',verified.filter(r=>!metricNumber(r.cost)));
+ return {cards,summary};
+}
+// Dense comparisons, with a row or column opening the same trace as a figure.
+function metricFilters(book,choose,now){
+ const scopes=Array.isArray(plan.scopes)?plan.scopes.filter(g=>g&&typeof g.id==='string'&&Array.isArray(g.steps)):[];
+ const scope=scopes.find(g=>g.id===choose.scope),allowed=scope?new Set(scope.steps.map(s=>s?.work)):null;
+ const start=choose.days==='all'?0:now-Number(choose.days)*86400000;
+ const groups=new Set(),risks=new Set();
+ for(const row of book.rows){if(row.topic)groups.add(row.topic);if(row.risk)risks.add(row.risk)}
+ if(!scope)choose.scope='';
+ if(!groups.has(choose.topic))choose.topic='';if(!risks.has(choose.risk))choose.risk='';
+ const broad=!scope&&!choose.topic&&!choose.risk;
+ const rows=book.rows.filter(r=>(!allowed||allowed.has(r.work))&&(!choose.topic||r.topic===choose.topic)&&
+  (!choose.risk||r.risk===choose.risk)&&(!start||(metricNumber(r.start)&&r.start>=start&&r.start<=now)));
+ const work=new Set(rows.map(r=>r.work));
+ const turns=book.turns.filter(t=>t.work?work.has(t.work):broad&&t.startedAt>=start&&t.startedAt<=now);
+ book.reqIds=new Set(rows.map(r=>r.requirement));
+ if(!start){
+  if(broad)book.reqIds=new Set(book.requirements.keys());
+  else for(const n of state.nodes)if(n.future&&n.req&&(!allowed||allowed.has(n.record?.work??n.id))&&
+    (!choose.topic||n.req.path[0]===choose.topic)&&(!choose.risk||book.requirements.get(n.req.id)?.risk===choose.risk))book.reqIds.add(n.req.id);
+ }
+ book.links=requirementLinks([...book.requirements.values()]);
+ return {rows,turns,start,scope,scopes,groups,risks,broad};
+}
+function metricSelect(id,label,choices,current){
+ return '<label class="mSelect"><span>'+esc(label)+'</span><select id="m-'+id+'" data-filter="'+id+'">'+choices.map(([value,text])=>
+  '<option value="'+esc(value)+'"'+(current===value?' selected':'')+'>'+esc(text)+'</option>').join('')+'</select></label>';
+}
+function metricTimeline(report,rows,book,choose){
+ const names={delivery:'Delivery',first:'First pass',cost:'Cost'},mode=choose.trend;
+ const timed=rows.filter(r=>metricNumber(r.start)&&!r.inactive).sort((a,b)=>a.start-b.start);
+ const distinct=new Set(timed.map(r=>new Date(r.start).toISOString().slice(0,10)));
+ const byWork=timed.length<=10&&distinct.size<2;
+ const precision=distinct.size>12?7:10;
+ const parts=byWork?timed.map(r=>[r.work,[r]]):[...metricGroups(timed,r=>new Date(r.start).toISOString().slice(0,precision))];
+ const bars=parts.slice(-12).map(([label,group],i)=>{
+  const s=metricSummary(group),n=s.verified.length,key='period-'+mode+'-'+label;
+  const value=mode==='delivery'?s.delivery:mode==='cost'?s.price:n?s.first.length/n:null;
+  const formatted=mode==='delivery'?metricTime(value):mode==='cost'?metricMoney(value,book.rates):metricPercent(s.first.length,n);
+  report.cards.set(key,{key,title:label,value:formatted,note:n+' verified · '+group.length+' started',rows:group,
+   formula:report.cards.get(mode==='cost'?'resultCost':mode).formula,turns:mode==='cost'?group.flatMap(r=>r.turns):[]});
+  return {label,key,value,formatted};
+ });
+ const max=mode==='first'?1:Math.max(1,...bars.map(b=>b.value||0));
+ return '<section class="mPanel mPlot"><div class="mSectionHead"><h2>Performance</h2><div class="choice" aria-label="Chart measure" role="group">'+
+  Object.entries(names).map(([k,name])=>button('metricTrend',name,k,'','aria-pressed="'+(mode===k)+'"')).join('')+'</div></div>'+
+  '<p class="mMuted">'+(mode==='delivery'?'Median time to check':mode==='first'?'Passed on first submission':'Mean cost per measured result')+
+  (byWork?' · By work item':(precision===10?' · By start date':' · By start month')+' (UTC)')+(parts.length>12?' · Last 12 groups':'')+'</p>'+
+  (bars.length?'<div class="mBars">'+bars.map(b=>button('metric','<span>'+esc(b.label)+'</span><i aria-hidden="true"><i style="width:'+((b.value||0)/max*100).toFixed(2)+'%"></i></i><b>'+esc(b.formatted)+'</b>',b.key,'mBar','title="'+esc(b.label)+'"')).join('')+'</div>':'<p class="mMuted">No starts in this selection.</p>')+'</section>';
+}
+function metricAgents(report,rows,turns,book){
+ const groups=new Map();
+ function group(role,provider,model,effort){
+  const parts=[role||'Unknown role',provider||'Unknown provider',model||'Unknown model',effort||'—'];
+  const key=JSON.stringify(parts);
+  if(!groups.has(key))groups.set(key,{parts,rows:new Set(),turns:new Set(),routes:[],results:new Set(),issues:0,returns:0});
+  return groups.get(key);
+ }
+ for(const r of rows){
+  if(r.inactive)continue;
+  const last=r.currentEvents.findLast(e=>e.op==='submit');
+  const returned=new Set(r.currentEvents.filter(e=>e.op==='issue').map(e=>e.parents[0]));
+  for(const e of r.currentEvents){
+   if(!e.agent)continue;
+   const {role,provider,model,effort}=e.agent,g=group(role,provider,model,effort);
+   g.rows.add(r);if(e===last&&r.verified)g.results.add(r);if(e.op==='issue')g.issues++;
+   if(returned.has(e.id))g.returns++;
+  }
+ }
+ for(const turn of turns)for(const route of turn.routes){
+  const g=group(turn.role,route.provider,route.model,route.effort);
+  g.turns.add(turn);g.routes.push(route);if(turn.work)g.rows.add(book.byWork.get(turn.work));
+ }
+ const lines=[...groups.values()].sort((a,b)=>b.rows.size-a.rows.size||b.turns.size-a.turns.size);
+ const line=(g,i)=>{
+  const [role,provider,model,effort]=g.parts,results=[...g.results],key='route-'+JSON.stringify(g.parts);
+  const priced=results.filter(r=>metricNumber(r.cost));
+  const subtotal=(k,format)=>{
+   const known=g.routes.filter(r=>metricNumber(r[k]));
+   return known.length?(known.length<g.routes.length?'≥ ':'')+format(metricSum(known,r=>r[k])):'—';
+  };
+  const value=metricPercent(results.filter(r=>r.firstPass).length,results.length),money=subtotal('cost',v=>metricMoney(v,book.rates));
+  const name=role+' · '+model+' · '+effort;
+  report.cards.set(key,{key,title:name,value:g.rows.size+' works',note:provider+' · '+g.issues+' review issues filed',
+   formula:'Work includes participants. First pass, time and cost per result group verified work by the final submitter. Cost per result includes other measured roles on that work. Token and cost columns use measured model calls for this route, not every participant’s full bill.',rows:[...g.rows],turns:[...g.turns]});
+  return '<tr><td>'+button('metric',esc(role)+'<small>'+esc(model)+' · '+esc(effort)+'<br>'+esc(provider)+'</small>',key,'mLink')+'</td><td>'+g.rows.size+'</td><td>'+g.turns.size+'</td><td>'+esc(metricTime(metricMedian(results.map(r=>r.deliveryMs))))+'</td><td>'+esc(subtotal('tokens',metricNum))+'</td><td>'+esc(money)+'</td><td>'+esc(metricMoney(metricSummary(priced).price,book.rates))+'<small>'+priced.length+' priced</small></td><td>'+esc(value)+'<small>'+results.length+' verified</small></td><td>'+g.returns+'</td></tr>';
+ };
+ if(!lines.length)return '<p>No agent activity in this selection.</p>';
+ return '<p class="mMuted">Roles can share work. Delivery and first pass use the final submitter. Spend uses actual calls. Filter by topic and risk before comparing.</p><div class="mScroll" tabindex="0" role="region" aria-label="Agent comparison"><table><thead><tr><th>Role &amp; model</th><th>Work</th><th>Turns</th><th>Delivery</th><th>Tokens</th><th>Spend</th><th>Cost / result</th><th>First pass</th><th>Returns</th></tr></thead><tbody>'+
+  lines.slice(0,100).map(line).join('')+'</tbody></table></div>'+(lines.length>100?'<p>Top 100 routes by work count. Narrow your selection.</p>':'');
+}
+function metricComparison(report,rows,book,choose){
+ const candidates=metricGroups(rows.filter(r=>r.release&&r.release!=='mixed'&&!r.inactive),r=>r.release);
+ const keys=[...candidates.keys()].sort((a,b)=>book.releases.get(a)-book.releases.get(b));
+ const explain='<p class="mMuted">Release at execution: plan plugin / DSH / profile / plugin set. A ? means unknown. Mixed or untagged works are excluded. Compare like tasks, not just versions.</p>';
+ if(!keys.length)return explain+'<p>No release recorded for these works. Earlier events are never relabelled.</p>';
+ if(!candidates.has(choose.after))choose.after=keys.at(-1);
+ if(!candidates.has(choose.before)||choose.after===choose.before)choose.before=keys.filter(k=>k!==choose.after).at(-1)||'';
+ const options=keys.map(k=>[k,k+' · n='+candidates.get(k).length]);
+ const select=metricSelect('before','Baseline',options.filter(([k])=>k!==choose.after),choose.before)+metricSelect('after','Compare',options,choose.after);
+ if(!choose.before){
+  const sample=candidates.get(choose.after);
+  report.cards.set('oneBuild',{key:'oneBuild',title:'Recorded build',value:sample.length+' work items',note:choose.after,formula:'One known build in this selection. A second build is needed for comparison.',rows:sample,turns:sample.flatMap(r=>r.turns)});
+  return explain+button('metric',esc(options[0][1])+' · View work','oneBuild','mLink')+'<p>A second build is needed for comparison.</p>';
+ }
+ function column(k){
+  const sample=candidates.get(k),s=metricSummary(sample),usage=sample.flatMap(r=>r.turns),obs=sample.flatMap(r=>r.observations);
+  const count=kind=>obs.filter(o=>o.kind===kind).length||null;
+  const arch=usage.filter(t=>t.role==='architect');
+  const values=[s.active.length,s.verified.length,s.delivery,s.price,s.perWork,s.verified.length?s.first.length/s.verified.length:null,
+   count('intervention'),count('escapedDefect'),metricPeak(arch.map(t=>t.peakTokens)),obs.some(o=>o.kind==='overhead')?metricSum(obs.filter(o=>o.kind==='overhead'),a=>a.ms):null,
+   s.known.length?s.alone.length/s.known.length:null,arch.length&&arch.every(t=>metricNumber(t.tokens))?metricSum(arch,t=>t.tokens):null];
+  return {sample,usage,values};
+ }
+ const left=column(choose.before),right=column(choose.after);
+ const labels=['Started','Verified','Median delivery','Cost per result','Tokens per result','First pass','Interventions','Escaped defects','Architect peak','Coordination time','Autonomous','Architect tokens'];
+ const rowsHtml=labels.map((label,i)=>{
+  const a=left.values[i],b=right.values[i];
+  const show=n=>!metricNumber(n)?'—':i===2||i===9?metricTime(n):i===3?metricMoney(n,book.rates):(i===5||i===10)?metricPercent(n,1):metricNum(n);
+  const cell=(group,id,k)=>{
+   const key='version-'+k+'-'+i,value=show(group.values[i]);
+   report.cards.set(key,{key,title:label,value,note:k,formula:'Works in this build. Blank fields lack comparable observations. Changing the filters changes both samples.',rows:group.sample,turns:group.usage});
+   return button('metric',esc(value),key,'mLink');
+  };
+  const comparable=!choose.before.includes('?')&&!choose.after.includes('?');
+  return '<tr><th>'+label+'</th><td>'+cell(left,'a',choose.before)+'</td><td>'+cell(right,'b',choose.after)+'</td><td>'+(!comparable||!metricNumber(a)||!metricNumber(b)?'—':(b>a?'+':b<a?'−':'')+esc(i===5||i===10?metricNum(Math.abs(b-a)*100)+' pp':show(Math.abs(b-a))))+'</td></tr>';
+ }).join('');
+ return explain+'<div class="mVersions">'+select+'</div><div class="mScroll" tabindex="0" role="region" aria-label="Version comparison"><table><thead><tr><th>Measure</th><th>Baseline</th><th>Compare</th><th>Change</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>';
+}
+
+// The active view is local to this mounted project. Its filters never cross a
+// session switch or an export. Labels and data from the workspace are text.
+const metricChoice={scope:'',days:'all',topic:'',risk:'',group:'Quality',trend:'delivery',before:'',after:''};
+let metricCards=new Map(),metricTimer,metricPrices;
+function metricTrace(key){
+ const c=metricCards.get(key);
+ if(!c)return '<p>This selection changed. Open the measure again.</p>';
+ const turnEntry = t => {
+  const label=(sessionRows.get(t.id)?.title||compactId(t.id))+' · Turn '+t.turn;
+  const routes=t.routes.map(r=>r.model+(r.effort?' / '+r.effort:'')).join(', ');
+  const tokens=metricNumber(t.tokens)?metricNum(t.tokens)+' tokens':'Tokens unknown';
+  const status=metricCount(t[c.field])?' · '+c.title+': '+t[c.field]:'';
+  const cost=metricNumber(t.cost)?metricMoney(t.cost,metricPrices):'';
+  return entry(label,[t.role,routes,metricTime(t.duration),tokens,cost,t.phase].filter(Boolean).join(' · ')+status,'activity',t.id,icon('sessions'));
+ };
+ const workEntry=r=>{
+  const id=r.head?.id??r.events.find(e=>e.op==='start')?.id;
+  const value=c.field?.endsWith('Ms')?metricTime(r[c.field]):r.verified?'Checked':r.conflict?'Conflict':r.stale?'Needs review':r.head?.op;
+  const details=[r.work,r.requirement,value];
+  if(c.key==='resultTokens')details.push(metricNum(r.tokens)+' tokens');
+  if(c.key==='resultCost')details.push(metricMoney(r.cost,metricPrices));
+  if(c.key==='autonomy')details.push(r.autonomy===null?'Not assessed':r.autonomy?'No additional prompt':'Assisted');
+  if(c.key==='first')details.push(r.firstPass?'First pass':'Returned or resubmitted');
+  return '<div class="mTrace">'+entry(r.title,details.filter(Boolean).join(' · '),'goto',id,icon('flow'))+
+   '<details><summary>Events · '+r.events.length+'</summary>'+paged('events:'+r.work,r.events,e=>eventRow(get(e.id)),16)+'</details></div>';
+ };
+ const reqs=c.requirements??[];
+ const links=reqs.length?section('Requirements · '+reqs.length,paged('metricReq',reqs,r=>entry(r.title,r.id+' · '+requirementStatus(byId.get(r.id)),'requirement',r.id,icon('req')))):'';
+ const works=c.rows.length?section('Work · '+c.rows.length,paged('metricWork',c.rows,workEntry,12)):'';
+ const activity=c.turns.length?section('Turns · '+c.turns.length,paged('metricTurn',c.turns,turnEntry,20)):'';
+ const facts=c.facts?.length?section('Observations',paged('metricObs',c.facts,a=>entry(a.kind,a.source,'goto',a.event,icon('test')))):'';
+ return '<div class="mRead"><strong>'+esc(c.value)+'</strong><span>'+esc(c.note)+'</span></div><p class="mExplain">'+esc(c.formula)+'</p>'+
+  (facts+links+works+activity||'<p class="mMuted">No matching records in this selection.</p>');
+}
+function metricCard(c,compact=false){
+ return button('metric','<span>'+esc(c.title)+'</span><strong'+(c.value==='—'?' class="mMuted"':'')+'>'+esc(c.value)+'</strong><small>'+esc(c.note)+'</small>'+icon('right',14),c.key,compact?'mLine':'mKpi');
+}
+function metricOutcome(report,rows){
+ const total=rows.length;
+ const labels=['Verified','Awaiting review','In progress','Needs attention','Inactive'];
+ const sets=labels.map(()=>[]);
+ for(const row of rows){
+  const i=row.inactive?4:row.verified?0:row.conflict||row.stale||['blocked','issue','question','pause'].includes(row.head?.op)?3:row.head?.op==='submit'?1:2;
+  sets[i].push(row);
+ }
+ const strip=sets.map((list,i)=>'<i class="mTone'+i+'" style="width:'+(total?list.length/total*100:0).toFixed(3)+'%"></i>').join('');
+ const legend=sets.map((list,i)=>{
+  const key='status'+i;
+  report.cards.set(key,{key,title:labels[i],value:metricNum(list.length),note:'of '+total+' started',rows:list,turns:[],formula:'Latest state per started work. Inactive work is excluded from delivery and success rates.'});
+  return button('metric','<i class="mTone'+i+'"></i><span>'+labels[i]+'</span><b>'+list.length+'</b>'+icon('right',14),key,'mLegend');
+ }).join('');
+ return '<section class="mPanel"><div class="mSectionHead"><h2>Work status</h2><span>'+total+' started</span></div><div class="mStrip" aria-hidden="true">'+strip+'</div>'+legend+'</section>';
+}
+function metricDetails(report,rows,turns,book,choose){
+ const names=['Quality','Autonomy','Timing','Cost','Agents','Harness','Versions','Data'];
+ const controls=names.map(name=>button('metricGroup',name,name,'','aria-pressed="'+(choose.group===name)+'"')).join('');
+ const listings=[...report.cards.values()].filter(c=>c.group===choose.group&&!['verified','first','delivery','review','resultCost','autonomy'].includes(c.key));
+ let intro='';
+ if(choose.group==='Versions')intro=metricComparison(report,rows,book,choose);
+ if(choose.group==='Agents')intro=metricAgents(report,rows,turns,book);
+ if(choose.group==='Data')intro='<p class="mMuted">DSH supplies up to 32 recent turns per session. Unlinked or shared turns stay in the project view, outside individual work totals. '+
+  'Unknown does not mean zero. Recorded feedback or defects are observations, not estimates.</p>';
+ if(choose.group==='Timing')intro='<details class="mForecast"><summary>Project forecast · all work</summary>'+forecastSummary({})+'</details>';
+ if(choose.group==='Cost')intro='<p class="mMuted">Model rates per million tokens from the current plan. Costs here cover visible calls only. Summary shows the full session counters. ≥ marks partial sums.</p>';
+ if(choose.group==='Autonomy')intro='<p class="mMuted">A question can be a necessary decision. A short “continue” is a signal, not proof of forced intervention.</p>';
+ if(choose.group==='Harness')intro='<p class="mMuted">Tool failures and context load are automatic signals. A successful turn alone does not establish instruction compliance.</p>';
+ return '<section class="mLower"><div class="mGroups" role="group" aria-label="Metric category">'+controls+'</div><h2 class="sr">'+choose.group+'</h2>'+intro+
+  (listings.length?'<div class="mGrid">'+listings.map(c=>metricCard(c,true)).join('')+'</div>':'')+'</section>';
+}
+function metricBody(){
+ if(graphError||requirementError)return '<h1>Harness metrics</h1><p role="alert">'+esc(graphError||requirementError)+'</p>';
+ const now=Date.now(),book=metricLedger(state,plan,live,now),choose=metricChoice;
+ const {rows,turns,scope,scopes,groups,risks,start,broad}=metricFilters(book,choose,now);
+ const report=metricReport(book,rows,turns,now),s=report.summary;
+ metricCards=report.cards;metricPrices=book.rates;
+ const options=list=>[...list].sort().map(v=>[v,v]);
+ const selectors=metricSelect('scope','Scope',[['','Whole project'],...scopes.map(g=>[g.id,g.title||g.id])],choose.scope)+
+  metricSelect('days','Started',[['all','All time'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days']],choose.days)+
+  metricSelect('topic','Topic',[['','All topics'],...options(groups)],choose.topic)+
+  (risks.size?metricSelect('risk','Risk',[['','All levels'],...options(risks)],choose.risk):'');
+ const figures=['verified','first','delivery','review','resultCost','autonomy'].map(k=>metricCard(report.cards.get(k))).join('');
+ const window=turns.filter(t=>t.measured).length;
+ const flags=[(broad&&!start?window+' of '+book.totalTurns+' measured turns':window+' measured turns'),
+  !book.rates?'No rates':null,!live.size?'No session data':null,
+  book.unknownSessions&&broad?book.unknownSessions+' sessions missing':null,
+  broad&&turns.some(t=>t.shared)?turns.filter(t=>t.shared).length+' shared turns':null].filter(Boolean);
+ const header='<div class="mHeader"><div><h1>Harness metrics</h1><p id="metricScopeNote" aria-live="polite">'+rows.length+' work items started'+(scope?' · '+scope.steps.length+' steps in scope':'')+' · '+s.verified.length+' independently checked</p></div><div class="mControls">'+selectors+'</div></div>';
+ const status='<div class="mData">'+icon('clock',15)+'<span>'+esc(flags.join(' · '))+'</span>'+button('metricGroup','Data quality '+icon('right',14),'Data','mInfo')+'</div>';
+ const empty=!rows.length?'<p class="mEmpty">No work started in this selection. '+(turns.length?'Session activity is still available.':'Change filters or start a recorded work item.')+'</p>':'';
+ return '<div class="mPage">'+header+empty+'<div class="mTop">'+figures+'</div>'+status+'<div class="mVisual">'+metricTimeline(report,rows,book,choose)+metricOutcome(report,rows)+'</div>'+metricDetails(report,rows,turns,book,choose)+'</div>';
+}
+function renderMetrics(reset=false,refresh=false){
+ const area=$('insights');if(area.hidden)return;
+ const top=area.scrollTop,focused=document.activeElement,within=area.contains(focused);
+ const open=area.querySelector('.mForecast')?.open;
+ const focusName=focused?.dataset?.act,focusValue=focused?.dataset?.val;
+ try{
+  const html=metricBody();
+  if(refresh)refreshContent(area,html);else area.innerHTML=html;
+ }catch{metricCards.clear();area.innerHTML='<h1>Harness metrics</h1><p role="alert">Could not read the metric sources. Check project data.</p>'}
+ if(!refresh&&open&&area.querySelector('.mForecast'))area.querySelector('.mForecast').open=true;
+ if(within&&!focused.isConnected){
+  const target=focused.id?$(focused.id):[...area.querySelectorAll('button')].find(b=>b.dataset.act===focusName&&b.dataset.val===focusValue);
+  target?.focus({preventScroll:true});
+ }
+ area.scrollTop=reset?0:top;
+}
+function scheduleMetrics(){
+ if($('insights').hidden||metricTimer)return;
+ metricTimer=setTimeout(()=>{metricTimer=null;if(!drawer.open)renderMetrics(false,true)},320);
+}
+$('insights').addEventListener('change',e=>{
+ const key=e.target.dataset.filter;
+ if(!['scope','days','topic','risk','before','after'].includes(key))return;
+ metricChoice[key]=e.target.value;renderMetrics(!['before','after'].includes(key));
+});
+drawer.addEventListener('close',()=>scheduleMetrics());
 function openNode(id){select(id,false);panel('open',id)}
 let suppress=false;
 document.addEventListener('click',e=>{
@@ -1626,11 +2522,18 @@ document.addEventListener('click',e=>{
  if(act==='moreRows'){
   const prev=el.previousElementSibling;el.insertAdjacentHTML('beforebegin',listPage(v,+el.dataset.offset));el.remove();prev?.nextElementSibling?.focus();return;
  }
+ if(act==='metrics'){showPlan(false,true);return}
+ if(act==='metric'){panel('metric',v);return}
+ if(act==='metricTrend'){metricChoice.trend=v;renderMetrics();return}
+ if(act==='metricGroup'){
+  metricChoice.group=v;renderMetrics();const tab=document.querySelector('.mGroups [aria-pressed=true]');
+  tab?.focus({preventScroll:true});tab?.parentElement.scrollIntoView({block:'start'});return;
+ }
  if(act==='workGroup'){$('group-'+v)?.focus();return}
  if(act==='projectSummary'||act==='graph'){showPlan(act==='graph');return}
  if(['help','people','profile','sessions','activity','pending'].includes(act)){panel(act,v);return}
  if(act==='goto'&&library.open)library.close();
- if(!$('home').hidden&&['goto','actor','session','highlightSession','branch'].includes(act))showPlan(true);
+ if((!$('home').hidden||!$('insights').hidden)&&['goto','actor','session','highlightSession','branch'].includes(act))showPlan(true);
  closePanel();
  switch(act){
  case 'close':break;
@@ -1670,7 +2573,7 @@ canvas.addEventListener('wheel',e=>{
  }
 },{passive:false});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!e.defaultPrevented&&!drawer.open&&!library.open&&$('home').hidden&&state?.nodes.length){
+ if(e.key==='Escape'&&!e.defaultPrevented&&!drawer.open&&!library.open&&$('home').hidden&&(state?.nodes.length||!$('insights').hidden)){
   showPlan(false);
   ($('home').querySelector('[aria-current=true]')||$('views').firstElementChild).focus({preventScroll:true});
  }
@@ -1710,7 +2613,7 @@ if(snapshot.activeSession&&window.parent!==window)window.addEventListener('messa
   if(!state)return;
   const view=e.data.view;
   if(view==='requirements'||view==='overview')display(view);
-  else if(view==='projectSummary'||view==='graph')showPlan(view==='graph');
+  else if(view==='projectSummary'||view==='graph'||view==='metrics')showPlan(view==='graph',view==='metrics');
   return;
  }
  if(e.data.kind==='workspace-plan:theme'){
@@ -1727,7 +2630,7 @@ if(snapshot.activeSession&&window.parent!==window)window.addEventListener('messa
   if(Number.isFinite(size))root.style.setProperty('--content-size',Math.min(22,Math.max(10,size))+'px');
   if(Number.isFinite(code))root.style.setProperty('--code-size',Math.min(16,Math.max(10,code))+'px');
  }else if(e.data.kind==='workspace-plan:activity'){
-  if(state)installActivity(e.data.data);else initialActivity=e.data.data;
+  receiveActivity(e.data.data);
  }
 });
 if(snapshot.activeSession&&window.parent!==window)document.querySelector('body>header').hidden=true;
@@ -1747,8 +2650,7 @@ try{
  state=loadGraph();
 }catch(e){document.body.inert=false;graphError=e.message;state={nodes:[],sessions:[]}}
 if(prior&&graphError)throw Error(graphError);
-$('project').textContent=String(plan.title||'Project');
-$('pending').hidden=true;
+setLabel($('project'),String(plan.title||'Project'));
 // Short aliases are display-only; reserve the same labels when plan rows reorder.
 [...new Set([...state.sessions.map(s=>s[0]),...Object.keys(people)])].sort().forEach(compactId);
 if(!state.nodes.length){
@@ -1758,7 +2660,9 @@ if(!state.nodes.length){
  document.querySelector('[data-val=plan]').disabled=!state.nodes.some(n=>n.future);
  document.querySelector('[data-val=now]').disabled=!state.nodes.some(n=>!n.future);
 }
-if(state.pending?.length){$('pending').hidden=false;$('pending').textContent=(hasWithdrawn()?'Work':'Open work')+' · '+state.pending.length}
+const pending=$('pending'),count=state.pending?.length??0;
+if(pending.hidden!==!count)pending.hidden=!count;
+if(count)setLabel(pending,(hasWithdrawn()?'Work':'Open work')+' · '+count);
 }
 let queuedSnapshot,busy=true;
 function receive(data){
@@ -1787,11 +2691,11 @@ async function drain(){
  }finally{busy=false}
 }
 function restorePlace(before){
- const old=before.state,home=$('home'),graph=home.hidden,top=home.scrollTop;
+ const old=before.state,home=$('home'),graph=home.hidden&&$('insights').hidden,top=home.scrollTop;
  const focused=document.activeElement,focusId=focused?.id,values=focused?.dataset;
  const selected=old.selected,near=layout?.pos[selected];
  const left=canvas.scrollLeft,vertical=canvas.scrollTop;
- const open=[...home.querySelectorAll('details')].map(d=>d.open);
+
  const panelScroll=drawer.scrollTop,popup=activePanel;
  const activeTree=!!$('tree'),reading=$('split')?.classList.contains('reading');
  const treeTop=$('tree')?.scrollTop,leafTop=$('leaf')?.scrollTop;
@@ -1806,9 +2710,9 @@ function restorePlace(before){
   }
  }
  layout=null;
- lists.clear();home.replaceChildren();
- installActivity({records:[...live.values()]});
- [...home.querySelectorAll('details')].forEach((item,i)=>{if(open[i]!==undefined)item.open=open[i]});
+ lists.clear();
+ installActivity({records:[...live.values()]},true);
+ if(!$('insights').hidden)renderMetrics(false,true);
  home.scrollTop=top;
  if(graph){
   const has=!!state.nodes.length;
@@ -1831,10 +2735,10 @@ function restorePlace(before){
  }else if(drawer.open&&popup){
   const {type,v}=popup;
   if((type==='open'&&!get(v))||(type==='profile'&&!people[v])||(type==='activity'&&!sessionRows.has(v)))closePanel();
-  else{panel(type,v,true);drawer.scrollTop=panelScroll}
+  else{panel(type,v,true,true);drawer.scrollTop=panelScroll}
  }
  const target=(focusId&&$(focusId))||(values?.act&&[...document.querySelectorAll('button[data-act]')].find(el=>el.dataset.act===values.act&&el.dataset.val===values.val));
- if(target){target.focus({preventScroll:true});if(selection)target.setSelectionRange(...selection)}
+ if(target&&!focused.isConnected){target.focus({preventScroll:true});if(selection)target.setSelectionRange(...selection)}
 }
 await readModel(null);
 installActivity(initialActivity);
@@ -1846,7 +2750,7 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#requirements'||lo
 }
 
 // DSH's list confines and resolves directories; byte reads alone permit absolute paths.
-async function readWorkspace(files,sessionId,signal){
+async function readWorkspace(files,sessionId,signal,versions){
  const listing=await files.list(sessionId,ROOT,signal);
  if(!listing.ok){
   if(listing.error?.code==='workspace-file/not-found')return {plan:null,overview:null};
@@ -1867,7 +2771,10 @@ async function readWorkspace(files,sessionId,signal){
        (offset&&(!stamp||stamp!==version))||(!eof&&(!data.byteLength||!stamp))||
        (eof&&bytes!==undefined&&bytes!==offset+data.byteLength))throw Error('File changed while loading '+path+'. Refresh to retry.');
    try{text+=decoder.decode(data,{stream:!eof})}catch{throw Error('Could not read '+path+': expected UTF-8 text.')}
-   if(eof)return text;
+   if(eof){
+    if(versions)versions[name]=stamp||null;
+    return text;
+   }
    offset+=data.byteLength;
   }
  }
@@ -1890,26 +2797,36 @@ function watchWorkspace(remote,sessionId,publish,notify){
  const controller=new AbortController(),{signal}=controller,files=remote.workspaceFiles;
  const paths=['plan.json','events.json','overview.html'].map(name=>ROOT+'/'+name);
  const streams=[];
- let timer,writing=false,queued=false,again=false,monitor=true,first=true;
+ let timer,writing=false,queued=false,again=false,monitor=true,first=true,lastVersion,lastRead=-Infinity;
  function queue(){
   if(signal.aborted)return;
   queued=true;
-  if(!writing&&!timer)timer=setTimeout(()=>{timer=undefined;void refresh()},160);
+  if(!writing&&!timer){
+   const delay=Math.max(160,lastRead+1000-performance.now());
+   timer=setTimeout(()=>{timer=undefined;void refresh()},delay);
+  }
  }
  async function refresh(){
   if(writing||signal.aborted)return;
-  queued=false;writing=true;
+  queued=false;writing=true;lastRead=performance.now();
   try{
-   const data=await readWorkspace(files,sessionId,signal);
-   if(signal.aborted||queued)return;
+   const versions={};
+   const data=await readWorkspace(files,sessionId,signal,versions);
+   if(signal.aborted)return;
    if(!first&&(data.planError||data.eventError||data.overviewError||!data.plan)){
     notify('Update failed. Showing the previous snapshot.');
     if(!again){again=true;queue()}
     return;
    }
    again=false;
-   publish({...data,activeSession:sessionId,readAt:Date.now()},first);
-   first=false;
+   // A ready frame may repeat the initial snapshot. Only deduplicate when
+   // all present files have an authoritative revision and parsed cleanly.
+   const key=Object.values(versions).every(Boolean)&&!data.planError&&!data.eventError&&!data.overviewError?
+    JSON.stringify(Object.entries(versions).sort()):null;
+   if(!key||first||key!==lastVersion){
+    publish({...data,activeSession:sessionId,readAt:Date.now()},first);
+    lastVersion=key;first=false;
+   }
    notify(monitor?'':'Live updates unavailable. Use Refresh.');
   }catch{
    if(signal.aborted)return;
@@ -2182,12 +3099,24 @@ function RulesPage({ remote, sessionId, useSessions, onClose }) {
    const [editing,setEditing]=React.useState(null);
    const workspaces=useWorkspaces?.(s=>s.items),sessions=useSessions?.(s=>s.byId);
    const frame=React.useRef(null);
-   // Send only metadata. Avoid resetting the graph, open tree or scroll on a new turn.
-   const json=React.useMemo(()=>JSON.stringify(workspaceSessions(id,workspaces,sessions)),[id,workspaces,sessions]);
-   const publish=React.useCallback(()=>{
-    const child=frame.current?.contentWindow;
-    if(child)child.postMessage({kind:'workspace-plan:activity',session:id,data:JSON.parse(json)},'*');
-   },[id,json]);
+   // Send the newest metadata once per burst, not once per streaming delta.
+   const feed=React.useRef(null);
+   const publish=()=>{
+    const child=frame.current?.contentWindow,slot=feed.current;
+    if(!child||!slot||slot.id!==id||slot.rev!==rev)return;
+    const data=workspaceSessions(id,slot.workspaces,slot.sessions),json=JSON.stringify(data);
+    if(json===slot.sent)return;
+    slot.sent=json;
+    child.postMessage({kind:'workspace-plan:activity',session:id,data},'*');
+   };
+   React.useLayoutEffect(()=>{
+    const slot=feed.current={id,rev};
+    return ()=>{clearTimeout(slot.timer);feed.current=null};
+   },[id,rev]);
+   React.useLayoutEffect(()=>{
+    const slot=feed.current;Object.assign(slot,{workspaces,sessions});
+    if(id&&slot.sent!==undefined&&!slot.timer)slot.timer=setTimeout(()=>{slot.timer=null;publish()},1000);
+   },[id,rev,workspaces,sessions]);
    const [notice,report]=React.useState(null),latest=React.useRef(null);
    const updateFrame=()=>{
     const child=frame.current?.contentWindow,record=latest.current;
@@ -2207,9 +3136,10 @@ function RulesPage({ remote, sessionId, useSessions, onClose }) {
       updateFrame();
      }
     },message=>report(message?{id,rev,message}:null));
-   },[id,rev,remote.workspaceFiles]);
+   // Cordis creates a new proxy on each namespace access. Its identity must
+   // never drive this effect: set(result) would restart it and reload srcDoc.
+   },[id,rev]);
    const current=result?.id===id&&result.rev===rev?result:null;
-   React.useEffect(()=>{if(current?.html)publish()},[current,publish]);
    React.useEffect(()=>{
     if(!current?.html)return;
     const update=()=>sendTheme(frame,id),observer=new MutationObserver(update);
