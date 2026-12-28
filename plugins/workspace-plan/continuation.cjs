@@ -30,7 +30,7 @@ function summary({ state, title }, session, ref, hasStop, invalid) {
     const id = work + ' / ' + row.id
     const rel = state.links.get(row.id)
     if (hasStop(row) || rel.inactive) { withdrawn.push(id); continue }
-    if (heads.length !== 1 || rel.reasons.length || outdated(e, row) || invalid(row.mandate) ||
+    if (heads.length !== 1 || rel.needsReview || outdated(e, row) || invalid(row.mandate) ||
         Date.parse(row.mandate?.expiresAt) <= Date.now()) { stopped.push(id); continue }
     if (e.op === 'checked') continue
     const item = id + ' v' + e.version + ' · ' + e.status + ': ' + brief(e.title, 70)
@@ -46,6 +46,7 @@ function summary({ state, title }, session, ref, hasStop, invalid) {
     lines.push(label + ' (' + list.length + '): ' + list.slice(0, count).map(x => brief(x, limit)).join('; ') +
       (list.length > count ? '; остальные — open' : ''))
   }
+  group('Пересмотреть контекст требований', [...state.links].filter(([, rel]) => !rel.inactive && rel.context?.review.length).map(([id]) => id), 5, 65)
   group('Эта сессия', own, 3, 160)
   group('Запланировано, не начато', state.planned.map(e => (e.work || e.id) + ' / ' +
     brief(e.title, 75) + (e.next ? ' → ' + brief(e.next, 100) : '')), 5, 135)
@@ -94,6 +95,7 @@ function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, ha
     const ref = bindings.get(session)
     if (!ref?.work) return
     if (ref.delivery && e.data.id === ref.delivery && e.data.source?.kind === 'workspace-plan') {
+      informed.add(session)
       delete ref.delivery
       if (ref.parts && ++ref.index < ref.parts.length) return
       delete ref.parts
@@ -118,13 +120,18 @@ function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, ha
     const session = agent?.session
     if (result?.kind !== 'enter' || !session?.header?.cwd || (step === 1 && !result.messages.length)) return result
     try {
-      const show = (!informed.has(session) || step === 1) && roleOf?.(agent) === 'architect'
+      const architect = roleOf?.(agent) === 'architect'
+      const specialist = session.header.origin === 'subagent' && !informed.has(session)
+      const show = specialist || (architect && (!informed.has(session) || step === 1))
       const previous = bindings.get(session)
       if (!show && bindings.has(session) && !previous?.reenter && previous?.checkpoint === undefined) return result
-      const data = await snapshot(session), ref = bindings.get(session)
+      const data = await snapshot(session, result.messages), ref = bindings.get(session)
       if (show && !data.state) informed.add(session)
-      if (show && data.state) {
-        const text = summary(data, session, ref, hasStop, invalid)
+      if (show && data.state && (architect || !ref)) {
+        const goal = data.state.requirements.get('GOAL')
+        const text = architect ? summary(data, session, ref, hasStop, invalid) :
+          'Данные проекта, не разрешение. Цель: ' + brief(goal && !hasStop(goal) ? goal.text : data.title, 220) +
+          '. План: state/workspace/plan.json. Архитектура: docs/ARCHITECTURE.md. Сверьте работу через workspace_event open по id из брифа.'
         if (!informed.has(session) || shown.get(session) !== text) {
           shown.set(session, text)
           const message = { id: randomUUID(), role: 'user', source: { kind: 'workspace-plan', summary: true },
@@ -137,7 +144,9 @@ function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, ha
       if (stop || !row) return result
       const missed = missing(ref, row)
       if (!missed.length) { delete ref.checkpoint; return result }
-      const report = { work: ref.work, requirement: row.id, version: row.version, missing: missed.map(([id]) => id),
+      const report = { work: ref.work, requirement: row.id, title: row.title, version: row.version, missing: missed.map(([id]) => id),
+        plan: 'state/workspace/plan.json', architecture: 'docs/ARCHITECTURE.md', context: row.taskContext?.entries,
+        projectGoal: brief(data.state.requirements.get('GOAL')?.withdrawn ? data.title : data.state.requirements.get('GOAL')?.text || data.title, 220),
         goal: row.text || row.title, source: row.source, criteria: row.criteria, mandate: row.mandate }
       // Restore through marked context, not a tool result that the tail pruner
       // may shorten. For large conditions deliver bounded portions on successive

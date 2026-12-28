@@ -24,7 +24,7 @@ function showLeaf(id,focus){
   '<div class="row muted"><b class="mono">'+esc(r.id)+'</b>'+(r.version?'Version '+esc(r.version):'')+'</div>'+
   '<p class="body">'+esc(r.text)+'</p>'+(r.source||r.mandate?'<p class="source">Source: '+esc(r.source||'not set')+'</p>':'')+mandateView(r.mandate)+
   (r.withdrawn?'<p class="handoff"><strong>Mandate withdrawn.</strong> Do not continue.</p>':'')+
-  linksView(r)+implementationView(r)+criteriaView(r)+
+  contextView(r)+linksView(r)+implementationView(r)+criteriaView(r)+reviewView(r)+
   section('Related events',paged('related',links,n=>eventRow(n))||'<p class="muted">'+(graphError?'History unavailable.':'No events for this requirement yet.')+'</p>');
  $('leaf').querySelectorAll('[data-req-link]').forEach(b=>b.addEventListener('click',()=>showLeaf(b.dataset.reqLink,true)));
  $('leaf').scrollTop=0;

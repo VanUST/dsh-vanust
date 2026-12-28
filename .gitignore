@@ -6,6 +6,9 @@ node_modules
 *.log
 .DS_Store
 profiles-web.bak/
+# Machine-local profile backups and the retired one-off migration.
+/profile/cordis.patch.yml.*.bak
+/.tmp/remove_evolve.py
 
 # Per-run evidence, not source. Reports change on every run, so committing them would put
 # a diff on every check and drown the changes that matter.

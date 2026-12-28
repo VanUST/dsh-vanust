@@ -3,35 +3,23 @@ function loadRequirements(){
   const id=safeId(row?.id,'id');if(byId.has(id))throw Error('Duplicate ID: '+id);
   const path=list(row.path??[],'path').map(t=>requireText(t,'topic'));
   if(path.length>12)throw Error('Topic depth exceeds 12: '+id);
-  const criteria=[];
-  if(row.criteria!==undefined){
-   const ids=new Set();
-   for(const c of list(row.criteria,'criteria')){
-    const key=safeId(c?.id,'criterion');
-    if(ids.has(key)||key!==c.id)throw Error('Check the criterion ID for  '+id);
-    ids.add(key);criteria.push({id:key,text:requireText(c.text,'criterion')});
-   }
-   if(!criteria.length||criteria.length>100)throw Error('Expected 1–100 criteria for requirement '+id);
-  }
+  const criteria=validCriteria(row.criteria)?(row.criteria??[]):[];
   const withdrawn=row.withdrawn!==undefined&&row.withdrawn!==false;
-  const dependsOn=row.dependsOn===undefined?[]:list(row.dependsOn,'dependsOn').map(d=>{
-   if(!d||typeof d!=='object'||Array.isArray(d)||!['number','string'].includes(typeof d.version))throw Error('Check the dependsOn entry for '+id);
-   return {id:safeId(d.id,'dependsOn.id'),version:d.version};
-  });
+  const dependsOn=Array.isArray(row.dependsOn)?row.dependsOn.filter(d=>validPlanId(d?.id)):[];
   const replacedBy=row.replacedBy===undefined||row.replacedBy===null?null:safeId(row.replacedBy,'replacedBy');
   const note=row.implementation;
   const implementation=note&&typeof note.text==='string'&&note.text.trim()&&note.text.length<=480&&
     ['number','string'].includes(typeof note.version)&&String(note.version).trim()?
     {version:String(note.version),text:note.text.trim()}:null;
-  byId.set(id,{id,criteria,implementation,withdrawn,mandate:row.mandate,path:path.length?path:['Uncategorized'],title:requireText(row.title,'title'),text:String(row.text??''),version:String(row.version??''),source:String(row.source??''),dependsOn,replacedBy});
+  byId.set(id,{id,criteria,implementation,withdrawn,contextRefs:row.contextRefs,mandate:row.mandate,path:path.length?path:['Uncategorized'],title:requireText(row.title,'title'),text:String(row.text??''),version:String(row.version??''),source:String(row.source??''),dependsOn,replacedBy});
  }
- const links=requirementLinks(plan.requirements);
+ const links=requirementLinks(plan.requirements,taskContexts(plan));
  for(const r of byId.values())r.links=links.get(r.id)??{inactive:r.withdrawn,reasons:[],dependencies:[],dependents:[],replacedBy:null};
 }
 function requirementLinksOf(r){return r.links||{inactive:!!r.withdrawn,reasons:[],dependencies:[],dependents:[],replacedBy:null}}
 function requirementInactive(r){return !!r.withdrawn||requirementLinksOf(r).inactive}
-function requirementNeedsReview(r){return !requirementInactive(r)&&requirementLinksOf(r).reasons.length>0}
-function requirementCounted(r){return !requirementInactive(r)&&!requirementLinksOf(r).reasons.length}
+function requirementNeedsReview(r){return !requirementInactive(r)&&requirementLinksOf(r).needsReview}
+function requirementCounted(r){return !requirementInactive(r)&&!requirementLinksOf(r).needsReview}
 function countedChecks(r){return (state?.checked??[]).filter(n=>n.req?.id===r.id&&n.record?.op==='checked'&&!n.stale&&String(n.record.version)===r.version&&requirementCounted(r))}
 function checkReason(r,n,conflicts){return r.withdrawn?'withdrawn':requirementLinksOf(r).replacedBy?'replaced':conflicts.has(n)?'conflict':requirementNeedsReview(r)?'review':'past'}
 // Match scope.cjs on the original JSON values, before any display normalization.
@@ -42,14 +30,37 @@ async function verifyConditions(rows){
  await Promise.all(plan.requirements.map(async row=>{
   const req=byId.get(row.id.trim());
   if(!needed.has(req.id))return;
-  const text=JSON.stringify([row.title,row.text,row.source,row.criteria,row.mandate]);
+  const values=[row.title,row.text,row.source,row.criteria,row.mandate];
+  async function fingerprint(fields){
+   const hash=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(fields)));
+   return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+  }
   try{
-   const hash=await crypto.subtle.digest('SHA-256',encoder.encode(text));
-   req.digest=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+   req.digest=await fingerprint(values);
+   if(req.links.context)req.contextDigest=await fingerprint([...values,row.contextRefs,req.links.context]);
   }catch{ /* Without a verified digest, a stamped event cannot establish current work. */ }
  }));
 }
 
+function contextReason(r,id){
+ const entry=r.links.context.entries.find(item=>item.id===id);
+ if(!entry)return 'Missing or invalid context: '+id;
+ if(entry.kind==='question')return 'Open question: '+entry.text;
+ const pin=Array.isArray(r.contextRefs)&&r.contextRefs.find(ref=>ref?.id===id)?.version;
+ return Number.isSafeInteger(pin)&&pin!==entry.version?'Version '+pin+' → '+entry.version+': '+entry.text:'Check context link: '+id;
+}
+function contextView(r){
+ const c=r.links.context;if(!c)return '';
+ const rows=c.entries.map(item=>'<p class="body">'+esc(item.kind)+' · '+esc(item.id)+' v'+esc(item.version)+': '+esc(item.text)+'</p><p class="source">'+esc(item.source)+'</p>');
+ if(!requirementInactive(r))for(const id of c.review)rows.push('<p class="handoff"><strong>Needs review.</strong> '+esc(contextReason(r,id))+'</p>');
+ return section('Context',rows.join(''));
+}
+function reviewView(r){
+ return countedChecks(r).filter(n=>n.record.review).map(n=>{
+  const v=n.record.review;
+  return section('Independent check','<p>Build: '+esc(n.record.build)+'</p><p>Intent: '+esc(v.intent)+'</p><p>Scenario: '+esc(v.scenario)+'</p><p>Observed: '+esc(v.observed)+'</p>');
+ }).join('');
+}
 function workTitle(n){
  const start=n.record?.work?get(n.record.work):null;
  return start?.title||n.record?.work||n.title;
@@ -93,7 +104,7 @@ function requirementStatus(r){
  const l=requirementLinksOf(r);
  if(r.withdrawn)return 'Withdrawn';
  if(l.replacedBy)return 'Replaced';
- if(l.reasons.length)return 'Needs review';
+ if(l.needsReview)return 'Needs review';
  if(!r.criteria.length)return 'No criteria';
  if(graphError||!state?.nodes)return '';
  const fresh=countedChecks(r),covered=new Set();
@@ -105,7 +116,9 @@ function requirementStatus(r){
 function linksView(r){
  const l=requirementLinksOf(r),parts=[];
  if(l.replacedBy)parts.push('<p class="handoff"><strong>Replaced.</strong> Superseded by '+requirementLinkButton(l.replacedBy)+'. Not counted as current.</p>');
- if(l.reasons.length&&!requirementInactive(r))parts.push('<p class="handoff"><strong>Needs review.</strong> Linked requirements need review: '+l.reasons.map(id=>id===r.id?'<span class="muted">this requirement</span>':requirementLinkButton(id)).join(' ')+'. Checks for this version are not counted until review.</p>');
+ if(l.invalidCriteria)parts.push('<p class="handoff"><strong>Check criteria.</strong> Each needs a unique ID and text.</p>');
+ const dependencies=l.reasons;
+ if(dependencies.length&&!requirementInactive(r))parts.push('<p class="handoff"><strong>Needs review.</strong> Linked requirements need review: '+dependencies.map(id=>id===r.id?'<span class="muted">this requirement</span>':requirementLinkButton(id)).join(' ')+'. Checks for this version are not counted until review.</p>');
  const edges=Array.isArray(r.dependsOn)?r.dependsOn:l.dependencies.map(id=>({id}));
  if(edges.length)parts.push('<p class="handoff"><strong>Depends on:</strong> '+edges.map(d=>{
   if(!byId.has(d.id))return '<span class="muted">'+esc(d.id)+(d.version!==undefined?' · version '+esc(String(d.version)):'')+' · not found</span>';

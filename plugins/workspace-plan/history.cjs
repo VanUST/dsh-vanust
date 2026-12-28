@@ -2,6 +2,7 @@
 // The event tool and the Git resolver validate the same plain JSON history.
 const { isDeepStrictEqual } = require('node:util')
 const { projectSteps, withScopes, validId, compareIds, filled, fail, checks, digest, outdated, LIMIT } = require('./planning.cjs')
+const { taskContexts, validReview, validCriteria } = require('./src/progress.js')
 const writers = new Set(['architect', 'backend', 'ux', 'devops'])
 const active = new Set(['start', 'resume', 'revision', 'progress'])
 const labels = {
@@ -17,8 +18,7 @@ const kind = op => op === 'question' ? 'ask' : op === 'revision' ? 'req'
 function coverage(requirement, observations) {
   const criteria = requirement.criteria
   if (criteria === undefined && observations === undefined) return { ok: true }
-  if (criteria !== undefined && (!Array.isArray(criteria) || !criteria.length || criteria.length > 100 ||
-      criteria.some(c => !validId(c?.id) || !filled(c.text)) || new Set(criteria.map(c => c.id)).size !== criteria.length)) {
+  if (!validCriteria(criteria)) {
     return { ok: false, code: 'invalid_criteria' }
   }
   const missing = new Set((criteria ?? []).map(c => c.id))
@@ -106,10 +106,10 @@ function enqueue(ready, id) {
 
 function restore(plan, events) {
   if (!Array.isArray(plan?.requirements) || !Array.isArray(events)) fail('invalid_history')
-  const requirements = new Map()
+  const requirements = new Map(), contexts = taskContexts(plan)
   for (const requirement of plan.requirements) {
     if (!validId(requirement?.id) || requirements.has(requirement.id)) fail('invalid_history')
-    requirements.set(requirement.id, requirement)
+    requirements.set(requirement.id, { ...requirement, taskContext: contexts.get(requirement.id) })
   }
   const base = new Set()
   const manual = plan.events ?? []
@@ -190,13 +190,13 @@ function restore(plan, events) {
     }
     if (!checks.has(e.op)) writersSeen.add(e.session)
     const inherited = checks.has(e.op) && writersSeen.has(e.session) ? authors.get(id) : empty
-    if (!validStep(e, prior, inherited)) fail('invalid_history')
+    if (!validStep(e, prior, inherited) || !validReview(e, prior)) fail('invalid_history')
     if (e.op === 'plan' || children.get(id)?.length) continue
     if (!heads.has(e.work)) heads.set(e.work, [])
     heads.get(e.work).push(e)
   }
   for (const list of heads.values()) list.sort((leftEvent, rightEvent) => compareIds(leftEvent.id, rightEvent.id))
-  return withScopes(plan, { requirements, base, byId, heads, authors, order, ...projectSteps(manual, events, byId, requirements, base) })
+  return withScopes(plan, { requirements, base, byId, heads, authors, order, ...projectSteps(manual, events, byId, requirements, base) }, contexts)
 }
 
 // Append-only union ordered by parents, then by id, independent of merge direction.

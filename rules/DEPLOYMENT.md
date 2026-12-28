@@ -109,8 +109,7 @@ one idea per slide, a title that states the conclusion, the "before" kept on scr
 outside the field would not know explained in one clause on the slide where it first appears.
 The seat carries `bash` (to verify and to bundle), the file tools, web research, the Playwright
 browser, `presentation` and `dashboard`,
-and PTC so the edit/look/fix loop stays out of the conversation. It has no `designmap_*` (it does
-not design the system) and no Godot bridge. The OutputRule: **a deck that needs an explanation in
+and PTC so the edit/look/fix loop stays out of the conversation. It has no Godot bridge. The OutputRule: **a deck that needs an explanation in
 chat has failed, and a slide nobody looked at is not finished.**
 
 **`devops` owns the running deployment, and one live deployment task per chat is its rule.** The owner's 2026-11-27 report is the failure this role closes: runtime work was delegated as several tasks to several agents, and the agents interrupted each other, because a restart ends the children working against the runtime it restarts. The preset is the runtime lane: `bash`, the file tools (compose files, start scripts, env), background jobs (`job_output`/`job_list`/`job_kill` - a deployment is long), web for release notes and registries, and `case_get`/`case_list`/`case_run` for an acceptance case the tester wrote; it has no PTC and no `present`, because its report is a command's output. Its `tool-families` row is an allow list of twenty names with a 26-tool allowance, so the role cannot drive a browser or the Godot bridge. It is **not** in `store.mjs` `readOnly` - it writes config - so an L1/L2 delegation to it needs the Analysis Record like any other. Two rules keep the lane: the root policy names the shared runtime beside the shared file, contract and seat as a resource that serialises work and requires reading the board's running children before a restart, and `delegate_task` refuses a role whose preset is `devops` while this chat's board still holds a `devops` task in `open`/`active`/`blocked`/`paused` (`devops_lane_busy`, naming the open task; attaching to that task stays allowed). `DEVOPS`, `DEPLOYMENT`, `DEPLOY`, `RUNTIME`, `RELEASE`, `ROLLOUT` and `SRE` map to the preset.
@@ -151,13 +150,10 @@ choice - REVIEWER to judge a change, TESTER to measure and attack a running beha
 provider without `capabilities.agentPreset` is refused before a child exists, because the child
 would silently inherit the orchestrator composition and the brief would promise work it cannot
 do. Kit tools that only one role should see gate on the same recorded id through `agent/created`
-plus `agent.ctx.tools.register`: `papers_*` to research,
-the three designmap read tools
-(`map_list`/`map_read`/`map_lint`) to the **orchestrator and
-architect**. `standard` stays in the picker as the
+plus `agent.ctx.tools.register`: `papers_*` to research.
+`standard` stays in the picker as the
 hands-on escape hatch, and a session with no recorded preset keeps every capability-gated tool,
-so an unknown composition is never silently degraded - except the designmap tools, which fail
-closed because they are an ownership boundary, not a capability.
+so an unknown composition is never silently degraded.
 
 #### 1.0.0 Role identity is a `(name, preset)` pair
 
@@ -212,19 +208,15 @@ linked children are all settled - and never touches a row that still has a child
 
 #### 1.0.1 Who may change what
 
-Three workspaces artefacts have an owner that is not "any agent", and the deployment enforces
-the boundary where it can:
+The project rules and runtime state have an owner that is not "any agent", and the deployment
+enforces the boundary where it can:
 
 | Artefact | Agent side | Human side | Enforced by |
 |---|---|---|---|
-| `designmap/pages/*.excalidraw` (the design map) | **read-only** - `map_list`/`map_read`/`map_lint` are granted to the orchestrator and the architect; no preset carries `map_edit` or `map_render`, and a specialist child gets none | **yes, the owner alone** - **Project state → Map**, a full page editor | registration: a tool a child never received cannot be talked into existence by a brief. `standard`/unknown presets get no tool (fail closed). **This is registration-level, not a shell jail**: a role with `bash` can still edit `designmap/pages/*.excalidraw` directly, exactly as it can edit `.dsh/rules.md`; the gate is which tools the role was given |
 | `.dsh/rules.md` (project rules) | **nobody** - `write`/`edit` and `bash`/`pwsh` naming the file are refused with `rules_human_only` | **yes** - **Plan → Rules → Save** via `/project-rules` (currently open live session only; not the standalone report) | a `tools/pre-execute` guard on resolved paths and on the shell command text. A guardrail, not a jail: an obfuscated or symlinked path is outside it, and the editor command is a different registry so the human keeps the pen |
-| `.dsh/taskboard.json` (the task ledger) | any agent in its own chat, through `task_create`/`task_update`/…; another chat's row is refused `other_chat` | **yes**, for the whole board | the taskboard service (chat scoping and the lifecycle invariants) |
 | `docker`/MCP/network state | no role preset carries it; the harness's own tools decide | **yes** | the harness's tool registration |
 
-The rule the human set: **the design map is drawn by the human alone, and the architect reads it and
-reports the change; the project rules are edited by the human alone.** Neither is offered to a child by any persona or
-prompt section, and a child that reaches for one gets a named refusal it can quote.
+The rule the human set: **the project rules are edited by the human alone.** They are not offered to a child by any persona or prompt section, and a child that reaches for them gets a named refusal it can quote.
 
 **Never edit `$DSH_HOME/profiles/web/cordis.patch.yml` while `dsh web` is running.** The Loader
 watches the profile layer and re-composes preset declarations on save: a live turn lost its

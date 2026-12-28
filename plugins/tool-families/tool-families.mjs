@@ -77,7 +77,6 @@ import { defineTool, projectToolSchema } from '@deepseek-ai/dsh-tools'
 import { matches, normalizeConfig, decide, restrictableNames, removedBytes } from './lib/policy.mjs'
 import { SDK_REPLY_LIMIT, SDK_TOOL, inModule, mcpServerOf, moduleOf } from './lib/sdk.mjs'
 import { createSdkSync } from './lib/sync-sdk.mjs'
-
 /**
  * The tools registry is the only service this row touches.
  *
@@ -149,7 +148,9 @@ const SDK_TOOL_DEFINITION = defineTool({
       ...projectToolSchema(definition, false),
       output: definition?.output?.schema ?? {},
     }))
-    const text = render(schemas, runtime?.programFormat)
+    const rendered = render(schemas, runtime?.programFormat)
+    // TS keeps only its declaration block; Python keeps its runtime notes.
+    const text = runtime?.language === 'python' ? rendered : rendered.slice(Math.max(0, rendered.indexOf('```ts')))
     const bytes = Buffer.byteLength(String(text), 'utf8')
     if (bytes > SDK_REPLY_LIMIT) {
       return `That selection is ${bytes} B of declarations, over the ${SDK_REPLY_LIMIT} B limit for one reply. Ask for one module or one MCP server instead — ${choices()} — or fewer names.`
@@ -157,7 +158,6 @@ const SDK_TOOL_DEFINITION = defineTool({
     return text
   },
 })
-
 
 /**
  * Bind the policy for the lifetime of `ctx`.

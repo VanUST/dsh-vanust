@@ -5671,6 +5671,1454 @@
           "detail": "100 быстрых сообщений → окончательные 160/145 (ожидание до 3 с); новое 131/116 видно. В Metrics сохранены Timing, m-days=30, фокус m-days, scrollTop 120, открытый .mForecast; поиск Open и фокус; drawer scroll 12361. React 18: новый remote.workspaceFiles Proxy на чтение, loads 1; Refresh 2, switch 3; старые 130/115 при Refresh/switch сброшены. Ошибок 0."
         }
       ]
+    },
+    {
+      "id": "plan:task-context",
+      "work": "task-context",
+      "op": "plan",
+      "at": "2026-12-28T12:50:29.268Z",
+      "requirement": "TASK-CONTEXT",
+      "version": "1",
+      "planned": true,
+      "conditions": "c342f2862fa791d5ca5d91b08cca4e2d8f9a9a1a3d1f6423b2e345aed87712ff",
+      "parents": [],
+      "type": "task",
+      "title": "Уточнять контекст до постановки задачи",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Один факт связан с несколькими требованиями без копий; отдельно видны источник, решения, предположения и открытые вопросы. Изменённый факт указывает, какие требования пересмотреть. Прежняя версия сохраняется, незатронутые работы продолжаются."
+    },
+    {
+      "id": "plan:task-brief",
+      "work": "task-brief",
+      "op": "plan",
+      "at": "2026-12-28T12:50:29.309Z",
+      "requirement": "TASK-BRIEF",
+      "version": "1",
+      "planned": true,
+      "conditions": "6b9e45c3275fccfb7c9892d2de286a9f4fa647ed26b3b9eb2ce05aead9e81e96",
+      "parents": [],
+      "type": "task",
+      "title": "Передавать актуальные условия специалисту",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Специалист получает условия своей работы при передаче и может уточнить их без права записи в журнал. После компакции условия восстанавливаются; устаревшие условия не дают продолжать зависимую работу."
+    },
+    {
+      "id": "plan:intent-check",
+      "work": "intent-check",
+      "op": "plan",
+      "at": "2026-12-28T12:50:29.347Z",
+      "requirement": "INTENT-CHECK",
+      "version": "1",
+      "planned": true,
+      "conditions": "247b439928146c4dfda794c4a16301e7c6c8972d8c4d55443f575c27ecb4c1da",
+      "parents": [],
+      "type": "task",
+      "title": "Сверять результат с замыслом владельца",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "При расширенной проверке одних наблюдений по критериям недостаточно: нужен вывод по первоисточнику на переданной сборке. Старая история читается. Возврат, повторная проверка и запрет самопроверки сохраняются."
+    },
+    {
+      "id": "plan:risk-check",
+      "work": "risk-check",
+      "op": "plan",
+      "at": "2026-12-28T12:50:29.384Z",
+      "requirement": "RISK-CHECK",
+      "version": "1",
+      "planned": true,
+      "conditions": "b8aad3e38a25dc4deb5cb5a453303e9da370f51e1db32c5927da41734771b2c7",
+      "parents": [],
+      "type": "task",
+      "title": "Искать способ опровергнуть результат",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "При расширенной проверке нужны сценарий отказа и фактическое наблюдение. Пропуск не засчитывается. Дефект можно вернуть сразу, воспроизведение доступно на повторной проверке."
+    },
+    {
+      "id": "plan:harness-report",
+      "work": "harness-report",
+      "op": "plan",
+      "at": "2026-12-28T12:50:29.422Z",
+      "requirement": "HARNESS-REPORT",
+      "version": "1",
+      "planned": true,
+      "conditions": "80be9b722c3eeecd099b0d558694827792649b8a8fe8ecf8935f304f05840cce",
+      "parents": [],
+      "type": "task",
+      "title": "Сообщать о сбоях харнесса",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Сохраняются ожидание, факт, воспроизведение, влияние, сведения о сессии и версии. Повторы объединяются. Допустимы ссылки на файлы и картинки проекта. Чужие пути и секреты не должны попадать в отчёт автоматически."
+    },
+    {
+      "id": "plan:route-risk",
+      "work": "route-risk",
+      "op": "plan",
+      "at": "2026-12-28T12:50:29.564Z",
+      "requirement": "ROUTE-RISK",
+      "version": "1",
+      "planned": true,
+      "conditions": "1637eb34d096ff3f0fb74a2019a0e74c39e95c83320748878ce641b2508140ee",
+      "parents": [],
+      "type": "task",
+      "title": "Выбирать модель по сложности и риску",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Профиль различает новый простой компонент, новую архитектуру, повторный сбой и обычный тест. Проверяющий остаётся независимым."
+    },
+    {
+      "id": "plan:sdk-overhead",
+      "work": "sdk-overhead",
+      "op": "plan",
+      "at": "2026-12-28T12:50:29.611Z",
+      "requirement": "SDK-OVERHEAD",
+      "version": "1",
+      "planned": true,
+      "conditions": "ec049ff5e263740d4b679767f6d0f568228810caf557ff4a07a30b4ec95f5756",
+      "parents": [],
+      "type": "task",
+      "title": "Сократить расходы на описания инструментов",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Сравнить варианты на одних инструментах, показать объём, число обращений и ошибки. Не выдавать размер текста за деньги. Описания ограничены доступом роли, остальные доступны по запросу; старые обращения сохраняют смысл."
+    },
+    {
+      "id": "task-context",
+      "work": "task-context",
+      "op": "start",
+      "at": "2026-12-28T12:50:37.843Z",
+      "requirement": "TASK-CONTEXT",
+      "version": "1",
+      "conditions": "c342f2862fa791d5ca5d91b08cca4e2d8f9a9a1a3d1f6423b2e345aed87712ff",
+      "request": {
+        "id": "57252fca-9918-4685-93d1-d97bd4e8b107",
+        "seq": 530
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Уточнять контекст до постановки задачи",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Один факт связан с несколькими требованиями без копий; отдельно видны источник, решения, предположения и открытые вопросы. Изменённый факт указывает, какие требования пересмотреть. Прежняя версия сохраняется, незатронутые работы продолжаются."
+    },
+    {
+      "id": "task-brief",
+      "work": "task-brief",
+      "op": "start",
+      "at": "2026-12-28T12:50:37.963Z",
+      "requirement": "TASK-BRIEF",
+      "version": "1",
+      "conditions": "6b9e45c3275fccfb7c9892d2de286a9f4fa647ed26b3b9eb2ce05aead9e81e96",
+      "request": {
+        "id": "57252fca-9918-4685-93d1-d97bd4e8b107",
+        "seq": 530
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Передавать актуальные условия специалисту",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Специалист получает условия своей работы при передаче и может уточнить их без права записи в журнал. После компакции условия восстанавливаются; устаревшие условия не дают продолжать зависимую работу."
+    },
+    {
+      "id": "intent-check",
+      "work": "intent-check",
+      "op": "start",
+      "at": "2026-12-28T12:50:37.997Z",
+      "requirement": "INTENT-CHECK",
+      "version": "1",
+      "conditions": "247b439928146c4dfda794c4a16301e7c6c8972d8c4d55443f575c27ecb4c1da",
+      "request": {
+        "id": "57252fca-9918-4685-93d1-d97bd4e8b107",
+        "seq": 530
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сверять результат с замыслом владельца",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "При расширенной проверке одних наблюдений по критериям недостаточно: нужен вывод по первоисточнику на переданной сборке. Старая история читается. Возврат, повторная проверка и запрет самопроверки сохраняются."
+    },
+    {
+      "id": "risk-check",
+      "work": "risk-check",
+      "op": "start",
+      "at": "2026-12-28T12:50:38.037Z",
+      "requirement": "RISK-CHECK",
+      "version": "1",
+      "conditions": "b8aad3e38a25dc4deb5cb5a453303e9da370f51e1db32c5927da41734771b2c7",
+      "request": {
+        "id": "57252fca-9918-4685-93d1-d97bd4e8b107",
+        "seq": 530
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Искать способ опровергнуть результат",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "При расширенной проверке нужны сценарий отказа и фактическое наблюдение. Пропуск не засчитывается. Дефект можно вернуть сразу, воспроизведение доступно на повторной проверке."
+    },
+    {
+      "id": "harness-report",
+      "work": "harness-report",
+      "op": "start",
+      "at": "2026-12-28T12:50:38.071Z",
+      "requirement": "HARNESS-REPORT",
+      "version": "1",
+      "conditions": "80be9b722c3eeecd099b0d558694827792649b8a8fe8ecf8935f304f05840cce",
+      "request": {
+        "id": "57252fca-9918-4685-93d1-d97bd4e8b107",
+        "seq": 530
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сообщать о сбоях харнесса",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Сохраняются ожидание, факт, воспроизведение, влияние, сведения о сессии и версии. Повторы объединяются. Допустимы ссылки на файлы и картинки проекта. Чужие пути и секреты не должны попадать в отчёт автоматически."
+    },
+    {
+      "id": "route-risk",
+      "work": "route-risk",
+      "op": "start",
+      "at": "2026-12-28T12:50:38.104Z",
+      "requirement": "ROUTE-RISK",
+      "version": "1",
+      "conditions": "1637eb34d096ff3f0fb74a2019a0e74c39e95c83320748878ce641b2508140ee",
+      "request": {
+        "id": "57252fca-9918-4685-93d1-d97bd4e8b107",
+        "seq": 530
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Выбирать модель по сложности и риску",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Профиль различает новый простой компонент, новую архитектуру, повторный сбой и обычный тест. Проверяющий остаётся независимым."
+    },
+    {
+      "id": "sdk-overhead",
+      "work": "sdk-overhead",
+      "op": "start",
+      "at": "2026-12-28T12:50:38.138Z",
+      "requirement": "SDK-OVERHEAD",
+      "version": "1",
+      "conditions": "ec049ff5e263740d4b679767f6d0f568228810caf557ff4a07a30b4ec95f5756",
+      "request": {
+        "id": "57252fca-9918-4685-93d1-d97bd4e8b107",
+        "seq": 530
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сократить расходы на описания инструментов",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "next": "Сравнить варианты на одних инструментах, показать объём, число обращений и ошибки. Не выдавать размер текста за деньги. Описания ограничены доступом роли, остальные доступны по запросу; старые обращения сохраняют смысл."
+    },
+    {
+      "id": "task-context-build1",
+      "work": "task-context",
+      "op": "submit",
+      "at": "2026-12-28T13:00:48.970Z",
+      "requirement": "TASK-CONTEXT",
+      "version": "1",
+      "conditions": "c342f2862fa791d5ca5d91b08cca4e2d8f9a9a1a3d1f6423b2e345aed87712ff",
+      "parents": [
+        "task-context"
+      ],
+      "type": "task",
+      "title": "Уточнять контекст до постановки задачи",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "Версии фактов и ссылки на них видны при открытии и в панели. Пересмотр выделяет затронутые требования.",
+      "next": "Независимо проверить архивы и профиль на копии по критериям и попробовать опровергнуть результат.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616"
+    },
+    {
+      "id": "task-brief-build1",
+      "work": "task-brief",
+      "op": "submit",
+      "at": "2026-12-28T13:00:49.118Z",
+      "requirement": "TASK-BRIEF",
+      "version": "1",
+      "conditions": "6b9e45c3275fccfb7c9892d2de286a9f4fa647ed26b3b9eb2ce05aead9e81e96",
+      "parents": [
+        "task-brief"
+      ],
+      "type": "task",
+      "title": "Передавать актуальные условия специалисту",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "По метке работы в брифе специалист получает условия и возвращает их после компакции. Без метки получает цель и ссылки.",
+      "next": "Независимо проверить архивы и профиль на копии по критериям и попробовать опровергнуть результат.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616"
+    },
+    {
+      "id": "intent-check-build1",
+      "work": "intent-check",
+      "op": "submit",
+      "at": "2026-12-28T13:00:49.175Z",
+      "requirement": "INTENT-CHECK",
+      "version": "1",
+      "conditions": "247b439928146c4dfda794c4a16301e7c6c8972d8c4d55443f575c27ecb4c1da",
+      "parents": [
+        "intent-check"
+      ],
+      "type": "task",
+      "title": "Сверять результат с замыслом владельца",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "Для новых передач кроме наблюдений нужен вывод по первоисточнику. Старая история читается.",
+      "next": "Независимо проверить архивы и профиль на копии по критериям и попробовать опровергнуть результат.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616"
+    },
+    {
+      "id": "risk-check-build1",
+      "work": "risk-check",
+      "op": "submit",
+      "at": "2026-12-28T13:00:49.320Z",
+      "requirement": "RISK-CHECK",
+      "version": "1",
+      "conditions": "b8aad3e38a25dc4deb5cb5a453303e9da370f51e1db32c5927da41734771b2c7",
+      "parents": [
+        "risk-check"
+      ],
+      "type": "task",
+      "title": "Искать способ опровергнуть результат",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "Новая проверка содержит риск и наблюдение. Отказ возвращается сразу.",
+      "next": "Независимо проверить архивы и профиль на копии по критериям и попробовать опровергнуть результат.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616"
+    },
+    {
+      "id": "harness-report-build1",
+      "work": "harness-report",
+      "op": "submit",
+      "at": "2026-12-28T13:00:49.386Z",
+      "requirement": "HARNESS-REPORT",
+      "version": "1",
+      "conditions": "80be9b722c3eeecd099b0d558694827792649b8a8fe8ecf8935f304f05840cce",
+      "parents": [
+        "harness-report"
+      ],
+      "type": "task",
+      "title": "Сообщать о сбоях харнесса",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "Отдельный инструмент принимает структурированные сообщения о сбоях и ссылки на материалы проекта.",
+      "next": "Независимо проверить архивы и профиль на копии по критериям и попробовать опровергнуть результат.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616"
+    },
+    {
+      "id": "route-risk-build1",
+      "work": "route-risk",
+      "op": "submit",
+      "at": "2026-12-28T13:00:49.435Z",
+      "requirement": "ROUTE-RISK",
+      "version": "1",
+      "conditions": "1637eb34d096ff3f0fb74a2019a0e74c39e95c83320748878ce641b2508140ee",
+      "parents": [
+        "route-risk"
+      ],
+      "type": "task",
+      "title": "Выбирать модель по сложности и риску",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "В общем правиле профиля выбор зависит от цены ошибки и сложности. Обычная проверка остаётся независимой.",
+      "next": "Независимо проверить архивы и профиль на копии по критериям и попробовать опровергнуть результат.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616"
+    },
+    {
+      "id": "sdk-overhead-build1",
+      "work": "sdk-overhead",
+      "op": "submit",
+      "at": "2026-12-28T13:00:49.481Z",
+      "requirement": "SDK-OVERHEAD",
+      "version": "1",
+      "conditions": "ec049ff5e263740d4b679767f6d0f568228810caf557ff4a07a30b4ec95f5756",
+      "parents": [
+        "sdk-overhead"
+      ],
+      "type": "task",
+      "title": "Сократить расходы на описания инструментов",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "Общий запрос описаний без повторных инструкций TypeScript, сохранение фильтров роли и Python.",
+      "next": "Независимо проверить архивы и профиль на копии по критериям и попробовать опровергнуть результат.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616"
+    },
+    {
+      "id": "harness-report-issue-orchestrator",
+      "work": "harness-report",
+      "op": "issue",
+      "at": "2026-12-28T13:04:51.849Z",
+      "requirement": "HARNESS-REPORT",
+      "version": "1",
+      "conditions": "80be9b722c3eeecd099b0d558694827792649b8a8fe8ecf8935f304f05840cce",
+      "returnTo": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "parents": [
+        "harness-report-build1"
+      ],
+      "type": "test",
+      "title": "Сообщать о сбоях харнесса",
+      "status": "Дефект",
+      "session": "45b21dae-03cc-4443-9a4a-58c5a9caed62",
+      "agent": {
+        "id": "45b21dae-03cc-4443-9a4a-58c5a9caed62",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Замысел не выполнен для корневой роли. В profile/cordis.patch.yml (384-409) allow роли orchestrator не содержит harness_report, хотя у остальных 9 ролей он есть. Реальный decide из tool-families 0.1.22 даёт: orchestrator harness_report=false, workspace_event=false; остальные роли true. caller в events.cjs:183 при allows()===false не регистрирует harness_report, поэтому корневой агент не может сообщить о сбое. Ожидалось: любой агент может описать сбой. Риск/проверка остального: 38 проверок на распакованной сборке через events.cjs.register и реальный SandboxPolicyService.resolve прошли. Поля, сессия и версии сохраняются; повторы объединяются; конфликт id даёт id_conflict без изменения файла; ссылки на файл и картинку работают; симлинк, hardlink, ../, абсолютный путь, .env, secret-token, каталог и отсутствующий файл отклоняются; файл с chmod 000 принят, содержимое не читается; маркер содержимого и cwd в отчёт не попали; read-only запрещает add, разрешает list; plan.json и events.json не меняются. Команды: NODE_PATH=... node run-tests.cjs (exit 0); node check-profile.cjs. Не проверено: живой сервер/LLM, установка профиля, Windows.",
+      "next": "Добавить harness_report в allow роли orchestrator и перепроверить выдачу инструмента корневому агенту.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616",
+      "evidence": "profile/cordis.patch.yml:384-409; tool-families decide: orchestrator harness_report=false"
+    },
+    {
+      "id": "intent-check-checked-risk",
+      "work": "intent-check",
+      "op": "checked",
+      "at": "2026-12-28T13:05:11.190Z",
+      "requirement": "INTENT-CHECK",
+      "version": "1",
+      "conditions": "247b439928146c4dfda794c4a16301e7c6c8972d8c4d55443f575c27ecb4c1da",
+      "parents": [
+        "intent-check-build1"
+      ],
+      "type": "test",
+      "title": "Сверять результат с замыслом владельца",
+      "status": "Проверено",
+      "session": "3343aee0-53d0-470c-94bd-7c65878a5355",
+      "agent": {
+        "id": "3343aee0-53d0-470c-94bd-7c65878a5355",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Замысел: проверка различает наблюдения по критериям и вывод по первоисточнику. Проверял замысел и риск на копии: новый submit → checked без review, review с пропуском поля, чужая сборка, самопроверка, старая история. Наблюдал на сборке: без review — review_required; без scenario/observed — INVALID_ARGS; пустое поле review — invalid_input; чужая сборка — evidence_required; автор как тестировщик — self_review; issue сразу после submit без review принят; после issue→resume→submit open вернул priorIssues; копия старого журнала (233 события, 33 checked без review, 52 submit без reviewRequired) открылась. Вывод: замысел и риск подтверждены, дефектов не найдено. Сборка: workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616",
+      "evidence": "sha256: 3a2a743b66fbed21…, e0a4412f19ed5b68…, 5b87ba3e3616d04c…; require(events.cjs).register(ctx) на копии в /tmp/verify-intent-rd3Gpq; 233 события старого журнала; журнал изолирован.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "checked без review отклонён review_required; review с intent/scenario/observed сохранён отдельно от observations; неполный review — INVALID_ARGS; пустое поле — invalid_input."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Копия журнала из 233 событий (33 checked без review, 52 submit без reviewRequired) открылась; issue сразу после submit принят; priorIssues вернулся после повторного submit; checked автором отклонён self_review."
+        }
+      ]
+    },
+    {
+      "id": "risk-check-checked-risk",
+      "work": "risk-check",
+      "op": "checked",
+      "at": "2026-12-28T13:05:17.532Z",
+      "requirement": "RISK-CHECK",
+      "version": "1",
+      "conditions": "b8aad3e38a25dc4deb5cb5a453303e9da370f51e1db32c5927da41734771b2c7",
+      "parents": [
+        "risk-check-build1"
+      ],
+      "type": "test",
+      "title": "Искать способ опровергнуть результат",
+      "status": "Проверено",
+      "session": "3343aee0-53d0-470c-94bd-7c65878a5355",
+      "agent": {
+        "id": "3343aee0-53d0-470c-94bd-7c65878a5355",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Замысел: тестировщик выбирает риск в границах требования, проверяет продукт, дефект возвращает сразу. Сценарий отказа на копии: checked без review; review без scenario и observed; чужая сборка; пропуск наблюдения по AC-2; issue с review; issue после submit; затем resume, новый submit и повторная проверка. Наблюдал: без review — review_required; без scenario/observed — INVALID_ARGS; пустое поле — invalid_input; чужая сборка — evidence_required; неполные наблюдения — missing_observations; issue с review — invalid_input; issue сразу после submit принят (нужен next); после issue→resume→submit open показал priorIssues с прежним дефектом (build, detail, evidence); повторный checked прошёл и сохранил review и observations. Вывод: риск-проверка подтверждена, дефектов не найдено. Сборка: workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616",
+      "evidence": "sha256: 3a2a743b66fbed21…, e0a4412f19ed5b68…, 5b87ba3e3616d04c…; require(events.cjs).register(ctx) на копии в /tmp/verify-intent-rd3Gpq; журнал изолирован.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "review.scenario и review.observed обязательны: без них INVALID_ARGS, пустое поле — invalid_input; наблюдение по каждому критерию обязательно, при пропуске AC-2 — missing_observations."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "issue сразу после submit принят без review; после issue→resume→submit open вернул priorIssues с прежним дефектом (build, detail, evidence); повторный checked прошёл."
+        }
+      ]
+    },
+    {
+      "id": "harness-report-access",
+      "work": "harness-report",
+      "op": "resume",
+      "at": "2026-12-28T13:05:29.963Z",
+      "requirement": "HARNESS-REPORT",
+      "version": "1",
+      "conditions": "80be9b722c3eeecd099b0d558694827792649b8a8fe8ecf8935f304f05840cce",
+      "request": {
+        "id": "57252fca-9918-4685-93d1-d97bd4e8b107",
+        "seq": 530
+      },
+      "parents": [
+        "harness-report-issue-orchestrator"
+      ],
+      "type": "task",
+      "title": "Сообщать о сбоях харнесса",
+      "status": "Продолжено",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "Отчёты нужны и старым чатам. Исправляю доступ к сообщению о сбое без нового уровня делегирования.",
+      "next": "В профиле сверить доступ всех ролей и повторить проверку ограничений записи."
+    },
+    {
+      "id": "task-context-check-brief-20261228",
+      "work": "task-context",
+      "op": "checked",
+      "at": "2026-12-28T13:07:06.274Z",
+      "requirement": "TASK-CONTEXT",
+      "version": "1",
+      "conditions": "c342f2862fa791d5ca5d91b08cca4e2d8f9a9a1a3d1f6423b2e345aed87712ff",
+      "parents": [
+        "task-context-build1"
+      ],
+      "type": "test",
+      "title": "Уточнять контекст до постановки задачи",
+      "status": "Проверено",
+      "session": "fb67a384-b0af-42d7-803a-6780890c47c4",
+      "agent": {
+        "id": "fb67a384-b0af-42d7-803a-6780890c47c4",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Замысел: контекст отделён от требований; факт один, требования ссылаются на него. Проверены общие факты, вопрос, смена версии факта и независимая работа. Попытка опровергнуть: повтор Q1 помечен invalid (дубль одной версии), вопрос блокирует работу, смена F1 без смены версии требования блокирует только связанные. Ограничение: проверен распакованный архив, без запуска сервера и LLM.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616",
+      "evidence": "/tmp/check-brief-zq1oJw/run-context.cjs; NODE_PATH=/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules node run-context.cjs; exit 0; sha256 3a2a743b66fb/e0a4412f19ed/5b87ba3e3616",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "F1 лежит в plan.context один раз, R1 и R2 ссылаются на F1 v1; open w1 показывает F1 (fact), D1 (decision), A1 (assumption) с источником; Q1 (question) виден в entries и review, progress wq → dependency_changed."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "После добавления F1 v2 open w1/w2: changed=true, reviewDependencies=[context:F1], contextReview=[R1,R2,RQ]; F1 v1 остался в plan.context; progress w1 → dependency_changed, progress независимого w3 → ok."
+        }
+      ]
+    },
+    {
+      "id": "task-brief-check-brief-20261228",
+      "work": "task-brief",
+      "op": "checked",
+      "at": "2026-12-28T13:07:06.310Z",
+      "requirement": "TASK-BRIEF",
+      "version": "1",
+      "conditions": "6b9e45c3275fccfb7c9892d2de286a9f4fa647ed26b3b9eb2ce05aead9e81e96",
+      "parents": [
+        "task-brief-build1"
+      ],
+      "type": "test",
+      "title": "Передавать актуальные условия специалисту",
+      "status": "Проверено",
+      "session": "fb67a384-b0af-42d7-803a-6780890c47c4",
+      "agent": {
+        "id": "fb67a384-b0af-42d7-803a-6780890c47c4",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Замысел: архитектор метит работу в первом сообщении [work:ID], специалист получает её условия; компакция возвращает пропущенное; до восстановления вызовы запрещены. Попытки опровергнуть: метка не в первом сообщении, чужая работа/чужой parentSession, несуществующая работа, read-only, компакция, смена версии требования и смена версии факта — ожидаемые отказы без утечки условий. Ограничение: проверен распакованный архив, без запуска сервера и LLM.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616",
+      "evidence": "/tmp/check-brief-zq1oJw/run-brief.cjs, run-brief2.cjs, run-brief3.cjs; NODE_PATH=/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules node <файл>; exit 0; sha256 3a2a743b66fb/e0a4412f19ed/5b87ba3e3616",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Реальный agent/pre-step при origin=subagent, parentSession=P и первом сообщении [work:w1] вернул сообщение workspace-plan с целью, source, criteria, context, plan, architecture и mandate; текста R2 нет. open по w1 в сессии read-only → ok, progress → read_only."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "После compaction/summary и surfaceOp replace следующий pre-step вернул «Восстановлены условия:» с целью, критериями и контекстом; guard до восстановления → «Условия работы не восстановлены…»; после смены версии требования или F1 guard отказывает, pre-step не отдаёт устаревшие условия."
+        }
+      ]
+    },
+    {
+      "id": "harness-report-build2",
+      "work": "harness-report",
+      "op": "submit",
+      "at": "2026-12-28T13:07:53.923Z",
+      "requirement": "HARNESS-REPORT",
+      "version": "1",
+      "conditions": "80be9b722c3eeecd099b0d558694827792649b8a8fe8ecf8935f304f05840cce",
+      "parents": [
+        "harness-report-access"
+      ],
+      "type": "task",
+      "title": "Сообщать о сбоях харнесса",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "В прежних чатах разрешено только добавленное сообщение о сбое, делегирование не менялось. Права записи зависят от режима сессии.",
+      "next": "Повторить прежний отказ для старого пресета, затем проверку всех ролей, вложений, повторов и запрета записи.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 6e87a4db0a98"
+    },
+    {
+      "id": "route-risk-checked-independent",
+      "work": "route-risk",
+      "op": "checked",
+      "at": "2026-12-28T13:08:09.003Z",
+      "requirement": "ROUTE-RISK",
+      "version": "1",
+      "conditions": "1637eb34d096ff3f0fb74a2019a0e74c39e95c83320748878ce641b2508140ee",
+      "parents": [
+        "route-risk-build1"
+      ],
+      "type": "test",
+      "title": "Выбирать модель по сложности и риску",
+      "status": "Проверено",
+      "session": "3189c94b-604b-4b2c-8c53-88c0f12805d3",
+      "agent": {
+        "id": "3189c94b-604b-4b2c-8c53-88c0f12805d3",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Проверено на распакованной копии в /tmp/check-route-cS8Dgn, файлы проекта не менялись. Реальный загрузчик DSH (loadOptionalPatches) разобрал YAML с !!js. Риск/замысел: общий suffix делегирования унаследован orchestrator, architect, tester, standard, ptc, cordis и всеми 8 разрешёнными дочерними ролями; preset-minimal имеет отдельный prefix (Flash для рутины, Astra для сложного/риска) и не входит в allowedAgentPresets оркестратора — явного правила о повторном сбое в нём нет. Независимость проверяющего не усилена/не ослаблена: tester остаётся deepseek-flash high, в тексте «Independence needs no upgrade» и «Never accept your own work». Замысел выполнен. Не проверено: реальный вызов LLM/субагента (запрещено), только разобранный профиль.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616",
+      "evidence": "sha256 совпали: 3a2a743b66fb / e0a4412f19ed / 5b87ba3e3616. node route-check.mjs: patches=37, personas=14, общий delegation-guidance hash e73062070614 у 13 пресетов; cases all true; role-model tester deepseek-flash/high.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "YAML разобран загрузчиком DSH: 37 патчей, 14 persona; общий delegation-guidance (hash e73062070614) унаследован 13 пресетами, включая orchestrator, tester и 8 разрешённых детей. Текст различает: компонент по образцу → Flash low; архитектура без прецедента → Astra high+; повторный сбой → эскалация после Flash с доказательством вместо повтора; обычный тест → tester Flash low. «Independence needs no upgrade» на месте; role-model tester = deepseek-flash high."
+        }
+      ]
+    },
+    {
+      "id": "sdk-overhead-checked-independent",
+      "work": "sdk-overhead",
+      "op": "checked",
+      "at": "2026-12-28T13:08:13.836Z",
+      "requirement": "SDK-OVERHEAD",
+      "version": "1",
+      "conditions": "ec049ff5e263740d4b679767f6d0f568228810caf557ff4a07a30b4ec95f5756",
+      "parents": [
+        "sdk-overhead-build1"
+      ],
+      "type": "test",
+      "title": "Сократить расходы на описания инструментов",
+      "status": "Проверено",
+      "session": "3189c94b-604b-4b2c-8c53-88c0f12805d3",
+      "agent": {
+        "id": "3189c94b-604b-4b2c-8c53-88c0f12805d3",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Проверено на распакованной копии в /tmp/check-route-cS8Dgn; проект, профиль и установленный DSH не менялись. sdk_api взят из распакованного tool-families 0.1.22 (apply → agent/created), рендер — установленные renderToolsSdk/renderToolsSdkPy, конфиг tool-families — из скопированного profile/cordis.patch.yml, парсер — загрузчик DSH. Риск/замысел: пытался получить скрытые описания godot под tester (нет), превысить лимит (отказ 67 977 B при 64 000), запросить все 44 инструмента (20 вызовов, 77 023 B), проверить Python и паритет деклараций (true). Старые вызовы module/server/names работают. Замечание: примеры в заголовке всегда содержат server:’godot’ и module:’task’, даже когда их нет в видимом списке; строка видимых серверов корректна, описания не раскрываются. Это расходится с буквальным «never appears» в README, но не с критериями. Не проверено: реальный run_code/LLM/сервер (запрещено), реальный PTC runtime; проверен рендер установленным пакетом.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 5b87ba3e3616",
+      "evidence": "sha256 совпали. node measure.mjs: 44 видимых инструмента (tester); full=69378 B/0 вызовов/0 ошибок; header=1313 B; server playwright=59603 B/1; names read+grep=959 B/1; все=20 вызовов/77023 B; over-limit 67977 B → отказ. Parity TS/Py true.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "На одном наборе 44 видимых инструментов (tester, реальный config; реальные workspace_event/harness_report и 24 playwright) через зарегистрированный sdk_api: полный блок 69 378 B, 0 вызовов, 0 ошибок; только заголовок 1 313 B, 0 вызовов, деклараций нет; по запросу module workspace 2 318 B/1 вызов, server playwright 59 603 B/1, names read+grep 959 B/1; все 44 декларации — 20 вызовов/77 023 B. Ошибки: 67 977 B > 64 000 B — отказ; пустой запрос и скрытое имя — сообщения. Размер не переводился в деньги."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "tester по реальному config видит 24 playwright и 0 godot; заголовок перечисляет только playwright; sdk_api server godot и скрытое имя → «Nothing matched». ux без project.godot: godot скрыт; с маркером: 4 godot доступны, server godot возвращает 1 983 B. module/server/names работают как раньше; TS-ответ содержит только блок объявлений, Python-ответ = renderToolsSdkPy (2 354 B) с runtime-notes; декларации read/grep побайтно совпадают с полным рендером (TS exact true, args parity true)."
+        }
+      ]
+    },
+    {
+      "id": "harness-report-checked-build2",
+      "work": "harness-report",
+      "op": "checked",
+      "at": "2026-12-28T13:08:54.871Z",
+      "requirement": "HARNESS-REPORT",
+      "version": "1",
+      "conditions": "80be9b722c3eeecd099b0d558694827792649b8a8fe8ecf8935f304f05840cce",
+      "parents": [
+        "harness-report-build2"
+      ],
+      "type": "test",
+      "title": "Сообщать о сбоях харнесса",
+      "status": "Проверено",
+      "session": "45b21dae-03cc-4443-9a4a-58c5a9caed62",
+      "agent": {
+        "id": "45b21dae-03cc-4443-9a4a-58c5a9caed62",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 2,
+      "detail": "Сборка build2: хеши архивов прежние (workspace-plan 3a2a743b66fb, tool-families e0a4412f19ed), профиль 6e87a4db0a98. Прежний дефект исправлен: harness_report есть во всех 10 строках ролей профиля. Реальный decide на профиле и регистрация через events.cjs показывают инструмент видимым для всех 10 ролей, для старого пресета orchestrator, для сессии без пресета и для неизвестного старого пресета legacy-old-chat; 61 проверка ролей, записи и режима чтения прошла (exit 0). Повторены 38 проверок архива в новом временном каталоге: поля, сессия и версии сохраняются; повторы объединяются; конфликт id не меняет файл; ссылки работают, чужие пути, секреты, симлинки и hardlink отклоняются; содержимое связанного файла не читается; read-only запрещает add, но разрешает list; plan.json и events.json не меняются (exit 0). Риск: в живом переиспользованном чате DSH не проверял, только сессии с прежним/пустым пресетом; сервер и LLM не запускал.",
+      "next": "Проверка завершена; принятие результата остаётся за владельцем.",
+      "build": "workspace-plan 0.14.0 3a2a743b66fb + tool-families 0.1.22 e0a4412f19ed + profile 6e87a4db0a98",
+      "evidence": "profile/cordis.patch.yml:386-638 (10 ролей); role-tests.cjs 61/61 exit 0; run-tests.cjs 38/38 exit 0",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "38/38 на build2: expectation, fact, reproduction, impact, session id/role/route и release (plan, harness, profile, plugins) сохраняются. Одинаковый текст с разными id даёт одну группу count=2 с обеими сессиями и версией; тот же id с тем же текстом — duplicate; тот же id с другим текстом — id_conflict без изменения файла."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Файл и картинка принимаются. Симлинк, hardlink, ../, абсолютный путь, .env, secret-token, каталог и отсутствующий файл отклоняются. Файл с chmod 000 принят, значит содержимое не читается. Маркер содержимого и cwd в отчёт не попали; plan.json и events.json не изменены."
+        }
+      ]
+    },
+    {
+      "id": "plan:kit-review",
+      "work": "kit-review",
+      "op": "plan",
+      "at": "2026-12-28T13:14:04.682Z",
+      "requirement": "KIT-REVIEW",
+      "version": "1",
+      "planned": true,
+      "conditions": "32dccf019fa8742ee76d058f680b0ad893606223524f95f4a84daae735ee245a",
+      "parents": [],
+      "type": "task",
+      "title": "Устранить недочёты архитектуры",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "next": "Воспроизвести найденные расхождения, после правки проверить верное поведение и отказ на неверных данных. Сверить состав поставки с исходниками и работой плагинов."
+    },
+    {
+      "id": "plan:kit-organize",
+      "work": "kit-organize",
+      "op": "plan",
+      "at": "2026-12-28T13:14:04.728Z",
+      "requirement": "KIT-ORGANIZE",
+      "version": "1",
+      "planned": true,
+      "conditions": "7f3331eba357b928f207256e92d44771fd887dafe036be1a84f89fd109e3763a",
+      "parents": [],
+      "type": "task",
+      "title": "Убрать лишнее и упростить навигацию",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "next": "Читателю видно, где действующие правила и исходники. Проверка не путает остаточные зависимости с возвращённым плагином. Проверить поставку и убедиться, что в неё не попали местные данные и правки других работ."
+    },
+    {
+      "id": "kit-review",
+      "work": "kit-review",
+      "op": "start",
+      "at": "2026-12-28T13:14:04.770Z",
+      "requirement": "KIT-REVIEW",
+      "version": "1",
+      "conditions": "32dccf019fa8742ee76d058f680b0ad893606223524f95f4a84daae735ee245a",
+      "request": {
+        "id": "03499acd-1523-4bcd-b8d2-79064ad115fb",
+        "seq": 1733
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Устранить недочёты архитектуры",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "next": "Воспроизвести найденные расхождения, после правки проверить верное поведение и отказ на неверных данных. Сверить состав поставки с исходниками и работой плагинов."
+    },
+    {
+      "id": "kit-organize",
+      "work": "kit-organize",
+      "op": "start",
+      "at": "2026-12-28T13:14:04.812Z",
+      "requirement": "KIT-ORGANIZE",
+      "version": "1",
+      "conditions": "7f3331eba357b928f207256e92d44771fd887dafe036be1a84f89fd109e3763a",
+      "request": {
+        "id": "03499acd-1523-4bcd-b8d2-79064ad115fb",
+        "seq": 1733
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Убрать лишнее и упростить навигацию",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "next": "Читателю видно, где действующие правила и исходники. Проверка не путает остаточные зависимости с возвращённым плагином. Проверить поставку и убедиться, что в неё не попали местные данные и правки других работ."
+    },
+    {
+      "id": "plan:plan-context-review",
+      "work": "plan-context-review",
+      "op": "plan",
+      "at": "2026-12-28T13:17:13.246Z",
+      "requirement": "PLAN-CONTEXT-REVIEW",
+      "version": "1",
+      "planned": true,
+      "conditions": "5c8f53fbafcac9b6282a5296a0cb3fb23f70db8b6343617d31b699ba294c6deb",
+      "parents": [],
+      "type": "task",
+      "title": "Показать, что пересмотреть в Plan",
+      "status": "Запланировано",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "next": "Сводка показывает изменённый факт или открытый вопрос и открывает связанное требование. Для актуальных условий и отозванных требований предупреждения нет. На узком и широком экране переход работает с клавиатуры. Содержимое плана отображается как текст."
+    },
+    {
+      "id": "plan-context-review",
+      "work": "plan-context-review",
+      "op": "start",
+      "at": "2026-12-28T13:17:13.287Z",
+      "requirement": "PLAN-CONTEXT-REVIEW",
+      "version": "1",
+      "conditions": "5c8f53fbafcac9b6282a5296a0cb3fb23f70db8b6343617d31b699ba294c6deb",
+      "request": {
+        "id": "da3a5c9c-8bca-4bda-b7dc-8407ceeeaeea",
+        "seq": 1969
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Показать, что пересмотреть в Plan",
+      "status": "Начато",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "next": "Сводка показывает изменённый факт или открытый вопрос и открывает связанное требование. Для актуальных условий и отозванных требований предупреждения нет. На узком и широком экране переход работает с клавиатуры. Содержимое плана отображается как текст."
+    },
+    {
+      "id": "kit-review-candidate",
+      "work": "kit-review",
+      "op": "submit",
+      "at": "2026-12-28T13:28:01.655Z",
+      "requirement": "KIT-REVIEW",
+      "version": "1",
+      "conditions": "32dccf019fa8742ee76d058f680b0ad893606223524f95f4a84daae735ee245a",
+      "parents": [
+        "kit-review"
+      ],
+      "type": "task",
+      "title": "Устранить недочёты архитектуры",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "detail": "Причины пересмотра разделены, критерии проверяются одинаково, повтор отчёта связан с сессией. Проверка архива учитывает require и работает без общей временной копии.",
+      "next": "Проверить поставку из /tmp/kit-publish-CfT5Gm на отдельной копии и записать наблюдения по каждому критерию.",
+      "build": "Git tree 104f55698a42 / Plan 0.14.1 19d4bb0261e1 / profile 3bb7302929d1"
+    },
+    {
+      "id": "kit-organize-candidate",
+      "work": "kit-organize",
+      "op": "submit",
+      "at": "2026-12-28T13:28:01.718Z",
+      "requirement": "KIT-ORGANIZE",
+      "version": "1",
+      "conditions": "7f3331eba357b928f207256e92d44771fd887dafe036be1a84f89fd109e3763a",
+      "parents": [
+        "kit-organize"
+      ],
+      "type": "task",
+      "title": "Убрать лишнее и упростить навигацию",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "detail": "Удалена разовая миграция и убраны неработающие инструкции. Проверка снятого плагина разрешает только остаточную папку установленных зависимостей. Собрана отдельная копия индекса без правок соседних работ.",
+      "next": "Проверить поставку из /tmp/kit-publish-CfT5Gm на отдельной копии и записать наблюдения по каждому критерию.",
+      "build": "Git tree 104f55698a42 / Plan 0.14.1 19d4bb0261e1 / profile 3bb7302929d1"
+    },
+    {
+      "id": "plan-context-review-candidate",
+      "work": "plan-context-review",
+      "op": "submit",
+      "at": "2026-12-28T13:28:01.803Z",
+      "requirement": "PLAN-CONTEXT-REVIEW",
+      "version": "1",
+      "conditions": "5c8f53fbafcac9b6282a5296a0cb3fb23f70db8b6343617d31b699ba294c6deb",
+      "parents": [
+        "plan-context-review"
+      ],
+      "type": "task",
+      "title": "Показать, что пересмотреть в Plan",
+      "status": "На проверке",
+      "session": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+      "agent": {
+        "id": "session-2a221680-e1d5-4736-8814-97f626aa3b11",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 3,
+      "detail": "Сводка с переходом к причине появилась перед этапами. Актуальные условия и отозванные требования не добавляют строк.",
+      "next": "Проверить поставку из /tmp/kit-publish-CfT5Gm на отдельной копии и записать наблюдения по каждому критерию.",
+      "build": "Git tree 104f55698a42 / Plan 0.14.1 19d4bb0261e1 / profile 3bb7302929d1"
+    },
+    {
+      "id": "plan-context-review-checked",
+      "work": "plan-context-review",
+      "op": "checked",
+      "at": "2026-12-28T13:31:40.717Z",
+      "requirement": "PLAN-CONTEXT-REVIEW",
+      "version": "1",
+      "conditions": "5c8f53fbafcac9b6282a5296a0cb3fb23f70db8b6343617d31b699ba294c6deb",
+      "parents": [
+        "plan-context-review-candidate"
+      ],
+      "type": "test",
+      "title": "Показать, что пересмотреть в Plan",
+      "status": "Проверено",
+      "session": "20954db5-0f00-404f-b0ea-54c730a314dc",
+      "agent": {
+        "id": "20954db5-0f00-404f-b0ea-54c730a314dc",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Проверена только выгрузка /tmp/kit-publish-CfT5Gm; sha256 Plan 19d4bb0261e1… и profile 3bb7302929d1… подтверждены. В живом DSH старый инструмент: поведение подтверждено для клиента 0.14.1; риск — живой DSH не показывает его до обновления. Не проверено: «Show more» при >3 строках, реальный журнал, встраивание в iframe.",
+      "build": "Git tree 104f55698a42 / Plan 0.14.1 19d4bb0261e1 / profile 3bb7302929d1",
+      "evidence": "node stdin в /tmp/plan-context-audit.eZsS7a: RESULT ALL PASS, exit 0; скриншоты wide/narrow.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Chromium, HTML через renderWorkspace({plan,journal}) в изолированной копии. Сводка показала изменённый факт «Version 1 → 2», открытый вопрос и длинный факт; текущие условия, withdrawn и replaced строк не добавили. Enter открыл связанные карточки с причиной. Вставки img/script/b остались текстом, window.__xss не задан. Ошибок 0, exit 0."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "1280×900 и 390×844: Tab и Enter открывают нужную карточку (R-CHANGED — 7-й Tab, остальные — 1-й), фокус в #leaf. Текст плана дословно, включая script/img/b, без создания элементов. Горизонтального переполнения нет: scrollWidth=clientWidth. exit 0."
+        }
+      ]
+    },
+    {
+      "id": "kit-organize-checked",
+      "work": "kit-organize",
+      "op": "checked",
+      "at": "2026-12-28T13:32:20.762Z",
+      "requirement": "KIT-ORGANIZE",
+      "version": "1",
+      "conditions": "7f3331eba357b928f207256e92d44771fd887dafe036be1a84f89fd109e3763a",
+      "parents": [
+        "kit-organize-candidate"
+      ],
+      "type": "test",
+      "title": "Убрать лишнее и упростить навигацию",
+      "status": "Проверено",
+      "session": "bc7b2b71-32c1-4c16-a437-baf4702e9a92",
+      "agent": {
+        "id": "bc7b2b71-32c1-4c16-a437-baf4702e9a92",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Проверено на изолированных копиях /tmp/kit-publish-CfT5Gm; оригинал, профиль, Git и DSH не менялись.",
+      "build": "Git tree 104f55698a42 / Plan 0.14.1 19d4bb0261e1 / profile 3bb7302929d1",
+      "evidence": "Индекс: delivery == tree 104f55698a42, diff 0, лишних файлов 0. sha256: profile 3bb7302929d1, tgz 19d4bb0261e1. check-portability 24/24 rc=0; designmap: node_modules rc=0, package.json rc=1 с и без node_modules; make verify rc=0.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Хеши совпали: profile sha256 3bb7302929d1, workspace-plan-0.14.1.tgz sha256 19d4bb0261e1; снимок равен tree 104f55698a42 (diff 0). check-portability: 24/24 PASS rc=0; designmap только с node_modules rc=0; возврат package.json — rc=1 `retired plugin returned: designmap`, с node_modules и без. make verify на чистой копии rc=0. remove_evolve.py отсутствует; skill_evolve убран из действующих инструкций; остались только архив и исторический комментарий. В .gitignore осталась строка /.tmp/remove_evolve.py."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Снимок равен tree 104f55698a42, лишних файлов нет. git diff --name-only HEAD -- .reasonix \"*.bak\" пуст; файлов .bak нет. web-heap-1 есть в исходном state/workspace/events.json, в снимке grep -rl = 0. Изменения .reasonix были неиндексированными и в снимок не попали. Остаточный node_modules не считается возвращением плагина; исходник рядом отклоняется."
+        }
+      ]
+    },
+    {
+      "id": "kit-review-checked-1",
+      "work": "kit-review",
+      "op": "checked",
+      "at": "2026-12-28T13:34:52.733Z",
+      "requirement": "KIT-REVIEW",
+      "version": "1",
+      "conditions": "32dccf019fa8742ee76d058f680b0ad893606223524f95f4a84daae735ee245a",
+      "parents": [
+        "kit-review-candidate"
+      ],
+      "type": "test",
+      "title": "Устранить недочёты архитектуры",
+      "status": "Проверено",
+      "session": "7baf390d-4602-4717-b577-65db14312423",
+      "agent": {
+        "id": "7baf390d-4602-4717-b577-65db14312423",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.13.2",
+        "profile": "f8dc54b9ca412baf",
+        "plugins": "75f7bea5e0a2ed58"
+      },
+      "turn": 1,
+      "detail": "Замысел: поставка 0.14.1 исправляет расхождения в отчётах, контексте, критериях и восстановлении после сокращения. Проверял только /tmp/kit-publish-CfT5Gm на изолированной копии через Node register(ctx). Риск: живой DSH не перезапускал, браузерную панель и LLM не запускал. Замечаний к сборке нет. Повтор отчёта другой сессией с тем же id на 0.14.0 давал duplicate:true, на 0.14.1 — id_conflict. Критерии, смена фактов, изоляция требований, компакция, охранные проверки и связи прошли; подробности в observations. Команды: node /tmp/kit-review-run/s1.cjs..s5.cjs, old.cjs; node scripts/check-portability.mjs (24/24, exit 0); sha256sum, git ls-tree, git hash-object.",
+      "build": "Git tree 104f55698a42 / Plan 0.14.1 19d4bb0261e1 / profile 3bb7302929d1",
+      "evidence": "/tmp/kit-review-run/s1.cjs..s5.cjs, old.cjs; check-portability 24/24; hashes verified",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "0.14.1 register(ctx): дубль/пустые критерии → invalid_criteria, R3 идёт; checked без review → review_required; неполные/чужие/дубль наблюдений → missing/invalid, полные приняты. F1 v2 → changed R1/R2, R3 идёт; в w1 progress → dependency_changed; правка F1 без версии → conditions_changed. Q1 блокирует RQ. Компакция: восстановлены F1 и критерии, без контекста R2; guard до/после, после смены факта старые условия не отданы. 0.14.0: чужой повтор id → duplicate:true; 0.14.1 → id_conflict."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Тарбол 0.14.1 sha256 19d4bb0261e1…: все 14 файлов равны plugins/workspace-plan; package.json совпадает (лишний src/client.js идентичен источнику). Новейшие архивы плагинов равны исходникам. check-portability 24/24, exit 0 (tarball:matches-source, inventory:matches-disk, workspace-plan:bundle-fresh). profile sha256 3bb7302929d1…; дерево 104f55698a42: 3533 записи, 8 .ps1/.cmd только CRLF (git hash-object --path совпал). register(ctx) загрузился, workspace_event и harness_report работают."
+        }
+      ]
     }
   ]
 }

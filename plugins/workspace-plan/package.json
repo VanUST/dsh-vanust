@@ -1,6 +1,6 @@
 {
   "name": "@cc/dsh-workspace-plan",
-  "version": "0.13.2",
+  "version": "0.14.1",
   "description": "Workspace plan, linked events, handoff across sessions and isolated project overview.",
   "type": "commonjs",
   "main": "index.cjs",
@@ -14,6 +14,7 @@
     "telemetry.cjs",
     "release.cjs",
     "events.cjs",
+    "reports.cjs",
     "planning.cjs",
     "src/progress.js",
     "scope.cjs",

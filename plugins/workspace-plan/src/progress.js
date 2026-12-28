@@ -1,25 +1,77 @@
 // Shared by the journal reader and the sandboxed viewer. Only immutable IDs join
 // work to a scope. Neither ordering nor a dependency grants authority to act.
-function requirementLinks(requirements) {
+// The plan keeps one append-only sequence per fact. Only a pinned, current
+// revision can be used. Invalid links stop their consumers, not other work.
+function taskContexts(plan) {
+  const latest = new Map(), invalid = new Set(), result = new Map()
+  const text = s => typeof s === 'string' && s.trim()
+  for (const entry of Array.isArray(plan.context) ? plan.context : []) {
+    const id = entry?.id, version = entry?.version
+    if (!text(id) || !Number.isSafeInteger(version) || version < 1 ||
+        !['fact','assumption','decision','question'].includes(entry.kind) ||
+        !text(entry.source) || !text(entry.text) || (latest.get(id)?.version ?? 0) >= version) {
+      invalid.add(id); continue
+    }
+    latest.set(id, { id, version, kind: entry.kind, text: entry.text, source: entry.source })
+  }
+  for (const row of plan.requirements) {
+    if (!row || row.contextRefs === undefined) continue
+    const entries = [], review = [], seen = new Set()
+    if (!Array.isArray(row.contextRefs)) review.push(row.id)
+    else for (const ref of row.contextRefs) {
+      const id = ref?.id, current = latest.get(id)
+      if (!current || invalid.has(id) || seen.has(id)) { review.push(text(id) ? id : row.id); continue }
+      seen.add(id)
+      entries.push(current)
+      if (current.version !== ref.version || current.kind === 'question') review.push(id)
+    }
+    result.set(row.id, { entries, review })
+  }
+  return result
+}
+
+function validPlanId(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-][A-Za-z0-9._:-]{0,95}$/.test(value) && !Object.hasOwn(Object.prototype, value)
+}
+
+function validCriteria(criteria) {
+  return criteria === undefined || (Array.isArray(criteria) && criteria.length > 0 && criteria.length <= 100 &&
+    criteria.every(c => validPlanId(c?.id) && typeof c.text === 'string' && c.text.trim()) &&
+    new Set(criteria.map(c => c.id)).size === criteria.length)
+}
+
+function validReview(e, parent) {
+  if (e.reviewRequired !== undefined && (e.op !== 'submit' || e.reviewRequired !== true)) return false
+  if (e.review === undefined) return e.op !== 'checked' || !parent?.reviewRequired
+  return e.op === 'checked' && ['intent','scenario','observed'].every(key =>
+    typeof e.review?.[key] === 'string' && e.review[key].trim() && e.review[key].length <= 512)
+}
+
+function requirementLinks(requirements, contexts = new Map()) {
   const rows = new Map(requirements.map(row => [row.id, row])), result = new Map()
   const pending = new Map(), queue = []
   for (const [id, row] of rows) {
     const replacedBy = typeof row.replacedBy === 'string' && row.replacedBy.trim() ? row.replacedBy.trim() : null
     const inactive = (row.withdrawn !== undefined && row.withdrawn !== false) || !!replacedBy
-    result.set(id, { inactive, replacedBy, reasons: [], dependencies: [], dependents: [] })
+    const context = contexts.get(id)
+    const invalidCriteria = !validCriteria(row.criteria)
+    result.set(id, { inactive, replacedBy, invalidCriteria, reasons: [], dependencies: [], dependents: [],
+      ...(context && { context }),
+      get needsReview() { return invalidCriteria || this.reasons.length > 0 || !!context?.review.length },
+    })
   }
   for (const [id, row] of rows) {
-    const item = result.get(id), refs = row.dependsOn ?? []
+    const item = result.get(id), refs = row.dependsOn === undefined ? [] : row.dependsOn
     if (!Array.isArray(refs) || (row.replacedBy != null && !item.replacedBy)) item.reasons.push(id)
     let count = 0
     const unique = new Set()
     for (const ref of Array.isArray(refs) ? refs : []) {
       const target = ref?.id, other = result.get(target)
-      if (typeof target !== 'string' || !target || unique.has(target)) { item.reasons.push(id); continue }
+      if (!validPlanId(target) || unique.has(target)) { item.reasons.push(id); continue }
       unique.add(target)
       item.dependencies.push(target)
       if (other) { other.dependents.push(id); count++ }
-      if (!other || other.inactive || !String(ref.version ?? '').trim() ||
+      if (!other || other.inactive || !['number','string'].includes(typeof ref.version) || !String(ref.version).trim() ||
           String(rows.get(target).version) !== String(ref.version)) item.reasons.push(target)
     }
     pending.set(id, count)
@@ -31,7 +83,7 @@ function requirementLinks(requirements) {
     const id = queue[i], item = result.get(id)
     for (const child of item.dependents) {
       const next = result.get(child)
-      if (item.reasons.length && !next.reasons.includes(id)) next.reasons.push(id)
+      if (item.needsReview && !next.reasons.includes(id)) next.reasons.push(id)
       pending.set(child, pending.get(child) - 1)
       if (!pending.get(child)) queue.push(child)
     }
@@ -79,4 +131,4 @@ function scopeProgress(scopes, intents, heads, assess) {
   })
 }
 
-if (typeof module !== 'undefined') module.exports = { requirementLinks, scopeProgress }
+if (typeof module !== 'undefined') module.exports = { requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }

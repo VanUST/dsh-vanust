@@ -88,10 +88,10 @@ export function sdkHeader(definitions = []) {
 
 Modules visible in this session (tool count in parentheses): ${list(modules) || '(none)'}${serverLine}
 
-Before writing a program that uses a tool, ask for the exact API of one module, one MCP server or a few names (the reply is capped at ${SDK_REPLY_LIMIT} B; a larger selection is refused and names what to choose instead):
+Before using tools ask once for the exact API of the group you need. Reuse it until visibility changes or declarations leave context. Request one module, one MCP server or a few names (reply limit: ${SDK_REPLY_LIMIT} B):
 - \`await tools.sdk_api({ module: 'task' })\` — one module above;
 - \`await tools.sdk_api({ server: 'godot' })\` — one MCP server above;
 - \`await tools.sdk_api({ names: ['read', 'grep'] })\` — named tools.
-The reply is the real \`ToolArgsMap\`/\`ToolOutputMap\` declaration, not a summary. Call only names it declares.
+The reply is the real \`ToolArgsMap\`/\`ToolOutputMap\` declaration. Call only declared names. Await each call with JSON arguments; a failure rejects with \`ToolCallError\` (\`toolName\`, message). Run independent reads together; sequence dependent calls. Only return or print relevant results.
 `
 }

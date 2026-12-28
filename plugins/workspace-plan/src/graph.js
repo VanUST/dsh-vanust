@@ -74,6 +74,7 @@ function loadGraph(){
    if(!valid||row.agent?.id!==sid||row.planned===true)throw Error('Invalid event sequence: '+id);
    requireText(row.detail,'detail');requireText(row.next,'next');
   }
+  if(!validReview(row,prior))throw Error('Missing intent or risk observation: '+id);
   if(row.observations!==undefined&&row.op!=='checked')throw Error('Observations without a check: '+id);
   if(review(row)){
    const prev=history.get(parents[0]).row;
@@ -102,8 +103,8 @@ function loadGraph(){
    if(!people[actor])people[actor]={name:role,color:['violet','blue','teal','amber','green'][color++%5]};
   }
   const record=saved.has(item)?item:null;
-  const warning=req?.links?.inactive?'Inactive requirement':req?.links?.reasons.length?'Review dependencies':
-   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==req.digest?
+  const warning=req?.links?.inactive?'Inactive requirement':req?.links?.invalidCriteria?'Check criteria':req?.links?.context?.review.length?'Review context':req?.links?.needsReview?'Review dependencies':
+   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==(record.contextBound?req.contextDigest:req.digest)?
    (req.digest?'Conditions changed without a new version':'Could not verify conditions') : '';
   const intent=item.planned===true&&item.work!==undefined;
   const start=intent?history.get(item.work)?.row:null;

@@ -256,14 +256,14 @@ export function shippedPluginSourceFiles() {
  * applied, which would surface as a packed file missing from the source tree — a
  * loud failure rather than a silent pass.
  *
- * @param archive - absolute path to a `.tgz`.
+ * @param archive - absolute path to a `.tgz` or its bytes from Git.
  * @returns `Map<string, Buffer>` keyed by the path inside the archive (`package/…`),
  *   or null when it cannot be read or parsed.
  */
 export function readTarball(archive) {
   let raw
   try {
-    raw = gunzipSync(readFileSync(archive))
+    raw = gunzipSync(Buffer.isBuffer(archive) ? archive : readFileSync(archive))
   } catch {
     return null
   }

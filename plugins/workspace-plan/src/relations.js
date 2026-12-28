@@ -10,7 +10,7 @@ function stageView(){
   const n=indexed.get(e.id);
   if(!n?.req)return 'invalid';
   if(n.req.withdrawn||n.req.links?.inactive)return 'withdrawn';
-  if(n.req.links?.reasons.length)return 'dependency';
+  if(n.req.links?.needsReview)return 'dependency';
   if(n.stale)return 'stale';
  });
  const labels={planned:'Planned',waiting:'Waiting',checked:'Checked',submit:'Awaiting check',

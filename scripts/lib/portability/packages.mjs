@@ -1,25 +1,35 @@
 // Part 2: the plugin inventory and each tarball's agreement with its source.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { pluginArchives } from '../plugin-archives.mjs'
-import { tmpdir } from 'node:os'
+import { isUtf8 } from 'node:buffer'
 import { dirname, join, posix, relative, resolve, sep as pathSeparator } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { KIT, comparableManifest, inventoryCoverageProblems, isVersionOf, mountedInPatch, readTarball, withoutComments } from './common.mjs'
 
+// Git can remove the last tracked source while leaving installed dependencies.
+// A restored source, manifest, unexpected file or redirected root still fails.
+function hasRetiredSource(id) {
+  const dir = join(KIT, 'plugins', id)
+  const info = lstatSync(dir, { throwIfNoEntry: false })
+  if (!info) return false
+  if (!info.isDirectory()) return true
+  return readdirSync(dir, { withFileTypes: true }).some(entry =>
+    entry.name !== 'node_modules' || !entry.isDirectory())
+}
+
 export async function runPackageChecks(check) {
-  const archives = pluginArchives(KIT)
-  const filenames = [...archives.keys()]
-// Each row must agree with the archive, source, packer, mounted row and README.
-{
   const inventoryPath = join(KIT, 'plugins', 'inventory.json')
-  let inventory = null
+  let inventory
   try {
     inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'))
   } catch (error) {
     check('inventory:readable', false, `${inventoryPath} is not readable JSON: ${String(error)}`)
+    return
   }
-  if (inventory !== null) {
+  const archives = pluginArchives(KIT, inventory)
+  const filenames = [...archives.keys()]
+  {
     const rows = Array.isArray(inventory.plugins) ? inventory.plugins : []
     const problems = []
     const claimed = new Set()
@@ -30,7 +40,7 @@ export async function runPackageChecks(check) {
     const bundles = JSON.parse(readFileSync(join(KIT, 'profile', 'package.json'), 'utf8')).dsh?.profile?.bundles ?? []
     for (const { tarballPrefix } of inventory.retiredLocalPins ?? []) {
       const id = tarballPrefix.replace(/^cc-dsh-/, ''), name = '@cc/dsh-' + id
-      if (existsSync(join(KIT, 'plugins', id)) || rows.some(row => row.package === name) ||
+      if (hasRetiredSource(id) || rows.some(row => row.package === name) ||
           bundles.includes(name) || patch.split('\n').some(line => line.trim().replaceAll(/['"]/g, '') === 'name: ' + name)) problems.push('retired plugin returned: ' + id)
     }
     for (const row of rows) {
@@ -106,7 +116,6 @@ export async function runPackageChecks(check) {
         : problems.join(' | '),
     )
   }
-}
 
 {
   const controlProblems = []
@@ -179,18 +188,13 @@ export async function runPackageChecks(check) {
     if (sourceBytes.equals(packedBytes)) return true
     const base = relativePath.split('/').pop()
     const textual = TEXTUAL_FILE.test(base) || TEXTUAL_NAME.test(base) || !base.includes('.')
-    if (!textual) return false
+    if (!textual || [sourceBytes, packedBytes].some(bytes => bytes.includes(0) || !isUtf8(bytes))) return false
     const normalise = (buffer) => buffer.toString('utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
     return normalise(sourceBytes) === normalise(packedBytes)
   }
 
   const problems = []
-  let inventory = null
-  try {
-    inventory = JSON.parse(readFileSync(join(KIT, 'plugins', 'inventory.json'), 'utf8'))
-  } catch {
-    // The inventory check above already reports the unreadable manifest.
-  }
+
   let compared = 0
   for (const row of inventory?.plugins ?? []) {
     if (typeof row.source !== 'string' || typeof row.tarballPrefix !== 'string') continue
@@ -272,7 +276,7 @@ export async function runPackageChecks(check) {
       if (!/\.(mjs|js|cjs)$/.test(name)) continue
       const source = bytes.toString('utf8')
       const specs = new Set()
-      for (const match of source.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) specs.add(match[1])
+      for (const match of source.matchAll(/(?:from|import|require)\s*\(?\s*['"](\.[^'"]+)['"]/g)) specs.add(match[1])
       for (const spec of specs) {
         importsCompared += 1
         const target = posix.normalize(posix.join(posix.dirname(name), spec))
@@ -335,15 +339,8 @@ export async function runPackageChecks(check) {
       versionSkipped += 1
       continue
     }
-    const scratch = join(tmpdir(), `dsh-kit-head-${versions[0]}`)
-    let headVersion = null
-    try {
-      writeFileSync(scratch, headBytes)
-      const headEntries = readTarball(scratch)
-      headVersion = headEntries === null ? null : packedVersion(headEntries)
-    } finally {
-      rmSync(scratch, { force: true })
-    }
+    const headEntries = readTarball(headBytes)
+    const headVersion = headEntries === null ? null : packedVersion(headEntries)
     if (headVersion === null) {
       versionSkipped += 1
       continue

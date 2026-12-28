@@ -152,6 +152,7 @@
       "id": "tool-families",
       "package": "@cc/dsh-tool-families",
       "tarballPrefix": "cc-dsh-tool-families",
+      "localPin": "cc-dsh-tool-families-0.1.21.tgz",
       "provenance": "in-repo",
       "source": "plugins/tool-families",
       "pack": "scripts/pack-plugin.mjs",
@@ -191,7 +192,9 @@
         "dist/plugins/cc-dsh-workspace-plan-0.11.2.tgz",
         "dist/plugins/cc-dsh-workspace-plan-0.12.0.tgz",
         "dist/plugins/cc-dsh-workspace-plan-0.13.0.tgz",
-        "dist/plugins/cc-dsh-workspace-plan-0.13.1.tgz"
+        "dist/plugins/cc-dsh-workspace-plan-0.13.1.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.13.2.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.14.0.tgz"
       ],
       "provenance": "in-repo",
       "source": "plugins/workspace-plan",

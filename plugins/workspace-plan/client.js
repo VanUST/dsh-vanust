@@ -348,26 +348,78 @@ document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.i
 function button(action,title,v='',cls='btn',attr=''){return '<button class="'+cls+'" data-act="'+action+'" data-val="'+esc(v)+'" '+attr+'>'+title+'</button>'}
 // Shared by the journal reader and the sandboxed viewer. Only immutable IDs join
 // work to a scope. Neither ordering nor a dependency grants authority to act.
-function requirementLinks(requirements) {
+// The plan keeps one append-only sequence per fact. Only a pinned, current
+// revision can be used. Invalid links stop their consumers, not other work.
+function taskContexts(plan) {
+  const latest = new Map(), invalid = new Set(), result = new Map()
+  const text = s => typeof s === 'string' && s.trim()
+  for (const entry of Array.isArray(plan.context) ? plan.context : []) {
+    const id = entry?.id, version = entry?.version
+    if (!text(id) || !Number.isSafeInteger(version) || version < 1 ||
+        !['fact','assumption','decision','question'].includes(entry.kind) ||
+        !text(entry.source) || !text(entry.text) || (latest.get(id)?.version ?? 0) >= version) {
+      invalid.add(id); continue
+    }
+    latest.set(id, { id, version, kind: entry.kind, text: entry.text, source: entry.source })
+  }
+  for (const row of plan.requirements) {
+    if (!row || row.contextRefs === undefined) continue
+    const entries = [], review = [], seen = new Set()
+    if (!Array.isArray(row.contextRefs)) review.push(row.id)
+    else for (const ref of row.contextRefs) {
+      const id = ref?.id, current = latest.get(id)
+      if (!current || invalid.has(id) || seen.has(id)) { review.push(text(id) ? id : row.id); continue }
+      seen.add(id)
+      entries.push(current)
+      if (current.version !== ref.version || current.kind === 'question') review.push(id)
+    }
+    result.set(row.id, { entries, review })
+  }
+  return result
+}
+
+function validPlanId(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-][A-Za-z0-9._:-]{0,95}$/.test(value) && !Object.hasOwn(Object.prototype, value)
+}
+
+function validCriteria(criteria) {
+  return criteria === undefined || (Array.isArray(criteria) && criteria.length > 0 && criteria.length <= 100 &&
+    criteria.every(c => validPlanId(c?.id) && typeof c.text === 'string' && c.text.trim()) &&
+    new Set(criteria.map(c => c.id)).size === criteria.length)
+}
+
+function validReview(e, parent) {
+  if (e.reviewRequired !== undefined && (e.op !== 'submit' || e.reviewRequired !== true)) return false
+  if (e.review === undefined) return e.op !== 'checked' || !parent?.reviewRequired
+  return e.op === 'checked' && ['intent','scenario','observed'].every(key =>
+    typeof e.review?.[key] === 'string' && e.review[key].trim() && e.review[key].length <= 512)
+}
+
+function requirementLinks(requirements, contexts = new Map()) {
   const rows = new Map(requirements.map(row => [row.id, row])), result = new Map()
   const pending = new Map(), queue = []
   for (const [id, row] of rows) {
     const replacedBy = typeof row.replacedBy === 'string' && row.replacedBy.trim() ? row.replacedBy.trim() : null
     const inactive = (row.withdrawn !== undefined && row.withdrawn !== false) || !!replacedBy
-    result.set(id, { inactive, replacedBy, reasons: [], dependencies: [], dependents: [] })
+    const context = contexts.get(id)
+    const invalidCriteria = !validCriteria(row.criteria)
+    result.set(id, { inactive, replacedBy, invalidCriteria, reasons: [], dependencies: [], dependents: [],
+      ...(context && { context }),
+      get needsReview() { return invalidCriteria || this.reasons.length > 0 || !!context?.review.length },
+    })
   }
   for (const [id, row] of rows) {
-    const item = result.get(id), refs = row.dependsOn ?? []
+    const item = result.get(id), refs = row.dependsOn === undefined ? [] : row.dependsOn
     if (!Array.isArray(refs) || (row.replacedBy != null && !item.replacedBy)) item.reasons.push(id)
     let count = 0
     const unique = new Set()
     for (const ref of Array.isArray(refs) ? refs : []) {
       const target = ref?.id, other = result.get(target)
-      if (typeof target !== 'string' || !target || unique.has(target)) { item.reasons.push(id); continue }
+      if (!validPlanId(target) || unique.has(target)) { item.reasons.push(id); continue }
       unique.add(target)
       item.dependencies.push(target)
       if (other) { other.dependents.push(id); count++ }
-      if (!other || other.inactive || !String(ref.version ?? '').trim() ||
+      if (!other || other.inactive || !['number','string'].includes(typeof ref.version) || !String(ref.version).trim() ||
           String(rows.get(target).version) !== String(ref.version)) item.reasons.push(target)
     }
     pending.set(id, count)
@@ -379,7 +431,7 @@ function requirementLinks(requirements) {
     const id = queue[i], item = result.get(id)
     for (const child of item.dependents) {
       const next = result.get(child)
-      if (item.reasons.length && !next.reasons.includes(id)) next.reasons.push(id)
+      if (item.needsReview && !next.reasons.includes(id)) next.reasons.push(id)
       pending.set(child, pending.get(child) - 1)
       if (!pending.get(child)) queue.push(child)
     }
@@ -427,7 +479,7 @@ function scopeProgress(scopes, intents, heads, assess) {
   })
 }
 
-if (typeof module !== 'undefined') module.exports = { requirementLinks, scopeProgress }
+if (typeof module !== 'undefined') module.exports = { requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }
 const lanes={req:['Requirements','violet','Requirement'],ask:['Questions','amber','Question'],stop:['Blockers','red','Blocker'],task:['Tasks','blue','Task'],test:['Checks','teal','Check']};
 let snapshot=JSON.parse($('snapshot').textContent);
 let plan=snapshot.plan??{requirements:[]};
@@ -440,35 +492,23 @@ function loadRequirements(){
   const id=safeId(row?.id,'id');if(byId.has(id))throw Error('Duplicate ID: '+id);
   const path=list(row.path??[],'path').map(t=>requireText(t,'topic'));
   if(path.length>12)throw Error('Topic depth exceeds 12: '+id);
-  const criteria=[];
-  if(row.criteria!==undefined){
-   const ids=new Set();
-   for(const c of list(row.criteria,'criteria')){
-    const key=safeId(c?.id,'criterion');
-    if(ids.has(key)||key!==c.id)throw Error('Check the criterion ID for  '+id);
-    ids.add(key);criteria.push({id:key,text:requireText(c.text,'criterion')});
-   }
-   if(!criteria.length||criteria.length>100)throw Error('Expected 1–100 criteria for requirement '+id);
-  }
+  const criteria=validCriteria(row.criteria)?(row.criteria??[]):[];
   const withdrawn=row.withdrawn!==undefined&&row.withdrawn!==false;
-  const dependsOn=row.dependsOn===undefined?[]:list(row.dependsOn,'dependsOn').map(d=>{
-   if(!d||typeof d!=='object'||Array.isArray(d)||!['number','string'].includes(typeof d.version))throw Error('Check the dependsOn entry for '+id);
-   return {id:safeId(d.id,'dependsOn.id'),version:d.version};
-  });
+  const dependsOn=Array.isArray(row.dependsOn)?row.dependsOn.filter(d=>validPlanId(d?.id)):[];
   const replacedBy=row.replacedBy===undefined||row.replacedBy===null?null:safeId(row.replacedBy,'replacedBy');
   const note=row.implementation;
   const implementation=note&&typeof note.text==='string'&&note.text.trim()&&note.text.length<=480&&
     ['number','string'].includes(typeof note.version)&&String(note.version).trim()?
     {version:String(note.version),text:note.text.trim()}:null;
-  byId.set(id,{id,criteria,implementation,withdrawn,mandate:row.mandate,path:path.length?path:['Uncategorized'],title:requireText(row.title,'title'),text:String(row.text??''),version:String(row.version??''),source:String(row.source??''),dependsOn,replacedBy});
+  byId.set(id,{id,criteria,implementation,withdrawn,contextRefs:row.contextRefs,mandate:row.mandate,path:path.length?path:['Uncategorized'],title:requireText(row.title,'title'),text:String(row.text??''),version:String(row.version??''),source:String(row.source??''),dependsOn,replacedBy});
  }
- const links=requirementLinks(plan.requirements);
+ const links=requirementLinks(plan.requirements,taskContexts(plan));
  for(const r of byId.values())r.links=links.get(r.id)??{inactive:r.withdrawn,reasons:[],dependencies:[],dependents:[],replacedBy:null};
 }
 function requirementLinksOf(r){return r.links||{inactive:!!r.withdrawn,reasons:[],dependencies:[],dependents:[],replacedBy:null}}
 function requirementInactive(r){return !!r.withdrawn||requirementLinksOf(r).inactive}
-function requirementNeedsReview(r){return !requirementInactive(r)&&requirementLinksOf(r).reasons.length>0}
-function requirementCounted(r){return !requirementInactive(r)&&!requirementLinksOf(r).reasons.length}
+function requirementNeedsReview(r){return !requirementInactive(r)&&requirementLinksOf(r).needsReview}
+function requirementCounted(r){return !requirementInactive(r)&&!requirementLinksOf(r).needsReview}
 function countedChecks(r){return (state?.checked??[]).filter(n=>n.req?.id===r.id&&n.record?.op==='checked'&&!n.stale&&String(n.record.version)===r.version&&requirementCounted(r))}
 function checkReason(r,n,conflicts){return r.withdrawn?'withdrawn':requirementLinksOf(r).replacedBy?'replaced':conflicts.has(n)?'conflict':requirementNeedsReview(r)?'review':'past'}
 // Match scope.cjs on the original JSON values, before any display normalization.
@@ -479,14 +519,37 @@ async function verifyConditions(rows){
  await Promise.all(plan.requirements.map(async row=>{
   const req=byId.get(row.id.trim());
   if(!needed.has(req.id))return;
-  const text=JSON.stringify([row.title,row.text,row.source,row.criteria,row.mandate]);
+  const values=[row.title,row.text,row.source,row.criteria,row.mandate];
+  async function fingerprint(fields){
+   const hash=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(fields)));
+   return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+  }
   try{
-   const hash=await crypto.subtle.digest('SHA-256',encoder.encode(text));
-   req.digest=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+   req.digest=await fingerprint(values);
+   if(req.links.context)req.contextDigest=await fingerprint([...values,row.contextRefs,req.links.context]);
   }catch{ /* Without a verified digest, a stamped event cannot establish current work. */ }
  }));
 }
 
+function contextReason(r,id){
+ const entry=r.links.context.entries.find(item=>item.id===id);
+ if(!entry)return 'Missing or invalid context: '+id;
+ if(entry.kind==='question')return 'Open question: '+entry.text;
+ const pin=Array.isArray(r.contextRefs)&&r.contextRefs.find(ref=>ref?.id===id)?.version;
+ return Number.isSafeInteger(pin)&&pin!==entry.version?'Version '+pin+' → '+entry.version+': '+entry.text:'Check context link: '+id;
+}
+function contextView(r){
+ const c=r.links.context;if(!c)return '';
+ const rows=c.entries.map(item=>'<p class="body">'+esc(item.kind)+' · '+esc(item.id)+' v'+esc(item.version)+': '+esc(item.text)+'</p><p class="source">'+esc(item.source)+'</p>');
+ if(!requirementInactive(r))for(const id of c.review)rows.push('<p class="handoff"><strong>Needs review.</strong> '+esc(contextReason(r,id))+'</p>');
+ return section('Context',rows.join(''));
+}
+function reviewView(r){
+ return countedChecks(r).filter(n=>n.record.review).map(n=>{
+  const v=n.record.review;
+  return section('Independent check','<p>Build: '+esc(n.record.build)+'</p><p>Intent: '+esc(v.intent)+'</p><p>Scenario: '+esc(v.scenario)+'</p><p>Observed: '+esc(v.observed)+'</p>');
+ }).join('');
+}
 function workTitle(n){
  const start=n.record?.work?get(n.record.work):null;
  return start?.title||n.record?.work||n.title;
@@ -530,7 +593,7 @@ function requirementStatus(r){
  const l=requirementLinksOf(r);
  if(r.withdrawn)return 'Withdrawn';
  if(l.replacedBy)return 'Replaced';
- if(l.reasons.length)return 'Needs review';
+ if(l.needsReview)return 'Needs review';
  if(!r.criteria.length)return 'No criteria';
  if(graphError||!state?.nodes)return '';
  const fresh=countedChecks(r),covered=new Set();
@@ -542,7 +605,9 @@ function requirementStatus(r){
 function linksView(r){
  const l=requirementLinksOf(r),parts=[];
  if(l.replacedBy)parts.push('<p class="handoff"><strong>Replaced.</strong> Superseded by '+requirementLinkButton(l.replacedBy)+'. Not counted as current.</p>');
- if(l.reasons.length&&!requirementInactive(r))parts.push('<p class="handoff"><strong>Needs review.</strong> Linked requirements need review: '+l.reasons.map(id=>id===r.id?'<span class="muted">this requirement</span>':requirementLinkButton(id)).join(' ')+'. Checks for this version are not counted until review.</p>');
+ if(l.invalidCriteria)parts.push('<p class="handoff"><strong>Check criteria.</strong> Each needs a unique ID and text.</p>');
+ const dependencies=l.reasons;
+ if(dependencies.length&&!requirementInactive(r))parts.push('<p class="handoff"><strong>Needs review.</strong> Linked requirements need review: '+dependencies.map(id=>id===r.id?'<span class="muted">this requirement</span>':requirementLinkButton(id)).join(' ')+'. Checks for this version are not counted until review.</p>');
  const edges=Array.isArray(r.dependsOn)?r.dependsOn:l.dependencies.map(id=>({id}));
  if(edges.length)parts.push('<p class="handoff"><strong>Depends on:</strong> '+edges.map(d=>{
   if(!byId.has(d.id))return '<span class="muted">'+esc(d.id)+(d.version!==undefined?' · version '+esc(String(d.version)):'')+' · not found</span>';
@@ -668,6 +733,7 @@ function loadGraph(){
    if(!valid||row.agent?.id!==sid||row.planned===true)throw Error('Invalid event sequence: '+id);
    requireText(row.detail,'detail');requireText(row.next,'next');
   }
+  if(!validReview(row,prior))throw Error('Missing intent or risk observation: '+id);
   if(row.observations!==undefined&&row.op!=='checked')throw Error('Observations without a check: '+id);
   if(review(row)){
    const prev=history.get(parents[0]).row;
@@ -696,8 +762,8 @@ function loadGraph(){
    if(!people[actor])people[actor]={name:role,color:['violet','blue','teal','amber','green'][color++%5]};
   }
   const record=saved.has(item)?item:null;
-  const warning=req?.links?.inactive?'Inactive requirement':req?.links?.reasons.length?'Review dependencies':
-   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==req.digest?
+  const warning=req?.links?.inactive?'Inactive requirement':req?.links?.invalidCriteria?'Check criteria':req?.links?.context?.review.length?'Review context':req?.links?.needsReview?'Review dependencies':
+   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==(record.contextBound?req.contextDigest:req.digest)?
    (req.digest?'Conditions changed without a new version':'Could not verify conditions') : '';
   const intent=item.planned===true&&item.work!==undefined;
   const start=intent?history.get(item.work)?.row:null;
@@ -1132,7 +1198,7 @@ function showLeaf(id,focus){
   '<div class="row muted"><b class="mono">'+esc(r.id)+'</b>'+(r.version?'Version '+esc(r.version):'')+'</div>'+
   '<p class="body">'+esc(r.text)+'</p>'+(r.source||r.mandate?'<p class="source">Source: '+esc(r.source||'not set')+'</p>':'')+mandateView(r.mandate)+
   (r.withdrawn?'<p class="handoff"><strong>Mandate withdrawn.</strong> Do not continue.</p>':'')+
-  linksView(r)+implementationView(r)+criteriaView(r)+
+  contextView(r)+linksView(r)+implementationView(r)+criteriaView(r)+reviewView(r)+
   section('Related events',paged('related',links,n=>eventRow(n))||'<p class="muted">'+(graphError?'History unavailable.':'No events for this requirement yet.')+'</p>');
  $('leaf').querySelectorAll('[data-req-link]').forEach(b=>b.addEventListener('click',()=>showLeaf(b.dataset.reqLink,true)));
  $('leaf').scrollTop=0;
@@ -1649,7 +1715,7 @@ function stageView(){
   const n=indexed.get(e.id);
   if(!n?.req)return 'invalid';
   if(n.req.withdrawn||n.req.links?.inactive)return 'withdrawn';
-  if(n.req.links?.reasons.length)return 'dependency';
+  if(n.req.links?.needsReview)return 'dependency';
   if(n.stale)return 'stale';
  });
  const labels={planned:'Planned',waiting:'Waiting',checked:'Checked',submit:'Awaiting check',
@@ -1678,6 +1744,17 @@ function listPage(key,offset,count=40){
  const {rows,render}=lists.get(key),end=offset+count;
  const more=end<rows.length?button('moreRows','Show more · '+(rows.length-end),key,'btn','data-offset="'+end+'"'):'';
  return rows.slice(offset,end).map(render).join('')+more;
+}
+function contextAlerts(){
+ const rows=[...byId.values()].filter(r=>!requirementInactive(r)&&r.links.context?.review.length);
+ if(!rows.length)return '';
+ const item=r=>{
+  const ids=r.links.context.review;
+  const caption=contextReason(r,ids[0])+(ids.length>1?' · +'+(ids.length-1)+' more':'');
+  return entry(r.title,caption,'requirement',r.id,icon('book'));
+ };
+ return '<section><h2>Review context <span>'+rows.length+'</span></h2>'+rows.slice(0,3).map(item).join('')+
+  (rows.length>3?'<details><summary>Show more · '+(rows.length-3)+'</summary>'+paged('context-alerts',rows.slice(3),item)+'</details>':'')+'</section>';
 }
 function projectSummary(){
  const m={},parts={...summaryParts(),schedule:forecastSummary(m)};
@@ -1720,7 +1797,7 @@ function projectSummary(){
  const totals=[['target','Current',active],['clock','Planned',planned],['test','Awaiting check',waiting],['check','Checked',checks]];
  const counts='<nav aria-label="Work status" class="workCounts">'+totals.map(([key,label,rows])=>
   button('workGroup',icon(key,16)+'<span>'+label+'</span><b>'+rows.length+'</b>',key,'statusJump',rows.length?'aria-controls="group-'+key+'"':'disabled')).join('')+'</nav>';
- return heading+counts+stageView()+'<div class="workColumns"><div>'+work+review+'</div><div>'+future+
+ return heading+counts+contextAlerts()+stageView()+'<div class="workColumns"><div>'+work+review+'</div><div>'+future+
   list('Other events',latest,'flow',n=>status(n)+' · '+clock(n.t))+'</div></div>'+breakdown;
 }
 // One row per recorded start. Reopens count changes across the history;
@@ -2277,7 +2354,7 @@ function metricFilters(book,choose,now){
   else for(const n of state.nodes)if(n.future&&n.req&&(!allowed||allowed.has(n.record?.work??n.id))&&
     (!choose.topic||n.req.path[0]===choose.topic)&&(!choose.risk||book.requirements.get(n.req.id)?.risk===choose.risk))book.reqIds.add(n.req.id);
  }
- book.links=requirementLinks([...book.requirements.values()]);
+ book.links=requirementLinks([...book.requirements.values()],taskContexts(plan));
  return {rows,turns,start,scope,scopes,groups,risks,broad};
 }
 function metricSelect(id,label,choices,current){

@@ -70,7 +70,7 @@ even when its facts are right.
 A skill is part of the checkout, not of the machine. The grown library is
 `.agents/skills/<name>/SKILL.md`, discovered for every agent whose working directory is inside
 the repository; the kit's own shipped skills stay packed in `plugins/skills/`. `$DSH_HOME/skills`
-is a symlink to `.agents/skills`, so `skill_evolve` writes new skills into the project instead of
+is a symlink to `.agents/skills`, so a new skill written there lands in the project instead of
 the machine. A skill that lives only in the harness home is lost with the machine: move it here and
 commit it.
 

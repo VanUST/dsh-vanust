@@ -64,6 +64,17 @@ function listPage(key,offset,count=40){
  const more=end<rows.length?button('moreRows','Show more · '+(rows.length-end),key,'btn','data-offset="'+end+'"'):'';
  return rows.slice(offset,end).map(render).join('')+more;
 }
+function contextAlerts(){
+ const rows=[...byId.values()].filter(r=>!requirementInactive(r)&&r.links.context?.review.length);
+ if(!rows.length)return '';
+ const item=r=>{
+  const ids=r.links.context.review;
+  const caption=contextReason(r,ids[0])+(ids.length>1?' · +'+(ids.length-1)+' more':'');
+  return entry(r.title,caption,'requirement',r.id,icon('book'));
+ };
+ return '<section><h2>Review context <span>'+rows.length+'</span></h2>'+rows.slice(0,3).map(item).join('')+
+  (rows.length>3?'<details><summary>Show more · '+(rows.length-3)+'</summary>'+paged('context-alerts',rows.slice(3),item)+'</details>':'')+'</section>';
+}
 function projectSummary(){
  const m={},parts={...summaryParts(),schedule:forecastSummary(m)};
  const timestamp=Number.isFinite(snapshot.readAt)?'<small>Plan read '+esc(displayTime(snapshot.readAt))+'</small>':'';
@@ -105,6 +116,6 @@ function projectSummary(){
  const totals=[['target','Current',active],['clock','Planned',planned],['test','Awaiting check',waiting],['check','Checked',checks]];
  const counts='<nav aria-label="Work status" class="workCounts">'+totals.map(([key,label,rows])=>
   button('workGroup',icon(key,16)+'<span>'+label+'</span><b>'+rows.length+'</b>',key,'statusJump',rows.length?'aria-controls="group-'+key+'"':'disabled')).join('')+'</nav>';
- return heading+counts+stageView()+'<div class="workColumns"><div>'+work+review+'</div><div>'+future+
+ return heading+counts+contextAlerts()+stageView()+'<div class="workColumns"><div>'+work+review+'</div><div>'+future+
   list('Other events',latest,'flow',n=>status(n)+' · '+clock(n.t))+'</div></div>'+breakdown;
 }

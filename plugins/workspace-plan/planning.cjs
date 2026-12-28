@@ -5,22 +5,23 @@
 const { createHash } = require('node:crypto')
 
 // A revision number alone is not proof that the reviewed conditions still match.
-const digest = row => createHash('sha256').update(JSON.stringify([
+const digest = (row, bound = !!row.taskContext) => createHash('sha256').update(JSON.stringify([
   row.title, row.text, row.source, row.criteria, row.mandate,
+  ...(bound ? [row.contextRefs, row.taskContext] : []),
 ])).digest('hex')
 const outdated = (e, row) => String(row.version ?? '') !== e.version ||
-  (e.conditions !== undefined && e.conditions !== digest(row))
+  (e.conditions !== undefined && e.conditions !== digest(row, !!e.contextBound))
 
 const LIMIT = 25000
-const { requirementLinks, scopeProgress } = require('./src/progress.js')
+const { requirementLinks, scopeProgress, validPlanId: validId } = require('./src/progress.js')
 
-function withScopes(plan, state) {
-  const links = requirementLinks([...state.requirements.values()])
+function withScopes(plan, state, contexts) {
+  const links = requirementLinks([...state.requirements.values()], contexts)
   const assess = e => {
     const row = state.requirements.get(e.requirement), link = links.get(e.requirement)
     if (!row || !link) return 'invalid'
     if (link.inactive) return 'withdrawn'
-    if (link.reasons.length) return 'dependency'
+    if (link.needsReview) return 'dependency'
     if (outdated({ ...e, version: String(e.version) }, row)) return 'stale'
   }
   const scopes = scopeProgress(plan.scopes, state.intents, state.heads, assess)
@@ -28,8 +29,6 @@ function withScopes(plan, state) {
   return { ...state, links, scopes, planned }
 }
 const checks = new Set(['issue', 'checked'])
-const idPattern = /^[A-Za-z0-9_-][A-Za-z0-9._:-]{0,95}$/
-const validId = value => typeof value === 'string' && idPattern.test(value) && !Object.hasOwn(Object.prototype, value)
 const compareIds = (left, right) => left < right ? -1 : left > right ? 1 : 0
 const filled = value => typeof value === 'string' && !!value.trim()
 
@@ -76,7 +75,9 @@ function handoff(item, state) {
   const row = state.requirements.get(item.requirement)
   const origin = state.byId.get(item.work)
   if (origin?.request) item.origin = { session: origin.session, id: origin.request.id, seq: origin.request.seq }
-  const current = { id: row.id, version: item.currentVersion }
+  const context = state.links.get(row.id)?.context
+  const current = { id: row.id, version: item.currentVersion, ...(context && { context }) }
+  if (state.byId.get(item.after)?.reviewRequired) item.reviewRequired = true
   for (const field of ['title', 'text', 'source']) {
     if (typeof row[field] === 'string') current[field] = row[field]
   }
@@ -126,7 +127,8 @@ function openWork(state, request, journalBytes, journalLimit) {
     const row = requirements.get(e.requirement)
     if (String(row.version ?? '') !== e.version) return true
     if (e.conditions === undefined) return false
-    if (!digests.has(row)) digests.set(row, digest(row))
+    if (e.contextBound) return outdated(e, row)
+    if (!digests.has(row)) digests.set(row, digest(row, false))
     return e.conditions !== digests.get(row)
   }
   for (const list of heads.values()) {
@@ -138,7 +140,7 @@ function openWork(state, request, journalBytes, journalLimit) {
     const current = String(requirements.get(head.requirement).version ?? '')
     if (list.length > 1) {
       const steps = list.map(step => {
-        const changed = needsReview(step) || !!rel.reasons.length
+        const changed = needsReview(step) || rel.needsReview
         return { id: step.id, ...links(step), op: step.op, status: step.status, session: step.session,
           at: step.at, version: step.version, changed,
           ...(step.detail && { detail: step.detail }), ...(step.build && { build: step.build }),
@@ -151,7 +153,7 @@ function openWork(state, request, journalBytes, journalLimit) {
         next: 'Сравнить варианты. Архитектор указывает все последние шаги в resolve.' })
       continue
     }
-    const changed = needsReview(head) || !!rel.reasons.length || !!rel.replacedBy
+    const changed = needsReview(head) || rel.needsReview || !!rel.replacedBy
     if (head.op === 'checked' && !changed) continue
     pending.push({ work: head.work, title: head.title, requirement: head.requirement, version: head.version,
       currentVersion: current, changed, after: head.id, op: head.op, ...links(head), session: head.session, status: changed ? 'Нужна новая проверка' : head.status,
@@ -164,8 +166,10 @@ function openWork(state, request, journalBytes, journalLimit) {
   for (const item of page) {
     const target = requirements.get(item.requirement)
     const rel = state.links.get(item.requirement)
-    if (rel.reasons.length) {
-      item.reviewDependencies = rel.reasons
+    if (rel.needsReview) {
+      if (rel.invalidCriteria) item.invalidCriteria = true
+      if (rel.reasons.length) item.reviewDependencies = rel.reasons
+      if (rel.context?.review.length) item.reviewContext = rel.context.review
       item.next = 'Сверить изменившиеся зависимости требования перед продолжением.'
     }
     if (!rel.inactive) continue
@@ -177,8 +181,9 @@ function openWork(state, request, journalBytes, journalLimit) {
   const future = state.planned.filter(s => (!request.requirement || s.requirement === request.requirement) &&
     (!key || s.work === key))
   const planned = future.slice(cursor, cursor + 10).map(s => {
-    const reasons = state.links.get(s.requirement)?.reasons
-    return reasons?.length ? { ...s, reviewDependencies: reasons } : { ...s }
+    const link = state.links.get(s.requirement)
+    return { ...s, ...(link?.reasons.length && { reviewDependencies: link.reasons }),
+      ...(link?.context?.review.length && { reviewContext: link.context.review }) }
   })
   if (key && planned.length) {
     const item = planned[0]
@@ -190,7 +195,9 @@ function openWork(state, request, journalBytes, journalLimit) {
   const groups = state.scopes.filter(g => !key || g.steps.some(s => s.work === key))
   const scopes = groups.slice(cursor, cursor + 10).map(g => ({ ...g,
     steps: g.steps.slice(0, 20), ...(g.steps.length > 20 && { readFull: 'state/workspace/plan.json' }) }))
-  return { result: { ok: true, scopes, pending: page, total: pending.length, planned, plannedTotal: future.length, capacity,
+  const affected = [...state.links].filter(([, rel]) => !rel.inactive && rel.context?.review.length).map(([id]) => id)
+  const contextReview = affected.length > 50 ? { count: affected.length, readFull: 'state/workspace/plan.json' } : affected
+  return { result: { ok: true, ...(affected.length && { contextReview }), scopes, pending: page, total: pending.length, planned, plannedTotal: future.length, capacity,
     ...(cursor + 10 < Math.max(future.length, pending.length, groups.length) && { cursor: cursor + 10 }) } }
 }
 

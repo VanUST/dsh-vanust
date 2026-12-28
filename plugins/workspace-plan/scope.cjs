@@ -31,7 +31,10 @@ function requestOf(session) {
 
 function conditions(row) {
   const m = row.mandate
-  return [['goal', row.text || row.title], ...(row.criteria ?? []).map(c => [c.id, c.text]),
+  return [['goal', row.text || row.title], ['title', row.title], ['version', JSON.stringify(row.version)],
+    ...(row.source ? [['source', row.source]] : []),
+    ...(row.taskContext?.entries ?? []).map(c => ['context:' + c.id, JSON.stringify(c)]),
+    ...(row.criteria ?? []).map(c => [c.id, JSON.stringify(c)]),
     ...(m?.limits ?? []).map((s, i) => ['limit:' + (i + 1), s]),
     ...(m?.tools ? [['tools', JSON.stringify(m.tools)]] : []),
     ...(m?.expiresAt ? [['expiresAt', m.expiresAt]] : [])]
@@ -48,7 +51,29 @@ function hasRequest(state, event, session, input) {
   return e?.type === 'user/message' && e.data.source?.kind === 'user' && e.data.id === pointer.id
 }
 
-function selected(state, session) {
+// A work label is a lookup hint, not a transfer of the parent's rights. Use
+// only the first own input, and only for a work actually held by this parent.
+function delegated(state, session, messages) {
+  const { parentSession, origin } = session.header
+  if (origin !== 'subagent' || !parentSession) return null
+  let first
+  for (let seq = 0; seq < session.seq && session.eventAt; seq++) {
+    if (!session.isOwnSeq(seq)) continue
+    const event = session.eventAt(seq)
+    if (event?.type === 'user/message' && event.data.source?.kind === 'user') { first = event.data; break }
+  }
+  first ??= messages?.find(m => m.role === 'user' && m.source?.kind === 'user')
+  const work = /^\[work:([a-zA-Z0-9._:-]{1,91})\](?:\s|$)/.exec(first?.content?.[0]?.text)?.[1]
+  if (!work) return null
+  const heads = state.heads.get(work) ?? [], head = heads[0]
+  if (heads.length !== 1 || head.session !== parentSession || (!active.has(head.op) && head.op !== 'submit')) {
+    return { work, delegated: true, invalid: true }
+  }
+  return { work, delegated: true, reenter: true, parent: parentSession, version: head.version,
+    ...(head.op === 'submit' && { review: head.id }) }
+}
+
+function selected(state, session, messages) {
   // Use the last committed selection, not the lexicographically first open work.
   // A review is a read: its delivered context, not a journal write, identifies it.
   if (session.header.agentPreset === 'tester' && session.eventAt) {
@@ -68,14 +93,15 @@ function selected(state, session) {
     if (e.op === 'plan' || e.session !== session.id || (latest && Date.parse(e.at) < Date.parse(latest.at))) continue
     latest = e
   }
-  return latest && (active.has(latest.op) || latest.op === 'pause') ? { work: latest.work, reenter: true } : null
+  if (!latest) return delegated(state, session, messages)
+  return active.has(latest.op) || latest.op === 'pause' ? { work: latest.work, reenter: true } : null
 }
 
 // A fresh read may be asynchronous. The final synchronous guard also checks
 // the identities again after intervening pre-execute listeners / approval.
 function registerScope(ctx, roleOf) {
   const snapshots = new WeakMap(), bindings = new WeakMap(), probes = new WeakMap()
-  async function snapshot(session) {
+  async function snapshot(session, messages) {
     const cwd = session.header.cwd
     const key = stamp(cwd), previous = snapshots.get(session)
     if (!key) {
@@ -88,7 +114,7 @@ function registerScope(ctx, roleOf) {
     } }))
     if (stamp(cwd) !== key || !names(data.protectedTools)) throw Error('changed_plan')
     snapshots.set(session, data)
-    if (!bindings.has(session)) bindings.set(session, selected(data.state, session))
+    if (!bindings.has(session)) bindings.set(session, selected(data.state, session, messages))
     return data
   }
   function current(data, session) {
@@ -101,13 +127,15 @@ function registerScope(ctx, roleOf) {
     let stop
     const rel = data.state.links.get(row.id)
     if (hasStop(row) || rel.inactive) stop = 'Поручение отозвано или заменено.'
-    else if (rel.reasons.length) stop = 'Сверьте изменённые зависимости требования.'
+    else if (rel.needsReview) stop = 'Сверьте контекст и зависимости требования.'
     else if (invalid(m)) stop = 'Проверьте ограничения mandate.'
     else if (m?.expiresAt && Date.parse(m.expiresAt) <= Date.now()) stop = 'Срок поручения истёк.'
     else if (outdated(event, row)) {
       stop = 'Требование изменилось. Сверьте версию через open и продолжите через resume.'
+    } else if (ref.invalid || (ref.delegated && (event.session !== ref.parent || ref.version !== event.version))) {
+      stop = 'Проверьте поручение и его версию у архитектора.'
     } else if (ref.review ? event.op !== 'submit' || event.id !== ref.review :
-      event.session !== session.id || !active.has(event.op)) stop = 'Работа передана или приостановлена. Проверьте open.'
+      event.session !== (ref.parent ?? session.id) || !active.has(event.op)) stop = 'Работа передана или приостановлена. Проверьте open.'
     return { ref, event, row, stop }
   }
   const { inputs, missing } = continuation(ctx, {

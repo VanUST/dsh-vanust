@@ -21,6 +21,8 @@ set.
 | work in the repository: layout, tools, presets, deployment, verification, traps | [docs/GUIDE.md](docs/GUIDE.md) |
 | install, update, roll back or operate a machine | [rules/DEPLOYMENT.md](rules/DEPLOYMENT.md) |
 | write a report or a task in the project's words | [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) |
+| see the current plan and what is open | [state/workspace/plan.json](state/workspace/plan.json) |
+| read the boundaries and contracts before changing the repository | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | know what a preset is supposed to prove | the role personas in [profile/cordis.patch.yml](profile/cordis.patch.yml) |
 
 New machine in one line: `./install.sh` then `./start.sh`. Before the first change in this
@@ -203,13 +205,6 @@ invent a justification.
   1 441 `read` calls re-read a path the session already had, 7,3 MB of output. The row must stay
   AFTER `run-code-projection`: a listener registered later sees the raw result and leaves the
   short line alone. `maxEntries` (64) and `maxTextBytes` (4 MiB) bound the memory.
-- **`@cc/dsh-skill-evolve`** — makes the skill library grow instead of rot: `skill_evolve`
-  writes a validated `SKILL.md` under `$DSH_HOME/skills` (keeping the previous body under
-  `.history/`, and refusing to overwrite a human-authored skill without explicit consent),
-  `skill_inventory` reports what is there, `skill_grow` finds duplicate clusters and can archive
-  the losers, `skill_forget` archives one skill while keeping its bytes. This is SkillClaw's
-  useful half — evolution and dedupe over SKILL.md — with no proxy, no Python and no second
-  process: the harness's own `skill-filesystem` provider already discovers the result live.
 
 **Third-party add-on: Hindsight memory.** `@vectorize-io/hindsight-coding-agents@0.8.2`
 is installed separately by its own command (`npx @vectorize-io/hindsight-coding-agents install dsh`),
@@ -300,7 +295,6 @@ dsh-kit/
 ├── mobile/                    # source of @cc/dsh-phone (phone connection and QR pairing)
 ├── plugins/rtk/               # source of @cc/dsh-rtk (rtk binary discovery + post-execute output seam)
 ├── plugins/outline/           # source of @cc/dsh-outline (outline tool over code-skeleton-mcp + its prompt section)
-├── plugins/skill-evolve/      # source of @cc/dsh-skill-evolve (SKILL.md write/version/dedupe/archive)
 ├── plugins/research-first/    # source of @cc/dsh-research-first (new-file gate on current docs)
 ├── profile/                   # canonical web profile: package.json (no deps) + cordis.patch.yml
 ├── scripts/rtk-selftest.mjs   # runs real repo commands through the rtk filter and prints the savings

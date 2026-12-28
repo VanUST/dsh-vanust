@@ -18,7 +18,7 @@ function metricFilters(book,choose,now){
   else for(const n of state.nodes)if(n.future&&n.req&&(!allowed||allowed.has(n.record?.work??n.id))&&
     (!choose.topic||n.req.path[0]===choose.topic)&&(!choose.risk||book.requirements.get(n.req.id)?.risk===choose.risk))book.reqIds.add(n.req.id);
  }
- book.links=requirementLinks([...book.requirements.values()]);
+ book.links=requirementLinks([...book.requirements.values()],taskContexts(plan));
  return {rows,turns,start,scope,scopes,groups,risks,broad};
 }
 function metricSelect(id,label,choices,current){

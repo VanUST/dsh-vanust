@@ -1,10 +1,12 @@
 # GUIDE — working in dsh-kit
 
-Дата проверки: 2026-12-27
+Дата проверки: 2026-12-28
 
 ## Сейчас
 
 Цель и требования — в [плане](../state/workspace/plan.json), устройство и границы — в [архитектуре](ARCHITECTURE.md), слова — в [терминологии](TERMINOLOGY.md), правила агентов — в [AGENTS.md](../AGENTS.md); [реестр](INDEX.md) называет живые документы и их владельцев. По решению владельца первым экраном плана стала сводка; из неё можно перейти к графу, а рядом стоит вкладка Metrics с фильтрами по поручению, периоду старта и теме. Цифра в Metrics ведёт к работам и проверкам, а затраты идут по видимым ходам — отдельно от полных счётчиков сводки; без данных оценки нет. Архитектор держит цель, контекст, архитектуру и план сессии, пишет в согласованной области и поручает часть работы специалистам.
+
+Порядок проверки результата и сообщение о сбое харнесса — в разделах архитектуры [«Контекст задачи и проверка результата»](ARCHITECTURE.md#контекст-задачи-и-проверка-результата) и [«Как сообщить о сбое харнесса»](ARCHITECTURE.md#как-сообщить-о-сбое-харнесса).
 
 Где смотреть работу: требования — в [plan.json](../state/workspace/plan.json); записи агентов и вопросы владельцу — в [events.json](../state/workspace/events.json) (их пишет `workspace_event`); ходы и расход — из сессий DSH. Сводку из этих источников собирает [project.js](../plugins/workspace-plan/src/project.js). `state/views/` собирается, руками его не правят. Действующие границы — в [профиле](../profile/cordis.patch.yml), [проверке условий](../plugins/workspace-plan/scope.cjs) и [ограничениях обзора](../plugins/workspace-plan/src/requirements.js#L75-L95); архитектура их описывает.
 
@@ -183,32 +185,7 @@ the current state of the work lives in `state/views/`, not in the page.
 
 ## 3. Tools the harness gives an agent
 
-The tool list is per preset (§4); the families are:
-
-- **Shell and files**: `bash` (or `pwsh`), `read`/`write`/`edit`, `glob`/`grep`, `outline` (a code
-  skeleton: symbols with line ranges, first-line docstrings — use it before reading a big file),
-  `working_directory`, `job_*` (background jobs), `read_image`.
-- **Web**: `web_search`, `web_fetch` (resources only where the preset allows).
-- **Skills**: `skill` loads a `SKILL.md` procedure from the project library under
-  `.agents/skills/`. A skill is a procedure, not a fact: facts live in the tree.
-- **Taskboard**: `task_create`/`task_update`/`task_get`/`task_list`/`task_note`/`task_link`/
-  `task_close`/`task_cancel`/`task_pause`/`task_resume`/`task_stop`, and `task_batch` for a set of
-  operations in one step — the ledger of work in flight (§6).
-- **Analysis** (per preset): `analysis_read`/`analysis_upsert`/`analysis_check`/`analysis_impact` —
-  the design record and its gates (§7.1). The preset decides, not the depth: the architect owns
-  `analysis_upsert`, so a delegated architect child writes the record; the root checks and reads.
-- **Test cases** (per role): `case_record`/`case_update`/`case_run`/`case_suite`/`case_gate`/
-  `case_list`/`case_get`/`case_verify`/`case_supersede`/`case_deprecate`/`case_drift` (§7.2).
-- **Delegation** (root only): `delegate_task`, `delegate_review`, `subagent`, `send_message`,
-  `list_agents`, `wait_agent`.
-- **Design map** (owner draws; agents read): `map_list`/`map_read`/`map_lint` for the root and
-  the architect; no preset has `map_edit`/`map_render`, and a needed change is reported to the owner.
-- **Hindsight memory**: `hindsight_search_pages`/`hindsight_read_page`/`hindsight_reflect`
-  (recall) and `hindsight_ingest_document`/`hindsight_capture_initiative` (write). Memory is a past
-  record, not a live reading — check a claim against the code before relying on it.
-- **Kit extras**: `codex_signin_start`/`status`/`cancel` (the ChatGPT subscription route),
-  `delegation_brief` (renders a brief), `present` (declares deliverables), `ask_user_question`,
-  `todo_write`, `create_goal`/`update_goal`, `skill_*`.
+The exact tool list per preset is in [profile/cordis.patch.yml](../profile/cordis.patch.yml); [ARCHITECTURE.md](ARCHITECTURE.md#что-работает-сейчас) describes what runs now. A tool that no preset registers is not available to that session.
 
 `run_code` runs a TypeScript program against those tools: it can call several tools, filter their
 output and print only what matters. Its output is still a tool result — keep it small. The SDK
@@ -220,30 +197,9 @@ refused with the sizes it would have cost.
 
 ## 4. Roles and presets
 
-A **preset** is a tool list plus a persona; a **role** is a name the orchestrator resolves to a
-preset (`ROLE_PRESETS`). Ten declarations exist: `orchestrator` plus nine working roles.
-PTC is the tool executor for every preset by default — `standard`, `ptc` and every role preset
-below: the host profile disables `tool-executor-native` and enables `tool-executor-ptc`.
+New chats start at the `architect` preset. It keeps the session's goal, task context, architecture and plan, implements agreed changes and asks an independent `tester` to verify them; it never accepts its own work. The `tester` derives the expected result from the requirement, writes and measures the case, never edits product code and does not accept for the owner. The owner speaks through the architect.
 
-| preset | role names | what it is for | shell | notable tools |
-|---|---|---|---|---|
-| `orchestrator` | Orchestrator | root: shapes work, delegates, accepts | no | write/edit, taskboard, analysis, delegation, design map (read), cases (intake) |
-| `architect` | ARCHITECT, SYSTEM-DESIGNER | design decisions and review of changes on the expensive route (`gpt-6.3-astra`) | yes | read/grep, web, shell, PTC, design map (read), delegation (as root) |
-| `ux` | UX/UI, DESIGNER | designs and proves an interface in a browser | yes | Playwright, present |
-| `presenter` | PRESENTER, SLIDES | decks and boards for a non-specialist | yes | presentation, dashboard, Playwright |
-| `backend` | BACKEND, API | implements the change, proves with the product | yes | shell, case runner |
-| `devops` | DEVOPS, DEPLOYMENT, OPS, SRE | owns the running deployment; one live task per chat | yes | jobs, web, case runner, no browser |
-| `research` | RESEARCH | finds what exists outside the repo, cites it | no | papers, web, write |
-| `gatherer` | CONTEXT, GATHERER | reads the current system, returns a `file:line` report | yes | read/grep/glob, no write/edit |
-| `tester` | TESTER, QA, CRITIC | the one acceptance seat: authors and measures the acceptance case, and attacks a running behaviour on a disposable copy | yes | full case surface, scoped write, `present` for the artefact it measured; the Playwright MCP browser for reconnaissance, and the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) as the acceptance evidence |
-| `docs` | DOCS | keeps documentation true | yes | write/edit, web, case library (read only) |
-
-Rules of the roster: a role label keeps ONE preset (`preset_conflict` otherwise); one role reuses
-ONE live child session, so close a task (or attach with `taskId`) before the next brief; a role
-outside the table needs an explicit `preset`; `AUDIT` is refused as a name (choose ARCHITECT for
-review or TESTER for acceptance), and `REVIEWER` is refused because review is the architect's job.
-Tool families are enforced by `@cc/dsh-tool-families` allow lists in the profile, so a role
-cannot use a family it was not granted — the brief cannot talk around it.
+`orchestrator` remains only for chats that already use it; existing chats keep their preset. The full preset list, role names and tool lists are in [profile/cordis.patch.yml](../profile/cordis.patch.yml); who does and who answers is in [ARCHITECTURE.md](ARCHITECTURE.md#кто-делает-и-кто-отвечает).
 
 ## 5. Deployment principles
 
