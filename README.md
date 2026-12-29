@@ -9,7 +9,7 @@ the plugins import, not a plugin of its own.
 Four packages come from npm beside the tarballs, pinned in
 [`profile/external-plugins.json`](profile/external-plugins.json) and installed by the same
 convergence: `dshmarket` (plugin market), `dsh-better-sidebar` (right sidebar workbench),
-`dsh-context` (context and cost insight) and `cc-safety-net` (pre-execution command guard). The in-repo `@cc/dsh-phone` 0.4.2 is a bundle of the kit
+`dsh-context` (context and cost insight) and `cc-safety-net` (pre-execution command guard). The in-repo `@cc/dsh-phone` 0.4.3 is a bundle of the kit
 profile and adds the «Телефон» button with its QR code; `dsh-mobile-plugin` is not part of the
 set.
 
