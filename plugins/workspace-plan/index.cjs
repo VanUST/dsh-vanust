@@ -149,7 +149,7 @@ exports.inject = ['sessionProjections', 'tools', 'sandboxPolicy']
 exports.apply = async function (ctx) {
   await ctx.sessionProjections.register({
     key: 'workspacePlanActivity',
-    stateVersion: 6,
+    stateVersion: 8,
     stateSchema: z.object({
       ...telemetry.stateSchema,
       inheritedEventCount: count,

@@ -13,7 +13,7 @@ const outdated = (e, row) => String(row.version ?? '') !== e.version ||
   (e.conditions !== undefined && e.conditions !== digest(row, !!e.contextBound))
 
 const LIMIT = 25000
-const { requirementLinks, scopeProgress, validPlanId: validId } = require('./src/progress.js')
+const { originalScopes, ownerInputs, requirementLinks, scopeProgress, validPlanId: validId } = require('./src/progress.js')
 
 function withScopes(plan, state, contexts) {
   const links = requirementLinks([...state.requirements.values()], contexts)
@@ -24,10 +24,41 @@ function withScopes(plan, state, contexts) {
     if (link.needsReview) return 'dependency'
     if (outdated({ ...e, version: String(e.version) }, row)) return 'stale'
   }
-  const scopes = scopeProgress(plan.scopes, state.intents, state.heads, assess)
+  const sourceInputs = ownerInputs(plan.scopes)
+  const stamps = new Map([...sourceInputs].map(([work, fields]) => [work,
+    createHash('sha256').update(JSON.stringify(fields)).digest('hex')]))
+  const originals = originalScopes(state.byId.values())
+  const saved = originalScopes([...state.byId.values(), ...(plan.events ?? [])])
+  const scopes = scopeProgress(plan.scopes, state.intents, state.heads, assess, state.requirements, stamps, saved)
+  const groups = new Map(), steps = new Map()
+  for (const group of scopes) for (const step of group.steps) {
+    groups.set(step.work, group)
+    steps.set(step.work, step)
+  }
   const planned = state.planned.filter(s => !links.get(s.requirement)?.inactive)
-  return { ...state, links, scopes, planned }
+  return { ...state, links, scopes, planned, groups, steps, stamps, sourceInputs, originals, saved }
 }
+// Save each owner condition once, before execution. The first journal entry also
+// carries the initial list from a prepared (editable) plan, including omitted work.
+function originalDelta(group, saved, prior) {
+  if (!group || !Array.isArray(group.steps) || !Array.isArray(group.conditions)) return
+  const works = new Set(saved?.works), rows = new Map(saved?.conditions)
+  for (const s of group.steps) if (validId(s?.work)) works.add(s.work)
+  for (const c of group.conditions) if (validId(c?.id) && !rows.has(c.id)) {
+    rows.set(c.id, { id:c.id, text:c.text, work:c.work, criterionId:c.criterionId })
+  }
+  const added = [...works].filter(work => !prior?.works.has(work))
+  const conditions = [...rows.values()].filter(c => !prior?.conditions.has(c.id))
+  if (added.length || conditions.length) return { id:group.id, title:group.title,
+    source:saved?.source ?? group.source, works:added, conditions }
+}
+
+function workGaps(state, work) {
+  const step = state.steps.get(work)
+  if (!step) return []
+  return [...(step.gaps ?? []), ...step.waiting, ...(step.status === 'invalid' ? [work] : [])]
+}
+
 const checks = new Set(['issue', 'checked'])
 const compareIds = (left, right) => left < right ? -1 : left > right ? 1 : 0
 const filled = value => typeof value === 'string' && !!value.trim()
@@ -73,6 +104,11 @@ function projectSteps(manual, events, byId, requirements, base) {
 // Return the current requirement once, even if the work has several branches.
 function handoff(item, state) {
   const row = state.requirements.get(item.requirement)
+  const inputs = state.sourceInputs.get(item.work)
+  if (inputs) {
+    const [scope, source, conditions] = inputs
+    item.owner = { scope, source, conditions: conditions.map(([id, text, criterionId]) => ({ id, text, criterionId })) }
+  }
   const origin = state.byId.get(item.work)
   if (origin?.request) item.origin = { session: origin.session, id: origin.request.id, seq: origin.request.seq }
   const context = state.links.get(row.id)?.context
@@ -124,6 +160,7 @@ function openWork(state, request, journalBytes, journalLimit) {
   const key = request.id
   const pending = [], digests = new Map()
   function needsReview(e) {
+    if (e.ownerStamp && state.stamps.get(e.work) !== e.ownerStamp) return true
     const row = requirements.get(e.requirement)
     if (String(row.version ?? '') !== e.version) return true
     if (e.conditions === undefined) return false
@@ -192,13 +229,16 @@ function openWork(state, request, journalBytes, journalLimit) {
     handoff(item, state)
   }
   const capacity = { remainingEvents: LIMIT - base.size - byId.size, remainingBytes: journalLimit - journalBytes }
-  const groups = state.scopes.filter(g => !key || g.steps.some(s => s.work === key))
+  const groups = state.scopes.filter(g => !key || g.steps.some(s => s.work === key) || state.saved.get(g.id)?.works.has(key))
   const scopes = groups.slice(cursor, cursor + 10).map(g => ({ ...g,
-    steps: g.steps.slice(0, 20), ...(g.steps.length > 20 && { readFull: 'state/workspace/plan.json' }) }))
+    ...(g.gaps && { gaps: g.gaps.slice(0, 20) }),
+    ...(g.omitted && { omitted: g.omitted.slice(0, 10).map(c => ({id:c.id, work:c.work, text:String(c.text ?? '').slice(0,160)})) }),
+    ...(g.unconfirmed && { unconfirmed:g.unconfirmed.slice(0, 20) }),
+    steps: g.steps.slice(0, 20), ...((g.steps.length > 20 || g.gaps?.length > 20) && { readFull: 'state/workspace/plan.json' }) }))
   const affected = [...state.links].filter(([, rel]) => !rel.inactive && rel.context?.review.length).map(([id]) => id)
   const contextReview = affected.length > 50 ? { count: affected.length, readFull: 'state/workspace/plan.json' } : affected
   return { result: { ok: true, ...(affected.length && { contextReview }), scopes, pending: page, total: pending.length, planned, plannedTotal: future.length, capacity,
     ...(cursor + 10 < Math.max(future.length, pending.length, groups.length) && { cursor: cursor + 10 }) } }
 }
 
-module.exports = { withScopes, projectSteps, openWork, links, validId, compareIds, filled, fail, checks, digest, outdated, LIMIT }
+module.exports = { originalDelta, workGaps, withScopes, projectSteps, openWork, links, validId, compareIds, filled, fail, checks, digest, outdated, LIMIT }

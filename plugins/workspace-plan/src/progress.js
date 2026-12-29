@@ -95,21 +95,79 @@ function requirementLinks(requirements, contexts = new Map()) {
   return result
 }
 
-// A scope is only an ordered list of work references. Titles, versions, checks
-// and observations belong to the actual intentions and work heads, never here.
-function scopeProgress(scopes, intents, heads, assess) {
-  if (!Array.isArray(scopes)) return []
+// The owner's list is independent of the decomposition. Bind only the conditions
+// for this work, so a change elsewhere does not discard an unrelated observation.
+function ownerInputs(scopes) {
+  const inputs = new Map()
+  for (const group of Array.isArray(scopes) ? scopes : []) {
+    if (!Array.isArray(group?.conditions) || !Array.isArray(group.steps)) continue
+    const mapped = new Map(group.steps.map(s => [s?.work, []]))
+    for (const c of group.conditions) mapped.get(c?.work)?.push([c?.id, c?.text, c?.criterionId])
+    for (const [work, rows] of mapped) inputs.set(work, [group.id, group.source, rows])
+  }
+  return inputs
+}
+
+// Recover the independent list from the first planning event (and later additions).
+// Never infer a withdrawal simply because a row disappeared from the editable plan.
+function originalScopes(events) {
+  const saved = new Map()
+  for (const e of events) {
+    const o = e?.originalScope
+    if (!validPlanId(o?.id) || !Array.isArray(o.works) || !Array.isArray(o.conditions)) continue
+    if (!saved.has(o.id)) saved.set(o.id, { id:o.id, title:o.title, source:o.source, works:new Set(), conditions:new Map() })
+    const group = saved.get(o.id)
+    for (const work of o.works) if (validPlanId(work)) group.works.add(work)
+    for (const c of o.conditions) if (validPlanId(c?.id) && !group.conditions.has(c.id)) group.conditions.set(c.id, c)
+  }
+  return saved
+}
+
+function checkOwner(group, previous, requirements, original) {
+  const seen = new Set(), linked = new Set(), gaps = new Set(), omitted = []
+  const filled = s => typeof s === 'string' && !!s.trim()
+  function gap(key, step) {
+    gaps.add(key)
+    if (step) (step.gaps ??= []).push(key)
+  }
+  if (!filled(group.source)) for (const s of previous.values()) gap('source', s)
+  if (!Array.isArray(group.conditions) || !group.conditions.length) gap('conditions')
+  for (const c of Array.isArray(group.conditions) ? group.conditions : []) {
+    const step = previous.get(c?.work), req = requirements?.get(step?.requirement)
+    if (!validPlanId(c?.id) || seen.has(c.id) || !filled(c.text) || !step || step.status === 'invalid' ||
+        !filled(req?.source) || !validCriteria(req.criteria) || !req.criteria?.some(a => a.id === c.criterionId)) {
+      gap(validPlanId(c?.id) ? c.id : 'condition', step)
+    } else linked.add(step.work)
+    seen.add(c?.id)
+  }
+  for (const [work, step] of previous) if (!linked.has(work)) gap(work, step)
+  if (original) {
+    for (const work of original.works) if (!previous.has(work)) gap(work)
+    for (const c of original.conditions.values()) if (!seen.has(c.id)) {
+      gap(c.id, previous.get(c.work))
+      omitted.push(c)
+    }
+  }
+  return { gaps: [...gaps], ...(omitted.length && { omitted }) }
+}
+
+function scopeProgress(scopes, intents, heads, assess, requirements, stamps, originals = new Map()) {
+  const groups = Array.isArray(scopes) ? [...scopes] : []
+  const present = new Set(groups.map(g => g?.id))
+  for (const g of originals.values()) if (!present.has(g.id)) groups.push({ id:g.id, title:g.title, steps:[] })
   const claimed = new Set(), duplicates = new Set(), ids = new Set()
-  for (const group of scopes) for (const s of Array.isArray(group?.steps) ? group.steps : []) {
+  for (const group of groups) for (const s of Array.isArray(group?.steps) ? group.steps : []) {
     if (claimed.has(s?.work)) duplicates.add(s?.work)
     claimed.add(s?.work)
   }
-  return scopes.map(group => {
+  return groups.map(group => {
     const id = String(group?.id ?? ''), title = String(group?.title ?? id).slice(0,200)
-    const previous = new Map(), steps = []
-    const invalid = !id || ids.has(id) || !Array.isArray(group?.steps) || !group.steps.length
+    const previous = new Map(), steps = [], original = originals.get(id), unconfirmed = []
+    const invalid = !validPlanId(id) || ids.has(id) || !Array.isArray(group?.steps) || !group.steps.length
     ids.add(id)
-    if (invalid) return { id, title, invalid: true, steps, total: 0, checked: 0 }
+    if (invalid) return { id, title, invalid:true, steps, total:0, checked:0, complete:false,
+      gaps:original ? [...original.works] : ['steps'] }
+    const tracked = !!original || group.conditions !== undefined || group.steps.some(s => heads.get(s?.work)?.[0]?.ownerStamp)
     for (const spec of group.steps) {
       const work = typeof spec?.work === 'string' ? spec.work : ''
       const list = heads.get(work) ?? [], intent = intents.get(work), last = list[0] ?? intent
@@ -117,18 +175,33 @@ function scopeProgress(scopes, intents, heads, assess) {
       const broken = !work || duplicates.has(work) || !last || !Array.isArray(deps) ||
         deps.some(d => typeof d !== 'string' || !previous.has(d)) || new Set(deps).size !== deps.length
       const dependsOn = broken ? [] : deps.slice()
-      const waiting = dependsOn.filter(d => previous.get(d).status !== 'checked')
-      const observed = broken ? 'invalid' : list.length > 1 ? 'conflict' : assess(last) ||
-        (list.length ? last.op : 'planned')
-      const status = waiting.length && (observed === 'planned' || observed === 'checked') ? 'waiting' : observed
-      const item = { work, status, dependsOn, waiting, event: last?.id, requirement: last?.requirement,
+      const changed = last?.ownerStamp && last.ownerStamp !== stamps?.get(work)
+      const status = broken ? 'invalid' : list.length > 1 ? 'conflict' : assess(last) ||
+        (changed ? 'stale' : list.length ? last.op : 'planned')
+      const item = { work, status, dependsOn, waiting:[], event:last?.id, requirement:last?.requirement,
         version: String(last?.version ?? ''), title: String(last?.title ?? work).slice(0,160),
         next: String(last?.next ?? intent?.next ?? intent?.detail ?? '').slice(0,320) }
+      if (tracked && status === 'checked' && (!last.ownerStamp || !last.review ||
+          !requirements?.get(last.requirement)?.criteria?.every?.(c => last.observations?.some(o => o.criterionId === c.id && o.detail?.trim?.())))) {
+        item.unconfirmed = true
+        unconfirmed.push(work)
+      }
       previous.set(work, item)
       steps.push(item)
     }
-    return { id, title, steps, total: steps.length, checked: steps.filter(s => s.status === 'checked').length }
+    const review = tracked ? checkOwner(group, previous, requirements, original) : null
+    for (const item of steps) {
+      item.waiting = item.dependsOn.filter(d => {
+        const prior = previous.get(d)
+        return prior.status !== 'checked' || prior.gaps?.length || prior.unconfirmed
+      })
+      if (item.waiting.length && ['planned','checked'].includes(item.status)) item.status = 'waiting'
+    }
+    const checked = steps.filter(s => s.status === 'checked').length
+    return { id, title, steps, total: steps.length, checked,
+      ...(tracked && { ...review, ...(unconfirmed.length && { unconfirmed }),
+        complete: !review.gaps.length && !unconfirmed.length && checked === steps.length }) }
   })
 }
 
-if (typeof module !== 'undefined') module.exports = { requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }
+if (typeof module !== 'undefined') module.exports = { originalScopes, ownerInputs, requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }

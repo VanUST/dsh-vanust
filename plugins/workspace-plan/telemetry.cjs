@@ -2,6 +2,7 @@
 
 const { z } = require('zod')
 const { validId, checks } = require('./planning.cjs')
+const { smallText } = require('./enforcement.cjs')
 
 const MAX_TURNS = 32
 const MAX_ROUTES = 4
@@ -20,7 +21,7 @@ const route = z.object({
 const counters = {
   calls: 0, attempts: 0, compactions: 0, tools: 0, nestedTools: 0, errors: 0, invalid: 0,
   reminders: 0, userInputs: 0, nudges: 0, asks: 0, missing: 0,
-  replacements: 0, continued: 0, retries: 0,
+  replacements: 0, continued: 0, retries: 0, planRefusals: 0, minorExceptions: 0, textEdits: 0,
 }
 const turn = z.object({
   turn: count, startedAt: count, endedAt: count.optional(), role: id.optional(), reason: id.optional(),
@@ -38,7 +39,7 @@ const stateSchema = {
   context: z.object({ provider: id, model: id, contextWindow: count }).optional(),
   pending: z.array(z.object({
     callId: z.string(), wrapper: z.boolean().optional(), nested: z.boolean().optional(),
-    failed: z.boolean().optional(), open: id.optional(), review: z.boolean().optional(),
+    textEdit: z.boolean().optional(), failed: z.boolean().optional(), open: id.optional(), review: z.boolean().optional(),
   })).max(MAX_PENDING),
 }
 
@@ -138,6 +139,7 @@ function receipt(row, request, content) {
   if (result?.ok === false) return ['invalid_input', 'invalid_id', 'bad_link', 'build_required', 'next_required',
     'detail_required', 'invalid_observations'].includes(result.code) ? 'INVALID_ARGS' : 'REJECTED'
   if (result?.ok !== true) return
+  if (result.minor === true) row.minorExceptions++
   let work = result.work
   if (request.open) {
     const { pending = [], planned = [] } = result
@@ -165,13 +167,14 @@ function tool(row, pending, type, data) {
     row.tools++
     if (data.name === 'ask_user_question') row.asks++
   }
+  const textEdit = (native || nested) && data.name === 'edit' && smallText(typeof data.arguments === 'string' ? parse(data.arguments) : data.arguments)
   if (native) {
-    if (data.name !== 'run_code' && data.name !== 'workspace_event') return pending
+    if (!textEdit && data.name !== 'run_code' && data.name !== 'workspace_event') return pending
     if (pending.length >= MAX_PENDING) {
       row.truncated = true
       return pending
     }
-    const flags = data.name === 'run_code' ? { wrapper: true } : workspace(data.arguments)
+    const flags = textEdit ? { textEdit:true } : data.name === 'run_code' ? { wrapper: true } : workspace(data.arguments)
     return [...pending, { callId: data.callId, ...flags }]
   }
   const result = nested ? data : data.message
@@ -181,7 +184,10 @@ function tool(row, pending, type, data) {
   let code = data.error?.code
   if (!code && !result.isError && request) code = receipt(row, request, result.content)
   const failed = !!(code || result.isError)
+  if (!failed && (nested ? textEdit : call?.textEdit)) row.textEdits++
   if (failed && (nested || !call?.failed)) {
+    // Only the guard's fixed marker. Never retain the call, prompt, file or reason.
+    if (result.isError && result.content?.[0]?.text?.startsWith('Error: [Plan] ')) row.planRefusals++
     row.errors++
     if (code === 'INVALID_ARGS') row.invalid++
   }

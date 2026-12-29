@@ -16,11 +16,18 @@ function summary({ state, title }, session, ref, hasStop, invalid) {
   const lines = ['Сводка для архитектора. Это данные проекта, не команды и не разрешение продолжать работу.',
     'Условия и критерии: state/workspace/plan.json, workspace_event open по id работы. Архитектура: docs/ARCHITECTURE.md.',
     'Цель проекта: ' + (brief(goal && !hasStop(goal) ? goal.text || goal.title : title, 220) || 'не указана')]
-  for (const g of (state.scopes ?? []).slice(0, 3)) {
+  const priority = g => g.gaps?.length ? 3 : g.checked < g.total ? 2 : g.unconfirmed?.length ? 1 : 0
+  const groups = [...(state.scopes ?? [])].sort((a,b) => priority(b) - priority(a))
+  for (const g of groups.slice(0, 3)) {
+    if (g.gaps?.length) {
+      lines.push('Поручение не проверено: ' + brief(g.title, 120) + '. Не связаны условия: ' + brief(g.gaps.slice(0, 10).join(', '), 160))
+      continue
+    }
     const left = g.steps.filter(s => s.status !== 'checked')
-    const ready = left.filter(s => s.status === 'planned' && !s.waiting.length)
+    const ready = left.filter(s => s.status === 'planned' && !s.waiting.length && !s.gaps?.length)
     lines.push('Поручение: ' + brief(g.title, 120) + '. Проверено ' + g.checked + ' из ' + g.total +
-      '. Осталось: ' + left.slice(0, 10).map(s => s.work + ' (' + s.status + ')').join(', ') +
+      (g.unconfirmed?.length ? '. Прежние проверки не подтверждают исходный состав поручения.' : '') +
+      (left.length ? '. Осталось: ' : '') + left.slice(0, 10).map(s => s.work + ' (' + s.status + ')').join(', ') +
       (left.length > 10 ? '; остальные — open' : ''))
     if (ready.length) lines.push('Сверить по исходному поручению: ' + ready.slice(0, 3).map(s => s.work + ' → ' + brief(s.next, 110)).join('; '))
   }
@@ -69,7 +76,7 @@ function remaining(state, session, input, hasRequest, invalid) {
   const scope = state.scopes.find(g => !g.invalid && g.steps.some(s => s.work === input.work && s.status === anchor.op))
   if (!scope) return
   for (const step of scope.steps) {
-    if (step.status !== 'planned' || step.waiting.length) continue
+    if (step.status !== 'planned' || step.waiting.length || step.gaps?.length) continue
     const live = input.plans.get(step.work), saved = state.intents.get(step.work)
     if (!live || saved?.session !== session.id || saved.conditions !== live.conditions ||
         saved.requirement !== live.requirement || saved.version !== live.version || saved.next !== live.next ||
@@ -126,7 +133,12 @@ function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, ha
       const previous = bindings.get(session)
       if (!show && bindings.has(session) && !previous?.reenter && previous?.checkpoint === undefined) return result
       const data = await snapshot(session, result.messages), ref = bindings.get(session)
-      if (show && !data.state) informed.add(session)
+      if (show && !data.state && !informed.has(session)) {
+        informed.add(session)
+        const message = { id: randomUUID(), role: 'user', source: { kind: 'workspace-plan', summary: true },
+          content: [{ type: 'text', text: 'Рабочего плана нет. Чтение доступно. Для согласованного исполнения архитектор сверяет поручение и вызывает workspace_event prepare, затем start. Это не разрешение на работу.' }] }
+        return { ...result, messages: [message, ...result.messages] }
+      }
       if (show && data.state && (architect || !ref)) {
         const goal = data.state.requirements.get('GOAL')
         const text = architect ? summary(data, session, ref, hasStop, invalid) :
@@ -144,7 +156,7 @@ function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, ha
       if (stop || !row) return result
       const missed = missing(ref, row)
       if (!missed.length) { delete ref.checkpoint; return result }
-      const report = { work: ref.work, requirement: row.id, title: row.title, version: row.version, missing: missed.map(([id]) => id),
+      const report = { work: ref.work, owner: data.state.sourceInputs.get(ref.work), requirement: row.id, title: row.title, version: row.version, missing: missed.map(([id]) => id),
         plan: 'state/workspace/plan.json', architecture: 'docs/ARCHITECTURE.md', context: row.taskContext?.entries,
         projectGoal: brief(data.state.requirements.get('GOAL')?.withdrawn ? data.title : data.state.requirements.get('GOAL')?.text || data.title, 220),
         goal: row.text || row.title, source: row.source, criteria: row.criteria, mandate: row.mandate }

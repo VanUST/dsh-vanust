@@ -3,6 +3,8 @@
 // A project may narrow a tool call. Neither a plan nor a user-source label
 // authenticates the owner, and no path in this module can authorise a call.
 const { continuation } = require('./continuation.cjs')
+const { workGaps } = require('./planning.cjs')
+const { tag, soleWork, consult, planEdit, unlinked, delegation, minor } = require('./enforcement.cjs')
 const { stamp, transact } = require('./storage.cjs')
 const { active, restore, outdated } = require('./history.cjs')
 
@@ -51,8 +53,7 @@ function hasRequest(state, event, session, input) {
   return e?.type === 'user/message' && e.data.source?.kind === 'user' && e.data.id === pointer.id
 }
 
-// A work label is a lookup hint, not a transfer of the parent's rights. Use
-// only the first own input, and only for a work actually held by this parent.
+// Use the first own brief or the sole work held by the parent, never a later reply.
 function delegated(state, session, messages) {
   const { parentSession, origin } = session.header
   if (origin !== 'subagent' || !parentSession) return null
@@ -63,7 +64,7 @@ function delegated(state, session, messages) {
     if (event?.type === 'user/message' && event.data.source?.kind === 'user') { first = event.data; break }
   }
   first ??= messages?.find(m => m.role === 'user' && m.source?.kind === 'user')
-  const work = /^\[work:([a-zA-Z0-9._:-]{1,91})\](?:\s|$)/.exec(first?.content?.[0]?.text)?.[1]
+  const work = tag.exec(first?.content?.[0]?.text)?.[1] || (!consult(session.header.agentPreset) && soleWork(state, parentSession, session.header.createdAt))
   if (!work) return null
   const heads = state.heads.get(work) ?? [], head = heads[0]
   if (heads.length !== 1 || head.session !== parentSession || (!active.has(head.op) && head.op !== 'submit')) {
@@ -101,6 +102,10 @@ function selected(state, session, messages) {
 // the identities again after intervening pre-execute listeners / approval.
 function registerScope(ctx, roleOf) {
   const snapshots = new WeakMap(), bindings = new WeakMap(), probes = new WeakMap()
+  const exceptions = new WeakMap()
+  ctx.on('session/event', (session, e) => {
+    if (e.type === 'turn/end' || (e.type === 'user/message' && e.data.source?.kind === 'user')) exceptions.delete(session)
+  })
   async function snapshot(session, messages) {
     const cwd = session.header.cwd
     const key = stamp(cwd), previous = snapshots.get(session)
@@ -117,26 +122,29 @@ function registerScope(ctx, roleOf) {
     if (!bindings.has(session)) bindings.set(session, selected(data.state, session, messages))
     return data
   }
-  function current(data, session) {
-    const ref = bindings.get(session)
+  function current(data, session, ref = bindings.get(session)) {
     if (!ref) return {}
     const list = data.state.heads.get(ref.work) ?? []
     const event = list[0], row = data.state.requirements.get(event?.requirement)
     if (list.length !== 1 || !row) return { stop: 'Работа изменилась. Сверьте ветви через open.' }
     const m = row.mandate
-    let stop
+    let stop, repair = false
     const rel = data.state.links.get(row.id)
     if (hasStop(row) || rel.inactive) stop = 'Поручение отозвано или заменено.'
     else if (rel.needsReview) stop = 'Сверьте контекст и зависимости требования.'
     else if (invalid(m)) stop = 'Проверьте ограничения mandate.'
     else if (m?.expiresAt && Date.parse(m.expiresAt) <= Date.now()) stop = 'Срок поручения истёк.'
-    else if (outdated(event, row)) {
+    else if (workGaps(data.state, event.work).length) {
+      repair = true
+      stop = 'Сверьте пропущенные условия владельца через open.'
+    } else if ((event.ownerStamp && event.ownerStamp !== data.state.stamps.get(event.work)) || outdated(event, row)) {
+      repair = true
       stop = 'Требование изменилось. Сверьте версию через open и продолжите через resume.'
     } else if (ref.invalid || (ref.delegated && (event.session !== ref.parent || ref.version !== event.version))) {
       stop = 'Проверьте поручение и его версию у архитектора.'
     } else if (ref.review ? event.op !== 'submit' || event.id !== ref.review :
       event.session !== (ref.parent ?? session.id) || !active.has(event.op)) stop = 'Работа передана или приостановлена. Проверьте open.'
-    return { ref, event, row, stop }
+    return { ref, event, row, stop, repair }
   }
   const { inputs, missing } = continuation(ctx, {
     roleOf, bindings, snapshot, current, conditions, hasRequest, hasStop, invalid,
@@ -155,19 +163,22 @@ function registerScope(ctx, roleOf) {
     const data = probes.get(exec.token)
     try {
       if (!data || stamp(session.header.cwd) !== data.key) return 'Не удалось сверить план. Перечитайте его перед действием.'
-      if (!data.key) return
-      const { ref, event, row, stop } = current(data, session)
-      const protectedCall = data.protectedTools.includes(exec.name)
+      const selected = data.key ? current(data, session) : {}
+      const { ref, event, row, stop } = selected
+      const protectedCall = data.protectedTools?.includes(exec.name)
       if (protectedCall && (!row?.mandate?.tools?.includes(exec.name) || typeof row.source !== 'string' ||
           !row.source.trim() || !event.conditions || !hasRequest(data.state, event, session))) {
         return 'Для этого инструмента нужна связанная работа с источником и ограничениями.'
       }
       if (row?.mandate?.tools && !row.mandate.tools.includes(exec.name)) return 'Инструмент вне границ поручения: ' + exec.name
-      if (stop) return stop
+      if (stop) return selected.repair && planEdit(exec, session, roleOf(exec.agent)) ? undefined : stop
       if (missing(ref, row).length) return 'Условия работы не восстановлены. Дождитесь следующего шага и сверьте open по id работы.'
+      if (exec.name === 'subagent' || exec.name === 'send_message') return delegation(exec, session, data.state, current)
+      return unlinked(exec, session, roleOf(exec.agent), data, selected, exceptions)
     } catch { return 'Состояние поручения недоступно. Проверьте план.' }
   })
   return {
+    minor: (session, request) => minor(session, request, exceptions, bindings.get(session)),
     pending(session, work, row) {
       const ref = bindings.get(session)
       return ref?.work === work && (ref.checkpoint !== undefined || ref.reenter) && missing(ref, row).length > 0
@@ -184,6 +195,7 @@ function registerScope(ctx, roleOf) {
         else Object.assign(input, { work: step.work, after: step.id })
       }
       if (active.has(step.op)) {
+        exceptions.delete(session)
         const previous = bindings.get(session)
         bindings.set(session, previous?.work === step.work && !transfer ? previous : { work: step.work, reenter: transfer })
       } else if (bindings.get(session)?.work === step.work) bindings.set(session, null)

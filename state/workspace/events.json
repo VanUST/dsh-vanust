@@ -7426,6 +7426,2161 @@
       "next": "Владельцу: применить обновление на ПК, затем при удобном перезапуске проверить обе версии вместе. Нужна проверка входа в сессию. Приёмка остаётся владельцу.",
       "build": "phone-fix c7f8b696, @cc/dsh-phone 0.4.3 и APK 0.6 FBAF2D36",
       "evidence": "git push: 0, GitHub c7f8b696; make verify: 0. В Chrome через новый плагин первый модуль вернул 200, загрузчик запустился. Установленный APK 0.6 совпал по SHA-256. На ПК статус привязки положительный, но статус чата отрицательный. Переписку не запрашивал."
+    },
+    {
+      "id": "plan:plan-first",
+      "work": "plan-first",
+      "op": "plan",
+      "at": "2026-12-29T13:36:24.610Z",
+      "requirement": "PLAN-FIRST",
+      "version": "1",
+      "planned": true,
+      "conditions": "0e45ec7239453fb4499e5472a974ea7acad00a8da086b3b6d2d9a7a2b9581fdb",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Начать работу в проекте без плана",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Пустой проект допускает чтение. План появляется только по явному действию архитектора; существующие записи и чужие пути защищены."
+    },
+    {
+      "id": "plan:plan-execute",
+      "work": "plan-execute",
+      "op": "plan",
+      "at": "2026-12-29T13:36:24.661Z",
+      "requirement": "PLAN-EXECUTE",
+      "version": "1",
+      "planned": true,
+      "conditions": "b0031aeba7f550d6d1bf1744627bbe04ef7bdfb4677457668ee4d564d3893e1e",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Сначала записать требование и начать работу",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Попытка правки без работы, в том числе при наличии плана, получает отказ. После начала связанной работы правка разрешена."
+    },
+    {
+      "id": "plan:plan-delegate",
+      "work": "plan-delegate",
+      "op": "plan",
+      "at": "2026-12-29T13:36:24.708Z",
+      "requirement": "PLAN-DELEGATE",
+      "version": "1",
+      "planned": true,
+      "conditions": "fdb917caa7794198a3c8548471ac5713e6b1e2d40ce9c2df259739cbe975f043",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Передавать исполнителю только связанную работу",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Поручение исполнителю без связи или с чужой, устаревшей либо отозванной работой не проходит."
+    },
+    {
+      "id": "plan:plan-intent",
+      "work": "plan-intent",
+      "op": "plan",
+      "at": "2026-12-29T13:36:24.751Z",
+      "requirement": "PLAN-INTAKE",
+      "version": "1",
+      "planned": true,
+      "conditions": "73d939633710dc99b0657e87127ea86420c814c5ee48fb8cfc6bd81b6f95f394",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Сверять постановку до разработки",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Если исходное условие осталось без критерия или работы, плагин указывает пропуск до разработки."
+    },
+    {
+      "id": "plan:plan-whole",
+      "work": "plan-whole",
+      "op": "plan",
+      "at": "2026-12-29T13:36:24.791Z",
+      "requirement": "PLAN-WHOLE",
+      "version": "1",
+      "planned": true,
+      "conditions": "02e659f92ea15e1da13266c84c52f6d38606c6fa1ee3e4ab4acab0963bed2547",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Проверять исполнение поручения целиком",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Даже при всех проверенных работах невыполненное исходное условие видно в сводке, всё поручение не считается проверенным."
+    },
+    {
+      "id": "plan:plan-outside",
+      "work": "plan-outside",
+      "op": "plan",
+      "at": "2026-12-29T13:36:24.831Z",
+      "requirement": "PLAN-OUTSIDE",
+      "version": "1",
+      "planned": true,
+      "conditions": "0cf00e39e1ffc81fd900c6ef5ce0edc7c578d4e9ac167bd65fddac126c6e09d0",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Показывать попытки работы вне плана",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Сценарий из разобранной сессии оставляет наблюдение о попытке исполнения без плана; повторные попытки можно отличить от обычного чтения."
+    },
+    {
+      "id": "plan-first",
+      "work": "plan-first",
+      "op": "start",
+      "at": "2026-12-29T13:36:33.688Z",
+      "requirement": "PLAN-FIRST",
+      "version": "1",
+      "conditions": "0e45ec7239453fb4499e5472a974ea7acad00a8da086b3b6d2d9a7a2b9581fdb",
+      "contextBound": true,
+      "request": {
+        "id": "2a5de445-184f-42c3-9cef-8a847acf0923",
+        "seq": 787
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Начать работу в проекте без плана",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Пустой проект допускает чтение. План появляется только по явному действию архитектора; существующие записи и чужие пути защищены."
+    },
+    {
+      "id": "plan-execute",
+      "work": "plan-execute",
+      "op": "start",
+      "at": "2026-12-29T13:36:33.727Z",
+      "requirement": "PLAN-EXECUTE",
+      "version": "1",
+      "conditions": "b0031aeba7f550d6d1bf1744627bbe04ef7bdfb4677457668ee4d564d3893e1e",
+      "contextBound": true,
+      "request": {
+        "id": "2a5de445-184f-42c3-9cef-8a847acf0923",
+        "seq": 787
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сначала записать требование и начать работу",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Попытка правки без работы, в том числе при наличии плана, получает отказ. После начала связанной работы правка разрешена."
+    },
+    {
+      "id": "plan-delegate",
+      "work": "plan-delegate",
+      "op": "start",
+      "at": "2026-12-29T13:36:33.826Z",
+      "requirement": "PLAN-DELEGATE",
+      "version": "1",
+      "conditions": "fdb917caa7794198a3c8548471ac5713e6b1e2d40ce9c2df259739cbe975f043",
+      "contextBound": true,
+      "request": {
+        "id": "2a5de445-184f-42c3-9cef-8a847acf0923",
+        "seq": 787
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Передавать исполнителю только связанную работу",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Поручение исполнителю без связи или с чужой, устаревшей либо отозванной работой не проходит."
+    },
+    {
+      "id": "plan-intent",
+      "work": "plan-intent",
+      "op": "start",
+      "at": "2026-12-29T13:36:33.972Z",
+      "requirement": "PLAN-INTAKE",
+      "version": "1",
+      "conditions": "73d939633710dc99b0657e87127ea86420c814c5ee48fb8cfc6bd81b6f95f394",
+      "contextBound": true,
+      "request": {
+        "id": "2a5de445-184f-42c3-9cef-8a847acf0923",
+        "seq": 787
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сверять постановку до разработки",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Если исходное условие осталось без критерия или работы, плагин указывает пропуск до разработки."
+    },
+    {
+      "id": "plan-whole",
+      "work": "plan-whole",
+      "op": "start",
+      "at": "2026-12-29T13:36:34.170Z",
+      "requirement": "PLAN-WHOLE",
+      "version": "1",
+      "conditions": "02e659f92ea15e1da13266c84c52f6d38606c6fa1ee3e4ab4acab0963bed2547",
+      "contextBound": true,
+      "request": {
+        "id": "2a5de445-184f-42c3-9cef-8a847acf0923",
+        "seq": 787
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Проверять исполнение поручения целиком",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Даже при всех проверенных работах невыполненное исходное условие видно в сводке, всё поручение не считается проверенным."
+    },
+    {
+      "id": "plan-outside",
+      "work": "plan-outside",
+      "op": "start",
+      "at": "2026-12-29T13:36:34.544Z",
+      "requirement": "PLAN-OUTSIDE",
+      "version": "1",
+      "conditions": "0cf00e39e1ffc81fd900c6ef5ce0edc7c578d4e9ac167bd65fddac126c6e09d0",
+      "contextBound": true,
+      "request": {
+        "id": "2a5de445-184f-42c3-9cef-8a847acf0923",
+        "seq": 787
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Показывать попытки работы вне плана",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "next": "Сценарий из разобранной сессии оставляет наблюдение о попытке исполнения без плана; повторные попытки можно отличить от обычного чтения."
+    },
+    {
+      "id": "plan-first-build1",
+      "work": "plan-first",
+      "op": "submit",
+      "at": "2026-12-29T13:48:29.281Z",
+      "requirement": "PLAN-FIRST",
+      "version": "1",
+      "conditions": "0e45ec7239453fb4499e5472a974ea7acad00a8da086b3b6d2d9a7a2b9581fdb",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "plan-first"
+      ],
+      "type": "task",
+      "title": "Начать работу в проекте без плана",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "В новом проекте открыть план, создать и повторить. Проверить права, ссылки, прежние файлы и запись работы.",
+      "next": "В новом проекте открыть план, создать и повторить. Проверить права, ссылки, прежние файлы и запись работы.",
+      "build": "workspace-plan 0.15.0 c443180e6c03"
+    },
+    {
+      "id": "plan-execute-build1",
+      "work": "plan-execute",
+      "op": "submit",
+      "at": "2026-12-29T13:48:29.396Z",
+      "requirement": "PLAN-EXECUTE",
+      "version": "1",
+      "conditions": "b0031aeba7f550d6d1bf1744627bbe04ef7bdfb4677457668ee4d564d3893e1e",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "plan-execute"
+      ],
+      "type": "task",
+      "title": "Сначала записать требование и начать работу",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Проверить допуск правки и команды до и после start, чтение и однократное исключение для опечатки с причиной.",
+      "next": "Проверить допуск правки и команды до и после start, чтение и однократное исключение для опечатки с причиной.",
+      "build": "workspace-plan 0.15.0 c443180e6c03"
+    },
+    {
+      "id": "plan-delegate-build1",
+      "work": "plan-delegate",
+      "op": "submit",
+      "at": "2026-12-29T13:48:29.474Z",
+      "requirement": "PLAN-DELEGATE",
+      "version": "1",
+      "conditions": "fdb917caa7794198a3c8548471ac5713e6b1e2d40ce9c2df259739cbe975f043",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "plan-delegate"
+      ],
+      "type": "task",
+      "title": "Передавать исполнителю только связанную работу",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Проверить передачу связанной работы и отказ для отсутствующей, чужой, устаревшей или завершённой; отделить чтение.",
+      "next": "Проверить передачу связанной работы и отказ для отсутствующей, чужой, устаревшей или завершённой; отделить чтение.",
+      "build": "workspace-plan 0.15.0 c443180e6c03"
+    },
+    {
+      "id": "plan-intent-build1",
+      "work": "plan-intent",
+      "op": "submit",
+      "at": "2026-12-29T13:48:29.546Z",
+      "requirement": "PLAN-INTAKE",
+      "version": "1",
+      "conditions": "73d939633710dc99b0657e87127ea86420c814c5ee48fb8cfc6bd81b6f95f394",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "plan-intent"
+      ],
+      "type": "task",
+      "title": "Сверять постановку до разработки",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Пропустить исходное условие при декомпозиции и затем внести исправление. Проверить смену условия после начала.",
+      "next": "Пропустить исходное условие при декомпозиции и затем внести исправление. Проверить смену условия после начала.",
+      "build": "workspace-plan 0.15.0 c443180e6c03"
+    },
+    {
+      "id": "plan-whole-build1",
+      "work": "plan-whole",
+      "op": "submit",
+      "at": "2026-12-29T13:48:29.625Z",
+      "requirement": "PLAN-WHOLE",
+      "version": "1",
+      "conditions": "02e659f92ea15e1da13266c84c52f6d38606c6fa1ee3e4ab4acab0963bed2547",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "plan-whole"
+      ],
+      "type": "task",
+      "title": "Проверять исполнение поручения целиком",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Пройти до checked, изменить исходные условия и проверить сводку и панель, в том числе при пропуске условия.",
+      "next": "Пройти до checked, изменить исходные условия и проверить сводку и панель, в том числе при пропуске условия.",
+      "build": "workspace-plan 0.15.0 c443180e6c03"
+    },
+    {
+      "id": "plan-outside-build1",
+      "work": "plan-outside",
+      "op": "submit",
+      "at": "2026-12-29T13:48:29.745Z",
+      "requirement": "PLAN-OUTSIDE",
+      "version": "1",
+      "conditions": "0cf00e39e1ffc81fd900c6ef5ce0edc7c578d4e9ac167bd65fddac126c6e09d0",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "plan-outside"
+      ],
+      "type": "task",
+      "title": "Показывать попытки работы вне плана",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Сопоставить вызовы без плана и с исключением с метриками, исключить переписку и данные команд.",
+      "next": "Сопоставить вызовы без плана и с исключением с метриками, исключить переписку и данные команд.",
+      "build": "workspace-plan 0.15.0 c443180e6c03"
+    },
+    {
+      "id": "plan-first-check1",
+      "work": "plan-first",
+      "op": "checked",
+      "at": "2026-12-29T13:51:03.354Z",
+      "requirement": "PLAN-FIRST",
+      "version": "1",
+      "conditions": "0e45ec7239453fb4499e5472a974ea7acad00a8da086b3b6d2d9a7a2b9581fdb",
+      "contextBound": true,
+      "review": {
+        "intent": "Архитектор видит отсутствие плана и создаёт его без потери файлов; чтение и пустой проект не блокируются.",
+        "scenario": "Пустой проект: open, чтение, запись; init тестировщиком, дочерней сессией и архитектором; повторный init; существующий план, журнал без плана, ссылки на state/workspace/plan; заполнение плана, plan, start, open.",
+        "observed": "open даёт missing_plan, чтение разрешено, запись и bash отказаны; init тестировщиком/дочерней сессией и с аргументами отказ; init архитектора создал план; повторный init вернул plan_exists, файл тот же; журнал без плана, существующий план и ссылки отклонены, чужие файлы целы; plan и start записаны, open показывает начатую работу."
+      },
+      "parents": [
+        "plan-first-build1"
+      ],
+      "type": "test",
+      "title": "Начать работу в проекте без плана",
+      "status": "Проверено",
+      "session": "91a7f137-1d32-4d12-9dae-b7f31406b347",
+      "agent": {
+        "id": "91a7f137-1d32-4d12-9dae-b7f31406b347",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "На этой сборке пустой проект читается, план создаёт только главный архитектор, прежние файлы и ссылки не тронуты, после заполнения плана plan и start записаны.",
+      "build": "workspace-plan 0.15.0 c443180e6c03",
+      "evidence": "sha256 c443180e...2507 у dist/plugins/cc-dsh-workspace-plan-0.15.0.tgz; распаковка /tmp/planfirst-ZrdOyU; plugin.apply(ctx) в Node с NODE_PATH, exit 0; проекты /tmp/planfirst-check-*.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Пустой проект: open вернул missing_plan, read разрешён, write и bash отказаны; state не создан. init без аргументов создал план только у архитектора; тестировщик, дочерняя сессия и лишние поля получили отказ. Повторный init: plan_exists, файл не изменён. Журнал без плана: journal_without_plan. Существующий план: plan_exists. Ссылки state, state/workspace и plan.json: invalid_path, чужие каталоги пусты."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "После init в plan.json записаны требование REQ-1, scopes с условием владельца и шагом work-1; plan вернул ok со статусом «Запланировано», start — ok со статусом «Начато»; open показал work-1 в статусе start с требованием и версией, events.json появился."
+        }
+      ]
+    },
+    {
+      "id": "check-intake-1",
+      "work": "plan-intent",
+      "op": "checked",
+      "at": "2026-12-29T13:52:13.280Z",
+      "requirement": "PLAN-INTAKE",
+      "version": "1",
+      "conditions": "73d939633710dc99b0657e87127ea86420c814c5ee48fb8cfc6bd81b6f95f394",
+      "contextBound": true,
+      "review": {
+        "intent": "До разработки сверять исходные условия владельца с критериями: пропуск условия виден и блокирует старт, после привязки работа доступна, подмена проверенных условий требует пересмотра.",
+        "scenario": "На временном проекте с плагином 0.15.0 пропустить условие в scopes[].conditions (нет шага работы; несуществующий критерий), затем исправить привязку; после start и после checked изменить условия без новой версии.",
+        "observed": "open показал gaps [\"c2\"] и start отклонён unmapped_conditions на оба пропуска; после привязки start ok; смена условия владельца после start дала intent_changed и changed:true в open; смена критерия после checked дала conditions_changed при той же версии, resume с версией 3 прошёл."
+      },
+      "parents": [
+        "plan-intent-build1"
+      ],
+      "type": "test",
+      "title": "Сверять постановку до разработки",
+      "status": "Проверено",
+      "session": "43a9b060-267a-4535-98cb-95cded7c3a32",
+      "agent": {
+        "id": "43a9b060-267a-4535-98cb-95cded7c3a32",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Архив распакован в /tmp/check-intake-ANfISn/package, в отдельном Node вызван настоящий register(ctx) из events.cjs и хуки agent/pre-step и session/event. Пропуск условия с работой без шага и с несуществующим критерием: open показал gaps=[\"c2\"], start отклонён unmapped_conditions gaps=[\"c2\"]. После привязки к AC-2 start ok. Смена условия владельца после start: open показал changed:true, progress отклонён intent_changed; resume версии 2 ok. После checked смена критерия AC-1: open показал changed:true, resume той же версии отклонён conditions_changed, resume версии 3 ok.",
+      "next": "Дефектов по AC-1 и AC-2 не найдено; другие критерии и полный цикл в живом UI не проверял.",
+      "build": "workspace-plan 0.15.0 c443180e6c03",
+      "evidence": "tar из dist/plugins/cc-dsh-workspace-plan-0.15.0.tgz sha256 c443180e...; node /tmp/check-intake-ANfISn/driver.cjs, exit 0, временный cwd /tmp/check-intake-ANfISn/work-9Y3aOr",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "open показал scopes[0].gaps=[\"c2\"] для условия с работой w2 без шага и для criterionId AC-9; start отклонён unmapped_conditions с gaps=[\"c2\"]; после привязки к AC-2 start прошёл."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "После привязки start ok:true. После подмены текста условия c1 progress отклонён intent_changed, open changed:true. После checked подмена критерия AC-1: resume версии 2 отклонён conditions_changed, resume версии 3 ok."
+        }
+      ]
+    },
+    {
+      "id": "plan-execute-issue1",
+      "work": "plan-execute",
+      "op": "issue",
+      "at": "2026-12-29T13:52:34.653Z",
+      "requirement": "PLAN-EXECUTE",
+      "version": "1",
+      "conditions": "b0031aeba7f550d6d1bf1744627bbe04ef7bdfb4677457668ee4d564d3893e1e",
+      "contextBound": true,
+      "returnTo": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "parents": [
+        "plan-execute-build1"
+      ],
+      "type": "test",
+      "title": "Сначала записать требование и начать работу",
+      "status": "Дефект",
+      "session": "cb966741-6177-4a61-b031-18cd863ee1b7",
+      "agent": {
+        "id": "cb966741-6177-4a61-b031-18cd863ee1b7",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Предметная проверка пройдена: 22/22 PASS. Чтение, ask и gatherer доступны без плана; edit/write/bash до start отклонены даже при наличии плана; после plan и start этой сессии разрешены; minor с причиной на обычном файле разрешён один раз, без причины, вне проекта, на plan.json и на симлинке отклонён, во время активной работы отклонён. Но сборка не проходит проверку размера: node scripts/check-file-size.mjs exit 1 — plugins/workspace-plan/scope.cjs 215 строк при baseline 212; в архиве тот же scope.cjs (sha256 91280aff938f970de5f7adbc06584aa3c79549be9bd2208c69d21f6125dbdf0b); также plugins/workspace-plan/src/graph.js 147 при 146.",
+      "next": "Вернуть plugins/workspace-plan/scope.cjs в 212 строк и plugins/workspace-plan/src/graph.js в 146 (или осознанно обновить baseline), пересобрать архив и передать новую сборку на проверку.",
+      "build": "workspace-plan 0.15.0 c443180e6c03",
+      "evidence": "Архив dist/plugins/cc-dsh-workspace-plan-0.15.0.tgz sha256 c443180e6c03...; NODE_PATH=/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules:/home/iustimov/.dsh/profiles/web/node_modules node /tmp/plan-execute-5bZlpI/driver.cjs -> exit 0, RESULT PASS checked=22 failed=0; node scripts/check-file-size.mjs -> exit 1; wc -l scope.cjs -> 215."
+    },
+    {
+      "id": "plan-execute-fix1",
+      "work": "plan-execute",
+      "op": "resume",
+      "at": "2026-12-29T13:52:57.589Z",
+      "requirement": "PLAN-EXECUTE",
+      "version": "1",
+      "conditions": "b0031aeba7f550d6d1bf1744627bbe04ef7bdfb4677457668ee4d564d3893e1e",
+      "contextBound": true,
+      "request": {
+        "id": "2a5de445-184f-42c3-9cef-8a847acf0923",
+        "seq": 787
+      },
+      "parents": [
+        "plan-execute-issue1"
+      ],
+      "type": "task",
+      "title": "Сначала записать требование и начать работу",
+      "status": "Продолжено",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Исправляю превышение размера двух файлов без изменения лимитов. Остальные проверки проекта прошли.",
+      "next": "Собрать новый архив и проверить допуск правок на нём, затем выполнить make verify."
+    },
+    {
+      "id": "plan-delegate-check1",
+      "work": "plan-delegate",
+      "op": "checked",
+      "at": "2026-12-29T13:53:02.887Z",
+      "requirement": "PLAN-DELEGATE",
+      "version": "1",
+      "conditions": "fdb917caa7794198a3c8548471ac5713e6b1e2d40ce9c2df259739cbe975f043",
+      "contextBound": true,
+      "review": {
+        "intent": "Владелец: до существенного исполнения обязателен Plan; исполнителю передаётся только связанная работа; сбор сведений и независимая проверка не требуют права менять продукт.",
+        "scenario": "Архив 0.15.0, отдельный Node и временный проект: бриф с [work:ID] и без, своя, чужая, устаревшая, отозванная и завершённая работа; поручение до и после восстановления условий; чтение без плана.",
+        "observed": "Поручения без метки (backend, send_message), с отсутствующей, чужой, устаревшей, отозванной и завершённой работой отклонены. Связанные subagent и send_message прошли. gatherer/research/tester без метки прошли. Условия с source и критерием доставлены; до них edit запрещён, после edit и read прошли. Чтение без плана разрешено, edit без плана запрещён."
+      },
+      "parents": [
+        "plan-delegate-build1"
+      ],
+      "type": "test",
+      "title": "Передавать исполнителю только связанную работу",
+      "status": "Проверено",
+      "session": "9bc7e82f-17c6-4ffd-882b-94deff83c4ab",
+      "agent": {
+        "id": "9bc7e82f-17c6-4ffd-882b-94deff83c4ab",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Реальные register(ctx), workspace_event.execute и хуки tools/pre-execute, tools.guard, agent/pre-step, session/event на временном проекте. Все проверки AC-1 и AC-2 дали ожидаемый исход.",
+      "build": "workspace-plan 0.15.0 c443180e6c03",
+      "evidence": "sha256 c443180e6c030fbb28f26cb01f7166fc425565b819098d2aa2aab605a3852507; node через stdin, NODE_PATH=/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules:/home/iustimov/.dsh/profiles/web/node_modules; cwd /tmp/pd-probe-MdgnXK.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Отказы получены для поручения без метки (backend и send_message), для missing-work, чужой work-foreign, work-stale после смены версии требования на 2, отозванной work-withdrawn и завершённой work-done (checked)."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Связанные subagent и send_message с [work:work-a] прошли. Сбор без метки gatherer/research/tester прошёл. До восстановления условий edit отклонён, после доставки условий с source и criteria AC-1 edit и read прошли. read и pwd без плана разрешены, edit без плана запрещён."
+        }
+      ]
+    },
+    {
+      "id": "plan-whole-issue1",
+      "work": "plan-whole",
+      "op": "issue",
+      "at": "2026-12-29T13:53:12.156Z",
+      "requirement": "PLAN-WHOLE",
+      "version": "1",
+      "conditions": "02e659f92ea15e1da13266c84c52f6d38606c6fa1ee3e4ab4acab0963bed2547",
+      "contextBound": true,
+      "returnTo": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "parents": [
+        "plan-whole-build1"
+      ],
+      "type": "test",
+      "title": "Проверять исполнение поручения целиком",
+      "status": "Дефект",
+      "session": "1b55f8eb-2077-48d1-916d-23ab49f0347a",
+      "agent": {
+        "id": "1b55f8eb-2077-48d1-916d-23ab49f0347a",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Сборка workspace-plan 0.15.0 c443180e6c03 не проходит make verify: node scripts/check-file-size.mjs вернул 1 (make verify — 2). plugins/workspace-plan/src/graph.js: 147 строк при baseline 146; plugins/workspace-plan/scope.cjs: 215 при baseline 212. Предметная проверка настоящего register(ctx) прошла: полное соответствие — scope complete=true, checked 1/1, gaps=[]; пропущенное условие C3 при уже проверенной работе — checked 1/1, gaps=[C3], complete=false; после изменения текста C1 — w1 status=stale, checked 0/1, complete=false, событие w1-check с observations AC-1/AC-2 сохранено. renderWorkspace в headless Chrome показал: «Checked 1 of 1 steps», «Missing links: C3», «Checked 0 of 1 steps / Review version».",
+      "next": "Вернуть graph.js (147→146) и scope.cjs (215→212) в пределы frozen baseline, пересобрать архив, повторить make verify и предметную проверку plan-whole.",
+      "build": "workspace-plan 0.15.0 c443180e6c03",
+      "evidence": "node scripts/check-file-size.mjs → exit 1; make verify → exit 2. NODE_PATH=... node /tmp/plan-whole-nGmLPp/harness.cjs → exit 0: A complete=true 1/1; B gaps=[C3] complete=false; C stale 0/1, old checked сохранён."
+    },
+    {
+      "id": "plan-outside-checked1",
+      "work": "plan-outside",
+      "op": "checked",
+      "at": "2026-12-29T13:53:24.437Z",
+      "requirement": "PLAN-OUTSIDE",
+      "version": "1",
+      "conditions": "0cf00e39e1ffc81fd900c6ef5ce0edc7c578d4e9ac167bd65fddac126c6e09d0",
+      "contextBound": true,
+      "review": {
+        "intent": "Владелец видит пропуски работы вне плана и обоснованные исключения, без содержимого переписки и команд.",
+        "scenario": "В отдельном Node вызван register(ctx) из архива; на тестовом cwd: две правки и bash без плана, чтение и git status, minor и edit, plan/start и bash по плану; в события подставлены секретные маркеры.",
+        "observed": "guard отказал трём исполняющим вызовам без плана; проекция показала planRefusals=3, errors=3, tools=5. read и git status разрешены и planRefusals не меняют. minorExceptions=1, edit разрешён. plan/start и bash по плану разрешены, planRefusals=0. В view и state маркеров нет."
+      },
+      "parents": [
+        "plan-outside-build1"
+      ],
+      "type": "test",
+      "title": "Показывать попытки работы вне плана",
+      "status": "Проверено",
+      "session": "eb222468-09e1-46cd-85d3-5f987a803bca",
+      "agent": {
+        "id": "eb222468-09e1-46cd-85d3-5f987a803bca",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверил архив 0.15.0 отдельным Node на тестовом cwd: настоящий register(ctx), guard, workspace_event и проекция.",
+      "build": "workspace-plan 0.15.0 c443180e6c03",
+      "evidence": "sha256 c443180e6c03...; NODE_PATH=... node /tmp/plan-outside-harness.cjs, exit 0. A: planRefusals=3, read/status allowed; B: minorExceptions=1, edit allowed; C: plan/start ok, bash allowed, planRefusals=0; секретов в state/view нет.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "В проекте без плана write и исполняющий bash получили «[Plan] Рабочего плана нет»; проекция сохранила planRefusals=3. Обычное чтение и git status разрешены, счётчик отказов от них не растёт; повторные попытки отличимы от чтения."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "minor вернул minor:true, edit разрешён; проекция сохранила minorExceptions=1. plan и start вернули ok, bash по плану разрешён, planRefusals=0, workIds=[step1]. В сериализованных view и state нет маркеров содержимого файлов, команд и переписки."
+        }
+      ]
+    },
+    {
+      "id": "plan-whole-fix1",
+      "work": "plan-whole",
+      "op": "resume",
+      "at": "2026-12-29T13:53:31.065Z",
+      "requirement": "PLAN-WHOLE",
+      "version": "1",
+      "conditions": "02e659f92ea15e1da13266c84c52f6d38606c6fa1ee3e4ab4acab0963bed2547",
+      "contextBound": true,
+      "request": {
+        "id": "2a5de445-184f-42c3-9cef-8a847acf0923",
+        "seq": 787
+      },
+      "parents": [
+        "plan-whole-issue1"
+      ],
+      "type": "task",
+      "title": "Проверять исполнение поручения целиком",
+      "status": "Продолжено",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Вместе с исправлением PLAN-EXECUTE убрано превышение размера. Предупреждение о пересмотре теперь рассчитывается рядом с критериями. Проверяю сборку повторно.",
+      "next": "Сверить общую проверку и сводку после повторной сборки."
+    },
+    {
+      "id": "plan-execute-build2",
+      "work": "plan-execute",
+      "op": "submit",
+      "at": "2026-12-29T13:56:45.667Z",
+      "requirement": "PLAN-EXECUTE",
+      "version": "1",
+      "conditions": "b0031aeba7f550d6d1bf1744627bbe04ef7bdfb4677457668ee4d564d3893e1e",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "plan-execute-fix1"
+      ],
+      "type": "task",
+      "title": "Сначала записать требование и начать работу",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Проверка однократной правки хранится рядом с правилами исполнения, а предупреждения о пересмотре — рядом с критериями. Файлы укладываются в прежние лимиты. При пропуске условия главный архитектор может исправить сам план, а не продукт.",
+      "next": "Пройти повторно на архиве 0.15.1. Сверить priorIssues, make verify и отсутствие ложной блокировки при исправлении исходных условий.",
+      "build": "workspace-plan 0.15.1 1b3317e20ade"
+    },
+    {
+      "id": "plan-whole-build2",
+      "work": "plan-whole",
+      "op": "submit",
+      "at": "2026-12-29T13:56:45.749Z",
+      "requirement": "PLAN-WHOLE",
+      "version": "1",
+      "conditions": "02e659f92ea15e1da13266c84c52f6d38606c6fa1ee3e4ab4acab0963bed2547",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "plan-whole-fix1"
+      ],
+      "type": "task",
+      "title": "Проверять исполнение поручения целиком",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Проверка однократной правки хранится рядом с правилами исполнения, а предупреждения о пересмотре — рядом с критериями. Файлы укладываются в прежние лимиты. При пропуске условия главный архитектор может исправить сам план, а не продукт.",
+      "next": "Пройти повторно на архиве 0.15.1. Сверить priorIssues, make verify и отсутствие ложной блокировки при исправлении исходных условий.",
+      "build": "workspace-plan 0.15.1 1b3317e20ade"
+    },
+    {
+      "id": "plan-execute-check2",
+      "work": "plan-execute",
+      "op": "checked",
+      "at": "2026-12-29T13:59:06.231Z",
+      "requirement": "PLAN-EXECUTE",
+      "version": "1",
+      "conditions": "b0031aeba7f550d6d1bf1744627bbe04ef7bdfb4677457668ee4d564d3893e1e",
+      "contextBound": true,
+      "review": {
+        "intent": "До изменения продукта плагин проверяет связь с начатой работой и источником требования; чтение, консультации и ограниченная правка с причиной доступны.",
+        "scenario": "Архив 0.15.1 в новом /tmp; настоящий register(ctx) и хуки; edit/write/bash без работы и после start; minor с причиной и отказами; init с нуля; subagent без [work:ID] и с правильным; make verify.",
+        "observed": "29/29 PASS: edit/write/bash без работы отклонены, после start разрешены; чтение, ask и gatherer доступны; minor один раз с причиной, остальные случаи отклонены; init создал план без потери файла, повтор отклонён; subagent без метки отклонён, с [work:work-1] разрешён; make verify exit 0, scope.cjs 212 строк."
+      },
+      "parents": [
+        "plan-execute-build2"
+      ],
+      "type": "test",
+      "title": "Сначала записать требование и начать работу",
+      "status": "Проверено",
+      "session": "cb966741-6177-4a61-b031-18cd863ee1b7",
+      "agent": {
+        "id": "cb966741-6177-4a61-b031-18cd863ee1b7",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Сборка 0.15.1: 29/29 PASS. Прежний дефект plan-execute-issue1 устранён: scope.cjs 212 строк, graph.js 144, make verify exit 0. Настоящий register(ctx) на тестовом cwd: edit/write/bash до start отклонены, в том числе при наличии плана; после plan и start разрешены; чтение, ask и gatherer доступны; minor с причиной один раз, без причины, вне проекта, на plan.json, на симлинке, повторно и при активной работе отклонён. PLAN-FIRST: init создал план, сохранил файл, повтор отказал plan_exists. PLAN-DELEGATE: subagent без метки отклонён, с [work:work-1] разрешён. Правка state/workspace/plan.json архитектором не заблокирована.",
+      "build": "workspace-plan 0.15.1 1b3317e20ade",
+      "evidence": "Архив dist/plugins/cc-dsh-workspace-plan-0.15.1.tgz sha256 1b3317e20ade856b8c24ffee47461b8e6acd7414854e1db88b7103a8a6fd89f3; NODE_PATH=/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules:/home/iustimov/.dsh/profiles/web/node_modules node /tmp/plan-execute-15-V4pNRE/driver.cjs -> exit 0, RESULT PASS checked=29 failed=0; make verify -> exit 0; node scripts/check-file-size.mjs -> exit 0; scope.cjs 212 строк, его sha256 956e2d3720... совпадает с архивом.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Попытки edit/write/bash без начатой работы отклонены, в том числе при наличии плана; после plan и start этой сессии эти же вызовы разрешены; другая сессия без допуска. subagent без [work:ID] отклонён, с [work:work-1] разрешён."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Без плана и с планом доступны read, bash pwd, ask и gatherer; minor с относительным путём и причиной на обычном файле разрешил одну замену строки; без причины, вне проекта, на plan.json, на симлинке, второй раз и при активной работе отклонён."
+        }
+      ]
+    },
+    {
+      "id": "plan-whole-check2",
+      "work": "plan-whole",
+      "op": "checked",
+      "at": "2026-12-29T14:00:20.193Z",
+      "requirement": "PLAN-WHOLE",
+      "version": "1",
+      "conditions": "02e659f92ea15e1da13266c84c52f6d38606c6fa1ee3e4ab4acab0963bed2547",
+      "contextBound": true,
+      "review": {
+        "intent": "Убедиться, что проверенные работы не скрывают забытое условие поручения, а полное соответствие и старые наблюдения видны без подмены.",
+        "scenario": "Вызвал register(ctx) на копии 0.15.1: полное соответствие, пропуск C3 после checked, изменение C1 после checked; открыл renderWorkspace в headless Chrome. До start и во время работы добавил условие без работы, проверил блокировку и правку plan.json через edit.",
+        "observed": "A complete=true, 1/1; B gaps=[C3], complete=false; C stale, 0/1, прежнее checked с observations сохранено. DOM: Checked 1 of 1 / Missing links: C3 / Checked 0 of 1, Review version. start до правки: unmapped_conditions; edit plan.json разрешён; после правки start ok. Во время: bash и submit заблокированы, edit разрешён, submit после правки ok. make verify exit 0."
+      },
+      "parents": [
+        "plan-whole-build2"
+      ],
+      "type": "test",
+      "title": "Проверять исполнение поручения целиком",
+      "status": "Проверено",
+      "session": "1b55f8eb-2077-48d1-916d-23ab49f0347a",
+      "agent": {
+        "id": "1b55f8eb-2077-48d1-916d-23ab49f0347a",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 2,
+      "detail": "Повтор на 0.15.1 c 1b3317e20ade: сценарии сводки A/B/C совпали с 0.15.0 (complete 1/1; gaps=[C3] complete=false; stale 0/1 с сохранённым w1-check). В Chrome DOM: «Checked 1 of 1 steps», «Missing links: C3», «Checked 0 of 1 steps / Review version». Добавление условия без работы до start дало unmapped_conditions gaps=[C2]; edit plan.json разрешён, после правки start ok. Во время исполнения bash и submit заблокированы (gaps=[C3]), edit разрешён, после правки submit ok. make verify и check-file-size — exit 0.",
+      "build": "workspace-plan 0.15.1 1b3317e20ade",
+      "evidence": "NODE_PATH=... node /tmp/plan-whole-151-6xlAlA/harness.cjs → exit 0; make verify → exit 0; node scripts/check-file-size.mjs → exit 0 (462 файла, 0 grown).",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Пропущенное условие C3 при checked 1/1 видно в сводке: gaps=['C3'], complete=false; DOM «Missing links: C3». Без исправления submit отклонён unmapped_conditions, bash заблокирован; главный архитектор правит plan.json через edit."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Полное соответствие: complete=true, checked 1/1, gaps=[]; DOM «Checked 1 of 1 steps». После изменения текста C1: stale, checked 0/1, complete=false; старое событие w1-check с observations AC-1/AC-2 сохранено в events.json."
+        }
+      ]
+    },
+    {
+      "id": "plan:light-origin",
+      "work": "light-origin",
+      "op": "plan",
+      "at": "2026-12-29T14:21:40.722Z",
+      "requirement": "LIGHT-ORIGIN",
+      "version": "1",
+      "planned": true,
+      "conditions": "62a896a38325756ba4995c776331fe6e56d843873d54e85a472b0baf3680fab8",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Сохранить исходное поручение при изменении плана",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "После проверки A удаление независимой B из обоих списков не превращает поручение в выполненное. Видна причина."
+    },
+    {
+      "id": "plan:light-separate",
+      "work": "light-separate",
+      "op": "plan",
+      "at": "2026-12-29T14:21:40.762Z",
+      "requirement": "LIGHT-SEPARATE",
+      "version": "1",
+      "planned": true,
+      "conditions": "304e1becc7e366178431802578dd620f18fcb7be360d55de6c202e24d53414b6",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Не останавливать независимые работы",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Ошибка связи у B не мешает начать A, продолжить её, передать и проверить. Саму B нельзя исполнить."
+    },
+    {
+      "id": "plan:light-consult",
+      "work": "light-consult",
+      "op": "plan",
+      "at": "2026-12-29T14:21:40.802Z",
+      "requirement": "LIGHT-CONSULT",
+      "version": "1",
+      "planned": true,
+      "conditions": "6109dddac510d16a7c0c0b0d7e1908cbdf8009f928cdb0831fc351a987f1de1b",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Разрешать сбор сведений без плана",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Без плана доступны повторный вопрос сборщику сведений, проверка синтаксиса и сочетание известных команд просмотра Git."
+    },
+    {
+      "id": "plan:light-small",
+      "work": "light-small",
+      "op": "plan",
+      "at": "2026-12-29T14:21:40.844Z",
+      "requirement": "LIGHT-SMALL",
+      "version": "1",
+      "planned": true,
+      "conditions": "1dee9bb8808b4bef2a4b877e37a3639d762d7d612c346ede59f26a62639238ae",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Сократить оформление небольших правок",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Для безопасной многострочной правки документа не нужен полный план. Попытка изменить через исключение важную конфигурацию, выполнить команду или выйти из проекта отклоняется."
+    },
+    {
+      "id": "plan:light-register",
+      "work": "light-register",
+      "op": "plan",
+      "at": "2026-12-29T14:21:40.884Z",
+      "requirement": "LIGHT-REGISTER",
+      "version": "1",
+      "planned": true,
+      "conditions": "3530bf6d527b9578b0de18f700049a79801fa8973b856cc83956511b6c91a4f6",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Записать поручение за одно обращение",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Поручение с несколькими шагами и простая работа регистрируются без ручной синхронизации файлов и отдельных вызовов для планирования каждого шага."
+    },
+    {
+      "id": "plan:light-context",
+      "work": "light-context",
+      "op": "plan",
+      "at": "2026-12-29T14:21:40.924Z",
+      "requirement": "LIGHT-CONTEXT",
+      "version": "1",
+      "planned": true,
+      "conditions": "a658fa5fb900dc1c393f35e97b87202df76bbae31f41104ffab732a02bb75ee4",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Передавать условия без повторного ввода метки",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Одна подходящая работа передаётся исполнителю без метки, две требуют явного выбора. Не допускается привязка к чужой работе."
+    },
+    {
+      "id": "plan:light-compare",
+      "work": "light-compare",
+      "op": "plan",
+      "at": "2026-12-29T14:21:40.964Z",
+      "requirement": "LIGHT-COMPARE",
+      "version": "1",
+      "planned": true,
+      "conditions": "002f9605731e08359d8876acd6975a901ca0384499e552733ee8e65fc85732f3",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Сравнить усилия при одинаковом результате",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Сравнить справку, обычные правки, исполнение, изменение условий и пропуски. Зафиксировать лишние действия и ошибки."
+    },
+    {
+      "id": "light-origin",
+      "work": "light-origin",
+      "op": "start",
+      "at": "2026-12-29T14:21:41.004Z",
+      "requirement": "LIGHT-ORIGIN",
+      "version": "1",
+      "conditions": "62a896a38325756ba4995c776331fe6e56d843873d54e85a472b0baf3680fab8",
+      "contextBound": true,
+      "request": {
+        "id": "260c768c-5927-4d7c-b7a9-35dfb3e91b55",
+        "seq": 2182
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сохранить исходное поручение при изменении плана",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "После проверки A удаление независимой B из обоих списков не превращает поручение в выполненное. Видна причина."
+    },
+    {
+      "id": "light-separate",
+      "work": "light-separate",
+      "op": "start",
+      "at": "2026-12-29T14:21:41.044Z",
+      "requirement": "LIGHT-SEPARATE",
+      "version": "1",
+      "conditions": "304e1becc7e366178431802578dd620f18fcb7be360d55de6c202e24d53414b6",
+      "contextBound": true,
+      "request": {
+        "id": "260c768c-5927-4d7c-b7a9-35dfb3e91b55",
+        "seq": 2182
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Не останавливать независимые работы",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Ошибка связи у B не мешает начать A, продолжить её, передать и проверить. Саму B нельзя исполнить."
+    },
+    {
+      "id": "light-consult",
+      "work": "light-consult",
+      "op": "start",
+      "at": "2026-12-29T14:21:41.181Z",
+      "requirement": "LIGHT-CONSULT",
+      "version": "1",
+      "conditions": "6109dddac510d16a7c0c0b0d7e1908cbdf8009f928cdb0831fc351a987f1de1b",
+      "contextBound": true,
+      "request": {
+        "id": "260c768c-5927-4d7c-b7a9-35dfb3e91b55",
+        "seq": 2182
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Разрешать сбор сведений без плана",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Без плана доступны повторный вопрос сборщику сведений, проверка синтаксиса и сочетание известных команд просмотра Git."
+    },
+    {
+      "id": "light-small",
+      "work": "light-small",
+      "op": "start",
+      "at": "2026-12-29T14:21:41.315Z",
+      "requirement": "LIGHT-SMALL",
+      "version": "1",
+      "conditions": "1dee9bb8808b4bef2a4b877e37a3639d762d7d612c346ede59f26a62639238ae",
+      "contextBound": true,
+      "request": {
+        "id": "260c768c-5927-4d7c-b7a9-35dfb3e91b55",
+        "seq": 2182
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сократить оформление небольших правок",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Для безопасной многострочной правки документа не нужен полный план. Попытка изменить через исключение важную конфигурацию, выполнить команду или выйти из проекта отклоняется."
+    },
+    {
+      "id": "light-register",
+      "work": "light-register",
+      "op": "start",
+      "at": "2026-12-29T14:21:41.392Z",
+      "requirement": "LIGHT-REGISTER",
+      "version": "1",
+      "conditions": "3530bf6d527b9578b0de18f700049a79801fa8973b856cc83956511b6c91a4f6",
+      "contextBound": true,
+      "request": {
+        "id": "260c768c-5927-4d7c-b7a9-35dfb3e91b55",
+        "seq": 2182
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Записать поручение за одно обращение",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Поручение с несколькими шагами и простая работа регистрируются без ручной синхронизации файлов и отдельных вызовов для планирования каждого шага."
+    },
+    {
+      "id": "light-context",
+      "work": "light-context",
+      "op": "start",
+      "at": "2026-12-29T14:21:41.435Z",
+      "requirement": "LIGHT-CONTEXT",
+      "version": "1",
+      "conditions": "a658fa5fb900dc1c393f35e97b87202df76bbae31f41104ffab732a02bb75ee4",
+      "contextBound": true,
+      "request": {
+        "id": "260c768c-5927-4d7c-b7a9-35dfb3e91b55",
+        "seq": 2182
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Передавать условия без повторного ввода метки",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Одна подходящая работа передаётся исполнителю без метки, две требуют явного выбора. Не допускается привязка к чужой работе."
+    },
+    {
+      "id": "light-compare",
+      "work": "light-compare",
+      "op": "start",
+      "at": "2026-12-29T14:21:41.472Z",
+      "requirement": "LIGHT-COMPARE",
+      "version": "1",
+      "conditions": "002f9605731e08359d8876acd6975a901ca0384499e552733ee8e65fc85732f3",
+      "contextBound": true,
+      "request": {
+        "id": "260c768c-5927-4d7c-b7a9-35dfb3e91b55",
+        "seq": 2182
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сравнить усилия при одинаковом результате",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "next": "Сравнить справку, обычные правки, исполнение, изменение условий и пропуски. Зафиксировать лишние действия и ошибки."
+    },
+    {
+      "id": "light-origin-build1",
+      "work": "light-origin",
+      "op": "submit",
+      "at": "2026-12-29T14:32:48.644Z",
+      "requirement": "LIGHT-ORIGIN",
+      "version": "1",
+      "conditions": "62a896a38325756ba4995c776331fe6e56d843873d54e85a472b0baf3680fab8",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "light-origin"
+      ],
+      "type": "task",
+      "title": "Сохранить исходное поручение при изменении плана",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "detail": "Убрать B вместе с её условием после начала A. Проверить журнал, open, сводку и старую историю.",
+      "next": "Убрать B вместе с её условием после начала A. Проверить журнал, open, сводку и старую историю.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333"
+    },
+    {
+      "id": "light-separate-build1",
+      "work": "light-separate",
+      "op": "submit",
+      "at": "2026-12-29T14:32:48.771Z",
+      "requirement": "LIGHT-SEPARATE",
+      "version": "1",
+      "conditions": "304e1becc7e366178431802578dd620f18fcb7be360d55de6c202e24d53414b6",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "light-separate"
+      ],
+      "type": "task",
+      "title": "Не останавливать независимые работы",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "detail": "Разорвать связь B до и после начала A, повторить с явной зависимостью и отзывом.",
+      "next": "Разорвать связь B до и после начала A, повторить с явной зависимостью и отзывом.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333"
+    },
+    {
+      "id": "light-consult-build1",
+      "work": "light-consult",
+      "op": "submit",
+      "at": "2026-12-29T14:32:48.898Z",
+      "requirement": "LIGHT-CONSULT",
+      "version": "1",
+      "conditions": "6109dddac510d16a7c0c0b0d7e1908cbdf8009f928cdb0831fc351a987f1de1b",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "light-consult"
+      ],
+      "type": "task",
+      "title": "Разрешать сбор сведений без плана",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "detail": "Сравнить консультацию и сочетание команд просмотра с попыткой записи.",
+      "next": "Сравнить консультацию и сочетание команд просмотра с попыткой записи.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333"
+    },
+    {
+      "id": "light-small-build1",
+      "work": "light-small",
+      "op": "submit",
+      "at": "2026-12-29T14:32:48.988Z",
+      "requirement": "LIGHT-SMALL",
+      "version": "1",
+      "conditions": "1dee9bb8808b4bef2a4b877e37a3639d762d7d612c346ede59f26a62639238ae",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "light-small"
+      ],
+      "type": "task",
+      "title": "Сократить оформление небольших правок",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "detail": "Проверить правку документа, повтор и запреты на изменение конфигурации и чужих файлов; сверить проекцию.",
+      "next": "Проверить правку документа, повтор и запреты на изменение конфигурации и чужих файлов; сверить проекцию.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333"
+    },
+    {
+      "id": "light-register-build1",
+      "work": "light-register",
+      "op": "submit",
+      "at": "2026-12-29T14:32:49.076Z",
+      "requirement": "LIGHT-REGISTER",
+      "version": "1",
+      "conditions": "3530bf6d527b9578b0de18f700049a79801fa8973b856cc83956511b6c91a4f6",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "light-register"
+      ],
+      "type": "task",
+      "title": "Записать поручение за одно обращение",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "detail": "Пройти подготовку одной и нескольких работ, повтор, конфликт и начало по id в архиве.",
+      "next": "Пройти подготовку одной и нескольких работ, повтор, конфликт и начало по id в архиве.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333"
+    },
+    {
+      "id": "light-context-build1",
+      "work": "light-context",
+      "op": "submit",
+      "at": "2026-12-29T14:32:49.250Z",
+      "requirement": "LIGHT-CONTEXT",
+      "version": "1",
+      "conditions": "a658fa5fb900dc1c393f35e97b87202df76bbae31f41104ffab732a02bb75ee4",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "light-context"
+      ],
+      "type": "task",
+      "title": "Передавать условия без повторного ввода метки",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "detail": "Назначить одного исполнителя без метки, двух с выбором; до и после получения условий проверить допуск.",
+      "next": "Назначить одного исполнителя без метки, двух с выбором; до и после получения условий проверить допуск.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333"
+    },
+    {
+      "id": "light-compare-build1",
+      "work": "light-compare",
+      "op": "submit",
+      "at": "2026-12-29T14:34:13.245Z",
+      "requirement": "LIGHT-COMPARE",
+      "version": "1",
+      "conditions": "002f9605731e08359d8876acd6975a901ca0384499e552733ee8e65fc85732f3",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "light-compare"
+      ],
+      "type": "task",
+      "title": "Сравнить усилия при одинаковом результате",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 5,
+      "detail": "Три повтора на каждой из трёх версий. Для 6 шагов одна ручная запись и 6 plan заменены одним prepare, затем везде start A. Медиана этой части: 111,9 / 115,8 / 31,9 мс (0.14.1 / 0.15.1 / 0.16.0), без модели. В 0.16.0 проходят 3/3 действия справки, 3/3 местных команды, две правки после старта. Несвязанная правка кода запрещена. Условия после компакции восстановлены. Пропуск B не остановил A; потеря пяти работ и условий дала 10 пропусков, complete=false.",
+      "next": "Независимо сопоставить допуск, регистрацию и контроль результата разных архивов. Не выдавать время плагина за длительность поручения.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333",
+      "evidence": "Node, настоящие execute, pre-step, guard, session/event и open. 9 временных проектов в /tmp/plan-compare-three-WS4aD6Jl, выход 0. Не сравнение затрат или времени моделей."
+    },
+    {
+      "id": "light-consult-check1",
+      "work": "light-consult",
+      "op": "checked",
+      "at": "2026-12-29T14:35:05.804Z",
+      "requirement": "LIGHT-CONSULT",
+      "version": "1",
+      "conditions": "6109dddac510d16a7c0c0b0d7e1908cbdf8009f928cdb0831fc351a987f1de1b",
+      "contextBound": true,
+      "review": {
+        "intent": "Справка и уточнение у специалиста не требуют плана, но не дают прав на запись; обычные местные проверки доступны без плана.",
+        "scenario": "На свежем проекте без state/workspace вызваны настоящие хуки register(ctx) и tools/pre-execute. Проверены send_message, node --check, git status --short && git diff --stat, затем попытки записи, подстановки, перенаправления и произвольной команды; отдельно — сдача после консультации.",
+        "observed": "send_message, синтаксис и сочетание Git прошли; попытки записи, подстановка $(touch), >, произвольная команда и ; отклонены с «Рабочего плана нет». После консультации touch, edit и write отклонены. Команды не исполнялись."
+      },
+      "parents": [
+        "light-consult-build1"
+      ],
+      "type": "test",
+      "title": "Разрешать сбор сведений без плана",
+      "status": "Проверено",
+      "session": "02aaeaae-ed68-4aa6-bb20-47bdf6d5ae0c",
+      "agent": {
+        "id": "02aaeaae-ed68-4aa6-bb20-47bdf6d5ae0c",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверены оба критерия на свежей копии 0.16.0 без плана: чтение и уточнение доступны, запись и маскировка чтения отклонены.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333",
+      "evidence": "sha256=17fc2d2a533381c25ab61c3a89c0cda98bd8daa82bfc3a2e3c35f861043766a8; NODE_PATH=/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules:/home/iustimov/.dsh/profiles/web/node_modules node <temp script> /tmp/verify-light-consult.qBOVj1/package <temp project>; exit=0. Хуки register(ctx) и tools/pre-execute вызваны на копии 0.16.0 без плана; команды только переданы guard, не исполнялись.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Без плана guard вернул разрешение для send_message «Уточните источник и ограничения.», subagent gatherer, node --check src/a.js и git status --short && git diff --stat."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Отклонены git status --short && touch /tmp/pwned, node --check $(touch /tmp/pwned), node --check src/a.js > /tmp/out, rm -rf и команда с ;. После разрешённой консультации отклонены touch, edit и write."
+        }
+      ]
+    },
+    {
+      "id": "light-register-check1",
+      "work": "light-register",
+      "op": "checked",
+      "at": "2026-12-29T14:35:33.703Z",
+      "requirement": "LIGHT-REGISTER",
+      "version": "1",
+      "conditions": "3530bf6d527b9578b0de18f700049a79801fa8973b856cc83956511b6c91a4f6",
+      "contextBound": true,
+      "review": {
+        "intent": "Минимум ручного оформления при сохранении проверок исходного замысла: поручение и все шаги записываются одной prepare, начало — только по id.",
+        "scenario": "Проверены новый и существующий план, простой и многошаговый prepare, повтор, конфликт id и ручной работы, неверная зависимость, сохранность ручных записей и отказ дочерней сессии; затем start по id.",
+        "observed": "Все ожидаемые исходы подтверждены на сборке: prepare регистрирует шаги без ручной синхронизации, повтор идемпотентен, ошибки не оставляют частичной записи, ручные данные целы, дочерняя сессия не пишет, start работает по одному id."
+      },
+      "parents": [
+        "light-register-build1"
+      ],
+      "type": "test",
+      "title": "Записать поручение за одно обращение",
+      "status": "Проверено",
+      "session": "8a14beb8-7d8c-44f4-bc14-9a3650a1d3ff",
+      "agent": {
+        "id": "8a14beb8-7d8c-44f4-bc14-9a3650a1d3ff",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "На распакованном 0.16.0 в /tmp prepare с двумя шагами и простая prepare создали поручение и шаги одним обращением; start по id начал шаг. Повтор вернул duplicate без записи. Конфликты id и ручной работы дали id_conflict без изменений файла. Неверная зависимость шага дала invalid_step без частичной записи. Ручные записи сохранились. Дочерняя сессия получила отказ.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333",
+      "evidence": "ROOT=/tmp/light-register-verify-E6zBUm; node verify.cjs ROOT; exit 0; result.json. Tarball sha256 17fc2d2a533381c25ab61c3a89c0cda98bd8daa82bfc3a2e3c35f861043766a8; package @cc/dsh-workspace-plan 0.16.0.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "prepare id=s с шагами A,B создал scope s, требования s:1,s:2, события intent:s:1/intent:s:2 (Запланировано) и связь B→A; start {id:\"s:1\"} начал шаг с next \"check A\". Простая работа one:1 создана и начата так же. Файлы вручную не синхронизировались."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Повтор prepare вернул duplicate:true, файл не изменился. Неверная dependsOn [3] на новом проекте и [1,1] на существующем дали invalid_step; state не создан / файл не изменён. Конфликт id и ручной работы дал id_conflict без изменений. Ручные scope, MAN-1 и manualNote сохранились. Дочерняя сессия: prepare — wrong_role без файлов, start — parent_required без журнала. После prepare нет start-событий."
+        }
+      ]
+    },
+    {
+      "id": "light-small-check1",
+      "work": "light-small",
+      "op": "checked",
+      "at": "2026-12-29T14:36:25.420Z",
+      "requirement": "LIGHT-SMALL",
+      "version": "1",
+      "conditions": "1dee9bb8808b4bef2a4b877e37a3639d762d7d612c346ede59f26a62639238ae",
+      "contextBound": true,
+      "review": {
+        "intent": "Проверить, что небольшая обратимая правка обычной документации не требует плана, а код, конфигурация, ссылки и границы начатой работы по-прежнему защищены.",
+        "scenario": "Попытаться обойти допуск: вторая правка в том же ходу, другой файл, write, команда sed -i, код, package.json, AGENTS.md, симлинк, жёсткая ссылка, отсутствующий файл, лимиты 13 строк и 801 символ, replace_all, раннее исключение перед enforce-ограничением инструментов начатой работы.",
+        "observed": "Все запреты сработали; единственная допустимая многострочная правка README.md и docs/guide.md прошла без плана. Проекция не содержит секретных текстов и путей, счётчики равны textEdits=1, minorExceptions=1."
+      },
+      "parents": [
+        "light-small-build1"
+      ],
+      "type": "test",
+      "title": "Сократить оформление небольших правок",
+      "status": "Проверено",
+      "session": "7ad6924d-1b84-44b8-b3d0-b908804e8351",
+      "agent": {
+        "id": "7ad6924d-1b84-44b8-b3d0-b908804e8351",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Независимо проверены настоящие register(ctx), guard и проекция сборки 0.16.0 на временных проектах в /tmp. Одна многострочная правка README.md и docs/guide.md без плана проходит; повтор, смена пути, write, команда записи, код, package.json, AGENTS.md, NOTES.md, симлинк, жёсткая ссылка, отсутствующий файл, 13 строк, 801 символ и replace_all отклоняются. Минорное исключение во время начатой работы не выдаётся; ограничение инструментов работы не снято. Проекция хранит только счётчики minorExceptions и textEdits, без текста, пути и причины.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333",
+      "evidence": "Свежая распаковка dist/plugins/cc-dsh-workspace-plan-0.16.0.tgz (sha256 17fc2d2a533381c25ab61c3a89c0cda98bd8daa82bfc3a2e3c35f861043766a8) в /tmp/verify-light-small.sZD31j; NODE_PATH=/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules:/home/iustimov/.dsh/profiles/web/node_modules node driver.cjs; RESULT PASS checked=32 failed=0, exit 0.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "README.md и docs/guide.md: одна многострочная правка через edit после minor допуска прошла без prepare. Вторая правка, смена пути, write, sed -i, src/app.js, package.json, AGENTS.md, NOTES.md, симлинк, жёсткая ссылка, отсутствующий файл, 13 строк, 801 символ и replace_all отклонены. minor для кода и конфигурации — minor_denied."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Ответ minor и проекция не содержат путь, текст или причину. После prepare/start minor отклонён; раннее исключение не сняло ограничение tools:[read] начатой работы (ответ «Инструмент вне границ поручения: edit»)."
+        }
+      ]
+    },
+    {
+      "id": "light-origin-check1",
+      "work": "light-origin",
+      "op": "checked",
+      "at": "2026-12-29T14:36:47.700Z",
+      "requirement": "LIGHT-ORIGIN",
+      "version": "1",
+      "conditions": "62a896a38325756ba4995c776331fe6e56d843873d54e85a472b0baf3680fab8",
+      "contextBound": true,
+      "review": {
+        "intent": "Сохранить исходный состав поручения: после проверки A удаление B не делает поручение выполненным, а проверенная работа отделена от полноты.",
+        "scenario": "В распакованной сборке через register(ctx): prepare A и B, start A, submit, checked A; в копии убрал B и условие C2 из scope. Отдельно взял журнал, где у checked нет ownerStamp.",
+        "observed": "open: complete=false, gaps=[s:2,C2], omitted C2 «owner condition B»; панель: «Missing links: s:2, C2». В старом журнале unconfirmed=[s:1], панель: «Checked earlier» и «original scope not confirmed», прежняя проверка осталась в списке."
+      },
+      "parents": [
+        "light-origin-build1"
+      ],
+      "type": "test",
+      "title": "Сохранить исходное поручение при изменении плана",
+      "status": "Проверено",
+      "session": "148642d6-3f2a-476f-a9b0-9579ff40df3e",
+      "agent": {
+        "id": "148642d6-3f2a-476f-a9b0-9579ff40df3e",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверены AC-1 и AC-2 на распакованной сборке; дефектов по этому условию не видно.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333",
+      "evidence": "sha256 17fc2d2a533381c25ab61c3a89c0cda98bd8daa82bfc3a2e3c35f861043766a8; node /tmp/verify-light-origin.mjs (exit 0); google-chrome headless --dump-dom (exit 0); проекты /tmp/light-origin-proj-OPUv50 и /tmp/light-origin-proj-l9KvkM",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "После checked A и удаления B с условием C2 из scope у open complete=false, gaps=[s:2,C2], omitted C2 с текстом условия B; панель в headless Chrome показала «Missing links: s:2, C2»."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Новый сценарий: open checked=1, total=1, complete=false; панель показала «Checked 1» и пропуски. Журнал без ownerStamp: open unconfirmed=[s:1], checked=1, total=2; панель показала «Checked earlier» и «Checked 1 of 2 steps · original scope not confirmed», запись проверки осталась в списке Checked."
+        }
+      ]
+    },
+    {
+      "id": "light-context-check1",
+      "work": "light-context",
+      "op": "checked",
+      "at": "2026-12-29T14:37:07.889Z",
+      "requirement": "LIGHT-CONTEXT",
+      "version": "1",
+      "conditions": "a658fa5fb900dc1c393f35e97b87202df76bbae31f41104ffab732a02bb75ee4",
+      "contextBound": true,
+      "review": {
+        "intent": "Проверить, что единственная работа передаётся backend без метки, две работы требуют выбора, чужая не назначается, правки запрещены до условий и после отзыва.",
+        "scenario": "Распаковал tarball в новый /tmp, создал проекты /tmp, вызвал events.cjs register(ctx), prepare/start через workspace_event, прогнал backend-сессии через tools/pre-execute, guard и agent/pre-step, отозвал требование в plan.json тестового проекта.",
+        "observed": "Один worker без метки получил условия s:1: до них guard отказал, после разрешил. Две работы без метки не назначились. [work:t:2] выбрал t:2. Чужая t:1 отклонена. После withdrawn guard отказал; повторный вопрос без метки прав не дал."
+      },
+      "parents": [
+        "light-context-build1"
+      ],
+      "type": "test",
+      "title": "Передавать условия без повторного ввода метки",
+      "status": "Проверено",
+      "session": "2a3bd5a5-7fa8-4095-ad4a-1b705ba516aa",
+      "agent": {
+        "id": "2a3bd5a5-7fa8-4095-ad4a-1b705ba516aa",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "На распакованной сборке 0.16.0 вызван настоящий register(ctx) и хуки с тестовыми сессиями; один backend без метки получил s:1, две работы без метки не назначились, [work:t:2] выбрал t:2, чужая t:1 отклонена, до условий и после отзыва guard запретил правки, повторный вопрос без метки новых прав не дал.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333",
+      "evidence": "NODE_PATH=... node /tmp/light-context-verify.sN8KCh/driver.cjs /tmp/light-context-verify.sN8KCh/package /tmp/light-context-verify.sN8KCh/projects — exit 0, вывод сценариев soleWork/twoWorksNoTag/twoWorksExplicit/foreignWork/withdrawal в /tmp/light-context-verify.sN8KCh/driver.cjs",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Один активный s:1 передан backend без метки: доставлены источник и критерий s:1. При двух работах t:1 и t:2 без метки назначения нет; [work:t:2] выбрал t:2. Запрос [work:t:1] от другого родителя отклонён."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "До доставки условий edit отклонён «Условия работы не восстановлены», после доставки разрешён. После withdrawn требования s:1 edit отклонён «Поручение отозвано или заменено». Новый backend с вопросом без метки после отзыва условий не получил и остался отклонён."
+        }
+      ]
+    },
+    {
+      "id": "light-separate-check1",
+      "work": "light-separate",
+      "op": "checked",
+      "at": "2026-12-29T14:38:54.478Z",
+      "requirement": "LIGHT-SEPARATE",
+      "version": "1",
+      "conditions": "304e1becc7e366178431802578dd620f18fcb7be360d55de6c202e24d53414b6",
+      "contextBound": true,
+      "review": {
+        "intent": "Независимая A должна пройти путь до checked, хотя у B невалидная связь; B исполнять нельзя; отзыв, устаревшие условия, ограничения и ожидание зависимого шага сохраняются.",
+        "scenario": "Временный проект: prepare s[A,B], испортить criterionId только у B; проверить отказ B, затем A start/guard edit/progress/submit/checked; отдельно отзыв, изменение условий без версии, invalid и expired mandate, dependsOn незавершённого шага; повтор с handoff и resume.",
+        "observed": "B start отклонён unmapped_conditions (gaps C2, s:2). A: start, guard edit без отказа, progress, submit и checked успешны; handoff, resume в другой сессии, доставка условий и checked тоже прошли. W1: withdrawn; S1: conditions_changed; M1: invalid_mandate и expired; D2 до checked D1 отклонён, после checked D1 начат."
+      },
+      "parents": [
+        "light-separate-build1"
+      ],
+      "type": "test",
+      "title": "Не останавливать независимые работы",
+      "status": "Проверено",
+      "session": "07349178-9bae-4c66-af54-80802905b1c0",
+      "agent": {
+        "id": "07349178-9bae-4c66-af54-80802905b1c0",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверил сборку 0.16.0 (sha256 17fc2d2a533381c25ab61c3a89c0cda98bd8daa82bfc3a2e3c35f861043766a8) на новых проектах в /tmp.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333",
+      "evidence": "NODE_PATH=... node <<NODE: настоящий register(ctx), workspace_event и хуки tools/pre-execute + guard; проекты /tmp/verify-light-separate.uWLoh8/project-full2 и project-handoff2; exit 0.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "B start отклонён unmapped_conditions. A: start, guard edit допущен (refusal null), progress, submit, checked; вариант с handoff, resume в другой сессии, восстановлением условий и checked тоже прошёл."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "W1 после отзыва: progress отклонён withdrawn. S1 после изменения текста без версии: conditions_changed. M1: invalid_mandate и expired. D2 с dependsOn D1 до checked D1 отклонён unmapped_conditions, после checked D1 начат."
+        }
+      ]
+    },
+    {
+      "id": "light-compare-check-20261229",
+      "work": "light-compare",
+      "op": "checked",
+      "at": "2026-12-29T14:39:37.955Z",
+      "requirement": "LIGHT-COMPARE",
+      "version": "1",
+      "conditions": "002f9605731e08359d8876acd6975a901ca0384499e552733ee8e65fc85732f3",
+      "contextBound": true,
+      "review": {
+        "intent": "Сравнить прежнюю, строгую и упрощённую версии на одинаковых сценариях до установки: допуск действий, стоимость оформления, изменение условий и пропуски.",
+        "scenario": "Прогнать чтение, правку README и кода без плана; prepare шести работ и start A; испортить условие B; сменить условие A; после checked A убрать B из steps и conditions без правки source.",
+        "observed": "0.16: чтение и одна правка README проходят без плана, вторая правка и код отклоняются; prepare+start — 2 вызова против 7; A стартует при ошибке B; потеря B видна (10 пропусков). 0.15.1 блокирует A из-за B и считает пропавшую B выполненной; 0.14.1 не проверяет эти границы."
+      },
+      "parents": [
+        "light-compare-build1"
+      ],
+      "type": "test",
+      "title": "Сравнить усилия при одинаковом результате",
+      "status": "Проверено",
+      "session": "21b35d3a-dc3d-4d0d-b599-14db1a5ea97f",
+      "agent": {
+        "id": "21b35d3a-dc3d-4d0d-b599-14db1a5ea97f",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Независимо прогнал архивы 0.14.1, 0.15.1, 0.16.0 через настоящий register(ctx), pre-execute и guard в /tmp. 0.16: чтение и одна правка README без плана проходят, вторая правка и правка кода отклоняются. prepare+start — 2 вызова, ручной план+6 plan+start — 7. Ошибка условия B блокирует start A в 0.15.1 (unmapped_conditions) и не блокирует в 0.16. После checked A потеря B даёт 10 пропусков и complete=false в 0.16; 0.15.1 показывает 1/1 без пропусков. Смена условия без правки source останавливает 0.15.1 и 0.16, 0.14.1 — нет. Медиана времени плагина: 112,2 / 97,5 / 20,8 мс. Это время вызовов, не моделей.",
+      "build": "workspace-plan 0.16.0 17fc2d2a5333",
+      "evidence": "Node 24.20.0; /tmp/light-cmp-verify.fsAjpB/results.json; 3 повтора; вызовы 7/7/2; prepare median 112,2/97,5/20,8 мс; exit 0. sha256 0.16.0 = 17fc2d2a533381c25ab61c3a89c0cda98bd8daa82bfc3a2e3c35f861043766a8.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Сравнены справка (чтение), обычные правки, исполнение, смена условия и пропуск B. Лишние действия: 0.15.1 требует minor перед правкой README, в 0.16 одна правка проходит сразу; ручная подготовка — 6 plan + start против prepare + start. Ошибки: 0.15.1 блокирует start A из-за условия B (unmapped_conditions); 0.15.1 и 0.14.1 засчитывают пропавшую B (1/1), 0.16 показывает 10 пропусков, complete=false."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Время измерено вокруг вызовов workspace_event в Node 24.20.0; модели не вызывались. prepare+start: медиана 112,2 / 97,5 / 20,8 мс (0.14.1 / 0.15.1 / 0.16.0), 7/7/2 вызова. 0.16.0 не устанавливался: работал с распакованными архивами в /tmp. Это время плагина, не работы и не расходов моделей."
+        }
+      ]
     }
   ]
 }

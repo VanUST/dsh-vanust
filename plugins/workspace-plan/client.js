@@ -443,21 +443,79 @@ function requirementLinks(requirements, contexts = new Map()) {
   return result
 }
 
-// A scope is only an ordered list of work references. Titles, versions, checks
-// and observations belong to the actual intentions and work heads, never here.
-function scopeProgress(scopes, intents, heads, assess) {
-  if (!Array.isArray(scopes)) return []
+// The owner's list is independent of the decomposition. Bind only the conditions
+// for this work, so a change elsewhere does not discard an unrelated observation.
+function ownerInputs(scopes) {
+  const inputs = new Map()
+  for (const group of Array.isArray(scopes) ? scopes : []) {
+    if (!Array.isArray(group?.conditions) || !Array.isArray(group.steps)) continue
+    const mapped = new Map(group.steps.map(s => [s?.work, []]))
+    for (const c of group.conditions) mapped.get(c?.work)?.push([c?.id, c?.text, c?.criterionId])
+    for (const [work, rows] of mapped) inputs.set(work, [group.id, group.source, rows])
+  }
+  return inputs
+}
+
+// Recover the independent list from the first planning event (and later additions).
+// Never infer a withdrawal simply because a row disappeared from the editable plan.
+function originalScopes(events) {
+  const saved = new Map()
+  for (const e of events) {
+    const o = e?.originalScope
+    if (!validPlanId(o?.id) || !Array.isArray(o.works) || !Array.isArray(o.conditions)) continue
+    if (!saved.has(o.id)) saved.set(o.id, { id:o.id, title:o.title, source:o.source, works:new Set(), conditions:new Map() })
+    const group = saved.get(o.id)
+    for (const work of o.works) if (validPlanId(work)) group.works.add(work)
+    for (const c of o.conditions) if (validPlanId(c?.id) && !group.conditions.has(c.id)) group.conditions.set(c.id, c)
+  }
+  return saved
+}
+
+function checkOwner(group, previous, requirements, original) {
+  const seen = new Set(), linked = new Set(), gaps = new Set(), omitted = []
+  const filled = s => typeof s === 'string' && !!s.trim()
+  function gap(key, step) {
+    gaps.add(key)
+    if (step) (step.gaps ??= []).push(key)
+  }
+  if (!filled(group.source)) for (const s of previous.values()) gap('source', s)
+  if (!Array.isArray(group.conditions) || !group.conditions.length) gap('conditions')
+  for (const c of Array.isArray(group.conditions) ? group.conditions : []) {
+    const step = previous.get(c?.work), req = requirements?.get(step?.requirement)
+    if (!validPlanId(c?.id) || seen.has(c.id) || !filled(c.text) || !step || step.status === 'invalid' ||
+        !filled(req?.source) || !validCriteria(req.criteria) || !req.criteria?.some(a => a.id === c.criterionId)) {
+      gap(validPlanId(c?.id) ? c.id : 'condition', step)
+    } else linked.add(step.work)
+    seen.add(c?.id)
+  }
+  for (const [work, step] of previous) if (!linked.has(work)) gap(work, step)
+  if (original) {
+    for (const work of original.works) if (!previous.has(work)) gap(work)
+    for (const c of original.conditions.values()) if (!seen.has(c.id)) {
+      gap(c.id, previous.get(c.work))
+      omitted.push(c)
+    }
+  }
+  return { gaps: [...gaps], ...(omitted.length && { omitted }) }
+}
+
+function scopeProgress(scopes, intents, heads, assess, requirements, stamps, originals = new Map()) {
+  const groups = Array.isArray(scopes) ? [...scopes] : []
+  const present = new Set(groups.map(g => g?.id))
+  for (const g of originals.values()) if (!present.has(g.id)) groups.push({ id:g.id, title:g.title, steps:[] })
   const claimed = new Set(), duplicates = new Set(), ids = new Set()
-  for (const group of scopes) for (const s of Array.isArray(group?.steps) ? group.steps : []) {
+  for (const group of groups) for (const s of Array.isArray(group?.steps) ? group.steps : []) {
     if (claimed.has(s?.work)) duplicates.add(s?.work)
     claimed.add(s?.work)
   }
-  return scopes.map(group => {
+  return groups.map(group => {
     const id = String(group?.id ?? ''), title = String(group?.title ?? id).slice(0,200)
-    const previous = new Map(), steps = []
-    const invalid = !id || ids.has(id) || !Array.isArray(group?.steps) || !group.steps.length
+    const previous = new Map(), steps = [], original = originals.get(id), unconfirmed = []
+    const invalid = !validPlanId(id) || ids.has(id) || !Array.isArray(group?.steps) || !group.steps.length
     ids.add(id)
-    if (invalid) return { id, title, invalid: true, steps, total: 0, checked: 0 }
+    if (invalid) return { id, title, invalid:true, steps, total:0, checked:0, complete:false,
+      gaps:original ? [...original.works] : ['steps'] }
+    const tracked = !!original || group.conditions !== undefined || group.steps.some(s => heads.get(s?.work)?.[0]?.ownerStamp)
     for (const spec of group.steps) {
       const work = typeof spec?.work === 'string' ? spec.work : ''
       const list = heads.get(work) ?? [], intent = intents.get(work), last = list[0] ?? intent
@@ -465,21 +523,36 @@ function scopeProgress(scopes, intents, heads, assess) {
       const broken = !work || duplicates.has(work) || !last || !Array.isArray(deps) ||
         deps.some(d => typeof d !== 'string' || !previous.has(d)) || new Set(deps).size !== deps.length
       const dependsOn = broken ? [] : deps.slice()
-      const waiting = dependsOn.filter(d => previous.get(d).status !== 'checked')
-      const observed = broken ? 'invalid' : list.length > 1 ? 'conflict' : assess(last) ||
-        (list.length ? last.op : 'planned')
-      const status = waiting.length && (observed === 'planned' || observed === 'checked') ? 'waiting' : observed
-      const item = { work, status, dependsOn, waiting, event: last?.id, requirement: last?.requirement,
+      const changed = last?.ownerStamp && last.ownerStamp !== stamps?.get(work)
+      const status = broken ? 'invalid' : list.length > 1 ? 'conflict' : assess(last) ||
+        (changed ? 'stale' : list.length ? last.op : 'planned')
+      const item = { work, status, dependsOn, waiting:[], event:last?.id, requirement:last?.requirement,
         version: String(last?.version ?? ''), title: String(last?.title ?? work).slice(0,160),
         next: String(last?.next ?? intent?.next ?? intent?.detail ?? '').slice(0,320) }
+      if (tracked && status === 'checked' && (!last.ownerStamp || !last.review ||
+          !requirements?.get(last.requirement)?.criteria?.every?.(c => last.observations?.some(o => o.criterionId === c.id && o.detail?.trim?.())))) {
+        item.unconfirmed = true
+        unconfirmed.push(work)
+      }
       previous.set(work, item)
       steps.push(item)
     }
-    return { id, title, steps, total: steps.length, checked: steps.filter(s => s.status === 'checked').length }
+    const review = tracked ? checkOwner(group, previous, requirements, original) : null
+    for (const item of steps) {
+      item.waiting = item.dependsOn.filter(d => {
+        const prior = previous.get(d)
+        return prior.status !== 'checked' || prior.gaps?.length || prior.unconfirmed
+      })
+      if (item.waiting.length && ['planned','checked'].includes(item.status)) item.status = 'waiting'
+    }
+    const checked = steps.filter(s => s.status === 'checked').length
+    return { id, title, steps, total: steps.length, checked,
+      ...(tracked && { ...review, ...(unconfirmed.length && { unconfirmed }),
+        complete: !review.gaps.length && !unconfirmed.length && checked === steps.length }) }
   })
 }
 
-if (typeof module !== 'undefined') module.exports = { requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }
+if (typeof module !== 'undefined') module.exports = { originalScopes, ownerInputs, requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }
 const lanes={req:['Requirements','violet','Requirement'],ask:['Questions','amber','Question'],stop:['Blockers','red','Blocker'],task:['Tasks','blue','Task'],test:['Checks','teal','Check']};
 let snapshot=JSON.parse($('snapshot').textContent);
 let plan=snapshot.plan??{requirements:[]};
@@ -508,22 +581,33 @@ function loadRequirements(){
 function requirementLinksOf(r){return r.links||{inactive:!!r.withdrawn,reasons:[],dependencies:[],dependents:[],replacedBy:null}}
 function requirementInactive(r){return !!r.withdrawn||requirementLinksOf(r).inactive}
 function requirementNeedsReview(r){return !requirementInactive(r)&&requirementLinksOf(r).needsReview}
+function checkWarning(req,record){
+ return req?.links?.inactive?'Inactive requirement':req?.links?.invalidCriteria?'Check criteria':req?.links?.context?.review.length?'Review context':req?.links?.needsReview?'Review dependencies':
+   record?.ownerStamp&&record.ownerStamp!==ownerStamps.get(record.work)?'Review owner conditions':
+   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==(record.contextBound?req.contextDigest:req.digest)?
+   (req.digest?'Conditions changed without a new version':'Could not verify conditions') : '';
+}
 function requirementCounted(r){return !requirementInactive(r)&&!requirementLinksOf(r).needsReview}
 function countedChecks(r){return (state?.checked??[]).filter(n=>n.req?.id===r.id&&n.record?.op==='checked'&&!n.stale&&String(n.record.version)===r.version&&requirementCounted(r))}
 function checkReason(r,n,conflicts){return r.withdrawn?'withdrawn':requirementLinksOf(r).replacedBy?'replaced':conflicts.has(n)?'conflict':requirementNeedsReview(r)?'review':'past'}
 // Match scope.cjs on the original JSON values, before any display normalization.
+const ownerStamps=new Map();
 async function verifyConditions(rows){
+ ownerStamps.clear();
  const needed=new Set(rows.filter(e=>e?.conditions!==undefined).map(e=>e.requirement));
  if(!needed.size||!window.crypto?.subtle)return;
  const encoder=new TextEncoder();
+ async function fingerprint(fields){
+  const hash=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(fields)));
+  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+ }
+ await Promise.all([...ownerInputs(plan.scopes)].map(async ([work,fields])=>{
+  try{ownerStamps.set(work,await fingerprint(fields))}catch{ /* A missing stamp cannot confirm work. */ }
+ }));
  await Promise.all(plan.requirements.map(async row=>{
   const req=byId.get(row.id.trim());
   if(!needed.has(req.id))return;
   const values=[row.title,row.text,row.source,row.criteria,row.mandate];
-  async function fingerprint(fields){
-   const hash=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(fields)));
-   return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
-  }
   try{
    req.digest=await fingerprint(values);
    if(req.links.context)req.contextDigest=await fingerprint([...values,row.contextRefs,req.links.context]);
@@ -762,9 +846,7 @@ function loadGraph(){
    if(!people[actor])people[actor]={name:role,color:['violet','blue','teal','amber','green'][color++%5]};
   }
   const record=saved.has(item)?item:null;
-  const warning=req?.links?.inactive?'Inactive requirement':req?.links?.invalidCriteria?'Check criteria':req?.links?.context?.review.length?'Review context':req?.links?.needsReview?'Review dependencies':
-   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==(record.contextBound?req.contextDigest:req.digest)?
-   (req.digest?'Conditions changed without a new version':'Could not verify conditions') : '';
+  const warning=checkWarning(req,record);
   const intent=item.planned===true&&item.work!==undefined;
   const start=intent?history.get(item.work)?.row:null;
   if(intent){
@@ -1704,7 +1786,8 @@ function summaryParts(){
  return {runtimeFigures,runtimeCost,runtimeTime};
 }
 function stageView(){
- if(!Array.isArray(plan.scopes)||!plan.scopes.length)return '';
+ const originals=originalScopes([...(snapshot.journal?.events??[]),...(plan.events??[])]);
+ if(!originals.size&&!plan.scopes?.length)return '';
  const heads=new Map(),intents=new Map(),indexed=new Map(),manual=new Map((plan.events||[]).map(e=>[e.id,e]));
  for(const n of state.nodes){
   indexed.set(n.id,n);
@@ -1717,21 +1800,24 @@ function stageView(){
   if(n.req.withdrawn||n.req.links?.inactive)return 'withdrawn';
   if(n.req.links?.needsReview)return 'dependency';
   if(n.stale)return 'stale';
- });
+ },byId,ownerStamps,originals);
  const labels={planned:'Planned',waiting:'Waiting',checked:'Checked',submit:'Awaiting check',
   blocked:'Blocked',question:'Owner input',issue:'Issue',withdrawn:'Withdrawn',invalid:'Check plan',
   dependency:'Review links',conflict:'Conflict',stale:'Review version',pause:'Paused',handoff:'Handed off'};
  return scopes.map(g=>{
-  if(g.invalid)return '<p>Check the step list for '+esc(g.title)+'.</p>';
+  if(g.invalid)return '<p>Check the step list for '+esc(g.title)+': '+g.gaps.slice(0,20).map(esc).join(', ')+'.</p>';
   const positions=new Map(g.steps.map((s,i)=>[s.work,i+1]));
   const list=g.steps.map(s=>{
-   const label=labels[s.status]||'In progress';
+   const label=s.gaps?.length?'Check links':s.unconfirmed?'Checked earlier':labels[s.status]||'In progress';
    const deps=s.dependsOn.length?' · After '+s.dependsOn.map(k=>positions.get(k)).join(', '):'';
    const attrs=s.event?'':'disabled';
    const description=s.next&&s.status!=='checked'?'<small>'+esc(s.next)+'</small>':'';
    return '<li>'+button('goto','<span class="stageState">'+esc(label)+'</span><span class="stageText"><b>'+esc(s.title)+'</b>'+description+'</span><span class="stageRef">'+esc(s.requirement||s.work)+esc(deps)+'</span>',s.event||'','stage '+s.status,attrs)+'</li>';
   }).join('');
-  return '<details class="stagePlan" open><summary><strong>'+esc(g.title)+'</strong><span>Checked '+g.checked+' of '+g.total+' steps</span></summary><progress max="'+g.total+'" value="'+g.checked+'" aria-label="Checked steps"></progress><ol>'+list+'</ol></details>';
+  const gaps=g.gaps?.length?'Missing links: '+g.gaps.slice(0,20).map(esc).join(', '):
+   g.unconfirmed?.length?'Checked '+g.checked+' of '+g.total+' steps · original scope not confirmed':'';
+  const omitted=(g.omitted??[]).slice(0,10).map(c=>'<p>'+esc(c.id)+': '+esc(String(c.text??'').slice(0,200))+'</p>').join('');
+  return '<details class="stagePlan" open><summary><strong>'+esc(g.title)+'</strong><span>'+(gaps||'Checked '+g.checked+' of '+g.total+' steps')+'</span></summary>'+(gaps?'':'<progress max="'+g.total+'" value="'+g.checked+'" aria-label="Checked steps"></progress>')+omitted+'<ol>'+list+'</ol></details>';
  }).join('');
 }
 const lists=new Map();
@@ -2290,6 +2376,9 @@ const tools=measured('Harness','tools','Tool calls','tools','Native and nested t
 const failures=measured('Harness','errors','Tool failures','errors','Tool errors and explicit rejections, not an assessment of answer quality.');
 add('Harness','failureRate','Tool failure rate',metricPercent(failures,tools),metricNum(failures)+' of '+metricNum(tools)+' calls','Failed tool calls divided by executed tool calls. No calls means no rate.',[],real.filter(t=>t.tools));
 measured('Harness','invalid','Invalid calls','invalid','Requests rejected for invalid arguments. This is a subset of tool failures.');
+measured('Harness','planRefusals','Blocked outside Plan','planRefusals','Attempts to change the project or delegate execution without a valid work link. Read-only calls are not counted.');
+measured('Harness','textEdits','Small text edits','textEdits','Successful short document edits, whether or not a work was active. No file names or text are stored.');
+measured('Harness','minorExceptions','Minor edit exceptions','minorExceptions','Single-edit exceptions requested with a reason. Not proof that the edit succeeded.');
 measured('Harness','nested','Nested calls','nestedTools','Calls inside a program. Already included in tool calls.');
 measured('Harness','attempts','Attempts without reply','attempts','Failed model attempts, not necessarily billable retries. Only measured usage enters cost.');
 const calls=measured('Harness','calls','Model calls','calls','Recorded replies, failed attempts and model-based summaries.');

@@ -103,9 +103,7 @@ function loadGraph(){
    if(!people[actor])people[actor]={name:role,color:['violet','blue','teal','amber','green'][color++%5]};
   }
   const record=saved.has(item)?item:null;
-  const warning=req?.links?.inactive?'Inactive requirement':req?.links?.invalidCriteria?'Check criteria':req?.links?.context?.review.length?'Review context':req?.links?.needsReview?'Review dependencies':
-   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==(record.contextBound?req.contextDigest:req.digest)?
-   (req.digest?'Conditions changed without a new version':'Could not verify conditions') : '';
+  const warning=checkWarning(req,record);
   const intent=item.planned===true&&item.work!==undefined;
   const start=intent?history.get(item.work)?.row:null;
   if(intent){

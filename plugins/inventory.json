@@ -194,7 +194,10 @@
         "dist/plugins/cc-dsh-workspace-plan-0.13.0.tgz",
         "dist/plugins/cc-dsh-workspace-plan-0.13.1.tgz",
         "dist/plugins/cc-dsh-workspace-plan-0.13.2.tgz",
-        "dist/plugins/cc-dsh-workspace-plan-0.14.0.tgz"
+        "dist/plugins/cc-dsh-workspace-plan-0.14.0.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.14.1.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.15.0.tgz",
+        "dist/plugins/cc-dsh-workspace-plan-0.15.1.tgz"
       ],
       "provenance": "in-repo",
       "source": "plugins/workspace-plan",

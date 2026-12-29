@@ -19,22 +19,33 @@ function loadRequirements(){
 function requirementLinksOf(r){return r.links||{inactive:!!r.withdrawn,reasons:[],dependencies:[],dependents:[],replacedBy:null}}
 function requirementInactive(r){return !!r.withdrawn||requirementLinksOf(r).inactive}
 function requirementNeedsReview(r){return !requirementInactive(r)&&requirementLinksOf(r).needsReview}
+function checkWarning(req,record){
+ return req?.links?.inactive?'Inactive requirement':req?.links?.invalidCriteria?'Check criteria':req?.links?.context?.review.length?'Review context':req?.links?.needsReview?'Review dependencies':
+   record?.ownerStamp&&record.ownerStamp!==ownerStamps.get(record.work)?'Review owner conditions':
+   record?.conditions!==undefined&&record.version===req.version&&record.conditions!==(record.contextBound?req.contextDigest:req.digest)?
+   (req.digest?'Conditions changed without a new version':'Could not verify conditions') : '';
+}
 function requirementCounted(r){return !requirementInactive(r)&&!requirementLinksOf(r).needsReview}
 function countedChecks(r){return (state?.checked??[]).filter(n=>n.req?.id===r.id&&n.record?.op==='checked'&&!n.stale&&String(n.record.version)===r.version&&requirementCounted(r))}
 function checkReason(r,n,conflicts){return r.withdrawn?'withdrawn':requirementLinksOf(r).replacedBy?'replaced':conflicts.has(n)?'conflict':requirementNeedsReview(r)?'review':'past'}
 // Match scope.cjs on the original JSON values, before any display normalization.
+const ownerStamps=new Map();
 async function verifyConditions(rows){
+ ownerStamps.clear();
  const needed=new Set(rows.filter(e=>e?.conditions!==undefined).map(e=>e.requirement));
  if(!needed.size||!window.crypto?.subtle)return;
  const encoder=new TextEncoder();
+ async function fingerprint(fields){
+  const hash=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(fields)));
+  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+ }
+ await Promise.all([...ownerInputs(plan.scopes)].map(async ([work,fields])=>{
+  try{ownerStamps.set(work,await fingerprint(fields))}catch{ /* A missing stamp cannot confirm work. */ }
+ }));
  await Promise.all(plan.requirements.map(async row=>{
   const req=byId.get(row.id.trim());
   if(!needed.has(req.id))return;
   const values=[row.title,row.text,row.source,row.criteria,row.mandate];
-  async function fingerprint(fields){
-   const hash=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(fields)));
-   return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
-  }
   try{
    req.digest=await fingerprint(values);
    if(req.links.context)req.contextDigest=await fingerprint([...values,row.contextRefs,req.links.context]);

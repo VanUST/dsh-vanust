@@ -40,6 +40,9 @@ const tools=measured('Harness','tools','Tool calls','tools','Native and nested t
 const failures=measured('Harness','errors','Tool failures','errors','Tool errors and explicit rejections, not an assessment of answer quality.');
 add('Harness','failureRate','Tool failure rate',metricPercent(failures,tools),metricNum(failures)+' of '+metricNum(tools)+' calls','Failed tool calls divided by executed tool calls. No calls means no rate.',[],real.filter(t=>t.tools));
 measured('Harness','invalid','Invalid calls','invalid','Requests rejected for invalid arguments. This is a subset of tool failures.');
+measured('Harness','planRefusals','Blocked outside Plan','planRefusals','Attempts to change the project or delegate execution without a valid work link. Read-only calls are not counted.');
+measured('Harness','textEdits','Small text edits','textEdits','Successful short document edits, whether or not a work was active. No file names or text are stored.');
+measured('Harness','minorExceptions','Minor edit exceptions','minorExceptions','Single-edit exceptions requested with a reason. Not proof that the edit succeeded.');
 measured('Harness','nested','Nested calls','nestedTools','Calls inside a program. Already included in tool calls.');
 measured('Harness','attempts','Attempts without reply','attempts','Failed model attempts, not necessarily billable retries. Only measured usage enters cost.');
 const calls=measured('Harness','calls','Model calls','calls','Recorded replies, failed attempts and model-based summaries.');
