@@ -208,7 +208,8 @@
       "tarballPrefix": "cc-dsh-phone",
       "localPin": [
         "dist/plugins/cc-dsh-phone-0.4.0.tgz",
-        "dist/plugins/cc-dsh-phone-0.4.1.tgz"
+        "dist/plugins/cc-dsh-phone-0.4.1.tgz",
+        "dist/plugins/cc-dsh-phone-0.4.2.tgz"
       ],
       "provenance": "in-repo",
       "source": "mobile",

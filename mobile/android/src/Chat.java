@@ -42,6 +42,7 @@ final class Chat {
             @Override public boolean onConsoleMessage(ConsoleMessage message) { return true; }
         });
         view.setWebViewClient(new WebViewClient() {
+            private boolean loading = true;
             private boolean allowed(Uri uri) {
                 return !closed && "http".equals(uri.getScheme())
                         && authority.equals(uri.getEncodedAuthority());
@@ -60,14 +61,25 @@ final class Chat {
                     v.post(error);
                 }
             }
+            @Override public void onPageFinished(WebView v, String url) { loading = false; }
+            // DSH preloads its loader as /plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=…
+            // A failed script is not a main-frame error. Retry only the initial GET, not a chat action.
+            private boolean startupFailure(WebResourceRequest request) {
+                if (request.isForMainFrame()) return true;
+                Uri uri = request.getUrl();
+                if (!loading || !"GET".equals(request.getMethod()) || !allowed(uri)
+                        || !"/plugins/".equals(uri.getPath())) return false;
+                String query = uri.getQuery();
+                return query != null && "?@deepseek-ai/dsh-client-modules/client.js".equals(query.split("&", 2)[0]);
+            }
             @Override public void onFormResubmission(WebView v, Message no, Message yes) {
                 no.sendToTarget();
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (!closed && r.isForMainFrame()) v.post(error);
+                if (!closed && startupFailure(r)) v.post(error);
             }
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
-                if (!closed && r.isForMainFrame()) v.post(error);
+                if (!closed && startupFailure(r)) v.post(error);
             }
         });
         cookies = CookieManager.getInstance();

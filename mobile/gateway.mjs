@@ -5,6 +5,7 @@ import { equal, loopback } from './wire.mjs'
 // capability on *every* HTTP request as other apps can also reach Android loopback.
 export function gateway(port, onChat) {
   const target = loopback + ':' + port
+  const channels = new Set()
   function forward(req, res, head) {
     const socket = req.socket
     const { browser, token, cookie } = socket.phone
@@ -20,6 +21,11 @@ export function gateway(port, onChat) {
     try { url = new URL(req.url, 'http://' + browser) } catch { return reject() }
     if (url.pathname === '/connect' || url.pathname === '/api/phone-control' || url.searchParams.has('token')) return reject()
     if (!res && (headers.upgrade?.toLowerCase() !== 'websocket' || req.method !== 'GET' || !headers.origin)) return reject()
+    // Each PhoneLink.open() creates one token shared by all requests in that WebView.
+    // Only a validated navigation can retire a previous window, never a failed probe.
+    if (res && req.method === 'GET' && url.pathname === '/') {
+      for (const other of channels) if (other.phone.token !== token) other.destroy()
+    }
     const outgoing = { host: target, cookie }
     for (const [k,v] of Object.entries(headers)) {
       if (/^(accept(-encoding|-language)?|user-agent|content-type|content-length|if-none-match|range|if-range|cache-control|sec-websocket-(key|version|protocol|extensions))$/.test(k)) outgoing[k] = v
@@ -64,6 +70,10 @@ export function gateway(port, onChat) {
   server.on('clientError', (_, s) => s.destroy())
   return (socket, browserPort, token, cookie) => {
     socket.phone = { browser: loopback + ':' + browserPort, token, cookie }
+    // Detect a disappeared phone even if it never opens another window.
+    socket.setKeepAlive(true, 30000)
+    channels.add(socket)
+    socket.once('close', () => channels.delete(socket))
     socket.write('OK\n')
     server.emit('connection', socket)
     socket.resume()

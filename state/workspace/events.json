@@ -7119,6 +7119,286 @@
           "detail": "Тарбол 0.14.1 sha256 19d4bb0261e1…: все 14 файлов равны plugins/workspace-plan; package.json совпадает (лишний src/client.js идентичен источнику). Новейшие архивы плагинов равны исходникам. check-portability 24/24, exit 0 (tarball:matches-source, inventory:matches-disk, workspace-plan:bundle-fresh). profile sha256 3bb7302929d1…; дерево 104f55698a42: 3533 записи, 8 .ps1/.cmd только CRLF (git hash-object --path совпал). register(ctx) загрузился, workspace_event и harness_report работают."
         }
       ]
+    },
+    {
+      "id": "plan:phone-modules-diag",
+      "work": "phone-modules-diag",
+      "op": "plan",
+      "at": "2026-12-29T08:15:12.067Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "planned": true,
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [],
+      "type": "task",
+      "title": "Найти, почему телефон не загружает modules/client.js",
+      "status": "Запланировано",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Сопоставить сообщение на подключённом Android с запросом к харнессу и правилами доступа для телефона."
+    },
+    {
+      "id": "plan:phone-modules-fix",
+      "work": "phone-modules-fix",
+      "op": "plan",
+      "at": "2026-12-29T08:15:12.129Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "planned": true,
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [],
+      "type": "task",
+      "title": "Восстановить загрузку веб-интерфейса на телефоне",
+      "status": "Запланировано",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Проверить загрузку модулей с теми же ограничениями доступа и подтвердить отказ постороннему запросу."
+    },
+    {
+      "id": "plan:phone-modules-publish",
+      "work": "phone-modules-publish",
+      "op": "plan",
+      "at": "2026-12-29T08:15:12.157Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "planned": true,
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [],
+      "type": "task",
+      "title": "Проверить исправление и отправить только в phone-fix",
+      "status": "Запланировано",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Независимо проверить результат, сверить изменения и хеш коммита с origin/phone-fix."
+    },
+    {
+      "id": "phone-modules-diag",
+      "work": "phone-modules-diag",
+      "op": "start",
+      "at": "2026-12-29T08:15:12.195Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "request": {
+        "id": "1ed2e3c0-b215-4633-a652-0b61dc890a1a",
+        "seq": 12767
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Найти, почему телефон не загружает modules/client.js",
+      "status": "Начато",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Сопоставить сообщение на подключённом Android с запросом к харнессу и правилами доступа для телефона."
+    },
+    {
+      "id": "halt:phone-modules-diag",
+      "work": "phone-modules-diag",
+      "op": "pause",
+      "at": "2026-12-29T08:18:16.798Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [
+        "phone-modules-diag"
+      ],
+      "type": "stop",
+      "title": "Найти, почему телефон не загружает modules/client.js",
+      "status": "Прервано",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Ход прерван. Перед продолжением проверьте состояние работы.",
+      "next": "Сопоставить сообщение на подключённом Android с запросом к харнессу и правилами доступа для телефона."
+    },
+    {
+      "id": "phone-modules-diag-2",
+      "work": "phone-modules-diag",
+      "op": "resume",
+      "at": "2026-12-29T08:19:44.505Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "request": {
+        "id": "81e2dc77-39bf-4c39-b4f6-0488ca8c0d72",
+        "seq": 12961
+      },
+      "parents": [
+        "halt:phone-modules-diag"
+      ],
+      "type": "task",
+      "title": "Найти, почему телефон не загружает modules/client.js",
+      "status": "Продолжено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Ветка phone-fix создана от 92889159. Порт 3080 остаётся локальным. Уточняю доступ к подключённому Android и загрузку действующего веб-клиента.",
+      "next": "Сравнить запросы телефона к модулям с обычным входом в DSH."
+    },
+    {
+      "id": "phone-modules-diag-evidence",
+      "work": "phone-modules-diag",
+      "op": "submit",
+      "at": "2026-12-29T08:26:51.115Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [
+        "phone-modules-diag-2"
+      ],
+      "type": "task",
+      "title": "Найти, почему телефон не загружает modules/client.js",
+      "status": "На проверке",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец: «Dsh client modules/client.js не загружается, мобилка не работает. Телефон подключен, разберись в чем дело и исправь, не забудь запушить но в отдельную ветку (phone-fix)». На ПК 43 соединения с телефона старше часа из 48 доступных, на телефоне осталось три. Воспроизвёл отказ первого скрипта при заполнении оставшихся мест. Без нагрузки на телефоне есть поле отправки.",
+      "next": "Освобождать каналы прежнего окна после проверки нового, повторять загрузку при ошибке начального скрипта без повтора команд.",
+      "build": "92889159, плагин 0.4.2, Android 0.5, WebView 159",
+      "evidence": "Шлюз на временном локальном порту с действующим DSH: главная 200, 43 старых и 5 параллельных соединений, модуль dropped, drops 1. В Chromium без нагрузки 200, loader live."
+    },
+    {
+      "id": "phone-modules-fix",
+      "work": "phone-modules-fix",
+      "op": "start",
+      "at": "2026-12-29T08:26:51.142Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "request": {
+        "id": "81e2dc77-39bf-4c39-b4f6-0488ca8c0d72",
+        "seq": 12961
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Восстановить загрузку веб-интерфейса на телефоне",
+      "status": "Начато",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Проверить загрузку модулей с теми же ограничениями доступа и подтвердить отказ постороннему запросу."
+    },
+    {
+      "id": "phone-modules-fix-built",
+      "work": "phone-modules-fix",
+      "op": "submit",
+      "at": "2026-12-29T08:32:29.237Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [
+        "phone-modules-fix"
+      ],
+      "type": "task",
+      "title": "Восстановить загрузку веб-интерфейса на телефоне",
+      "status": "На проверке",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Подтверждённое новое окно телефона освобождает соединения предыдущего. Приложение при обрыве загрузки начального скрипта DSH повторно открывает страницу. Лимит в 48 и ограничения доступа сохранены.",
+      "next": "Проверить сборку независимо. Если доступен телефон, обновить APK, проверить экран. Отправить только ветку phone-fix.",
+      "build": "@cc/dsh-phone 0.4.3 и APK 0.6 FBAF2D36",
+      "evidence": "Проверка с 43 прежними и 5 параллельными соединениями: после неверного запроса 403, осталось 43. После входа осталось 0 прежних и 5 текущих, модуль 200. make verify: 0. APK с прежней подписью собран. При установке отладка USB требует разрешения."
+    },
+    {
+      "id": "phone-modules-publish",
+      "work": "phone-modules-publish",
+      "op": "start",
+      "at": "2026-12-29T08:32:29.256Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "request": {
+        "id": "81e2dc77-39bf-4c39-b4f6-0488ca8c0d72",
+        "seq": 12961
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Проверить исправление и отправить только в phone-fix",
+      "status": "Начато",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Независимо проверить результат, сверить изменения и хеш коммита с origin/phone-fix."
+    },
+    {
+      "id": "phone-modules-publish-installed",
+      "work": "phone-modules-publish",
+      "op": "progress",
+      "at": "2026-12-29T08:37:15.524Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [
+        "phone-modules-publish"
+      ],
+      "type": "task",
+      "title": "Проверить исправление и отправить только в phone-fix",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Установил APK 0.6 поверх 0.5 через adb install -r, подпись и контрольная сумма совпали. В Chrome шириной 393 пикселя с 43 старыми соединениями плагин 0.4.3 загрузил начальный скрипт, осталось 0 старых, потерь нет. Подтверждена смена соединений чата, отказ чужому входу. На работающем ПК всё ещё прежний плагин: проверка обновления затрагивает также правила и профиль.",
+      "next": "Сверить независимые результаты, отправить ветку phone-fix. Для проверки обеих версий вместе понадобится обновление профиля владельцем. Харнесс не перезапускать."
     }
   ]
 }
