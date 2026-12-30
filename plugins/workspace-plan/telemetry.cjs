@@ -27,7 +27,7 @@ const turn = z.object({
   turn: count, startedAt: count, endedAt: count.optional(), role: id.optional(), reason: id.optional(),
   workIds: z.array(id).max(MAX_WORK), reviewWorkIds: z.array(id).max(MAX_WORK).optional(),
   ...Object.fromEntries(Object.keys(counters).map(key => [key, count])),
-  compactionErrors: count.optional(), workspaceReminders: count.optional(),
+  compactionErrors: count.optional(), workspaceReminders: count.optional(), autoContinuations: count.optional(),
   ownerAborts: count.optional(), instructionFeedback: count.optional(), routesTruncated: count.optional(),
   peakTokens: count.optional(), contextWindow: count.optional(), totalTokens: count.optional(),
   routes: z.array(route).max(MAX_ROUTES), truncated: z.boolean().optional(),
@@ -201,12 +201,16 @@ function tool(row, pending, type, data) {
   return call ? pending.filter(item => item !== call) : pending
 }
 
-const resume = /^(?:продолжай|продолжи|продолжайте|дальше|continue|resume|go on)[.!]?$/iu
+const resume = /^(?:продолжай|продолжи|продолжайте|дальше|continue|resume|go on)(?:\s+по\s+плану)?[.!]?$/iu
 function message(row, data) {
   const kind = data.source?.kind
   if (kind === 'repeat-tool-reminder') row.reminders++
-  else if (kind === 'workspace-plan' && validId(data.source.work)) row.workspaceReminders = (row.workspaceReminders ?? 0) + 1
-  else if (kind === 'user') {
+  else if (kind === 'workspace-plan' && data.source.tracksStops === true) row.autoContinuations ??= 0
+  else if (kind === 'workspace-plan' && validId(data.source.work)) {
+    // A continuation notice is the plan continuing a stopping answer, not a plan reminder.
+    if (data.source.continuation === true) row.autoContinuations = (row.autoContinuations ?? 0) + 1
+    else row.workspaceReminders = (row.workspaceReminders ?? 0) + 1
+  } else if (kind === 'user') {
     row.userInputs++
     const block = data.content?.length === 1 && data.content[0]
     if (block?.type === 'text' && block.text.length <= 40 && resume.test(block.text.trim())) row.nudges++

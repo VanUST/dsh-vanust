@@ -186,6 +186,7 @@ function scopeProgress(scopes, intents, heads, assess, requirements, stamps, ori
         item.unconfirmed = true
         unconfirmed.push(work)
       }
+      if (['blocked','question','issue','handoff','pause'].includes(status) && last.detail) item.reason = String(last.detail).slice(0,240)
       previous.set(work, item)
       steps.push(item)
     }
@@ -196,6 +197,7 @@ function scopeProgress(scopes, intents, heads, assess, requirements, stamps, ori
         return prior.status !== 'checked' || prior.gaps?.length || prior.unconfirmed
       })
       if (item.waiting.length && ['planned','checked'].includes(item.status)) item.status = 'waiting'
+      if (item.waiting.length && !item.reason) item.reason = 'Нужна проверка: ' + item.waiting.slice(0,5).join(', ')
     }
     const checked = steps.filter(s => s.status === 'checked').length
     return { id, title, steps, total: steps.length, checked,

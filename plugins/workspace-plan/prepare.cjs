@@ -84,7 +84,7 @@ async function registerPlan(request, who, signal, onIntent) {
 }
 
 function startFromPlan(request, state) {
-  if (request.op !== 'start' || Object.keys(request).length !== 2) return request
+  if (request.op !== 'start' || Object.keys(request).some(k => !['op','id','scope'].includes(k))) return request
   const step = state.intents.get(request.id)
   if (!step) return request
   return { ...request, requirement:step.requirement, version:String(step.version), title:step.title, next:step.next }

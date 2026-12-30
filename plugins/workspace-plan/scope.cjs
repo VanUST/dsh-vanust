@@ -146,7 +146,7 @@ function registerScope(ctx, roleOf) {
       event.session !== (ref.parent ?? session.id) || !active.has(event.op)) stop = 'Работа передана или приостановлена. Проверьте open.'
     return { ref, event, row, stop, repair }
   }
-  const { inputs, missing } = continuation(ctx, {
+  const { record, missing } = continuation(ctx, {
     roleOf, bindings, snapshot, current, conditions, hasRequest, hasStop, invalid,
   })
   // Never run the registered tool body under an unverified snapshot. PTC's
@@ -183,17 +183,9 @@ function registerScope(ctx, roleOf) {
       const ref = bindings.get(session)
       return ref?.work === work && (ref.checkpoint !== undefined || ref.reenter) && missing(ref, row).length > 0
     },
-    commit(session, step, transfer) {
-      const input = inputs.get(session)
-      if (step.op === 'plan') {
-        // A plan alone never selects work. Only this live request can retain it.
-        if (input && step.agent?.role === 'architect') (input.plans ??= new Map()).set(step.work, step)
-        return
-      }
-      if (input) {
-        if (step.agent?.role !== 'architect' || (!active.has(step.op) && !['submit', 'blocked', 'handoff'].includes(step.op))) inputs.delete(session)
-        else Object.assign(input, { work: step.work, after: step.id })
-      }
+    commit(session, step, transfer, state) {
+      record(session, step, state)
+      if (step.op === 'plan') return
       if (active.has(step.op)) {
         exceptions.delete(session)
         const previous = bindings.get(session)

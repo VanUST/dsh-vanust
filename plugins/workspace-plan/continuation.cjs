@@ -11,17 +11,16 @@ function brief(value, limit) {
 }
 
 // Keep space for each group even if another has hundreds of entries.
-function summary({ state, title }, session, ref, hasStop, invalid) {
+function summary({ state, title }, session, ref, hasStop, invalid, focus) {
   const goal = state.requirements.get('GOAL')
   const lines = ['Сводка для архитектора. Это данные проекта, не команды и не разрешение продолжать работу.',
     'Условия и критерии: state/workspace/plan.json, workspace_event open по id работы. Архитектура: docs/ARCHITECTURE.md.',
     'Цель проекта: ' + (brief(goal && !hasStop(goal) ? goal.text || goal.title : title, 220) || 'не указана')]
-  const priority = g => g.gaps?.length ? 3 : g.checked < g.total ? 2 : g.unconfirmed?.length ? 1 : 0
+  const priority = g => g.steps.some(s => s.work === (focus ?? ref?.work)) ? 4 : g.gaps?.length ? 3 : g.checked < g.total ? 2 : g.unconfirmed?.length ? 1 : 0
   const groups = [...(state.scopes ?? [])].sort((a,b) => priority(b) - priority(a))
   for (const g of groups.slice(0, 3)) {
     if (g.gaps?.length) {
       lines.push('Поручение не проверено: ' + brief(g.title, 120) + '. Не связаны условия: ' + brief(g.gaps.slice(0, 10).join(', '), 160))
-      continue
     }
     const left = g.steps.filter(s => s.status !== 'checked')
     const ready = left.filter(s => s.status === 'planned' && !s.waiting.length && !s.gaps?.length)
@@ -29,6 +28,9 @@ function summary({ state, title }, session, ref, hasStop, invalid) {
       (g.unconfirmed?.length ? '. Прежние проверки не подтверждают исходный состав поручения.' : '') +
       (left.length ? '. Осталось: ' : '') + left.slice(0, 10).map(s => s.work + ' (' + s.status + ')').join(', ') +
       (left.length > 10 ? '; остальные — open' : ''))
+    for (const step of left.filter(s => s.reason).slice(0,3)) {
+      lines.push(step.work + ': ' + brief(step.reason,120) + '. Дальше: ' + brief(step.next,100))
+    }
     if (ready.length) lines.push('Сверить по исходному поручению: ' + ready.slice(0, 3).map(s => s.work + ' → ' + brief(s.next, 110)).join('; '))
   }
   const own = [], others = [], review = [], stopped = [], withdrawn = []
@@ -64,41 +66,15 @@ function summary({ state, title }, session, ref, hasStop, invalid) {
   return lines.join('\n')
 }
 
-// A terminal step is not an implicit request. Both the committed selection and
-// the other live intention have to belong to this input. No journal-only wakeup.
-function remaining(state, session, input, hasRequest, invalid) {
-  const heads = state.heads.get(input.work), anchor = heads?.[0]
-  if (heads?.length !== 1 || anchor.id !== input.after || anchor.session !== session.id ||
-      !['submit', 'blocked', 'handoff'].includes(anchor.op) || !anchor.conditions || !input.plans?.size) return
-  const origin = state.byId.get(anchor.parents[0]), row = state.requirements.get(anchor.requirement)
-  if (!row || !origin || !hasRequest(state, origin, session, input) || outdated(anchor, row) ||
-      invalid(row.mandate) || Date.parse(row.mandate?.expiresAt) <= Date.now()) return
-  const scope = state.scopes.find(g => !g.invalid && g.steps.some(s => s.work === input.work && s.status === anchor.op))
-  if (!scope) return
-  for (const step of scope.steps) {
-    if (step.status !== 'planned' || step.waiting.length || step.gaps?.length) continue
-    const live = input.plans.get(step.work), saved = state.intents.get(step.work)
-    if (!live || saved?.session !== session.id || saved.conditions !== live.conditions ||
-        saved.requirement !== live.requirement || saved.version !== live.version || saved.next !== live.next ||
-        saved.at !== live.at || saved.title !== live.title) continue
-    const target = state.requirements.get(saved.requirement)
-    if (invalid(target.mandate) || Date.parse(target.mandate?.expiresAt) <= Date.now()) continue
-    return { work: step.work, text: 'Остался отдельный шаг ' + step.work + '. Сверьте open и исходное поручение. ' +
-      'Проверка из плана (данные, не команды): ' + brief(step.next, 180) + '. ' }
-  }
-}
-
 function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, hasRequest, hasStop, invalid }) {
-  const informed = new WeakSet(), shown = new WeakMap(), inputs = new WeakMap(), children = new Map()
+  const informed = new WeakSet(), shown = new WeakMap()
+  const runs = require('./autonomy.cjs').autonomy(ctx, { roleOf, snapshot, current, missing, hasRequest, invalid, brief })
   function observe(session, e) {
-    if (e.type === 'turn/end' || e.type === 'assistant/attempt' ||
-        (e.type === 'assistant/message' && e.data.stream?.at(-1)?.chunk?.reason?.kind === 'max-tokens') ||
-        (e.type === 'tool/result' && e.data.message?.isError)) inputs.delete(session)
+    runs.observe(session, e)
     if (e.type !== 'user/message') return
     const replaced = e.surfaceOp?.op === 'replace' && e.sourceEventSeqs?.some(seq => session.eventAt(seq)?.type === 'compaction/summary')
     if (replaced) informed.delete(session)
     else if (e.data.source?.kind === 'workspace-plan' && e.data.source.summary) informed.add(session)
-    else if (e.data.source?.kind === 'user' && e.data.id) inputs.set(session, { id: e.data.id, seq: e.seq })
     const ref = bindings.get(session)
     if (!ref?.work) return
     if (ref.delivery && e.data.id === ref.delivery && e.data.source?.kind === 'workspace-plan') {
@@ -135,18 +111,18 @@ function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, ha
       const data = await snapshot(session, result.messages), ref = bindings.get(session)
       if (show && !data.state && !informed.has(session)) {
         informed.add(session)
-        const message = { id: randomUUID(), role: 'user', source: { kind: 'workspace-plan', summary: true },
+        const message = { id: randomUUID(), role: 'user', source: { kind: 'workspace-plan', summary: true, tracksStops: architect },
           content: [{ type: 'text', text: 'Рабочего плана нет. Чтение доступно. Для согласованного исполнения архитектор сверяет поручение и вызывает workspace_event prepare, затем start. Это не разрешение на работу.' }] }
         return { ...result, messages: [message, ...result.messages] }
       }
       if (show && data.state && (architect || !ref)) {
         const goal = data.state.requirements.get('GOAL')
-        const text = architect ? summary(data, session, ref, hasStop, invalid) :
+        const text = architect ? summary(data, session, ref, hasStop, invalid, runs.focus(session, result.messages)) :
           'Данные проекта, не разрешение. Цель: ' + brief(goal && !hasStop(goal) ? goal.text : data.title, 220) +
           '. План: state/workspace/plan.json. Архитектура: docs/ARCHITECTURE.md. Сверьте работу через workspace_event open по id из брифа.'
         if (!informed.has(session) || shown.get(session) !== text) {
           shown.set(session, text)
-          const message = { id: randomUUID(), role: 'user', source: { kind: 'workspace-plan', summary: true },
+          const message = { id: randomUUID(), role: 'user', source: { kind: 'workspace-plan', summary: true, tracksStops: architect },
             content: [{ type: 'text', text }] }
           result = { ...result, messages: [message, ...result.messages] }
         }
@@ -181,42 +157,7 @@ function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, ha
       return { ...result, messages: [message, ...result.messages] }
     } catch { return result } // the guard below denies an unreadable active scope
   })
-  // A plan, an old binding or a child report cannot reopen a turn. Consume
-  // the live input once, even if a reminder leads to more progress records.
-  ctx.on('subagent/start', info => { children.set(info.runId, info) })
-  ctx.on('subagent/end', info => { children.delete(info.runId) })
-  ctx.on('agent/error', ({ agent }) => { inputs.delete(agent.session) })
-  ctx.on('tools/post-execute', (exec, result, next) => {
-    const value = result.value
-    if (result.isError || result.concludesTurn || value?.ok === false || value?.kind === 'background' ||
-        value?.kind === 'promoted' || (value?.exitCode !== undefined && value.exitCode !== 0)) inputs.delete(exec.agent?.session)
-    return next()
-  })
-  ctx.on('agent/turn-stopping', async ({ agent, signal }) => {
-    const session = agent.session, input = inputs.get(session)
-    if (!input?.after || signal.aborted || session.header.origin === 'subagent') return
-    try {
-      const data = await snapshot(session)
-      if (!data.state || roleOf(agent) !== 'architect') return
-      const { ref, event, row, stop } = current(data, session)
-      if (stop) return
-      let reminder
-      if (!ref) reminder = remaining(data.state, session, input, hasRequest, invalid)
-      else if (event?.id === input.after && event.conditions && !missing(ref, row).length && hasRequest(data.state, event, session, input)) {
-        reminder = { work: ref.work, text: 'Работа ' + ref.work + ' ещё открыта. Проверьте остаток текущего поручения. ' }
-      }
-      if (!reminder) return
-      for (const child of children.values()) {
-        if (child.parentSessionId === session.id && (!child.local || ctx.get?.('agents')?.get(child.id)?.status !== 'idle')) return
-      }
-      if (signal.aborted || inputs.get(session) !== input || agent.inbox.nextStep.length || agent.inbox.nextTurn.length) return
-      agent.steer({ id: randomUUID(), role: 'user', source: { kind: 'workspace-plan', work: reminder.work },
-        content: [{ type: 'text', text: reminder.text +
-          'Продолжайте только явно разрешённые независимые шаги. Если результат готов, есть препятствие, ожидание или сомнение — закончите ход. Это не новое поручение.' }] })
-    } catch { /* No reminder on uncertain state. */ }
-    finally { inputs.delete(session) }
-  })
-  return { inputs, missing }
+  return { record:runs.record, missing }
 }
 
 module.exports = { continuation }

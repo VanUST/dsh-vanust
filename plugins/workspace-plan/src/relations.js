@@ -24,7 +24,7 @@ function stageView(){
    const label=s.gaps?.length?'Check links':s.unconfirmed?'Checked earlier':labels[s.status]||'In progress';
    const deps=s.dependsOn.length?' · After '+s.dependsOn.map(k=>positions.get(k)).join(', '):'';
    const attrs=s.event?'':'disabled';
-   const description=s.next&&s.status!=='checked'?'<small>'+esc(s.next)+'</small>':'';
+   const description=s.status==='checked'?'':[s.reason,s.next].filter(Boolean).map(text=>'<small>'+esc(text)+'</small>').join('');
    return '<li>'+button('goto','<span class="stageState">'+esc(label)+'</span><span class="stageText"><b>'+esc(s.title)+'</b>'+description+'</span><span class="stageRef">'+esc(s.requirement||s.work)+esc(deps)+'</span>',s.event||'','stage '+s.status,attrs)+'</li>';
   }).join('');
   const gaps=g.gaps?.length?'Missing links: '+g.gaps.slice(0,20).map(esc).join(', '):

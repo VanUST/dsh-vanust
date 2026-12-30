@@ -534,6 +534,7 @@ function scopeProgress(scopes, intents, heads, assess, requirements, stamps, ori
         item.unconfirmed = true
         unconfirmed.push(work)
       }
+      if (['blocked','question','issue','handoff','pause'].includes(status) && last.detail) item.reason = String(last.detail).slice(0,240)
       previous.set(work, item)
       steps.push(item)
     }
@@ -544,6 +545,7 @@ function scopeProgress(scopes, intents, heads, assess, requirements, stamps, ori
         return prior.status !== 'checked' || prior.gaps?.length || prior.unconfirmed
       })
       if (item.waiting.length && ['planned','checked'].includes(item.status)) item.status = 'waiting'
+      if (item.waiting.length && !item.reason) item.reason = 'Нужна проверка: ' + item.waiting.slice(0,5).join(', ')
     }
     const checked = steps.filter(s => s.status === 'checked').length
     return { id, title, steps, total: steps.length, checked,
@@ -1811,7 +1813,7 @@ function stageView(){
    const label=s.gaps?.length?'Check links':s.unconfirmed?'Checked earlier':labels[s.status]||'In progress';
    const deps=s.dependsOn.length?' · After '+s.dependsOn.map(k=>positions.get(k)).join(', '):'';
    const attrs=s.event?'':'disabled';
-   const description=s.next&&s.status!=='checked'?'<small>'+esc(s.next)+'</small>':'';
+   const description=s.status==='checked'?'':[s.reason,s.next].filter(Boolean).map(text=>'<small>'+esc(text)+'</small>').join('');
    return '<li>'+button('goto','<span class="stageState">'+esc(label)+'</span><span class="stageText"><b>'+esc(s.title)+'</b>'+description+'</span><span class="stageRef">'+esc(s.requirement||s.work)+esc(deps)+'</span>',s.event||'','stage '+s.status,attrs)+'</li>';
   }).join('');
   const gaps=g.gaps?.length?'Missing links: '+g.gaps.slice(0,20).map(esc).join(', '):
@@ -2293,11 +2295,12 @@ function metricReport(book,rows,turns,now){
  add('Autonomy','autonomy','Autonomous delivery',metricPercent(alone.length,known.length),known.length+' of '+verified.length+' assessed','Verified work with a documented assessment, or one recorded input and no further prompt across covered architect turns. An unanswered question or a gap is not proof. Unassessed work is excluded.',verified,verified.flatMap(r=>r.turns.filter(t=>!t.child)));
  observation('Autonomy','interventions','Owner interventions','intervention',null,'Confirmed forced interventions only. A clarification is not an intervention; absence of evidence is not zero.');
  measured('Autonomy','nudges','Continuation prompts','nudges','Explicit short prompts to continue in the visible turns. These are signals, not necessarily corrections.');
+ measured('Autonomy','autoContinuations','Automatic continuations','autoContinuations','Plan notices marked as continuations while an answer was stopping. Counted apart from plan reminders; an observed notice is not proof the stop was a defect.');
  measured('Autonomy','ownerAborts','Owner cancellations','ownerAborts','A user cancellation can be intentional. It is not automatically a failure.');
  observation('Autonomy','ownerTime','Owner time','ownerTime','ms','Documented time spent by the owner. Time waiting for a response is not time spent by a person.');
  const questions=active.filter(r=>r.questions);
  add('Autonomy','questions','Owner questions',active.length?metricNum(metricSum(questions,r=>r.questions)):'—',questions.length+' works','Recorded questions connected to blockers. These may be necessary decisions, not forced intervention.',questions);
- measured('Autonomy','workspaceReminders','Plan reminders','workspaceReminders','Plan context or continuation notices tied to work. A notice is not a new owner request.');
+ measured('Autonomy','workspaceReminders','Plan reminders','workspaceReminders','Restored conditions and older work notices, excluding separately marked automatic continuations. A notice is not a new owner request.');
  measured('Autonomy','asks','Clarification calls','asks','Calls to ask the owner, separate from recorded blockers. A question may be justified.');
  observation('Autonomy','early','Premature stops','earlyStop',null,'Confirmed stops with authorised work still available. A pause alone does not establish a defect.');
  observation('Autonomy','forgotten','Forgotten tasks','forgotten',null,'Requires a documented omission. Waiting, withdrawal and a missing owner decision do not qualify.');

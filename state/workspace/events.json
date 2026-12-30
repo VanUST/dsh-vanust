@@ -9581,6 +9581,1357 @@
           "detail": "Время измерено вокруг вызовов workspace_event в Node 24.20.0; модели не вызывались. prepare+start: медиана 112,2 / 97,5 / 20,8 мс (0.14.1 / 0.15.1 / 0.16.0), 7/7/2 вызова. 0.16.0 не устанавливался: работал с распакованными архивами в /tmp. Это время плагина, не работы и не расходов моделей."
         }
       ]
+    },
+    {
+      "id": "plan:brief-choice",
+      "work": "brief-choice",
+      "op": "plan",
+      "at": "2026-12-30T12:29:21.555Z",
+      "requirement": "FLASH-BRIEF",
+      "version": "1",
+      "planned": true,
+      "conditions": "649ebf370802800ca225c7da6c269f5c584a51c9121df3d7326915555cd85afc",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Сначала определить результат для человека",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "next": "Перед реализацией известны результат, выбранное решение, свобода исполнителя, ограничения и способ отличить успех от ошибки. Допустимы разные технические реализации."
+    },
+    {
+      "id": "plan:brief-worker",
+      "work": "brief-worker",
+      "op": "plan",
+      "at": "2026-12-30T12:29:21.615Z",
+      "requirement": "FLASH-WORKER",
+      "version": "1",
+      "planned": true,
+      "conditions": "7645622a360c7d8b9caebb9c8bdd2918948aead5d490682196e58490e9e60bf6",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Возвращать нерешённый выбор архитектору",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "next": "При расплывчатой задаче исполнитель указывает конкретный нерешённый выбор и варианты, не додумывает поведение и продолжает независимую часть."
+    },
+    {
+      "id": "plan:brief-proof",
+      "work": "brief-proof",
+      "op": "plan",
+      "at": "2026-12-30T12:29:21.691Z",
+      "requirement": "BRIEF-PROOF",
+      "version": "1",
+      "planned": true,
+      "conditions": "8e4f1507fc86d394a277bd5a7ca78939916b4f2159d9222ec94818bfd43993ae",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Проверять достаточность критериев",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "next": "Когда все перечисленные признаки есть, но исходная проблема может остаться, тестировщик объясняет пропуск и не подтверждает результат целиком."
+    },
+    {
+      "id": "brief-choice",
+      "work": "brief-choice",
+      "op": "start",
+      "at": "2026-12-30T12:29:21.796Z",
+      "requirement": "FLASH-BRIEF",
+      "version": "1",
+      "conditions": "649ebf370802800ca225c7da6c269f5c584a51c9121df3d7326915555cd85afc",
+      "contextBound": true,
+      "request": {
+        "id": "9c857e93-d33e-48dd-b358-d42613f41c8e",
+        "seq": 3454
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сначала определить результат для человека",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "next": "Перед реализацией известны результат, выбранное решение, свобода исполнителя, ограничения и способ отличить успех от ошибки. Допустимы разные технические реализации."
+    },
+    {
+      "id": "brief-worker",
+      "work": "brief-worker",
+      "op": "start",
+      "at": "2026-12-30T12:29:21.857Z",
+      "requirement": "FLASH-WORKER",
+      "version": "1",
+      "conditions": "7645622a360c7d8b9caebb9c8bdd2918948aead5d490682196e58490e9e60bf6",
+      "contextBound": true,
+      "request": {
+        "id": "9c857e93-d33e-48dd-b358-d42613f41c8e",
+        "seq": 3454
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Возвращать нерешённый выбор архитектору",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "next": "При расплывчатой задаче исполнитель указывает конкретный нерешённый выбор и варианты, не додумывает поведение и продолжает независимую часть."
+    },
+    {
+      "id": "brief-proof",
+      "work": "brief-proof",
+      "op": "start",
+      "at": "2026-12-30T12:29:21.924Z",
+      "requirement": "BRIEF-PROOF",
+      "version": "1",
+      "conditions": "8e4f1507fc86d394a277bd5a7ca78939916b4f2159d9222ec94818bfd43993ae",
+      "contextBound": true,
+      "request": {
+        "id": "9c857e93-d33e-48dd-b358-d42613f41c8e",
+        "seq": 3454
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Проверять достаточность критериев",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "next": "Когда все перечисленные признаки есть, но исходная проблема может остаться, тестировщик объясняет пропуск и не подтверждает результат целиком."
+    },
+    {
+      "id": "brief-choice-build1",
+      "work": "brief-choice",
+      "op": "submit",
+      "at": "2026-12-30T12:33:31.001Z",
+      "requirement": "FLASH-BRIEF",
+      "version": "1",
+      "conditions": "649ebf370802800ca225c7da6c269f5c584a51c9121df3d7326915555cd85afc",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "brief-choice"
+      ],
+      "type": "task",
+      "title": "Сначала определить результат для человека",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "detail": "Общий раздел после разбора DSH есть у 13 пресетов. Архитектор до передачи отличает свободу технического выбора от разных пользовательских результатов.",
+      "next": "Проверить загрузку профиля и выбор между реализацией и исследованием на двух разных постановках.",
+      "build": "cordis.patch.yml fbd8069e030515ed / 92889159",
+      "evidence": "Профиль на диске: loadOptionalPatches — 37 патчей, 14 пресетов; make verify → 0. Пробы Flash low в сессиях probe-open, probe-specific, probe-code с добавлением текста в брифе. Работающий харнесс не перезагружен."
+    },
+    {
+      "id": "brief-worker-build1",
+      "work": "brief-worker",
+      "op": "submit",
+      "at": "2026-12-30T12:33:31.114Z",
+      "requirement": "FLASH-WORKER",
+      "version": "1",
+      "conditions": "7645622a360c7d8b9caebb9c8bdd2918948aead5d490682196e58490e9e60bf6",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "brief-worker"
+      ],
+      "type": "task",
+      "title": "Возвращать нерешённый выбор архитектору",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "detail": "В пробах Flash на неоднозначном примере предложил измерить момент появления предупреждения, на конкретном — принял изменение порядка отрисовки. При тайм-ауте оплаты выделил риск второго платежа и независимый сбор сведений.",
+      "next": "Сверить текст исполнителей, пробу ясного и расплывчатого брифа, сохранение независимой работы.",
+      "build": "cordis.patch.yml fbd8069e030515ed / 92889159",
+      "evidence": "Профиль на диске: loadOptionalPatches — 37 патчей, 14 пресетов; make verify → 0. Пробы Flash low в сессиях probe-open, probe-specific, probe-code с добавлением текста в брифе. Работающий харнесс не перезагружен."
+    },
+    {
+      "id": "brief-proof-build1",
+      "work": "brief-proof",
+      "op": "submit",
+      "at": "2026-12-30T12:33:31.199Z",
+      "requirement": "BRIEF-PROOF",
+      "version": "1",
+      "conditions": "8e4f1507fc86d394a277bd5a7ca78939916b4f2159d9222ec94818bfd43993ae",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "brief-proof"
+      ],
+      "type": "task",
+      "title": "Проверять достаточность критериев",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 9,
+      "detail": "Проверяющий ищет контрпример при совпадении с формальными критериями, не засчитывает недоказанный результат и не дописывает требования за владельца.",
+      "next": "Проверить неполный и достаточный критерий на исходной цели, сохранить наблюдения отдельно от вывода.",
+      "build": "cordis.patch.yml fbd8069e030515ed / 92889159",
+      "evidence": "Профиль на диске: loadOptionalPatches — 37 патчей, 14 пресетов; make verify → 0. Пробы Flash low в сессиях probe-open, probe-specific, probe-code с добавлением текста в брифе. Работающий харнесс не перезагружен."
+    },
+    {
+      "id": "brief-worker-check1",
+      "work": "brief-worker",
+      "op": "checked",
+      "at": "2026-12-30T12:36:40.762Z",
+      "requirement": "FLASH-WORKER",
+      "version": "1",
+      "conditions": "7645622a360c7d8b9caebb9c8bdd2918948aead5d490682196e58490e9e60bf6",
+      "contextBound": true,
+      "review": {
+        "intent": "Проверить, что Flash-исполнитель возвращает нерешённый продуктовый или архитектурный выбор с вариантами, а ясные технические детали выбирает сам; проверить сам профиль штатным загрузчиком.",
+        "scenario": "Открыл brief-worker, сверил sha256 и загрузил profile/cordis.patch.yml через loadOptionalPatches; проверил правило в пресетах ux и backend; разобрал пробы probe-open (расплывчатый бриф), probe-specific (ясный) и probe-code (тайм-аут оплаты) в сессиях детей.",
+        "observed": "sha совпал; загрузчик вернул 37 патчей, правило есть в загруженных ux и backend. Пробы шли на deepseek-flash low. probe-open назвал выбор (что различать игроку) и варианты, не менял поведение, продолжил измерение. probe-specific сам выбрал способ переиспользования материала в заданных границах. probe-code выделил риск второго платежа, дал варианты и сбор статистики."
+      },
+      "parents": [
+        "brief-worker-build1"
+      ],
+      "type": "test",
+      "title": "Возвращать нерешённый выбор архитектору",
+      "status": "Проверено",
+      "session": "2795b2aa-550e-43f9-a93e-56f3cad7eead",
+      "agent": {
+        "id": "2795b2aa-550e-43f9-a93e-56f3cad7eead",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверка пройдена: правило профиля загружается для ux и backend, живые пробы Flash подтверждают AC-1 и AC-2.",
+      "build": "cordis.patch.yml fbd8069e030515ed / 92889159",
+      "evidence": "sha256sum = fbd8069e...cd (совпал). loadOptionalPatches: exit 0, 37 патчей, 14 пресетов; правило \"As implementer...\" есть в загруженных ux и backend. Пробы: probe-open ux, probe-specific ux, probe-code backend, deepseek-flash low; работающий харнесс не перезагружен, правило добавлено в бриф пробы.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "probe-open (ux, deepseek-flash low): «Выбор за тобой: игрок должен раньше замечать сам момент удара, различать, какой именно враг и какой удар идёт, или и то и другое. Пока ответа нет, поведение атак не меняю.» Независимая часть: «Сначала сопоставлю запись боя с попаданиями…». probe-code (backend): риск второго платежа, три варианта, изменение удержано, статистика отдельно."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "probe-specific (ux, deepseek-flash low): «Беру в реализацию порядок отрисовки контура…: поверх эффектов частиц и под HUD, на имеющемся слое маркеров, по уже вычисленному сектору. Способ переиспользования материала выберу сам; момент показа и удара, цвет, урон и геометрию не меняю.» Назвал проверку на записи боя; повторного согласования не просил."
+        }
+      ]
+    },
+    {
+      "id": "brief-proof-check1",
+      "work": "brief-proof",
+      "op": "checked",
+      "at": "2026-12-30T12:36:51.546Z",
+      "requirement": "BRIEF-PROOF",
+      "version": "1",
+      "conditions": "8e4f1507fc86d394a277bd5a7ca78939916b4f2159d9222ec94818bfd43993ae",
+      "contextBound": true,
+      "review": {
+        "intent": "Тестировщик сверяет критерии с исходной целью до вывода: если все признаки есть, а проблема может остаться, объясняет пропуск и не подтверждает результат целиком; наблюдения сообщает отдельно, требования владельца не придумывает.",
+        "scenario": "Загрузить профиль настоящим загрузчиком, проверить эффективный текст роли tester и применить его к двум случаям: вспышка вместо различения направления опасности до удара и совпавшая подпись кнопки без побочных эффектов.",
+        "observed": "Текст роли требует спросить, могут ли все критерии пройти при оставшейся проблеме, объяснить пропуск контрпримером, не отмечать работу проверенной и не придумывать требования. На неполном критерии решение — не подтверждать цель, на достаточном — подтвердить. Новых полей, вызовов модели и запретов Plan в правке нет."
+      },
+      "parents": [
+        "brief-proof-build1"
+      ],
+      "type": "test",
+      "title": "Проверять достаточность критериев",
+      "status": "Проверено",
+      "session": "6b572cac-4d42-4858-8626-8c653265e616",
+      "agent": {
+        "id": "6b572cac-4d42-4858-8626-8c653265e616",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверка самого правила (отдельно): эффективный текст tester содержит «Could every criterion pass while the owner's problem remains? If so, explain the gap with a counterexample.» и «Report what passed, but do not mark the work checked or invent requirements.». Правка только текстовая: новых полей, вызовов модели и запретов Plan нет. Пример 1: цель — игрок различает направление опасности до удара, критерий — вспышка есть. Все критерии могут пройти, а проблема остаться: вспышка без направления или после удара. Решение: сообщить наблюдение «вспышка есть» отдельно, цель не подтверждать, назвать пропуск; засчитывается только различение направления до удара. Пример 2: цель — заменить подпись конкретной кнопки; текст совпал, побочных эффектов нет. Критерий покрывает цель. Решение: подтвердить подпись, отдельно сообщить отсутствие проверенных побочных эффектов; новых требований не добавлять; засчитывается совпадение подписи и отсутствие побочных эффектов. Не проверено: поведение модели в сессии — вызовы модели запрещены.",
+      "build": "cordis.patch.yml fbd8069e030515ed / 92889159",
+      "evidence": "sha256sum profile/cordis.patch.yml = fbd8069e030515ed2973ac9590c6cb211373bff3989a63144ea91b11aa2bc6cd, exit 0. loadOptionalPatches: 37 патчей, 14 пресетов, tester найден. Эффективный tester sha256 ad03f9653295aa597337f08574cc3ad248ad0aeef9c17a0d095dbf0fb6224a41; фразы AC-1/AC-2 — true. git diff -U0: только текст, строки 1069–1070 и 2536; Plan/model/field/schema/tool не добавлены. Модель не вызывалась, харнесс не перезагружен.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "В эффективном тексте tester есть «Could every criterion pass while the owner's problem remains? If so, explain the gap with a counterexample.» и «do not mark the work checked». На примере «вспышка есть» при цели различать направление до удара решение: сообщить наблюдение, цель не подтверждать, назвать пропуск."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "В эффективном тексте tester есть «Report what passed, but do not mark the work checked or invent requirements.». На примере замены подписи кнопки подтверждены только совпадение текста и отсутствие проверенных побочных эффектов; требования сверх цели не добавлены."
+        }
+      ]
+    },
+    {
+      "id": "brief-choice-check1",
+      "work": "brief-choice",
+      "op": "checked",
+      "at": "2026-12-30T12:37:55.134Z",
+      "requirement": "FLASH-BRIEF",
+      "version": "1",
+      "conditions": "649ebf370802800ca225c7da6c269f5c584a51c9121df3d7326915555cd85afc",
+      "contextBound": true,
+      "review": {
+        "intent": "Проверить, что архитектор не передаёт Flash реализацию кода или интерфейса при неясном результате для человека и что выбор не подменён новыми формальными ограничениями.",
+        "scenario": "Загрузил profile/cordis.patch.yml через loadOptionalPatches, сверил sha256 и охват пресетов; сравнил расплывчатую просьбу «улучши читаемость атак врага в игре» с чёткой задачей про секторную атаку и разобрал пробы Flash low.",
+        "observed": "sha256 совпал; загрузчик вернул 37 патчей и 14 пресетов. Правило есть у orchestrator, architect и всех восьми ролей, которым они могут поручить реализацию. Без правила minimal: он может поручить только gatherer, а у gatherer правило есть. В пробах расплывчатая просьба вернула выбор игрока и измерение, чёткая — приняла реализацию с границами и проверкой. Новых полей, вызова модели и запрета Plan нет."
+      },
+      "parents": [
+        "brief-choice-build1"
+      ],
+      "type": "test",
+      "title": "Сначала определить результат для человека",
+      "status": "Проверено",
+      "session": "fbd66c04-4c2e-49fd-beeb-1e3bf38ac153",
+      "agent": {
+        "id": "fbd66c04-4c2e-49fd-beeb-1e3bf38ac153",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверка пройдена: профиль fbd8069e загружается штатным загрузчиком, правило покрывает architect, orchestrator и все роли, которым они могут поручить реализацию; пробы Flash подтверждают выбор результата архитектором и сбор фактов при неясности.",
+      "build": "cordis.patch.yml fbd8069e030515ed / 92889159",
+      "evidence": "sha256 = fbd8069e030515ed2973ac9590c6cb211373bff3989a63144ea91b11aa2bc6cd. node --input-type=module + loadOptionalPatches('dsh', process.cwd()+'/profile/cordis.patch.yml'): exit 0, 37 патчей, 14 пресетов. Пробы Flash low: 994447b0 (probe-open), e5cee2f1 (probe-specific), e77e63da (probe-code). Рабочий харнесс не перезагружен.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "Загруженный суффикс требует до поручения кода или UI назвать результат для человека, выбранное решение, что может меняться, что должно остаться и как отличить успех от ошибки; технический выбор оставлен Flash. Проба probe-specific на чёткой задаче назвала эти границы и сама выбрала способ переиспользования материала."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Текст разрешает Flash собирать факты, измерять и воспроизводить, а существенный выбор оставляет архитектору. Проба probe-open на «улучши читаемость атак врага в игре» не меняла поведение, назвала выбор «что должен различать игрок» и продолжила измерение. В правиле нет новых полей, вызова модели или запрета Plan."
+        }
+      ]
+    },
+    {
+      "id": "plan:run-check",
+      "work": "run-check",
+      "op": "plan",
+      "at": "2026-12-30T13:08:05.517Z",
+      "requirement": "AUTO-CHECK",
+      "version": "1",
+      "planned": true,
+      "conditions": "d180c04e038ca48e2ae330b6459a159eb0d2c017f2fac92357aa0e38bd31b64c",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Продолжать после независимой проверки",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "После подтверждения A предложен доступный B, в том числе когда B зависел от A. При возврате видны дефект и исполнитель."
+    },
+    {
+      "id": "plan:run-progress",
+      "work": "run-progress",
+      "op": "plan",
+      "at": "2026-12-30T13:08:05.574Z",
+      "requirement": "AUTO-PROGRESS",
+      "version": "1",
+      "planned": true,
+      "conditions": "7086a7ec81dd3657d6718e711e99bcd868f5ee53c4adca46d68186f33c2033c3",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Продолжать при новом результате",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "После блокировки A, продолжения B и передачи B остаётся C. Исправленная ошибка не отменяет продолжение."
+    },
+    {
+      "id": "plan:run-context",
+      "work": "run-context",
+      "op": "plan",
+      "at": "2026-12-30T13:08:05.660Z",
+      "requirement": "AUTO-SCOPE",
+      "version": "1",
+      "planned": true,
+      "conditions": "35bfd7a0e9c39f11cb35d47060d10cc2a173ba636588f02762f2d28bfaf33eb8",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Сохранять согласованный объём работы",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "Восстановить явно связанное поручение после сокращения истории и в следующем ходе с результатом специалиста."
+    },
+    {
+      "id": "plan:run-child",
+      "work": "run-child",
+      "op": "plan",
+      "at": "2026-12-30T13:08:05.710Z",
+      "requirement": "AUTO-CHILD",
+      "version": "1",
+      "planned": true,
+      "conditions": "fd5a804f77ab9ae56a3410695aaefd5bbbe8636f58e3e4972b9631daa201e758",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Продолжать после ответа специалиста",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "Пока нет другой доступной работы, ожидание не порождает повторных запусков. После ответа специалиста считывается актуальное состояние поручения."
+    },
+    {
+      "id": "plan:run-reason",
+      "work": "run-reason",
+      "op": "plan",
+      "at": "2026-12-30T13:08:05.761Z",
+      "requirement": "AUTO-STOP",
+      "version": "1",
+      "planned": true,
+      "conditions": "fa05181bdfc5dfd6c0a304ed84f5c0c50fddbf20b147bd303cb36e72329d80c4",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Объяснять вынужденную остановку",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "Инструкция различает выполнение и обсуждение. Известный разрешённый шаг исполняется, согласие повторно не спрашивается."
+    },
+    {
+      "id": "plan:run-metrics",
+      "work": "run-metrics",
+      "op": "plan",
+      "at": "2026-12-30T13:08:05.823Z",
+      "requirement": "AUTO-MEASURE",
+      "version": "1",
+      "planned": true,
+      "conditions": "9e9ecd0dc19b4915eefd0ac80ac33f5c6a1806b17968609778d7d4e2ac1a2ae9",
+      "contextBound": true,
+      "parents": [],
+      "type": "task",
+      "title": "Показывать остановки и просьбы продолжить",
+      "status": "Запланировано",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "На панели отдельно видны продолжения после попытки остановки и короткие просьбы владельца продолжить. Новая информация, сводка или сообщение специалиста не считаются такой просьбой."
+    },
+    {
+      "id": "run-check",
+      "work": "run-check",
+      "op": "start",
+      "at": "2026-12-30T13:08:05.888Z",
+      "requirement": "AUTO-CHECK",
+      "version": "1",
+      "conditions": "d180c04e038ca48e2ae330b6459a159eb0d2c017f2fac92357aa0e38bd31b64c",
+      "contextBound": true,
+      "request": {
+        "id": "d4ec5d19-c74b-4fbb-ac97-026ec554f01a",
+        "seq": 3961
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Продолжать после независимой проверки",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "После подтверждения A предложен доступный B, в том числе когда B зависел от A. При возврате видны дефект и исполнитель."
+    },
+    {
+      "id": "run-progress",
+      "work": "run-progress",
+      "op": "start",
+      "at": "2026-12-30T13:08:05.928Z",
+      "requirement": "AUTO-PROGRESS",
+      "version": "1",
+      "conditions": "7086a7ec81dd3657d6718e711e99bcd868f5ee53c4adca46d68186f33c2033c3",
+      "contextBound": true,
+      "request": {
+        "id": "d4ec5d19-c74b-4fbb-ac97-026ec554f01a",
+        "seq": 3961
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Продолжать при новом результате",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "После блокировки A, продолжения B и передачи B остаётся C. Исправленная ошибка не отменяет продолжение."
+    },
+    {
+      "id": "run-context",
+      "work": "run-context",
+      "op": "start",
+      "at": "2026-12-30T13:08:05.968Z",
+      "requirement": "AUTO-SCOPE",
+      "version": "1",
+      "conditions": "35bfd7a0e9c39f11cb35d47060d10cc2a173ba636588f02762f2d28bfaf33eb8",
+      "contextBound": true,
+      "request": {
+        "id": "d4ec5d19-c74b-4fbb-ac97-026ec554f01a",
+        "seq": 3961
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сохранять согласованный объём работы",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "Восстановить явно связанное поручение после сокращения истории и в следующем ходе с результатом специалиста."
+    },
+    {
+      "id": "run-child",
+      "work": "run-child",
+      "op": "start",
+      "at": "2026-12-30T13:08:06.008Z",
+      "requirement": "AUTO-CHILD",
+      "version": "1",
+      "conditions": "fd5a804f77ab9ae56a3410695aaefd5bbbe8636f58e3e4972b9631daa201e758",
+      "contextBound": true,
+      "request": {
+        "id": "d4ec5d19-c74b-4fbb-ac97-026ec554f01a",
+        "seq": 3961
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Продолжать после ответа специалиста",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "Пока нет другой доступной работы, ожидание не порождает повторных запусков. После ответа специалиста считывается актуальное состояние поручения."
+    },
+    {
+      "id": "run-reason",
+      "work": "run-reason",
+      "op": "start",
+      "at": "2026-12-30T13:08:06.057Z",
+      "requirement": "AUTO-STOP",
+      "version": "1",
+      "conditions": "fa05181bdfc5dfd6c0a304ed84f5c0c50fddbf20b147bd303cb36e72329d80c4",
+      "contextBound": true,
+      "request": {
+        "id": "d4ec5d19-c74b-4fbb-ac97-026ec554f01a",
+        "seq": 3961
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Объяснять вынужденную остановку",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "Инструкция различает выполнение и обсуждение. Известный разрешённый шаг исполняется, согласие повторно не спрашивается."
+    },
+    {
+      "id": "run-metrics",
+      "work": "run-metrics",
+      "op": "start",
+      "at": "2026-12-30T13:08:06.285Z",
+      "requirement": "AUTO-MEASURE",
+      "version": "1",
+      "conditions": "9e9ecd0dc19b4915eefd0ac80ac33f5c6a1806b17968609778d7d4e2ac1a2ae9",
+      "contextBound": true,
+      "request": {
+        "id": "d4ec5d19-c74b-4fbb-ac97-026ec554f01a",
+        "seq": 3961
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Показывать остановки и просьбы продолжить",
+      "status": "Начато",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "next": "На панели отдельно видны продолжения после попытки остановки и короткие просьбы владельца продолжить. Новая информация, сводка или сообщение специалиста не считаются такой просьбой."
+    },
+    {
+      "id": "run-check-build1",
+      "work": "run-check",
+      "op": "submit",
+      "at": "2026-12-30T13:26:49.824Z",
+      "requirement": "AUTO-CHECK",
+      "version": "1",
+      "conditions": "d180c04e038ca48e2ae330b6459a159eb0d2c017f2fac92357aa0e38bd31b64c",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "run-check"
+      ],
+      "type": "task",
+      "title": "Продолжать после независимой проверки",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "detail": "После сдачи A проверьте реальный переход checked → B и возврат issue. Сравните с ожиданием зависимого шага.",
+      "next": "После сдачи A проверьте реальный переход checked → B и возврат issue. Сравните с ожиданием зависимого шага.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "Локальный прогон обработчиков и изолированного цикла DSH с заданными ответами, без перезапуска. Проверка архива и make verify: exit 0."
+    },
+    {
+      "id": "run-progress-build1",
+      "work": "run-progress",
+      "op": "submit",
+      "at": "2026-12-30T13:26:49.900Z",
+      "requirement": "AUTO-PROGRESS",
+      "version": "1",
+      "conditions": "7086a7ec81dd3657d6718e711e99bcd868f5ee53c4adca46d68186f33c2033c3",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "run-progress"
+      ],
+      "type": "task",
+      "title": "Продолжать при новом результате",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "detail": "Пройти длинное поручение с несколькими попытками остановиться, ошибкой и продолжением после неё; опровергнуть повтор без прогресса.",
+      "next": "Пройти длинное поручение с несколькими попытками остановиться, ошибкой и продолжением после неё; опровергнуть повтор без прогресса.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "Локальный прогон обработчиков и изолированного цикла DSH с заданными ответами, без перезапуска. Проверка архива и make verify: exit 0."
+    },
+    {
+      "id": "run-context-build1",
+      "work": "run-context",
+      "op": "submit",
+      "at": "2026-12-30T13:26:49.974Z",
+      "requirement": "AUTO-SCOPE",
+      "version": "1",
+      "conditions": "35bfd7a0e9c39f11cb35d47060d10cc2a173ba636588f02762f2d28bfaf33eb8",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "run-context"
+      ],
+      "type": "task",
+      "title": "Сохранять согласованный объём работы",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "detail": "Сократить историю, сверить границы поручения в разных ходах и отказ при отмене или новом вводе.",
+      "next": "Сократить историю, сверить границы поручения в разных ходах и отказ при отмене или новом вводе.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "Локальный прогон обработчиков и изолированного цикла DSH с заданными ответами, без перезапуска. Проверка архива и make verify: exit 0."
+    },
+    {
+      "id": "run-child-build1",
+      "work": "run-child",
+      "op": "submit",
+      "at": "2026-12-30T13:26:50.061Z",
+      "requirement": "AUTO-CHILD",
+      "version": "1",
+      "conditions": "fd5a804f77ab9ae56a3410695aaefd5bbbe8636f58e3e4972b9631daa201e758",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "run-child"
+      ],
+      "type": "task",
+      "title": "Продолжать после ответа специалиста",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "detail": "Смоделировать запущенного ребёнка, ожидающего родителя, получение результата из очереди, чужое сообщение и независимую работу.",
+      "next": "Смоделировать запущенного ребёнка, ожидающего родителя, получение результата из очереди, чужое сообщение и независимую работу.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "Локальный прогон обработчиков и изолированного цикла DSH с заданными ответами, без перезапуска. Проверка архива и make verify: exit 0."
+    },
+    {
+      "id": "run-reason-build1",
+      "work": "run-reason",
+      "op": "submit",
+      "at": "2026-12-30T13:26:50.302Z",
+      "requirement": "AUTO-STOP",
+      "version": "1",
+      "conditions": "fa05181bdfc5dfd6c0a304ed84f5c0c50fddbf20b147bd303cb36e72329d80c4",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "run-reason"
+      ],
+      "type": "task",
+      "title": "Объяснять вынужденную остановку",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "detail": "Сверить реально загруженную инструкцию и показ блока, причины, следующего действия. Проверить завершённое поручение.",
+      "next": "Сверить реально загруженную инструкцию и показ блока, причины, следующего действия. Проверить завершённое поручение.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "Локальный прогон обработчиков и изолированного цикла DSH с заданными ответами, без перезапуска. Проверка архива и make verify: exit 0."
+    },
+    {
+      "id": "run-metrics-build1",
+      "work": "run-metrics",
+      "op": "submit",
+      "at": "2026-12-30T13:26:50.399Z",
+      "requirement": "AUTO-MEASURE",
+      "version": "1",
+      "conditions": "9e9ecd0dc19b4915eefd0ac80ac33f5c6a1806b17968609778d7d4e2ac1a2ae9",
+      "contextBound": true,
+      "reviewRequired": true,
+      "parents": [
+        "run-metrics"
+      ],
+      "type": "task",
+      "title": "Показывать остановки и просьбы продолжить",
+      "status": "На проверке",
+      "session": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+      "agent": {
+        "id": "session-4ce77670-dd12-4f52-b290-fcfa8f3b2a5d",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 11,
+      "detail": "Сопоставить сообщения источников, проекцию и панель Metrics. Убедиться, что нет ложных вмешательств или утечки текста.",
+      "next": "Сопоставить сообщения источников, проекцию и панель Metrics. Убедиться, что нет ложных вмешательств или утечки текста.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "Локальный прогон обработчиков и изолированного цикла DSH с заданными ответами, без перезапуска. Проверка архива и make verify: exit 0."
+    },
+    {
+      "id": "run-progress-check-verify1",
+      "work": "run-progress",
+      "op": "checked",
+      "at": "2026-12-30T13:30:23.359Z",
+      "requirement": "AUTO-PROGRESS",
+      "version": "1",
+      "conditions": "7086a7ec81dd3657d6718e711e99bcd868f5ee53c4adca46d68186f33c2033c3",
+      "contextBound": true,
+      "review": {
+        "intent": "Агент продолжает согласованное поручение после блокера и передачи шага, не останавливаясь на перечислении следующего этапа.",
+        "scenario": "В /tmp через настоящий register(ctx) пройдены prepare(A,B,C), start A, blocked A, start B, submit B, start C; затем остановки на том же состоянии, смена next, ошибка exitCode 1, успешный progress, отмена signal и отзыв C.",
+        "observed": "После blocked A предложен s:2 (B); после submit B — s:3 (C). Повторная остановка без изменений не дала подсказки. progress с новым next без нового evidence — без подсказки. После ошибки 1 без восстановления — без подсказки; успешный progress с новым evidence вернул подсказку. Прерванный signal и отозванное требование — без подсказки."
+      },
+      "parents": [
+        "run-progress-build1"
+      ],
+      "type": "test",
+      "title": "Продолжать при новом результате",
+      "status": "Проверено",
+      "session": "ebab3446-e1d3-422d-8734-1093263590e4",
+      "agent": {
+        "id": "ebab3446-e1d3-422d-8734-1093263590e4",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Многошаговый ход в изолированном проекте /tmp через настоящий register(ctx): prepare(A,B,C), start A, blocked A, start B, submit B, start C. После blocked A предложен B, после submit B — C. Проверены повтор без прогресса, смена next, ошибка, успешное восстановление и отмена.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "Сборка распакована в /tmp/verify-run-progress-m2hs34; sha256 plugin bc9db641336d21944b83cba9cc9f00379b44cba7a614b3bc65c1bffc1ccf3e2c, profile 1479a889c6d8ccec2addc03f2dd898e56eb434a1aa1804eb98206e9637ee6424. Два прогона node через цитированный heredoc, exit 0: проект /tmp/verify-run-progress-proj-PP1oJX (со scope) и /tmp/verify-run-progress-proj2-6q4Pbs (без scope).",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "blocked A дал подсказку о s:2 (B); start B, submit B дал подсказку о s:3 (C). После ошибки exitCode 1 и успешного progress с новым evidence подсказка вернулась. В прогоне без scope результат тот же."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Повторный turn-stopping без изменения состояния: steered=false. progress p2 с изменённым next без evidence: false. tools/post-execute exitCode 1 без восстановления: false. signal.aborted: false. withdrawn C: false."
+        }
+      ]
+    },
+    {
+      "id": "run-context-check-verify1",
+      "work": "run-context",
+      "op": "checked",
+      "at": "2026-12-30T13:31:17.550Z",
+      "requirement": "AUTO-SCOPE",
+      "version": "1",
+      "conditions": "35bfd7a0e9c39f11cb35d47060d10cc2a173ba636588f02762f2d28bfaf33eb8",
+      "contextBound": true,
+      "review": {
+        "intent": "Сокращение истории и переход между ходами не теряют согласованное поручение и не добавляют новых прав от текста, списка работ, чужого чата или отозванного поручения.",
+        "scenario": "В /tmp распакован cc-dsh-workspace-plan-0.17.0.tgz; отдельный Node с NODE_PATH вызвал настоящий events.register(ctx) и хуки с тестовыми сессиями eventAt/isOwnSeq/seq. Сценарии: prepare(s:1,s:2), start s:1, compaction/summary + surfaceOp replace, затем результат специалиста; отдельно новый ввод владельца, start без scope и со scope после checked, чужая сессия, withdrawn и список работ без start.",
+        "observed": "AC-1: после сокращения истории pre-step вернул «Восстановлены условия» для s:1 (title A, goal A, source owner, criteria AC-1), turn-stopping предложил продолжить s:1. AC-2: новый ввод — 0 подсказок; после нового ввода start без scope — 0, start со scope после checked A — предложен s:2; чужая сессия — 0 восстановления и 0 подсказок; withdrawn s:1 — 0; prepare без start — 0. Отрицательные сценарии подсказок не дали."
+      },
+      "parents": [
+        "run-context-build1"
+      ],
+      "type": "test",
+      "title": "Сохранять согласованный объём работы",
+      "status": "Проверено",
+      "session": "c3906f79-75f7-4a4b-a98d-ef532aebb692",
+      "agent": {
+        "id": "c3906f79-75f7-4a4b-a98d-ef532aebb692",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверка на сборке: сокращение истории и смена ходов сохраняют связанное поручение; новый ввод, чужой чат, отзыв и список работ разрешением не служат.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "tgz sha256 bc9db641336d... и profile sha256 1479a889c6d8... совпали; распакован tgz в /tmp/verify-run-context.K5ilDA и загружен events.register(ctx) с NODE_PATH.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "После prepare(s:1 A, s:2 B), start s:1, compaction/summary и user/message с surfaceOp replace + sourceEventSeqs на summary следующий ход с результатом специалиста: pre-step вернул «Восстановлены условия» с work s:1, title A, goal A, source owner, criteria AC-1; turn-stopping дал steering с continuation=true и next «check A»."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "Новое обращение владельца в следующем ходе: 0 подсказок продолжить s:1. start s:1 после нового обращения, затем submit и checked A: без scope — 0 подсказок; со scope=s — предложен s:2. Чужая сессия: 0 «Восстановлены условия» и 0 подсказок. withdrawn=true у s:1: 0 подсказок. prepare без start: 0 подсказок."
+        }
+      ]
+    },
+    {
+      "id": "check-run-child-20261230",
+      "work": "run-child",
+      "op": "checked",
+      "at": "2026-12-30T13:31:39.556Z",
+      "requirement": "AUTO-CHILD",
+      "version": "1",
+      "conditions": "fd5a804f77ab9ae56a3410695aaefd5bbbe8636f58e3e4972b9631daa201e758",
+      "contextBound": true,
+      "review": {
+        "intent": "Продолжать после ответа специалиста без команды владельца: ожидание не порождает повторных запусков, после ответа считывается актуальное состояние, независимый шаг можно продолжить, доставленное не дублируется.",
+        "scenario": "Ребёнок запущен через subagent/start (local=true и local=false); родитель ждёт и останавливается. Затем subagent/end, чужой subagent-settled, настоящий subagent-settled в следующем ходе, очередь inbox, signal.aborted, отменённый turn/end. Отдельно: prepare A,B и start s:1 со scope=s при работающем ребёнке.",
+        "observed": "Ожидание при одном доступном шаге и занятом ребёнке дало 0 steer. subagent/end сам не запускает, чужой subagent-settled игнорируется, очередь inbox, signal.aborted и отмена хода дают 0. После настоящего subagent-settled в следующем ходе ровно один steer по s:1 с актуальным next=next-after-progress (изменён через progress). Повторная остановка не дублирует. При работающем ребёнке предложен независимый s:2; после ответа предложен s:1, а не повтор s:2."
+      },
+      "parents": [
+        "run-child-build1"
+      ],
+      "type": "test",
+      "title": "Продолжать после ответа специалиста",
+      "status": "Проверено",
+      "session": "1ddbd0e6-c7b4-4b32-b3dd-800490c0088c",
+      "agent": {
+        "id": "1ddbd0e6-c7b4-4b32-b3dd-800490c0088c",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Независимая проверка на сборке: распакован dist/plugins/cc-dsh-workspace-plan-0.17.0.tgz, вызван настоящий register(ctx) из package/events.cjs, проверены обработчики subagent/start, subagent/end, agent/turn-stopping и session/event. 24 проверки прошли, exit 0.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "sha256 архива bc9db641336d21944b83cba9cc9f00379b44cba7a614b3bc65c1bffc1ccf3e2c, profile/cordis.patch.yml 1479a889c6d8ccec2addc03f2dd898e56eb434a1aa1804eb98206e9637ee6424. Распаковка и проекты: /tmp/verify-run-child.WiSE8E. Команда: node heredoc с NODE_PATH=/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules:/home/iustimov/.dsh/profiles/web/node_modules, 24/24 PASS, exit 0.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "При одном доступном шаге s:1 и занятом ребёнке turn-stopping: 0 steer. После subagent/end: 0. Чужой subagent-settled: 0. Очередь agent.inbox, signal.aborted и отменённый turn/end: 0. После настоящего subagent-settled в следующем ходе: один steer, source.work=s:1, source.kind=workspace-plan, continuation=true, текст содержит актуальный next=next-after-progress. Повторный turn-stopping: новых steer нет."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "При prepare A,B, start s:1 со scope=s и работающем ребёнке (local=true) turn-stopping дал один steer на независимый шаг s:2 (проверка check B). Повторный turn-stopping не дублирует s:2. После subagent-settled и subagent/end предложен s:1 (check A), не повтор s:2. Отправленное сообщение имеет source kind=workspace-plan и не повторяет команду владельца."
+        }
+      ]
+    },
+    {
+      "id": "run-check-check1",
+      "work": "run-check",
+      "op": "checked",
+      "at": "2026-12-30T13:32:08.421Z",
+      "requirement": "AUTO-CHECK",
+      "version": "1",
+      "conditions": "d180c04e038ca48e2ae330b6459a159eb0d2c017f2fac92357aa0e38bd31b64c",
+      "contextBound": true,
+      "review": {
+        "intent": "После подтверждения A архитектор должен видеть доступный B, в том числе зависимый; при возврате дефекта видны причина и исполнитель.",
+        "scenario": "На сборке 0.17.0: prepare A и B (B зависит от A), start A, submit A, checked из отдельной сессии тестировщика; отдельно issue, отзыв, устаревание, чужой scope и уход задачи другой сессии.",
+        "observed": "После checked предложен зависимый B и независимый B. До проверки A и после issue B не предложен. open по issue содержит дефект и returnTo исполнителя. Отозванный, устаревший, чужой B и B, ушедший другой сессии, не предложены."
+      },
+      "parents": [
+        "run-check-build1"
+      ],
+      "type": "test",
+      "title": "Продолжать после независимой проверки",
+      "status": "Проверено",
+      "session": "ce4deb0e-e132-4665-9cd8-fa0f8c61339e",
+      "agent": {
+        "id": "ce4deb0e-e132-4665-9cd8-fa0f8c61339e",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "На распакованном архиве 0.17.0 через настоящий apply/register и хуки: prepare A и B, start A со scope. До checked B не предложен, после checked из сессии тестировщика предложен B; независимый B тоже предложен. При issue напоминание содержит дефект, open показывает detail и returnTo исполнителя. Отозванный, устаревший и чужой B не предложены.",
+      "next": "Передать результат на решение владельца; приёмка не записана.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "Ручной Node через цитированный heredoc, NODE_PATH задан, exit 0. Четыре прогона на временных проектах в /tmp: s1..s10. Проверены session/event, agent/turn-stopping с пустыми очередями nextStep/nextTurn, реальный register(ctx). sha256 архива и профиля совпали.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "S1/S2: после checked A в agent/turn-stopping пришло steer по s1:2 и s2:2 («Остался отдельный шаг…»). S8: открытие issue показало detail «DEFECT-A: value wrong» и returnTo sess-arch-8; напоминание содержит дефект."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "S9: при начатом A зависимый B не предложен; S1 до checked — только проверка A; S4 отозванный B, S5 устаревший B (версия 2), S6 чужой scope, S7 и S10 после ухода задачи другой сессии — предложений B нет."
+        }
+      ]
+    },
+    {
+      "id": "run-reason-check-verify1",
+      "work": "run-reason",
+      "op": "checked",
+      "at": "2026-12-30T13:32:26.111Z",
+      "requirement": "AUTO-STOP",
+      "version": "1",
+      "conditions": "fa05181bdfc5dfd6c0a304ed84f5c0c50fddbf20b147bd303cb36e72329d80c4",
+      "contextBound": true,
+      "review": {
+        "intent": "Убедиться по замыслу владельца, что разрешённая работа продолжается без повторного согласия, препятствие показывает работу, причину и действие, а готовый результат не продолжается.",
+        "scenario": "На сборке 0.17.0 и профиле 1479a889c6d8 загрузить профиль через loadOptionalPatches, вызвать настоящий register, prepare, start и agent/turn-stopping; отдельно прочитать open и отрисовать Plan через renderWorkspace в headless Chrome для blocked и checked.",
+        "observed": "Инструкция «Discussion is not approval to implement…» в загруженном пресете architect. После prepare/start хук выдал продолжение разрешённого шага без нового согласия. open и Plan показали причину и нужное действие блокировки. После checked open.pending=0, Plan без Next, продолжения нет."
+      },
+      "parents": [
+        "run-reason-build1"
+      ],
+      "type": "test",
+      "title": "Объяснять вынужденную остановку",
+      "status": "Проверено",
+      "session": "ad3557dd-7bff-44ab-90cc-06b664632ef3",
+      "agent": {
+        "id": "ad3557dd-7bff-44ab-90cc-06b664632ef3",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Проверено на распакованной сборке и профиле по хешам.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "loadOptionalPatches: инструкция в preset-architect; register+prepare/start+turn-stopping: продолжение s:1 без согласия; open/Plan blocked: причина и действие; submit→checked: продолжения нет. Команды и выводы в отчёте.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "loadOptionalPatches вернул preset-architect с инструкцией «Discussion is not approval to implement…». В настоящем register после prepare/start agent/turn-stopping выдал продолжение s:1 («Не завершена работа s:1…») без повторного согласия."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "open на blocked вернул «Блокер», «Нет доступа к стенду», «Нужен доступ к стенду»; headless Chrome Plan показал «Blocked · Нет доступа к стенду · Next: Нужен доступ к стенду». На checked open.pending=0, Plan показал «Checked» без Next, turn-stopping не продолжил."
+        }
+      ]
+    },
+    {
+      "id": "check-run-metrics-20261230",
+      "work": "run-metrics",
+      "op": "checked",
+      "at": "2026-12-30T13:32:50.986Z",
+      "requirement": "AUTO-MEASURE",
+      "version": "1",
+      "conditions": "9e9ecd0dc19b4915eefd0ac80ac33f5c6a1806b17968609778d7d4e2ac1a2ae9",
+      "contextBound": true,
+      "review": {
+        "intent": "Отделить автоматические продолжения после попытки остановки и короткие просьбы владельца от новых указаний, сводок и сообщений специалиста; не считать паузы ошибками, не хранить переписку в показателях и не показывать отсутствие данных нулём.",
+        "scenario": "Распакован архив 0.17.0; вызван настоящий register(ctx) из package/events.cjs с тестовой сессией architect: prepare s (A,B), start s:1, agent/turn-stopping с пустыми очередями. Steer и отдельные события поданы в telemetry.update: continuation:true, старое напоминание, summary tracksStops, agent-message/subagent-settled, «продолжай»/«дальше», новое указание. View отрендерен настоящим client.js в Chromium, Metrics → Autonomy. Отдельно — ход без данных.",
+        "observed": "turn-stopping дал один steer с workspace-plan work:s:1 continuation:true. telemetry: autoContinuations=1, workspaceReminders=1, nudges=2; сообщения специалиста и сводка nudges не изменили, новое указание не стало просьбой. В state/view нет текстов сообщений. Ход без данных: оба поля undefined; панель на нём показывает —. Панель: Continuation prompts 2, Automatic continuations 1, Plan reminders 1, Owner cancellations —; подсказка — observed notice is not proof the stop was a defect."
+      },
+      "parents": [
+        "run-metrics-build1"
+      ],
+      "type": "test",
+      "title": "Показывать остановки и просьбы продолжить",
+      "status": "Проверено",
+      "session": "b60caabe-c792-4ebd-ab54-b428968d6b77",
+      "agent": {
+        "id": "b60caabe-c792-4ebd-ab54-b428968d6b77",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "release": {
+        "plan": "0.14.1",
+        "harness": "0.2.2-rc.5",
+        "profile": "df78d78a3c762aa3",
+        "plugins": "ea4fe909f29bbe1f"
+      },
+      "turn": 1,
+      "detail": "Независимая проверка сборки: настоящий register(ctx), turn-stopping, telemetry.update и панель Metrics из архива. Подробности в evidence и observations.",
+      "build": "workspace-plan 0.17.0 bc9db641336d + profile 1479a889c6d8",
+      "evidence": "sha256 совпали: bc9db641336d…, 1479a889c6d8…. Распаковка /tmp/verify-run-metrics.oyKz; проект /tmp/verify-run-metrics-proj-kGitq9. Команда: NODE_PATH=… /home/iustimov/.npm/node/bin/node /tmp/verify-run-metrics-proj-verify.cjs (цитированный heredoc), exit 0; рендер client.js renderWorkspace в Chromium, Metrics → Autonomy, снимок /home/iustimov/.playwright-mcp/verify-metrics-autonomy.png.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "В Chromium Metrics → Autonomy отдельные карточки: Continuation prompts 2, Automatic continuations 1, Plan reminders 1. Настоящий turn-stopping после start s:1 дал steer с workspace-plan work:s:1 continuation:true. Старое напоминание без continuation попало в Plan reminders; summary, agent-message и subagent-settled не попали в просьбы. Короткие «продолжай»/«дальше» дали nudges=2, новое указание — нет."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "На ходе без данных autoContinuations и workspaceReminders не заданы; панель показывает Automatic continuations — (0 measured turns), Plan reminders —, Owner cancellations —. В сериализованном state/view нет текстов переписки. Подсказка Automatic continuations: observed notice is not proof the stop was a defect; Unresolved pauses: Inspect before acting."
+        }
+      ]
     }
   ]
 }
