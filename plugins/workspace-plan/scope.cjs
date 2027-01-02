@@ -103,6 +103,7 @@ function selected(state, session, messages) {
 function registerScope(ctx, roleOf) {
   const snapshots = new WeakMap(), bindings = new WeakMap(), probes = new WeakMap()
   const exceptions = new WeakMap()
+  const chore = require('./chore.cjs').registerChore(ctx)
   ctx.on('session/event', (session, e) => {
     if (e.type === 'turn/end' || (e.type === 'user/message' && e.data.source?.kind === 'user')) exceptions.delete(session)
   })
@@ -148,7 +149,7 @@ function registerScope(ctx, roleOf) {
     return { ref, event, row, stop, repair }
   }
   const { record, missing } = continuation(ctx, {
-    roleOf, bindings, snapshot, current, conditions, hasRequest, hasStop, invalid,
+    roleOf, bindings, snapshot, current, conditions, hasRequest, hasStop, invalid, chore,
   })
   // Never run the registered tool body under an unverified snapshot. PTC's
   // transport stays available so recovery and nested tool checks still work.
@@ -181,7 +182,7 @@ function registerScope(ctx, roleOf) {
       const selected = data.key ? current(data, session) : {}
       const { ref, event, row, stop } = selected
       const protectedCall = data.protectedTools?.includes(exec.name)
-      if (protectedCall && (!row?.mandate?.tools?.includes(exec.name) || typeof row.source !== 'string' ||
+      if (protectedCall && (chore.active(session) || !row?.mandate?.tools?.includes(exec.name) || typeof row.source !== 'string' ||
           !row.source.trim() || !event.conditions || !hasRequest(data.state, event, session))) {
         return 'Для этого инструмента нужна связанная работа с источником и ограничениями.'
       }
@@ -191,12 +192,18 @@ function registerScope(ctx, roleOf) {
             ['read', 'grep', 'glob'].includes(exec.name))) return
         return stop
       }
+      // A separate chore does not resume a project work or consume its pending context.
+      if (chore.active(session)) {
+        if (exec.name === 'subagent' || exec.name === 'send_message') return 'Выполните разовую задачу сами, без передачи прежнего поручения.'
+        return
+      }
       if (missing(ref, row).length) return 'Условия работы не восстановлены. Дождитесь следующего шага и сверьте open по id работы.'
       if (exec.name === 'subagent' || exec.name === 'send_message') return delegation(exec, session, data.state, current)
       return unlinked(exec, session, roleOf(exec.agent), data, selected, exceptions)
     } catch { return 'Состояние поручения недоступно. Проверьте план.' }
   })
   return {
+    chore: chore.active,
     minor: (session, request) => minor(session, request, exceptions, bindings.get(session)),
     pending(session, work, row) {
       const ref = bindings.get(session)

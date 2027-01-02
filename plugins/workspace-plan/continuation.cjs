@@ -66,7 +66,7 @@ function summary({ state, title }, session, ref, hasStop, invalid, focus) {
   return lines.join('\n')
 }
 
-function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, hasRequest, hasStop, invalid }) {
+function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, hasRequest, hasStop, invalid, chore }) {
   const informed = new WeakSet(), shown = new WeakMap()
   const runs = require('./autonomy.cjs').autonomy(ctx, { roleOf, snapshot, current, missing, hasRequest, invalid, brief })
   function observe(session, e) {
@@ -98,10 +98,12 @@ function continuation(ctx, { roleOf, bindings, snapshot, current, conditions, ha
   }
   ctx.on('session/event', observe)
   ctx.on('agent/disposed', ({ agent }) => { informed.delete(agent.session) })
-  ctx.on('agent/pre-step', async ({ agent, step }, next) => {
+  ctx.on('agent/pre-step', async ({ agent, step, messages = [] }, next) => {
     let result = await next()
     const session = agent?.session
-    if (result?.kind !== 'enter' || !session?.header?.cwd || (step === 1 && !result.messages.length)) return result
+    if (result?.kind !== 'enter' || !session?.header?.cwd) return result
+    result = chore.enter(session, step, messages, result)
+    if (chore.active(session) || (step === 1 && !result.messages.length)) return result
     try {
       const architect = roleOf?.(agent) === 'architect'
       const specialist = session.header.origin === 'subagent' && !informed.has(session)
