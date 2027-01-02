@@ -14,7 +14,7 @@ async function readWorkspace(files,sessionId,signal,versions){
    const result=await files.readBytes(sessionId,path,{range:{offset,length}},signal);
    if(!result.ok){if(!offset&&result.error?.code==='workspace-file/not-found')return null;throw Error('Could not read '+path+'.')}
    const {data,eof,bytes,version,offset:actual}=result.value;
-   if(bytes>max||offset+data.byteLength>max)throw Error('File '+path+' exceeds '+(max===OVERVIEW_LIMIT?'512 KiB':max===PLAN_LIMIT?'4 MiB':'64 MiB')+'.');
+   if(bytes>max||offset+data.byteLength>max)throw Error('File '+path+' exceeds '+(max===OVERVIEW_LIMIT?'512 KiB':max===PLAN_LIMIT?'128 MiB':'64 MiB')+'.');
    if(!offset)stamp=version;
    if((actual!==undefined&&actual!==offset)||data.byteLength>length||
        (offset&&(!stamp||stamp!==version))||(!eof&&(!data.byteLength||!stamp))||

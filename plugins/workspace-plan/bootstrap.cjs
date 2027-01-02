@@ -40,7 +40,7 @@ async function initialize(cwd, initial) {
   try {
     if (typeof cwd !== 'string' || !isAbsolute(cwd)) fail('invalid_root', 'Не задана рабочая область сессии.')
     const payload = initial ? JSON.stringify(initial, null, 2) + '\n' : PLAN
-    if (Buffer.byteLength(payload) > PLAN_LIMIT) fail('too_large', 'План превысит 4 МиБ.')
+    if (Buffer.byteLength(payload) > PLAN_LIMIT) fail('too_large', 'План превысит 128 МиБ.')
     let root
     try { root = await fs.realpath(cwd) }
     catch (e) { if (e.code === 'ENOENT' || e.code === 'ENOTDIR') fail('invalid_root', 'Рабочая область сессии не найдена.'); throw e }

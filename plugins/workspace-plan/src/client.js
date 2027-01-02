@@ -3,7 +3,7 @@
 ;(() => {
 const PLUGIN = '@cc/dsh-workspace-plan'
 const ROOT = 'state/workspace'
-const PLAN_LIMIT = 4 * 1024 * 1024, OVERVIEW_LIMIT = 512 * 1024
+const PLAN_LIMIT = 128 * 1024 * 1024, OVERVIEW_LIMIT = 512 * 1024
 // @include shell
 
 function renderWorkspace(snapshot) {

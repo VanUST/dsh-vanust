@@ -5,7 +5,7 @@ const { constants, lstatSync } = require('node:fs')
 const { isAbsolute, join } = require('node:path')
 const { randomUUID } = require('node:crypto')
 const { setTimeout: delay } = require('node:timers/promises')
-const PLAN_LIMIT = 4 * 1024 * 1024, JOURNAL_LIMIT = 64 * 1024 * 1024
+const PLAN_LIMIT = 128 * 1024 * 1024, JOURNAL_LIMIT = 64 * 1024 * 1024
 exports.PLAN_LIMIT = PLAN_LIMIT
 exports.JOURNAL_LIMIT = JOURNAL_LIMIT
 
@@ -34,7 +34,7 @@ async function load(path, journal = false) {
   try {
     const st = await h.stat()
     if (!st.isFile() || st.nlink !== 1 || st.ino !== info.ino || st.dev !== info.dev) fail('storage_conflict', 'Файл заменён во время чтения.')
-    if (st.size > (journal ? JOURNAL_LIMIT : PLAN_LIMIT)) fail('too_large', journal ? 'Журнал превышает 64 МиБ.' : 'План превышает 4 МиБ. Архитектор может исправить state/workspace/plan.json.')
+    if (st.size > (journal ? JOURNAL_LIMIT : PLAN_LIMIT)) fail('too_large', journal ? 'Журнал превышает 64 МиБ.' : 'План превышает 128 МиБ. Архитектор может исправить state/workspace/plan.json.')
     const bytes = Buffer.alloc(st.size + 1)
     let used = 0
     while (used < bytes.length) {
@@ -80,9 +80,7 @@ async function lock(dir, signal) {
   } catch (e) { guard.close(); throw e }
 }
 
-async function save(dir, path, text, verify) {
-  const size = Buffer.byteLength(text)
-  if (size > JOURNAL_LIMIT) fail('too_large', 'Журнал превысит 64 МиБ. Запись не добавлена.')
+async function save(dir, path, text, size, verify) {
   const tmp = join(dir, '.events-' + randomUUID() + '.tmp')
   const h = await fs.open(tmp, 'wx', 0o600)
   let committed = false
@@ -90,7 +88,7 @@ async function save(dir, path, text, verify) {
     try {
       await h.writeFile(text)
       await h.sync()
-      if ((await h.stat()).size !== size) fail('storage_conflict', 'Размер журнала изменился при записи.')
+      if ((await h.stat()).size !== size) fail('storage_conflict', 'Размер файла изменился при записи.')
     } finally { await h.close() }
     await verify()
     await fs.rename(tmp, path)
@@ -125,8 +123,10 @@ async function transact(cwd, decide, { write = false, signal } = {}, merging = f
       if (!write || newPlan && (append || merging)) fail('read_only', 'Нужна отдельная операция записи.')
       if (append) history.events.push(append)
       const output = JSON.stringify(newPlan ?? replacement ?? history, null, 2) + '\n'
-      if (newPlan && Buffer.byteLength(output) > PLAN_LIMIT) fail('too_large', `План займёт ${Buffer.byteLength(output)} байт при лимите ${PLAN_LIMIT}. План и журнал не изменились.`)
-      await save(dir, newPlan ? source : journal, output, async () => {
+      const size = Buffer.byteLength(output)
+      if (newPlan && size > PLAN_LIMIT) fail('too_large', `План займёт ${size} байт при лимите ${PLAN_LIMIT}. План и журнал не изменились.`)
+      if (!newPlan && size > JOURNAL_LIMIT) fail('too_large', 'Журнал превысит 64 МиБ. Запись не добавлена.')
+      await save(dir, newPlan ? source : journal, output, size, async () => {
         if (await folder(cwd) !== dir || await load(source) !== raw || await load(journal, true) !== prior) {
           fail('storage_conflict', 'План или журнал изменился. Перечитайте состояние перед записью.')
         }
