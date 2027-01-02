@@ -7,14 +7,14 @@ async function readWorkspace(files,sessionId,signal,versions){
  }
  if(listing.value.path!==ROOT)throw Error('The workspace directory must not redirect to another location.');
  async function read(name){
-  const path=ROOT+'/'+name,max=name==='events.json'?64*1024*1024:LIMIT;
+  const path=ROOT+'/'+name,max=name==='events.json'?64*1024*1024:name==='plan.json'?PLAN_LIMIT:OVERVIEW_LIMIT;
   const decoder=new TextDecoder('utf-8',{fatal:true});let text='',offset=0,stamp;
   for(;;){
    const length=Math.min(1024*1024,max-offset+1);
    const result=await files.readBytes(sessionId,path,{range:{offset,length}},signal);
    if(!result.ok){if(!offset&&result.error?.code==='workspace-file/not-found')return null;throw Error('Could not read '+path+'.')}
    const {data,eof,bytes,version,offset:actual}=result.value;
-   if(bytes>max||offset+data.byteLength>max)throw Error('File '+path+' exceeds '+(max===LIMIT?'512 KiB':'64 MiB')+'.');
+   if(bytes>max||offset+data.byteLength>max)throw Error('File '+path+' exceeds '+(max===OVERVIEW_LIMIT?'512 KiB':max===PLAN_LIMIT?'4 MiB':'64 MiB')+'.');
    if(!offset)stamp=version;
    if((actual!==undefined&&actual!==offset)||data.byteLength>length||
        (offset&&(!stamp||stamp!==version))||(!eof&&(!data.byteLength||!stamp))||

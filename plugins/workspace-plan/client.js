@@ -3,7 +3,7 @@
 ;(() => {
 const PLUGIN = '@cc/dsh-workspace-plan'
 const ROOT = 'state/workspace'
-const LIMIT = 512 * 1024
+const PLAN_LIMIT = 4 * 1024 * 1024, OVERVIEW_LIMIT = 512 * 1024
 const SHELL = String.raw`<!doctype html>
 <html lang="en">
 <head>
@@ -499,6 +499,16 @@ function checkOwner(group, previous, requirements, original) {
   return { gaps: [...gaps], ...(omitted.length && { omitted }) }
 }
 
+// A version change before execution retains the original work and its owner conditions.
+function matchesIntent(start, intent) {
+  if (!start) return true
+  if (start.op !== 'start' || start.requirement !== intent.requirement) return false
+  const version = String(intent.version)
+  if (start.plannedVersion === undefined) return start.version === version
+  return start.plannedVersion === version && start.version !== version && start.agent?.role === 'architect' &&
+    typeof start.detail === 'string' && !!start.detail.trim() && typeof start.next === 'string' && !!start.next.trim()
+}
+
 function scopeProgress(scopes, intents, heads, assess, requirements, stamps, originals = new Map()) {
   const groups = Array.isArray(scopes) ? [...scopes] : []
   const present = new Set(groups.map(g => g?.id))
@@ -526,7 +536,9 @@ function scopeProgress(scopes, intents, heads, assess, requirements, stamps, ori
       const changed = last?.ownerStamp && last.ownerStamp !== stamps?.get(work)
       const status = broken ? 'invalid' : list.length > 1 ? 'conflict' : assess(last) ||
         (changed ? 'stale' : list.length ? last.op : 'planned')
-      const item = { work, status, dependsOn, waiting:[], event:last?.id, requirement:last?.requirement,
+      // A manually added step can precede its intent. Report the gap, never emit undefined.
+      const item = { work, status, dependsOn, waiting:[],
+        ...(last && { event:last.id, requirement:last.requirement }),
         version: String(last?.version ?? ''), title: String(last?.title ?? work).slice(0,160),
         next: String(last?.next ?? intent?.next ?? intent?.detail ?? '').slice(0,320) }
       if (tracked && status === 'checked' && (!last.ownerStamp || !last.review ||
@@ -554,7 +566,7 @@ function scopeProgress(scopes, intents, heads, assess, requirements, stamps, ori
   })
 }
 
-if (typeof module !== 'undefined') module.exports = { originalScopes, ownerInputs, requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }
+if (typeof module !== 'undefined') module.exports = { matchesIntent, originalScopes, ownerInputs, requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }
 const lanes={req:['Requirements','violet','Requirement'],ask:['Questions','amber','Question'],stop:['Blockers','red','Blocker'],task:['Tasks','blue','Task'],test:['Checks','teal','Check']};
 let snapshot=JSON.parse($('snapshot').textContent);
 let plan=snapshot.plan??{requirements:[]};
@@ -853,7 +865,7 @@ function loadGraph(){
   const start=intent?history.get(item.work)?.row:null;
   if(intent){
    const work=safeId(item.work,'planned work');
-   if(work.length>91||work.startsWith('halt:')||manualIds.has(work)||intents.has(work)||!req||!String(item.version??'').trim()||(start&&(start.op!=='start'||start.requirement!==item.requirement||start.version!==String(item.version))))throw Error('Check planned work: '+work);
+   if(work.length>91||work.startsWith('halt:')||manualIds.has(work)||intents.has(work)||!req||!String(item.version??'').trim()||!matchesIntent(start,item))throw Error('Check planned work: '+work);
    intents.add(work);
   }
   const stale=record?(record.version!==req.version||!!warning):!!(item.planned&&req&&item.version!==undefined&&String(item.version)!==req.version);
@@ -2927,14 +2939,14 @@ async function readWorkspace(files,sessionId,signal,versions){
  }
  if(listing.value.path!==ROOT)throw Error('The workspace directory must not redirect to another location.');
  async function read(name){
-  const path=ROOT+'/'+name,max=name==='events.json'?64*1024*1024:LIMIT;
+  const path=ROOT+'/'+name,max=name==='events.json'?64*1024*1024:name==='plan.json'?PLAN_LIMIT:OVERVIEW_LIMIT;
   const decoder=new TextDecoder('utf-8',{fatal:true});let text='',offset=0,stamp;
   for(;;){
    const length=Math.min(1024*1024,max-offset+1);
    const result=await files.readBytes(sessionId,path,{range:{offset,length}},signal);
    if(!result.ok){if(!offset&&result.error?.code==='workspace-file/not-found')return null;throw Error('Could not read '+path+'.')}
    const {data,eof,bytes,version,offset:actual}=result.value;
-   if(bytes>max||offset+data.byteLength>max)throw Error('File '+path+' exceeds '+(max===LIMIT?'512 KiB':'64 MiB')+'.');
+   if(bytes>max||offset+data.byteLength>max)throw Error('File '+path+' exceeds '+(max===OVERVIEW_LIMIT?'512 KiB':max===PLAN_LIMIT?'4 MiB':'64 MiB')+'.');
    if(!offset)stamp=version;
    if((actual!==undefined&&actual!==offset)||data.byteLength>length||
        (offset&&(!stamp||stamp!==version))||(!eof&&(!data.byteLength||!stamp))||

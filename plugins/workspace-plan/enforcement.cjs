@@ -70,10 +70,10 @@ function delegation(exec, session, state, current) {
   if (stop || !row?.source?.trim?.() || !row.criteria?.length) return refusal(stop || 'Сначала нужны источник и критерии требования.')
 }
 
-function planEdit(exec, session, role) {
+function planAccess(exec, session, role) {
   const path = exec.arguments?.file_path
-  return exec.name === 'edit' && role === 'architect' && !child(session) && typeof path === 'string' &&
-    resolve(session.header.cwd, path) === resolve(session.header.cwd, 'state/workspace/plan.json')
+  return (exec.name === 'read' || (exec.name === 'edit' && role === 'architect' && !child(session))) &&
+    typeof path === 'string' && resolve(session.header.cwd, path) === resolve(session.header.cwd, 'state/workspace/plan.json')
 }
 
 function unlinked(exec, session, role, data, selected, exceptions) {
@@ -81,7 +81,7 @@ function unlinked(exec, session, role, data, selected, exceptions) {
   const write = name === 'edit' || name === 'write'
   if (!write && name !== 'apply_patch' && !(name === 'bash' && !inspection(args?.command))) return
   const root = role === 'architect' && !child(session)
-  if (data.key && planEdit(exec, session, role)) return
+  if (data.key && planAccess(exec, session, role)) return
   const { event, row, ref } = selected
   if (!ref && root && minorEdit(exec, session, exceptions)) return
   if (!data.key) return refusal('Рабочего плана нет. Архитектор: workspace_event prepare, затем start.')
@@ -92,4 +92,4 @@ function unlinked(exec, session, role, data, selected, exceptions) {
   if (child(session) && !ref.delegated && !ref.review) return refusal('Нет связи с работой родителя.')
 }
 
-module.exports = { child, tag, soleWork, consult, smallText, planEdit, unlinked, delegation, minor }
+module.exports = { child, tag, soleWork, consult, smallText, planAccess, unlinked, delegation, minor }

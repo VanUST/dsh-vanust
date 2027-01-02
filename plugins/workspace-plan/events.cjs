@@ -32,7 +32,7 @@ const input = z.strictObject({
 const reject = (code, message, extra = {}) => ({ result: { ok: false, code, message, ...extra } })
 const receipt = e => ({ ok: true, id: e.id, work: e.work, session: e.session, at: e.at, status: e.status, ...links(e) })
 
-function decide({ plan, events, journalBytes, journalLimit }, request, who) {
+function decide({ plan, events, journalBytes, journalLimit, planBytes, planLimit }, request, who) {
   let state
   try { state = restore(plan, events) }
   catch { return reject('invalid_history', 'Проверьте требования, идентификаторы и связи журнала. Запись не выполнялась.') }
@@ -44,7 +44,7 @@ function decide({ plan, events, journalBytes, journalLimit }, request, who) {
   // A defect can be returned immediately; the structured review is only for a pass.
   if (review && op !== 'checked') return reject('invalid_input', 'Сопоставление с замыслом относится только к checked.')
   if (observations && op !== 'checked') return reject('invalid_input', 'Наблюдения по критериям указывают только при проверке через checked.')
-  if (op === 'open') return openWork(state, request, journalBytes, journalLimit)
+  if (op === 'open') return openWork(state, request, journalBytes, journalLimit, planBytes, planLimit)
   if (!key || base.has(key)) return reject('invalid_id', 'Укажите отдельный идентификатор события, не занятый в плане.')
   if (key.length > 91 && op !== 'pause') return reject('invalid_id', 'Идентификатор записи не длиннее 91 символа.')
   if (request.cursor !== undefined) return reject('invalid_input', 'cursor используется только с open.')
@@ -71,8 +71,9 @@ function decide({ plan, events, journalBytes, journalLimit }, request, who) {
   } else {
     previous = byId.get(after)
     if (op === 'start' || planning ? (after || !request.title || !request.requirement) :
-        (!previous || previous.op === 'plan' || request.title || request.requirement)) {
-      return reject('bad_link', 'Для начала задайте title и requirement, для продолжения — after из последней записи.')
+        (!previous || previous.op === 'plan' || (request.title && request.title !== previous.title) ||
+          (request.requirement && request.requirement !== previous.requirement))) {
+      return reject('bad_link', 'Для начала нужны title и requirement. Для продолжения укажите новый id и after последней записи, без title и requirement.')
     }
     requirement = previous?.requirement ?? request.requirement
     revision = request.version ?? previous?.version
@@ -102,9 +103,14 @@ function decide({ plan, events, journalBytes, journalLimit }, request, who) {
   if ((planning && (byId.has(key) || state.intents.has(eventId))) || (intent && op !== 'start')) {
     return reject('id_conflict', 'Идентификатор зарезервирован для другой работы.')
   }
-  if (intent && (intent.requirement !== requirement || String(intent.version) !== revision ||
-      (intent.conditions && outdated(intent, target)))) {
-    return reject('plan_conflict', 'Сверьте требование и версию запланированного шага. При смене условий составьте новый план.')
+  // Only an explicit architect start can revise an unstarted intent. Never retarget
+  // the work or infer agreement from a changed plan, a shorthand start or a retry.
+  const revisedPlan = intent && op === 'start' && who.role === 'architect' && !request.scope &&
+    intent.requirement === requirement && String(intent.version) !== revision && revision === String(target.version) &&
+    detail && next
+  if (intent && !revisedPlan && (intent.requirement !== requirement || String(intent.version) !== revision ||
+      outdated({ ...intent, version: String(intent.version) }, target))) {
+    return reject('plan_conflict', 'Сверьте новую версию. Для ещё не начатого шага архитектор указывает в start прежние id и requirement, актуальные version, title, detail и next.')
   }
   // An old journal stays readable. New execution needs an explicit owner checklist,
   // not just a set of tasks that happen to refer to an existing requirement.
@@ -178,7 +184,7 @@ function decide({ plan, events, journalBytes, journalLimit }, request, who) {
     return reject('review_pending', 'Сначала нужна проверка переданной версии или фиксация дефекта.')
   }
   if (checks.has(op)) {
-    if (!build || build !== previous.build || !evidence || !detail) return reject('evidence_required', 'Для проверки нужны та же сборка, наблюдение и ссылка на материал.')
+    if (!build || build !== previous.build || !evidence || !detail) return reject('evidence_required', 'Для проверки укажите build из submit, наблюдение в detail и подтверждение в evidence.')
     const authored = new Set(authors.get(previous.id) ?? [])
     if (!checks.has(previous.op)) authored.add(previous.session)
     if (authored.has(who.id)) return reject('self_review', 'Автор работы не может подтвердить свою проверку.')
@@ -186,6 +192,11 @@ function decide({ plan, events, journalBytes, journalLimit }, request, who) {
   if (op === 'checked') {
     if ((previous.reviewRequired || ownerStamp) && !review) return reject('review_required',
       'Сравните результат с первоисточником и опишите попытку опровергнуть его: review.intent, scenario, observed.')
+    // Reject empty stand-ins on entry; historical receipts must remain readable.
+    const notes = [...Object.values(review ?? {}), ...(observations ?? []).map(o => o.detail)]
+    if (notes.some(note => (note.match(/[\p{L}\p{N}]/gu) ?? []).length < 2 || /^(?:todo|tbd|placeholder|stub|заглушка|ok|ок|n\/a|x+)$/i.test(note))) {
+      return reject('incomplete_review', 'Вместо заглушки опишите проверку и то, что наблюдали по каждому критерию.')
+    }
     const result = coverage(target, observations)
     if (result.code === 'invalid_criteria') return reject(result.code, 'Сверьте список критериев в плане: нужны уникальные идентификаторы и текст.')
     if (result.code === 'invalid_observations') return reject(result.code, 'Есть повтор или неизвестный критерий. Сверьте наблюдения с текущей версией требования.')
@@ -201,6 +212,7 @@ function decide({ plan, events, journalBytes, journalLimit }, request, who) {
   const event = { id: eventId, work, op: recordedOp, at, requirement, version: revision,
     ...(originalScope && { originalScope }), ...(request.scope && { scope:request.scope }),
     ...(planning && { planned: true }),
+    ...(revisedPlan && { plannedVersion: String(intent.version) }),
     ...(!planning && (previous?.ownerStamp || ownerStamp) && {
       ownerStamp: recordedOp === 'revision' ? ownerStamp : previous?.ownerStamp ?? ownerStamp,
     }),
@@ -255,15 +267,17 @@ exports.register = function register(ctx) {
   const scope = registerScope(ctx, agent => caller(ctx, agent)?.role)
   const tool = defineTool({
     name: 'workspace_event',
-    description: 'Shared project: open reads unfinished work, planned steps and missing conditions. Root architect: prepare(id,title,detail=owner source,steps) plans all steps, creating a missing plan; start(id) begins one. init makes a blank plan. Minor text edits need no plan. Architect: plan each future step with id, requirement, version, title, next (how to check); later start with the same id. Planning does not grant authority. For a meaningful change start with id, requirement, version, title, next. Later use a fresh id, after=last event id, detail and next. After blocked, use question with the question in detail. Use resume to take over or record a changed requirement version; submit names build. Tester records checked or issue on that build, with evidence. When a work has several ends, only the architect resolves it with id, version, detail, next and heads=every end id. Never grants owner acceptance. Skip for ordinary questions.',
+    description: 'Shared project: open reads unfinished work, planned steps and missing conditions. Root architect: prepare(id,title,detail=owner source,steps) plans all steps, creating a missing plan; start(id) begins one. init makes a blank plan. Minor text edits need no plan. Architect: plan each future step with id, requirement, version, title, next (how to check); later start with the same id. Planning does not grant authority. For a meaningful change start with id, requirement, version, title, next. Later use a fresh id, after=last event id, detail and next. After blocked, use question with the question in detail. Use resume to take over or record a changed requirement version; submit names build. Tester: open(work id), then checked(fresh id,after=submit event id,build,detail,evidence,review,observations) or issue(fresh id,after,build,detail,evidence,next). Omit title and requirement on continuations. When a work has several ends, only the architect resolves it with id, version, detail, next and heads=every end id. Never grants owner acceptance. Skip for ordinary questions.',
     parameters: {
       op: { type: 'string', required: true, enum: acts },
       scope: { type: 'string', description: 'Optional on start/resume only when the owner approved execution of the entire previously planned scope in this session. Its id, not a grant.' },
       cursor: { type: 'integer', description: 'For open: next page from the previous result, if present.' },
       id: { type: 'string', description: 'Stable event ID for retries. For open, pass the work ID to read its current requirement, source and pre-interruption step.' },
-      after: { type: 'string' }, requirement: { type: 'string' }, version: { type: 'string' },
-      title: { type: 'string' }, detail: { type: 'string' }, next: { type: 'string' },
-      build: { type: 'string' }, evidence: { type: 'string' },
+      after: { type: 'string', description: 'Required on continuations: last event ID, not the work ID. For checked/issue use the submit event.' },
+      requirement: { type: 'string' }, version: { type: 'string' },
+      title: { type: 'string', description: 'Up to 120 characters.' }, detail: { type: 'string', description: 'Required on continuations, including checked and issue. Up to 1200 characters.' },
+      next: { type: 'string', description: 'Next action, up to 320 characters. Required on issue, optional on checked.' },
+      build: { type: 'string', description: 'Up to 120 characters; match submit exactly.' }, evidence: { type: 'string', description: 'Evidence or reference, up to 512 characters.' },
       review: { type: 'object', description: 'For checked on new submissions: compare result to original intent, try a safe failure scenario within scope and report actual behavior.',
         additionalProperties: false, properties: { intent: { type: 'string', required: true }, scenario: { type: 'string', required: true }, observed: { type: 'string', required: true } } },
       steps: { type:'array', description:'prepare: 1–30 outcomes, original conditions and checks. dependsOn uses earlier step numbers starting at 1.',
@@ -282,7 +296,12 @@ exports.register = function register(ctx) {
       const who = caller(ctx, exec.agent)
       if (!who) return { ok: false, code: 'not_allowed', message: 'Нужны рабочая сессия и разрешённая роль.' }
       const parsed = input.safeParse(args)
-      if (!parsed.success || parsed.data.id?.startsWith('halt:') && parsed.data.op !== 'open') return { ok: false, code: 'invalid_input', message: 'Проверьте поля и длины значений. Префикс halt: зарезервирован.' }
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0], field = issue.path.join('.') || 'request'
+        const limit = issue.code === 'too_big' ? ' Максимум: ' + issue.maximum + '.' : ''
+        return { ok:false, code:'invalid_input', message:'Проверьте поле ' + field + '.' + limit }
+      }
+      if (parsed.data.id?.startsWith('halt:') && parsed.data.op !== 'open') return { ok:false, code:'invalid_input', message:'Префикс halt: зарезервирован.' }
       const req = parsed.data
       if (req.op !== 'open' && !writers.has(who.role) && who.role !== 'tester') return { ok: false, code: 'read_only', message: 'Этой роли доступно только чтение плана.' }
       if (req.op !== 'open' && checks.has(req.op) !== (who.role === 'tester')) return { ok: false, code: 'wrong_role', message: 'Проверки записывает тестировщик, исполнение — архитектор или разработчик.' }

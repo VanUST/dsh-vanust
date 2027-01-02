@@ -13,7 +13,7 @@ const outdated = (e, row) => String(row.version ?? '') !== e.version ||
   (e.conditions !== undefined && e.conditions !== digest(row, !!e.contextBound))
 
 const LIMIT = 25000
-const { originalScopes, ownerInputs, requirementLinks, scopeProgress, validPlanId: validId } = require('./src/progress.js')
+const { matchesIntent, originalScopes, ownerInputs, requirementLinks, scopeProgress, validPlanId: validId } = require('./src/progress.js')
 
 function withScopes(plan, state, contexts) {
   const links = requirementLinks([...state.requirements.values()], contexts)
@@ -83,7 +83,7 @@ function projectSteps(manual, events, byId, requirements, base) {
       const start = byId.get(work)
       if (!validId(work) || work.length > 91 || work.startsWith('halt:') || base.has(work) ||
           intents.has(work) || !row || !filled(e.title) || !filled(String(e.version ?? '')) ||
-          (start && (start.op !== 'start' || start.requirement !== e.requirement || start.version !== String(e.version)))) {
+          !matchesIntent(start, e)) {
         fail('invalid_history')
       }
       intents.set(work, e)
@@ -107,7 +107,8 @@ function handoff(item, state) {
   const inputs = state.sourceInputs.get(item.work)
   if (inputs) {
     const [scope, source, conditions] = inputs
-    item.owner = { scope, source, conditions: conditions.map(([id, text, criterionId]) => ({ id, text, criterionId })) }
+    item.owner = { scope: scope ?? null, source: source ?? null,
+      conditions: conditions.map(([id, text, criterionId]) => ({ id: id ?? null, text: text ?? null, criterionId: criterionId ?? null })) }
   }
   const origin = state.byId.get(item.work)
   if (origin?.request) item.origin = { session: origin.session, id: origin.request.id, seq: origin.request.seq }
@@ -155,7 +156,7 @@ function handoff(item, state) {
     ? { reports } : { ids: reports.map(report => report.id), readFull: 'state/workspace/events.json' }
 }
 
-function openWork(state, request, journalBytes, journalLimit) {
+function openWork(state, request, journalBytes, journalLimit, planBytes, planLimit) {
   const { requirements, heads, base, byId } = state
   const key = request.id
   const pending = [], digests = new Map()
@@ -217,6 +218,14 @@ function openWork(state, request, journalBytes, journalLimit) {
   if (key && page.length) handoff(page[0], state)
   const future = state.planned.filter(s => (!request.requirement || s.requirement === request.requirement) &&
     (!key || s.work === key))
+  // The general queue omits obsolete intentions. A targeted read must still
+  // expose the current requirement before an architect revises an unstarted step.
+  const intent = key && state.intents.get(key)
+  if (intent && !byId.has(key) && !future.length && (!request.requirement || intent.requirement === request.requirement) &&
+      !state.links.get(intent.requirement)?.inactive) {
+    future.push({ id:intent.id, work:key, requirement:intent.requirement, version:String(intent.version),
+      title:intent.title, changed:true, next:'Сверьте новую версию. Для start укажите прежние id и requirement, новые version, title, detail и next.' })
+  }
   const planned = future.slice(cursor, cursor + 10).map(s => {
     const link = state.links.get(s.requirement)
     return { ...s, ...(link?.reasons.length && { reviewDependencies: link.reasons }),
@@ -225,14 +234,15 @@ function openWork(state, request, journalBytes, journalLimit) {
   if (key && planned.length) {
     const item = planned[0]
     item.planned = true
-    item.currentVersion = item.version
+    item.currentVersion = String(requirements.get(item.requirement).version ?? '')
     handoff(item, state)
   }
-  const capacity = { remainingEvents: LIMIT - base.size - byId.size, remainingBytes: journalLimit - journalBytes }
+  const capacity = { remainingEvents: LIMIT - base.size - byId.size, remainingBytes: journalLimit - journalBytes,
+    remainingJournalBytes: journalLimit - journalBytes, remainingPlanBytes: planLimit - planBytes, planLimit, journalLimit }
   const groups = state.scopes.filter(g => !key || g.steps.some(s => s.work === key) || state.saved.get(g.id)?.works.has(key))
   const scopes = groups.slice(cursor, cursor + 10).map(g => ({ ...g,
     ...(g.gaps && { gaps: g.gaps.slice(0, 20) }),
-    ...(g.omitted && { omitted: g.omitted.slice(0, 10).map(c => ({id:c.id, work:c.work, text:String(c.text ?? '').slice(0,160)})) }),
+    ...(g.omitted && { omitted: g.omitted.slice(0, 10).map(c => ({id:c.id, work:c.work ?? null, text:String(c.text ?? '').slice(0,160)})) }),
     ...(g.unconfirmed && { unconfirmed:g.unconfirmed.slice(0, 20) }),
     steps: g.steps.slice(0, 20), ...((g.steps.length > 20 || g.gaps?.length > 20) && { readFull: 'state/workspace/plan.json' }) }))
   const affected = [...state.links].filter(([, rel]) => !rel.inactive && rel.context?.review.length).map(([id]) => id)

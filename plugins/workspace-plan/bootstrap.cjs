@@ -4,6 +4,7 @@ const fs = require('node:fs/promises')
 const { constants } = require('node:fs')
 const { isAbsolute, join } = require('node:path')
 
+const { PLAN_LIMIT } = require('./storage.cjs')
 const TITLE = 'План проекта'
 const PLAN = JSON.stringify({ title: TITLE, requirements: [], scopes: [], context: [] }, null, 2) + '\n'
 
@@ -39,7 +40,7 @@ async function initialize(cwd, initial) {
   try {
     if (typeof cwd !== 'string' || !isAbsolute(cwd)) fail('invalid_root', 'Не задана рабочая область сессии.')
     const payload = initial ? JSON.stringify(initial, null, 2) + '\n' : PLAN
-    if (Buffer.byteLength(payload) > 512 * 1024) fail('too_large', 'План превысит 512 КиБ.')
+    if (Buffer.byteLength(payload) > PLAN_LIMIT) fail('too_large', 'План превысит 4 МиБ.')
     let root
     try { root = await fs.realpath(cwd) }
     catch (e) { if (e.code === 'ENOENT' || e.code === 'ENOTDIR') fail('invalid_root', 'Рабочая область сессии не найдена.'); throw e }

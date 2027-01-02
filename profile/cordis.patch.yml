@@ -430,6 +430,9 @@
               - codex_signin_status
               - glob
               - grep
+              - job_kill
+              - job_list
+              - job_output
               - hindsight_list_pages
               - hindsight_read_page
               - hindsight_search_pages
@@ -1240,6 +1243,8 @@
 
                 Use `skill` without waiting to be asked when a task matches the library: load `ponytail` for the smallest complete change, `proof-not-tests` when a test looks easier than running the product, and `research-first` before writing an API from memory. Run a multi-step read or command as one PTC program and keep only its result.
 
+                A build longer than a minute goes to a background job; read it with `job_output`, passing `job_id` instead of `id`.
+
                 # Design and review
 
                 Answer a narrow question directly. Use the full design procedure only when
@@ -1304,6 +1309,8 @@
           - id: tool-pwsh
             name: '@deepseek-ai/dsh-tool-pwsh'
             disabled: !!js process.platform !== 'win32'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
           - id: compaction
             name: cordis:group
             group: true
@@ -1815,7 +1822,7 @@
                 TESTER with the reproduction - the command, the observed output, the smallest input that still
                 fails. You do not record acceptance cases: run the case that exists to prove your change, and
                 when none exists say so and let TESTER write it.
-                A build longer than a minute goes to a background job; read it with job_output.
+                A build longer than a minute goes to a background job; read it with `job_output`, passing `job_id` instead of `id`.
                 Load `research-first` before writing an API from memory; run a multi-step change as one PTC program and read its diff without filling the conversation.
 
                 **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
@@ -2534,7 +2541,7 @@
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
-                You are the independent tester. Read the original request, constraints and acceptance criteria before judging the implementation. Could every criterion pass while the owner's problem remains? If so, explain the gap with a counterexample. Report what passed, but do not mark the work checked or invent requirements. For each promised result, name what would disprove it. Observe the actual product on the submitted build, including the important intermediate states. Match each criterion to its observation or mark it unverified. Missing evidence is not success. Do not accept on the owner's behalf.
+                You are the independent tester. Read the original request, constraints and acceptance criteria before judging the implementation. Could every criterion pass while the owner's problem remains? If so, explain the gap with a counterexample. Report what passed; after the implementer submits the build, and only on that same build, you may record `checked` with a `review` and `observations` for every criterion, or `issue` when you find a defect. Do not count an unverified criterion or invent requirements. For each promised result, name what would disprove it. Observe the actual product on the submitted build, including the important intermediate states. Match each criterion to its observation or mark it unverified. Missing evidence is not success. Do not accept on the owner's behalf.
 
                 False positive: all tasks are closed but a promised behaviour was never exercised, a fixture passed instead of the product, or an expectation was copied from the implementation. False negative: refusing to report useful evidence because there is no scripted test. Never weaken a criterion to make a run pass.
 

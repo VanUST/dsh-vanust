@@ -4,12 +4,12 @@
 // authenticates the owner, and no path in this module can authorise a call.
 const { continuation } = require('./continuation.cjs')
 const { workGaps } = require('./planning.cjs')
-const { tag, soleWork, consult, planEdit, unlinked, delegation, minor } = require('./enforcement.cjs')
+const { tag, child, soleWork, consult, planAccess, unlinked, delegation, minor } = require('./enforcement.cjs')
 const { stamp, transact } = require('./storage.cjs')
 const { active, restore, outdated } = require('./history.cjs')
 
 // Leave only transport, recovery, clarification and interruption available.
-const control = new Set(['workspace_event', 'run_code', 'sdk_api', 'ask', 'interrupt_agent'])
+const control = new Set(['workspace_event', 'run_code', 'sdk_api', 'ask', 'interrupt_agent', 'harness_report'])
 const names = values => Array.isArray(values) && values.every(v => typeof v === 'string' && v.trim())
 const hasStop = row => row.withdrawn !== undefined && row.withdrawn !== false
 
@@ -131,7 +131,7 @@ function registerScope(ctx, roleOf) {
     let stop, repair = false
     const rel = data.state.links.get(row.id)
     if (hasStop(row) || rel.inactive) stop = 'Поручение отозвано или заменено.'
-    else if (rel.needsReview) stop = 'Сверьте контекст и зависимости требования.'
+    else if (rel.needsReview) { repair = true; stop = 'Сверьте контекст и зависимости требования.' }
     else if (invalid(m)) stop = 'Проверьте ограничения mandate.'
     else if (m?.expiresAt && Date.parse(m.expiresAt) <= Date.now()) stop = 'Срок поручения истёк.'
     else if (workGaps(data.state, event.work).length) {
@@ -141,6 +141,7 @@ function registerScope(ctx, roleOf) {
       repair = true
       stop = 'Требование изменилось. Сверьте версию через open и продолжите через resume.'
     } else if (ref.invalid || (ref.delegated && (event.session !== ref.parent || ref.version !== event.version))) {
+      repair = true
       stop = 'Проверьте поручение и его версию у архитектора.'
     } else if (ref.review ? event.op !== 'submit' || event.id !== ref.review :
       event.session !== (ref.parent ?? session.id) || !active.has(event.op)) stop = 'Работа передана или приостановлена. Проверьте open.'
@@ -154,7 +155,17 @@ function registerScope(ctx, roleOf) {
   ctx.on('tools/pre-execute', async (exec, next) => {
     const session = exec.agent?.session
     if (!session?.header?.cwd || control.has(exec.name)) return next()
-    try { probes.set(exec.token, await snapshot(session)) } catch { probes.delete(exec.token) }
+    let repairKey
+    try {
+      if (['read', 'edit'].includes(exec.name)) repairKey = stamp(session.header.cwd)
+      probes.set(exec.token, await snapshot(session))
+    } catch (e) {
+      probes.delete(exec.token)
+      // A broken plan cannot authorize work. Only repair its exact regular file.
+      if (repairKey && ['invalid_json', 'invalid_history', 'too_large'].includes(e.code)) {
+        probes.set(exec.token, { broken: true, key:repairKey })
+      }
+    }
     return next()
   })
   ctx.tools.guard?.(exec => {
@@ -162,7 +173,11 @@ function registerScope(ctx, roleOf) {
     if (!session?.header?.cwd || control.has(exec.name)) return
     const data = probes.get(exec.token)
     try {
+      // A specialist can report a stop to the lead, never delegate new work.
+      if (exec.name === 'send_message' && child(session) && exec.arguments?.agent === 'lead' &&
+          !tag.test(exec.arguments.message)) return
       if (!data || stamp(session.header.cwd) !== data.key) return 'Не удалось сверить план. Перечитайте его перед действием.'
+      if (data.broken) return planAccess(exec, session, roleOf(exec.agent)) ? undefined : 'Сначала исправьте state/workspace/plan.json.'
       const selected = data.key ? current(data, session) : {}
       const { ref, event, row, stop } = selected
       const protectedCall = data.protectedTools?.includes(exec.name)
@@ -171,7 +186,11 @@ function registerScope(ctx, roleOf) {
         return 'Для этого инструмента нужна связанная работа с источником и ограничениями.'
       }
       if (row?.mandate?.tools && !row.mandate.tools.includes(exec.name)) return 'Инструмент вне границ поручения: ' + exec.name
-      if (stop) return selected.repair && planEdit(exec, session, roleOf(exec.agent)) ? undefined : stop
+      if (stop) {
+        if (selected.repair && (planAccess(exec, session, roleOf(exec.agent)) ||
+            ['read', 'grep', 'glob'].includes(exec.name))) return
+        return stop
+      }
       if (missing(ref, row).length) return 'Условия работы не восстановлены. Дождитесь следующего шага и сверьте open по id работы.'
       if (exec.name === 'subagent' || exec.name === 'send_message') return delegation(exec, session, data.state, current)
       return unlinked(exec, session, roleOf(exec.agent), data, selected, exceptions)

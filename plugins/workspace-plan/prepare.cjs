@@ -79,6 +79,7 @@ async function registerPlan(request, who, signal, onIntent) {
     }
     return committed(await transact(who.cwd, ({plan,events}) => draftFor(plan,events), {write:true, signal}))
   } catch (e) {
+    if (e.code === 'too_large') return { ok:false, code:e.code, message:e.message }
     return { ok:false, code: e.code || 'invalid_plan', message:'Не удалось дополнить план. Сверьте доступ, размер, записи и идентификатор через open.' }
   }
 }

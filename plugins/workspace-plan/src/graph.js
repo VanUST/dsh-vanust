@@ -108,7 +108,7 @@ function loadGraph(){
   const start=intent?history.get(item.work)?.row:null;
   if(intent){
    const work=safeId(item.work,'planned work');
-   if(work.length>91||work.startsWith('halt:')||manualIds.has(work)||intents.has(work)||!req||!String(item.version??'').trim()||(start&&(start.op!=='start'||start.requirement!==item.requirement||start.version!==String(item.version))))throw Error('Check planned work: '+work);
+   if(work.length>91||work.startsWith('halt:')||manualIds.has(work)||intents.has(work)||!req||!String(item.version??'').trim()||!matchesIntent(start,item))throw Error('Check planned work: '+work);
    intents.add(work);
   }
   const stale=record?(record.version!==req.version||!!warning):!!(item.planned&&req&&item.version!==undefined&&String(item.version)!==req.version);

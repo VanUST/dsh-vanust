@@ -5,7 +5,8 @@ const { constants, lstatSync } = require('node:fs')
 const { isAbsolute, join } = require('node:path')
 const { randomUUID } = require('node:crypto')
 const { setTimeout: delay } = require('node:timers/promises')
-const PLAN_LIMIT = 512 * 1024, JOURNAL_LIMIT = 64 * 1024 * 1024
+const PLAN_LIMIT = 4 * 1024 * 1024, JOURNAL_LIMIT = 64 * 1024 * 1024
+exports.PLAN_LIMIT = PLAN_LIMIT
 exports.JOURNAL_LIMIT = JOURNAL_LIMIT
 
 function fail(code, message) {
@@ -33,7 +34,7 @@ async function load(path, journal = false) {
   try {
     const st = await h.stat()
     if (!st.isFile() || st.nlink !== 1 || st.ino !== info.ino || st.dev !== info.dev) fail('storage_conflict', 'Файл заменён во время чтения.')
-    if (st.size > (journal ? JOURNAL_LIMIT : PLAN_LIMIT)) fail('too_large', journal ? 'Журнал превышает 64 МиБ.' : 'План превышает 512 КиБ.')
+    if (st.size > (journal ? JOURNAL_LIMIT : PLAN_LIMIT)) fail('too_large', journal ? 'Журнал превышает 64 МиБ.' : 'План превышает 4 МиБ. Архитектор может исправить state/workspace/plan.json.')
     const bytes = Buffer.alloc(st.size + 1)
     let used = 0
     while (used < bytes.length) {
@@ -117,13 +118,14 @@ async function transact(cwd, decide, { write = false, signal } = {}, merging = f
       fail('invalid_history', 'Нет требований или неверный формат журнала проекта.')
     }
     signal?.throwIfAborted()
-    const snapshot = { plan, events: history?.events, journalBytes: Buffer.byteLength(prior ?? ''), journalLimit: JOURNAL_LIMIT }
+    const snapshot = { plan, events: history?.events, planBytes: Buffer.byteLength(raw), planLimit: PLAN_LIMIT,
+      journalBytes: Buffer.byteLength(prior ?? ''), journalLimit: JOURNAL_LIMIT }
     const { result, append, replacement, newPlan } = decide(merging ? { plan, prior } : snapshot)
     if (append || (merging && replacement) || newPlan) {
       if (!write || newPlan && (append || merging)) fail('read_only', 'Нужна отдельная операция записи.')
       if (append) history.events.push(append)
       const output = JSON.stringify(newPlan ?? replacement ?? history, null, 2) + '\n'
-      if (newPlan && Buffer.byteLength(output) > PLAN_LIMIT) fail('too_large', 'План превысит 512 КиБ.')
+      if (newPlan && Buffer.byteLength(output) > PLAN_LIMIT) fail('too_large', `План займёт ${Buffer.byteLength(output)} байт при лимите ${PLAN_LIMIT}. План и журнал не изменились.`)
       await save(dir, newPlan ? source : journal, output, async () => {
         if (await folder(cwd) !== dir || await load(source) !== raw || await load(journal, true) !== prior) {
           fail('storage_conflict', 'План или журнал изменился. Перечитайте состояние перед записью.')
@@ -157,7 +159,7 @@ exports.stamp = function stamp(cwd) {
     if (!st) return marks.length < 3 ? null : marks.join('/')
     // A project may use its own file or symlink named state. Never follow it.
     if (directory && !st.isDirectory()) return null
-    if (!directory && (!st.isFile() || st.nlink !== 1n || st.size > BigInt(marks.length === 2 ? PLAN_LIMIT : JOURNAL_LIMIT))) {
+    if (!directory && (!st.isFile() || st.nlink !== 1n || (marks.length === 3 && st.size > BigInt(JOURNAL_LIMIT)))) {
       fail('invalid_path', 'Небезопасный путь к данным проекта.')
     }
     marks.push(directory ? [st.dev, st.ino] : [st.dev, st.ino, st.size, st.ctimeNs, st.mtimeNs])

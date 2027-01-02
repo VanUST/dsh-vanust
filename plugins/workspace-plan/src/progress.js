@@ -151,6 +151,16 @@ function checkOwner(group, previous, requirements, original) {
   return { gaps: [...gaps], ...(omitted.length && { omitted }) }
 }
 
+// A version change before execution retains the original work and its owner conditions.
+function matchesIntent(start, intent) {
+  if (!start) return true
+  if (start.op !== 'start' || start.requirement !== intent.requirement) return false
+  const version = String(intent.version)
+  if (start.plannedVersion === undefined) return start.version === version
+  return start.plannedVersion === version && start.version !== version && start.agent?.role === 'architect' &&
+    typeof start.detail === 'string' && !!start.detail.trim() && typeof start.next === 'string' && !!start.next.trim()
+}
+
 function scopeProgress(scopes, intents, heads, assess, requirements, stamps, originals = new Map()) {
   const groups = Array.isArray(scopes) ? [...scopes] : []
   const present = new Set(groups.map(g => g?.id))
@@ -178,7 +188,9 @@ function scopeProgress(scopes, intents, heads, assess, requirements, stamps, ori
       const changed = last?.ownerStamp && last.ownerStamp !== stamps?.get(work)
       const status = broken ? 'invalid' : list.length > 1 ? 'conflict' : assess(last) ||
         (changed ? 'stale' : list.length ? last.op : 'planned')
-      const item = { work, status, dependsOn, waiting:[], event:last?.id, requirement:last?.requirement,
+      // A manually added step can precede its intent. Report the gap, never emit undefined.
+      const item = { work, status, dependsOn, waiting:[],
+        ...(last && { event:last.id, requirement:last.requirement }),
         version: String(last?.version ?? ''), title: String(last?.title ?? work).slice(0,160),
         next: String(last?.next ?? intent?.next ?? intent?.detail ?? '').slice(0,320) }
       if (tracked && status === 'checked' && (!last.ownerStamp || !last.review ||
@@ -206,4 +218,4 @@ function scopeProgress(scopes, intents, heads, assess, requirements, stamps, ori
   })
 }
 
-if (typeof module !== 'undefined') module.exports = { originalScopes, ownerInputs, requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }
+if (typeof module !== 'undefined') module.exports = { matchesIntent, originalScopes, ownerInputs, requirementLinks, scopeProgress, taskContexts, validReview, validCriteria, validPlanId }

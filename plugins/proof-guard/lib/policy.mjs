@@ -153,12 +153,34 @@ export function docsSurfaceAllows(cwd, normalized) {
 
 /** The registry cache: one entry per index file, invalidated by mtime. */
 const registryCache = new Map()
+// Some projects index documents by task. Only the source column of that exact
+// table owns documents; a link to code, a plan or an instruction is not a grant.
+function alternativeRegistryDocuments(text) {
+  const lines = text.split('\n')
+  const header = lines.findIndex(line => /^\s*\|\s*Задача\s*\|\s*Источник\s*\|\s*$/.test(line))
+  if (header < 0 || !/^\s*\|\s*:?-+:?\s*\|\s*:?-+:?\s*\|\s*$/.test(lines[header + 1])) return []
+  const documents = new Set([REGISTRY_PATH])
+  for (const line of lines.slice(header + 2)) {
+    if (!/^\s*\|/.test(line)) break
+    const cell = line.split('|')[2] ?? ''
+    for (const [, target] of cell.matchAll(/\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)/g)) {
+      if (target === '../README.md') { documents.add('README.md'); continue }
+      if (!target.endsWith('.md') || /[\\:?#]/.test(target)) continue
+      if (target.split('/').some(part => !part || part.startsWith('.') ||
+          /^(?:AGENTS|CLAUDE|SKILL|GEMINI)(?:\.|$)/i.test(part))) continue
+      documents.add('docs/' + target)
+    }
+  }
+  return documents
+}
 
 /**
  * The registered document paths, from the documents' own index.
  *
  * docs/INDEX.md is the single source: it is parsed by the one parser in
- * plugins/host-kit/lib/docs-registry.mjs (parseRegistry). A missing or unreadable index
+ * plugins/host-kit/lib/docs-registry.mjs (parseRegistry). A project may instead keep the
+ * "| Задача | Источник |" table; then its local Markdown links supply the registered documents.
+ * The official table always wins when both are present. A missing or unreadable index
  * means no path is registered - the rule fails open on the registry and closed on the role,
  * because guessing a document list is the one thing this rule exists to prevent.
  *
@@ -174,9 +196,13 @@ export function registeredDocuments(cwd) {
   if (cached !== undefined && cached.stamp === stamp) return cached.documents
   const documents = new Set()
   try {
-    const parsed = parseRegistry(readFileSync(file, 'utf8'))
+    const text = readFileSync(file, 'utf8')
+    const parsed = parseRegistry(text)
     for (const row of parsed.rows) {
       if (typeof row.path === 'string' && row.path.trim() !== '') documents.add(normalizePath(row.path.trim()))
+    }
+    if (parsed.rows.length === 0 && parsed.problems.some((problem) => problem.includes('no table header with "Путь"'))) {
+      for (const document of alternativeRegistryDocuments(text)) documents.add(document)
     }
   } catch {
     // An unreadable index registers nothing; the role rule below still governs the docs preset.
